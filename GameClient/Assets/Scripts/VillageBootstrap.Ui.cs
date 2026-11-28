@@ -66,22 +66,37 @@ namespace GameClient
             return GUI.Button(Pressed(r), text, on ? UiTheme.BtnOn : GUI.skin.button);
         }
 
-        /// <summary>Büyük yuvarlak ana ekran düğmesi (renkli daire + yazı); badge = kırmızı ünlem.</summary>
-        private bool RoundBtn(Rect r, string label, Color c, bool badge = false)
+        /// <summary>
+        /// Büyük yuvarlak ana ekran düğmesi (yeni tasarım 28.11.2026): gölge, altın halka, renkli daire, üstte parlama,
+        /// ortada kodla çizilmiş simge, altta koyu etiket şeridi; badge = kırmızı ünlem (hafifçe atar).
+        /// </summary>
+        private bool RoundBtn(Rect r, string label, Color c, bool badge = false, UiTheme.Icon? icon = null)
         {
             uiRects.Add(r);
             var hit = r;
             r = Pressed(r);
-            if (badge) { float pulse = 1f + Mathf.Sin(Time.unscaledTime * 5f) * 0.03f; r = new Rect(r.center.x - r.width * pulse * 0.5f, r.center.y - r.height * pulse * 0.5f, r.width * pulse, r.height * pulse); } // bildirimli düğme hafifçe atar
-            UiTheme.Dot(new Rect(r.x - 3, r.y - 3, r.width + 6, r.height + 6), new Color(0.12f, 0.08f, 0.04f, 0.9f));
+            if (badge) { float pulse = 1f + Mathf.Sin(Time.unscaledTime * 5f) * 0.03f; r = new Rect(r.center.x - r.width * pulse * 0.5f, r.center.y - r.height * pulse * 0.5f, r.width * pulse, r.height * pulse); }
+            UiTheme.Dot(new Rect(r.x - 2, r.y + 3, r.width + 4, r.height + 4), new Color(0f, 0f, 0f, 0.45f));            // gölge
+            UiTheme.Dot(new Rect(r.x - 4, r.y - 4, r.width + 8, r.height + 8), new Color(0.98f, 0.80f, 0.40f));           // altın halka
+            UiTheme.Dot(new Rect(r.x - 1, r.y - 1, r.width + 2, r.height + 2), new Color(0.25f, 0.15f, 0.06f));           // koyu ara
             UiTheme.Dot(r, c);
-            UiTheme.Dot(new Rect(r.x + r.width * 0.18f, r.y + r.height * 0.08f, r.width * 0.64f, r.height * 0.4f), new Color(1f, 1f, 1f, 0.18f));
-            var st = new GUIStyle(UiTheme.Header) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Clamp((int)(r.width * 0.2f), 12, 22), normal = { textColor = Color.white } };
-            GUI.Label(new Rect(r.x + 1, r.y + 2, r.width, r.height), "<color=#00000088>" + label + "</color>", st);
-            GUI.Label(r, label, st);
-            if (badge) { UiTheme.Dot(new Rect(r.xMax - 20, r.y - 2, 22, 22), new Color(0.95f, 0.2f, 0.15f)); GUI.Label(new Rect(r.xMax - 20, r.y - 3, 22, 22), "!", UiTheme.Center); }
-            // Tıklamayı doğrudan olaydan oku (görünmez stilli GUI.Button bazı durumlarda tıklama almıyor)
-            // Basıldığı anda tetiklenir (mobil hissi; bırakma olayına bağlı kalmaz)
+            UiTheme.Dot(new Rect(r.x + r.width * 0.16f, r.y + r.height * 0.06f, r.width * 0.68f, r.height * 0.42f), new Color(1f, 1f, 1f, 0.2f)); // parlama
+            if (icon.HasValue)
+            {
+                float isz = r.width * 0.56f;
+                GUI.DrawTexture(new Rect(r.center.x - isz * 0.5f, r.y + r.height * 0.12f, isz, isz), UiTheme.IconTex(icon.Value), ScaleMode.ScaleToFit, true);
+                var lst = new GUIStyle(UiTheme.Pill) { fontSize = Mathf.Clamp((int)(r.width * 0.15f), 11, 17), normal = { textColor = Color.white, background = UiTheme.Chip.normal.background }, border = UiTheme.Chip.border, padding = new RectOffset(8, 8, 1, 2), wordWrap = false };
+                float lw = Mathf.Max(r.width * 0.86f, lst.CalcSize(new GUIContent(label)).x + 12f);
+                GUI.Label(new Rect(r.center.x - lw * 0.5f, r.yMax - r.height * 0.24f, lw, Mathf.Max(20f, r.height * 0.28f)), label, lst);
+            }
+            else
+            {
+                var st = new GUIStyle(UiTheme.Header) { alignment = TextAnchor.MiddleCenter, fontSize = Mathf.Clamp((int)(r.width * 0.2f), 12, 22), normal = { textColor = Color.white } };
+                GUI.Label(new Rect(r.x + 1, r.y + 2, r.width, r.height), "<color=#00000088>" + label + "</color>", st);
+                GUI.Label(r, label, st);
+            }
+            if (badge) { UiTheme.Dot(new Rect(r.xMax - 22, r.y - 4, 26, 26), new Color(0.95f, 0.2f, 0.15f)); GUI.Label(new Rect(r.xMax - 22, r.y - 5, 26, 26), "<b>!</b>", UiTheme.Center); }
+            // Tıklamayı doğrudan olaydan oku; basıldığı anda tetiklenir (mobil hissi)
             var e = Event.current;
             if (e.type == EventType.MouseDown && hit.Contains(e.mousePosition)) { e.Use(); return true; }
             return false;
@@ -116,15 +131,28 @@ namespace GameClient
 
         private static Rect ModalRect(float w, float h) => new Rect(Mathf.Max(8f, w * 0.5f - 480f), 70f, Mathf.Min(w - 16f, 960f), h - 84f);
 
-        /// <summary>Ortada pencere: altın başlık şeridi + kapat (X). Kapatınca köye dönülür.</summary>
+        private static GUIStyle ribbonStyle;
+
+        /// <summary>Ortada pencere (yeni tasarım): karartılmış arka plan, çift çerçeveli panel, üstte kurdele başlık, sağ üstte yuvarlak kapat.</summary>
         private void Modal(Rect r, string title)
         {
             uiRects.Add(new Rect(0, 0, 10000, 10000));
-            GUI.DrawTexture(new Rect(0, 0, 10000, 10000), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.35f), 0f, 0f);
+            GUI.DrawTexture(new Rect(0, 0, 10000, 10000), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.02f, 0.01f, 0f, 0.5f), 0f, 0f);
             GUI.Box(r, "");
-            float tw = Mathf.Clamp(UiTheme.TabOn.CalcSize(new GUIContent(title)).x + 60f, 220f, r.width - 120f);
-            GUI.Label(new Rect(r.center.x - tw * 0.5f, r.y - 22f, tw, 42f), title, UiTheme.TabOn);
-            if (PressBtn(new Rect(r.xMax - 50f, r.y - 14f, 44f, 44f), "X", UiTheme.BtnRed)) { tab = Tab.Village; selCell = new GridPos(-1, -1); dirty = true; }
+            if (ribbonStyle == null) ribbonStyle = new GUIStyle(UiTheme.RibbonText) { normal = { background = UiTheme.Ribbon, textColor = new Color(0.27f, 0.15f, 0.05f) }, border = new RectOffset(24, 24, 10, 10), padding = new RectOffset(30, 30, 0, 3), alignment = TextAnchor.MiddleCenter, fontSize = 19 };
+            float tw = Mathf.Clamp(ribbonStyle.CalcSize(new GUIContent(title)).x + 40f, 260f, r.width - 140f);
+            GUI.Label(new Rect(r.center.x - tw * 0.5f, r.y - 24f, tw, 46f), title, ribbonStyle);
+            // yuvarlak kırmızı kapat düğmesi
+            var cr = new Rect(r.xMax - 34f, r.y - 18f, 46f, 46f);
+            uiRects.Add(cr);
+            var cp = Pressed(cr);
+            UiTheme.Dot(new Rect(cp.x - 1, cp.y + 3, cp.width + 2, cp.height + 2), new Color(0f, 0f, 0f, 0.45f));
+            UiTheme.Dot(new Rect(cp.x - 3, cp.y - 3, cp.width + 6, cp.height + 6), new Color(0.98f, 0.80f, 0.40f));
+            UiTheme.Dot(cp, new Color(0.80f, 0.22f, 0.16f));
+            UiTheme.Dot(new Rect(cp.x + cp.width * 0.2f, cp.y + cp.height * 0.08f, cp.width * 0.6f, cp.height * 0.4f), new Color(1f, 1f, 1f, 0.22f));
+            GUI.Label(cp, "<b>X</b>", new GUIStyle(UiTheme.Center) { fontSize = 20, normal = { textColor = Color.white } });
+            var e = Event.current;
+            if (e.type == EventType.MouseDown && cr.Contains(e.mousePosition)) { e.Use(); tab = Tab.Village; selCell = new GridPos(-1, -1); dirty = true; }
         }
 
         private void OnGUI()
@@ -245,11 +273,11 @@ namespace GameClient
         {
             DrawFloatTexts(w, h); // üretim yazıları, seviye duyurusu
             // sol alt: SALDIR
-            if (RoundBtn(new Rect(16, h - 132, 116, 116), "SALDIR", new Color(0.85f, 0.25f, 0.15f))) { tab = Tab.Attack; tool = Tool.Select; selCell = new GridPos(-1, -1); }
+            if (RoundBtn(new Rect(16, h - 136, 116, 116), "SALDIR", new Color(0.85f, 0.25f, 0.15f), false, UiTheme.Icon.Swords)) { tab = Tab.Attack; tool = Tool.Select; selCell = new GridPos(-1, -1); }
             // sağ alt: KÖY DÜZENİ (yapı kurmanın tek yolu) + Görev + Ayar
-            if (RoundBtn(new Rect(w - 132, h - 132, 116, 116), "KÖY\nDÜZENİ", new Color(0.95f, 0.68f, 0.15f))) EnterLayout();
-            if (RoundBtn(new Rect(w - 104, h - 212, 70, 70), "Görev", new Color(0.35f, 0.62f, 0.3f), HasClaimable())) { tab = Tab.Quests; scrollPos = Vector2.zero; }
-            if (RoundBtn(new Rect(w - 214, h - 84, 68, 68), "Ayar", new Color(0.45f, 0.45f, 0.5f))) tab = Tab.Menu;
+            if (RoundBtn(new Rect(w - 132, h - 136, 116, 116), "KÖY DÜZENİ", new Color(0.95f, 0.62f, 0.12f), false, UiTheme.Icon.Hammer)) EnterLayout();
+            if (RoundBtn(new Rect(w - 106, h - 226, 74, 74), "Görev", new Color(0.30f, 0.60f, 0.28f), HasClaimable(), UiTheme.Icon.Scroll)) { tab = Tab.Quests; scrollPos = Vector2.zero; }
+            if (RoundBtn(new Rect(w - 222, h - 92, 74, 74), "Ayarlar", new Color(0.36f, 0.40f, 0.50f), false, UiTheme.Icon.Gear)) tab = Tab.Menu;
 
             if (g.DamagedTowerCount() > 0)
             {
@@ -704,24 +732,30 @@ namespace GameClient
         {
             var r = ModalRect(w, h);
             Modal(r, "GÖREVLER");
-            { var area = new Rect(r.x + 12, r.y + 48, r.width - 24, r.height - 58); DragScroll(area, ref scrollPos); GUILayout.BeginArea(area); }
+            { var area = new Rect(r.x + 14, r.y + 34, r.width - 28, r.height - 44); DragScroll(area, ref scrollPos); GUILayout.BeginArea(area); }
             scrollPos = GUILayout.BeginScrollView(scrollPos);
             var list = new List<QuestDef>(g.Quests.Visible(g.Level));
             list.Sort((a, b2) => (g.Quests.IsComplete(b2) ? 1 : 0).CompareTo(g.Quests.IsComplete(a) ? 1 : 0)); // ödülü alınabilenler üstte
-            float rowW = r.width - 24f - 40f; // kaydırma çubuğu payı
+            float rowW = r.width - 28f - 26f; // kaydırma çubuğu payı
             string claimId = null;
             for (int pass = 0; pass < 2; pass++)
             {
-                GUILayout.Label(pass == 0 ? "GÜNLÜK GÖREVLER" : "KİLOMETRE TAŞLARI", UiTheme.Header);
+                UiTheme.SectionHeaderLayout(pass == 0 ? "GÜNLÜK GÖREVLER" : "KİLOMETRE TAŞLARI", rowW);
                 foreach (var q in list)
                 {
                     if ((q.Kind == QuestKind.Daily) != (pass == 0)) continue;
                     bool done = g.Quests.IsComplete(q);
-                    GUILayout.BeginHorizontal(GUILayout.Height(40));
+                    GUILayout.BeginHorizontal(done ? UiTheme.CardDone : UiTheme.Card, GUILayout.Width(rowW), GUILayout.Height(62));
+                    GUILayout.BeginVertical(GUILayout.Width(rowW - 140f));
                     string status = done ? "<color=#8fe07a><b>TAMAMLANDI</b></color>  " : "";
-                    GUILayout.Label("<size=13>" + status + q.Name + "   " + Mathf.Min(g.Quests.ProgressOf(q.Id), q.Target) + "/" + q.Target + "\nÖdül: " + QuestCatalog.RewardFor(q, g.Config, g.Level) + " + " + q.Xp + " XP</size>", GUILayout.Width(rowW - 110f));
+                    GUILayout.Label("<size=14>" + status + "<b>" + q.Name + "</b></size>   <size=12><color=#d8c9a8>Ödül: " + QuestCatalog.RewardFor(q, g.Config, g.Level) + " + " + q.Xp + " XP</color></size>");
+                    int prog = Mathf.Min(g.Quests.ProgressOf(q.Id), q.Target);
+                    var barR = GUILayoutUtility.GetRect(rowW - 220f, 14f, GUILayout.Width(rowW - 220f), GUILayout.Height(14f));
+                    UiTheme.Bar(barR, q.Target > 0 ? (float)prog / q.Target : 0f, done ? new Color(0.5f, 0.9f, 0.4f) : new Color(0.95f, 0.75f, 0.25f));
+                    GUI.Label(new Rect(barR.xMax + 8f, barR.y - 4f, 70f, 22f), "<size=12>" + prog + "/" + q.Target + "</size>");
+                    GUILayout.EndVertical();
                     GUI.enabled = done;
-                    if (GUILayout.Button(done ? "ÖDÜLÜ AL" : "AL", done ? UiTheme.BtnGreen : GUI.skin.button, GUILayout.Width(104), GUILayout.Height(38))) claimId = q.Id;
+                    if (GUILayout.Button(done ? "ÖDÜLÜ AL" : "AL", done ? UiTheme.BtnGreen : GUI.skin.button, GUILayout.Width(118), GUILayout.Height(44))) claimId = q.Id;
                     GUI.enabled = true;
                     GUILayout.EndHorizontal();
                 }
@@ -826,33 +860,59 @@ namespace GameClient
         }
 
         // ---------- Menü ----------
+        private Vector2 menuScroll;
+
+        /// <summary>Ayarlar (yeni düzen 28.11.2026): Oyun, Savunma testi, Test araçları, Hesap ve Son olaylar bölümleri; telefonda kaydırılır.</summary>
         private void DrawMenu(float w, float h)
         {
             var r = ModalRect(w, h);
             Modal(r, "AYARLAR");
-            float y = r.y + 34;
-            string stats = "Savaş: " + g.BattlesFought + "  Zafer: " + g.BattlesWon + "  Yıldız: " + g.TotalStars + "   Araştırma: " + g.Research.Done.Count + "/" + ResearchCatalog.All.Count;
-            GUI.Label(new Rect(r.x + 10, y, r.width - 20, 26), stats); y += 28;
-            if (Btn(new Rect(r.x + 10, y, 160, 34), "Kaydet")) { LastSave(); Toast("Kaydedildi"); }
-            if (Btn(new Rect(r.x + 180, y, 230, 34), "Grafik: " + (GraphicsFx.High ? "Yüksek" : "Düşük (pil dostu)"))) { GraphicsFx.High = !GraphicsFx.High; dirty = true; if (envRoot != null) { Destroy(envRoot.gameObject); envRoot = null; } } // efektler yeniden kurulur
-            if (Btn(new Rect(r.x + 420, y, 250, 34), "Gün/Gece: " + (DayCycle.RealTime ? "Gerçek saat" : "Hep gündüz"))) DayCycle.RealTime = !DayCycle.RealTime;
-            y += 42;
-            GUI.Label(new Rect(r.x + 10, y, r.width - 20, 24), "— TEST ARAÇLARI (zaman/kaynak hızlandırma) —"); y += 28;
-            float x = r.x + 10;
-            if (Btn(new Rect(x, y, 130, 34), "+1 dakika")) Step(60);
-            if (Btn(new Rect(x + 136, y, 130, 34), "+1 saat")) Step(3600);
-            if (Btn(new Rect(x + 272, y, 150, 34), "+8 saat (çevrimdışı)")) Step(8 * 3600);
-            if (Btn(new Rect(x + 428, y, 130, 34), "+1 gün")) { g.Advance(86400, DayIndex + 1); FlushLevelUps(); dirty = true; Toast("1 gün geçti (günlük görev/baskın)"); }
-            y += 42;
-            if (Btn(new Rect(x, y, 150, 34), "+500 XP")) { AddLevelUpPopups(g.AddXp(500)); dirty = true; }
-            if (Btn(new Rect(x + 156, y, 150, 34), "Kaynak +5000")) { foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType))) g.Wallet.TryAdd(t, 5000, g.Level, out _, out _); }
-            if (Btn(new Rect(x + 312, y, 170, 34), "Sv 30 yap (test)")) { AddLevelUpPopups(g.AddXp(200000)); dirty = true; }
-            y += 42;
-            if (Btn(new Rect(x, y, 300, 34), "Kendi köyüne saldır (test)")) { if (TestArmyCount() == 0) FillTestArmy(); tab = Tab.TestArmy; scrollPos = Vector2.zero; }
-            GUI.Label(new Rect(x + 310, y + 6, r.width - 340, 24), "<size=12><color=#d8c9a8>Kurduğun savunmayı dene: askerleri sen seç, ödül yok, ordun harcanmaz</color></size>");
-            y += 42;
-            // Elementler (kullanıcı isteği 25.11.2026): test düğmeleri + bilgi bölümü
-            if (Btn(new Rect(x, y, 220, 34), "Tüm elementleri aç (test)"))
+            var area = new Rect(r.x + 14, r.y + 34, r.width - 28, r.height - 44);
+            if (showElementInfo)
+            {
+                if (Btn(new Rect(area.x, area.y, 140, 36), "< Geri")) showElementInfo = false;
+                DrawElementInfo(new Rect(area.x, area.y + 44, area.width, area.height - 44));
+                return;
+            }
+            float cw = area.width - 20f; // kaydırma çubuğu payı
+            DragScroll(area, ref menuScroll);
+            GUILayout.BeginArea(area);
+            menuScroll = GUILayout.BeginScrollView(menuScroll);
+            float bw = Mathf.Max(150f, (cw - 40f) / 3f);
+            GUILayoutOption H = GUILayout.Height(40), W = GUILayout.Width(bw);
+
+            UiTheme.SectionHeaderLayout("OYUN", cw);
+            GUILayout.Label("<size=14>Savaş <b>" + g.BattlesFought + "</b>    Zafer <b>" + g.BattlesWon + "</b>    Yıldız <b>" + g.TotalStars + "</b>    Araştırma <b>" + g.Research.Done.Count + "/" + ResearchCatalog.All.Count + "</b></size>", UiTheme.Card, GUILayout.Width(cw), GUILayout.Height(36));
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Kaydet", W, H)) { LastSave(); Toast("Kaydedildi"); }
+            if (GUILayout.Button("Grafik: " + (GraphicsFx.High ? "Yüksek" : "Düşük"), W, H)) { GraphicsFx.High = !GraphicsFx.High; dirty = true; if (envRoot != null) { Destroy(envRoot.gameObject); envRoot = null; } }
+            if (GUILayout.Button("Gün/Gece: " + (DayCycle.RealTime ? "Gerçek saat" : "Hep gündüz"), W, H)) DayCycle.RealTime = !DayCycle.RealTime;
+            GUILayout.EndHorizontal();
+            GUILayout.Space(8);
+
+            UiTheme.SectionHeaderLayout("SAVUNMA TESTİ", cw);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Kendi köyüne saldır", UiTheme.BtnRed, W, H)) { if (TestArmyCount() == 0) FillTestArmy(); tab = Tab.TestArmy; scrollPos = Vector2.zero; }
+            if (GUILayout.Button((testTowerElements ? "[x]" : "[ ]") + " Kulelere element (test)", testTowerElements ? UiTheme.BtnOn : GUI.skin.button, W, H)) testTowerElements = !testTowerElements;
+            if (GUILayout.Button("Element bilgisi", W, H)) showElementInfo = true;
+            GUILayout.EndHorizontal();
+            GUILayout.Label("<size=12><color=#d8c9a8>Kurduğun savunmayı dene: askerleri sen seç, ödül yok, ordun harcanmaz.</color></size>", GUILayout.Width(cw));
+            GUILayout.Space(8);
+
+            UiTheme.SectionHeaderLayout("TEST ARAÇLARI (zaman / kaynak)", cw);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("+1 dakika", W, H)) Step(60);
+            if (GUILayout.Button("+1 saat", W, H)) Step(3600);
+            if (GUILayout.Button("+8 saat (çevrimdışı)", W, H)) Step(8 * 3600);
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("+1 gün", W, H)) { g.Advance(86400, DayIndex + 1); FlushLevelUps(); dirty = true; Toast("1 gün geçti (günlük görev/baskın)"); }
+            if (GUILayout.Button("+500 XP", W, H)) { AddLevelUpPopups(g.AddXp(500)); dirty = true; }
+            if (GUILayout.Button("Kaynak +5000", W, H)) { foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType))) g.Wallet.TryAdd(t, 5000, g.Level, out _, out _); }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Sv 30 yap", W, H)) { AddLevelUpPopups(g.AddXp(200000)); dirty = true; }
+            if (GUILayout.Button("Tüm elementleri aç", W, H))
             {
                 int n = 0;
                 foreach (var d in ResearchCatalog.All)
@@ -860,16 +920,19 @@ namespace GameClient
                     { g.Research.ForceComplete(d.Id); n++; }
                 LastSave(); Toast(n + " element araştırması açıldı (test)");
             }
-            if (Btn(new Rect(x + 226, y, 290, 34), (testTowerElements ? "[x]" : "[ ]") + " Test saldırısında kulelere element")) testTowerElements = !testTowerElements;
-            if (Btn(new Rect(x + 522, y, 150, 34), showElementInfo ? "Bilgiyi kapat" : "Element bilgisi")) showElementInfo = !showElementInfo;
-            y += 42;
-            if (showElementInfo) { DrawElementInfo(new Rect(r.x + 10, y, r.width - 20, r.yMax - y - 8)); return; }
-            uiRects.Add(new Rect(x, y, 300, 38));
-            if (GUI.Button(new Rect(x, y, 300, 38), confirmNew ? "EMİN MİSİN? Tekrar bas: tüm ilerleme silinir" : "Yeni oyun (sil)", UiTheme.BtnRed)) { if (confirmNew) { confirmNew = false; NewGameConfirmed(); } else confirmNew = true; }
-            y += 48;
-            var sb = new StringBuilder("Son olaylar:\n");
+            GUILayout.EndHorizontal();
+            GUILayout.Space(8);
+
+            UiTheme.SectionHeaderLayout("HESAP", cw);
+            if (GUILayout.Button(confirmNew ? "EMİN MİSİN? Tekrar bas: tüm ilerleme silinir" : "Yeni oyun (sil)", UiTheme.BtnRed, GUILayout.Width(Mathf.Min(cw, 420f)), H)) { if (confirmNew) { confirmNew = false; NewGameConfirmed(); } else confirmNew = true; }
+            GUILayout.Space(8);
+
+            UiTheme.SectionHeaderLayout("SON OLAYLAR", cw);
+            var sb = new StringBuilder();
             foreach (var l in log) sb.Append("• ").Append(l).Append('\n');
-            GUI.Label(new Rect(r.x + 10, y, r.width - 20, 160), sb.ToString());
+            GUILayout.Label("<size=13>" + (sb.Length > 0 ? sb.ToString().TrimEnd('\n') : "Henüz olay yok") + "</size>", UiTheme.Card, GUILayout.Width(cw));
+            GUILayout.EndScrollView();
+            GUILayout.EndArea();
         }
 
         private bool testTowerElements, showElementInfo;
