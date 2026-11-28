@@ -332,7 +332,7 @@ namespace GameClient
                 if (d.IsDepot) info += "   Depo +" + GameRules.DepotCapacity(d.Stores, b.Level) + " " + ResName(d.Stores);
                 if (b.Type == BuildingType.Barracks) info += "   Ordu +" + (GameRules.ArmyCapacity(g.BarracksLevelSum()) - GameRules.ArmyCapacity(g.BarracksLevelSum() - b.Level)) + " yer";
                 if (b.Type == BuildingType.University) info += "   Araştırma Sv " + b.Level + "'e kadar";
-                if (b.Type == BuildingType.VillagerHouse) info += "   +1 işçi";
+                if (b.Type == BuildingType.VillagerHouse) info += "   +1 işçi   Köyün inşaat hızı +%" + (g.BuildSpeedPermille / 10f).ToString("0.#") + " (her köylü evi seviyesi +%1,5, en çok %50)";
                 GUI.Label(new Rect(x, y, iw, 22), "<size=13>" + info + "</size>"); y += 26;
                 DrawUpgradeRow(x, y, iw, JobKind.Building, p, SoldierType.Swordsman);
             }
@@ -352,8 +352,8 @@ namespace GameClient
                 int hp = CombatMods.Apply(ContentCatalog.Scaled(d.Hp, t.Level) * (wall ? t.WallHpPct : 100) / 100, m.TowerHp);
                 int atk = CombatMods.Apply(ContentCatalog.Scaled(d.Attack, t.Level), m.TowerDamage) * t.DamagePct / 100;
                 string info = wall ? "Can " + hp + "   Zırh %" + t.WallArmorPct + "   (can " + t.BranchA + ", zırh " + t.BranchB + " puan)   Saldırmaz; askerleri üstüne çeker"
-                    : "Can " + hp + "   Hasar " + atk + "   " + AtkSpeed(System.Math.Max(1, d.IntervalTicks * t.IntervalPct / 100)) + "   Menzil " + (d.RangeMilli / 1000f).ToString("0.0")
-                      + "   (hız " + t.BranchA + ", hasar " + t.BranchB + " puan)\n" + ContentCatalog.ElementEffect(t.Element);
+                    : "Can " + hp + "   Hasar " + atk + "   " + AtkSpeed(System.Math.Max(1, d.IntervalTicks * t.IntervalPct / 100)) + "   Menzil " + (d.RangeMilli * t.RangePct / 100000f).ToString("0.0")
+                      + "\n" + ContentCatalog.ElementEffect(t.Element);
                 if (g.Wears.TryGetValue(p, out var wr) && wr.PermanentDamagePct > 0)
                 {
                     info += "   <color=#ffb070>Hasar %" + wr.PermanentDamagePct + (wr.IsDisabled ? " (DEVRE DIŞI)" : "") + "</color>";
@@ -388,19 +388,22 @@ namespace GameClient
 
         private bool towerElemMenu;
 
-        /// <summary>Kule yükseltmesi iki dal: Okçu (saldırı hızı / hasar), Duvar (can / zırh). Her yükseltme seviye +1.</summary>
+        /// <summary>Kule yükseltmesi: Okçu üç dal (saldırı hızı / hasar / menzil), Duvar iki dal (can / zırh). Her yükseltme seviye +1.</summary>
         private void DrawTowerUpgrade(float x, float y, float iw, GridPos p, TowerType type)
         {
             var info = g.PreviewUpgrade(JobKind.Tower, p, SoldierType.Swordsman);
             if (info.Block != null && info.TargetLevel == 0) { GUI.Label(new Rect(x, y, iw, 24), info.Block); return; }
-            GUI.Label(new Rect(x, y, iw - 230, 60), "<size=12>Sv " + info.TargetLevel + ": " + info.Cost + "\n" + Dur(info.Seconds) + (info.Block != null ? "\n<color=#ffb070>" + info.Block + "</color>" : "") + "</size>");
-            for (int b = 1; b <= 2; b++)
+            int branches = type == TowerType.Wall ? 2 : 3;
+            float bw = 104f, bx0 = x + iw - branches * (bw + 6f);
+            GUI.Label(new Rect(x, y, bx0 - x - 6f, 60), "<size=12>Sv " + info.TargetLevel + ": " + info.Cost + "\n" + Dur(info.Seconds) + (info.Block != null ? "\n<color=#ffb070>" + info.Block + "</color>" : "") + "</size>");
+            for (int b = 1; b <= branches; b++)
             {
-                var rb = new Rect(x + iw - 230 + (b - 1) * 116, y + 4, 110, 44);
+                var rb = new Rect(bx0 + (b - 1) * (bw + 6f), y + 4, bw, 44);
                 uiRects.Add(rb);
                 GUI.enabled = info.Block == null;
                 string err;
-                if (GUI.Button(rb, "<size=12>+ " + GameState.BranchName(type, b) + "</size>", UiTheme.BtnGreen))
+                int pts = g.Towers.TryGetValue(p, out var tsb) ? (b == 1 ? tsb.BranchA : b == 2 ? tsb.BranchB : tsb.BranchC) : 0;
+                if (GUI.Button(rb, "<size=12>+ " + GameState.BranchName(type, b) + " (" + pts + ")</size>", UiTheme.BtnGreen))
                 { if (g.TryStartTowerUpgrade(p, b, out err)) Toast("Yükseltme başladı: " + GameState.BranchName(type, b)); else Toast(err); }
                 GUI.enabled = true;
             }
@@ -680,13 +683,32 @@ namespace GameClient
         }
 
         // ---------- Görevler ----------
+        private readonly HashSet<string> questSeen = new HashSet<string>();
+        private bool questSeenInit;
+        private float questCheckAt;
+
+        /// <summary>Yeni tamamlanan görev: ekranda duyuru + Görev düğmesi işaretli (kullanıcı isteği 28.11.2026).</summary>
+        private void CheckQuestCompletions()
+        {
+            if (Time.time < questCheckAt || g == null) return;
+            questCheckAt = Time.time + 0.5f;
+            foreach (var q in g.Quests.Visible(g.Level))
+            {
+                if (!g.Quests.IsComplete(q) || questSeen.Contains(q.Id)) continue;
+                questSeen.Add(q.Id);
+                if (questSeenInit && sim == null) { Banner("Görev tamamlandı!", new Color(0.55f, 0.95f, 0.45f)); Toast("Görev tamamlandı: " + q.Name + " — ödülü Görev'den al"); }
+            }
+            questSeenInit = true; // açılışta zaten tamamlanmış olanlar sessizce işaretlenir
+        }
         private void DrawQuests(float w, float h)
         {
             var r = ModalRect(w, h);
             Modal(r, "GÖREVLER");
             { var area = new Rect(r.x + 12, r.y + 48, r.width - 24, r.height - 58); DragScroll(area, ref scrollPos); GUILayout.BeginArea(area); }
             scrollPos = GUILayout.BeginScrollView(scrollPos);
-            var list = g.Quests.Visible(g.Level);
+            var list = new List<QuestDef>(g.Quests.Visible(g.Level));
+            list.Sort((a, b2) => (g.Quests.IsComplete(b2) ? 1 : 0).CompareTo(g.Quests.IsComplete(a) ? 1 : 0)); // ödülü alınabilenler üstte
+            float rowW = r.width - 24f - 40f; // kaydırma çubuğu payı
             string claimId = null;
             for (int pass = 0; pass < 2; pass++)
             {
@@ -695,10 +717,11 @@ namespace GameClient
                 {
                     if ((q.Kind == QuestKind.Daily) != (pass == 0)) continue;
                     bool done = g.Quests.IsComplete(q);
-                    GUILayout.BeginHorizontal(GUILayout.Height(34));
-                    GUILayout.Label(q.Name + "   " + g.Quests.ProgressOf(q.Id) + "/" + q.Target + "\nÖdül: " + QuestCatalog.RewardFor(q, g.Config, g.Level) + " + " + q.Xp + " XP", GUILayout.Width(w - 220));
+                    GUILayout.BeginHorizontal(GUILayout.Height(40));
+                    string status = done ? "<color=#8fe07a><b>TAMAMLANDI</b></color>  " : "";
+                    GUILayout.Label("<size=13>" + status + q.Name + "   " + Mathf.Min(g.Quests.ProgressOf(q.Id), q.Target) + "/" + q.Target + "\nÖdül: " + QuestCatalog.RewardFor(q, g.Config, g.Level) + " + " + q.Xp + " XP</size>", GUILayout.Width(rowW - 110f));
                     GUI.enabled = done;
-                    if (GUILayout.Button("AL", done ? UiTheme.BtnGreen : GUI.skin.button, GUILayout.Width(90), GUILayout.Height(36))) claimId = q.Id;
+                    if (GUILayout.Button(done ? "ÖDÜLÜ AL" : "AL", done ? UiTheme.BtnGreen : GUI.skin.button, GUILayout.Width(104), GUILayout.Height(38))) claimId = q.Id;
                     GUI.enabled = true;
                     GUILayout.EndHorizontal();
                 }
@@ -708,7 +731,7 @@ namespace GameClient
             if (claimId != null)
             {
                 string err;
-                if (g.TryClaimQuest(claimId, out var ups, out err)) { AddLevelUpPopups(ups); AddLog("Görev ödülü alındı"); dirty = true; }
+                if (g.TryClaimQuest(claimId, out var ups, out err)) { AddLevelUpPopups(ups); AddLog("Görev ödülü alındı"); Toast("Ödül alındı"); questSeen.Remove(claimId); dirty = true; }
                 else Toast(err);
             }
         }

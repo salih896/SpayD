@@ -106,11 +106,18 @@ namespace GameClient
         private void LoadGame()
         {
             g = null;
+            long ts = 0;
+            // kayıt bozuksa yedekten (.bak) dene; ikisi de olmazsa bozuk dosyalar kenara alınır, ilerleme asla sessizce silinmez
+            foreach (var path in new[] { SavePath, SavePath + ".bak" })
+            {
+                if (g != null || !File.Exists(path)) continue;
+                try { g = GameSave.Load(File.ReadAllText(path), ResourceConfig.CreateDefault(), out ts); }
+                catch (Exception e) { Debug.LogException(e); g = null; }
+                if (g == null) KeepBroken(path);
+            }
             try
             {
-                if (File.Exists(SavePath))
                 {
-                    g = GameSave.Load(File.ReadAllText(SavePath), ResourceConfig.CreateDefault(), out long ts);
                     if (g != null)
                     {
                         long away = NowUnix - ts;
@@ -125,7 +132,7 @@ namespace GameClient
                     }
                 }
             }
-            catch (Exception) { g = null; }
+            catch (Exception e) { Debug.LogException(e); } // çevrimdışı ilerleme hatası kaydı silmez: yüklenen oyun kalır
             if (g == null)
             {
                 g = GameState.NewGame();
@@ -135,9 +142,27 @@ namespace GameClient
             LastSave();
         }
 
+        /// <summary>
+        /// Güvenli kayıt: önce geçici dosyaya yazılır, eski kayıt .bak olarak saklanır, sonra yerine konur
+        /// (yazarken uygulama kapanırsa/elektrik giderse kayıt yarım kalmaz).
+        /// </summary>
         private void LastSave()
         {
-            try { File.WriteAllText(SavePath, GameSave.Save(g, NowUnix)); } catch (Exception) { }
+            try
+            {
+                string tmp = SavePath + ".tmp";
+                File.WriteAllText(tmp, GameSave.Save(g, NowUnix));
+                if (File.Exists(SavePath)) File.Copy(SavePath, SavePath + ".bak", true);
+                File.Copy(tmp, SavePath, true);
+                File.Delete(tmp);
+            }
+            catch (Exception e) { Debug.LogException(e); }
+        }
+
+        /// <summary>Yüklenemeyen kaydı silmeden kenara alır (save.txt.bozuk-zaman).</summary>
+        private static void KeepBroken(string path)
+        {
+            try { File.Copy(path, path + ".bozuk-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true); } catch (Exception) { }
         }
 
         private void OnApplicationPause(bool paused) { if (paused && g != null) LastSave(); }
@@ -159,6 +184,7 @@ namespace GameClient
         private void Update()
         {
             HandleInput();
+            CheckQuestCompletions();
             if (DayCycle.NightChanged) { DayCycle.NightChanged = false; dirty = true; } // gece pencere ışıkları
             ProductionPops(); // köyde "+N kaynak" yazıları
             if (sim != null) StepBattle();

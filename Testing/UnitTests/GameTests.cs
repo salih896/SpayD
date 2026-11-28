@@ -194,6 +194,7 @@ namespace GameCore.Tests
             g.TotalXp = 2500;
             g.AddBuildingDirect(P(6, 6), BuildingType.Barracks, 2);
             g.AddTowerDirect(P(4, 5), TowerType.Archer, 3);
+            g.Towers[P(4, 5)].BranchC = 2; // menzil dalı kayda girer (approved #103)
             g.Traps[P(5, 4)] = TrapType.Spikes;
             g.Inventory.Add(SoldierType.Archer, 7);
             g.SoldierLevels[SoldierType.Archer] = 2;
@@ -207,6 +208,24 @@ namespace GameCore.Tests
             Assert.IsNotNull(h);
             Assert.AreEqual(1234, ts);
             Assert.AreEqual(a, GameSave.Save(h, 1234));
+            Assert.AreEqual(2, h.Towers[P(4, 5)].BranchC);
+        }
+
+        [Test]
+        public void RangeBranch_And_VillagerHouseBuildSpeed()
+        {
+            // approved #103: menzil dalı +%3/puan (en çok +%45); köylü evi her seviye +%1,5 inşaat hızı (en çok +%50)
+            var spec = new TowerSpec(TowerType.Archer, 5, 0) { BranchC = 4 };
+            Assert.AreEqual(112, spec.RangePct);
+            spec.BranchC = 40;
+            Assert.AreEqual(145, spec.RangePct);
+            var g = GameState.NewGame();
+            Assert.AreEqual(0, g.BuildSpeedPermille);
+            int before = g.WithBuildSpeed(1000);
+            foreach (var kv in g.Buildings) if (kv.Value.Type == BuildingType.VillagerHouse) kv.Value.Level = 11;
+            Assert.AreEqual(150, g.BuildSpeedPermille);
+            Assert.Less(g.WithBuildSpeed(1000), before);
+            Assert.AreEqual(869, g.WithBuildSpeed(1000));
         }
 
         [Test]

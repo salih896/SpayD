@@ -199,7 +199,7 @@ namespace GameCore.Game
             if (FreeBuilders <= 0) { error = "Boş işçi yok"; return false; }
             var cost = RoadRules.UpgradeCost(next);
             if (!Wallet.TrySpend(cost, Level, SpendArea.Upgrade, out error)) return false;
-            int secs = (int)Math.Max(5, (long)RoadRules.UpgradeSeconds(next) * (1000 - Math.Min(900, Research.Total(ResearchStat.BuildTime))) / 1000);
+            int secs = WithBuildSpeed((int)Math.Max(5, (long)RoadRules.UpgradeSeconds(next) * (1000 - Math.Min(900, Research.Total(ResearchStat.BuildTime))) / 1000));
             Jobs.Add(new UpgradeJob { Kind = JobKind.Road, Pos = p, TargetLevel = (int)next, RemainingSeconds = secs });
             error = null;
             return true;
@@ -238,6 +238,23 @@ namespace GameCore.Game
             }
         }
         public int Builders => GameRules.Builders(CountBuildings(BuildingType.VillagerHouse));
+
+        /// <summary>
+        /// Köylü evi seviyesi inşaat hızını artırır (kullanıcı kararı 28.11.2026, approved #103): her köylü evinin 1'in üstündeki
+        /// her seviyesi +%1,5 hız, toplam en çok +%50. Binde olarak döner (0..500). Yeni başlayan işlerin süresine uygulanır.
+        /// </summary>
+        public int BuildSpeedPermille
+        {
+            get
+            {
+                int extra = 0;
+                foreach (var b in Buildings.Values) if (b.Type == BuildingType.VillagerHouse) extra += Math.Max(0, b.Level - 1);
+                return Math.Min(500, extra * 15);
+            }
+        }
+
+        /// <summary>Köylü hızına göre iş süresi (en az 5 sn).</summary>
+        public int WithBuildSpeed(int seconds) => (int)Math.Max(5, (long)seconds * 1000 / (1000 + BuildSpeedPermille));
         /// <summary>Köylü başına sıralı iş (Mimarlık İş Sırası I-II): 1 → 2 → 3. Aynı anda köylü sayısı kadar iş ilerler, gerisi sırada bekler.</summary>
         public int JobQueueDepth => Math.Min(3, 1 + Research.Total(ResearchStat.JobQueue));
         public int FreeBuilders => Math.Max(0, Builders * JobQueueDepth - Jobs.Count);
@@ -410,7 +427,7 @@ namespace GameCore.Game
                     if (Towers.TryGetValue(j.Pos, out var t))
                     {
                         t.Level = j.TargetLevel;
-                        if (j.Branch == 1) t.BranchA++; else if (j.Branch == 2) t.BranchB++;
+                        if (j.Branch == 1) t.BranchA++; else if (j.Branch == 2) t.BranchB++; else if (j.Branch == 3) t.BranchC++;
                         return ContentCatalog.Tower(t.Type).Name + " Sv " + j.TargetLevel + (j.Branch > 0 ? " (" + BranchName(t.Type, j.Branch) + ")" : "");
                     }
                     return "Kule yükseltildi";
@@ -592,7 +609,7 @@ namespace GameCore.Game
             }
             info.TargetLevel = cur + 1;
             info.Cost = GameRules.UpgradeCost(baseCost, info.TargetLevel, Config, lvl, Research.Total(ResearchStat.UpgradeCost));
-            info.Seconds = GameRules.UpgradeSeconds(info.TargetLevel, Research.Total(ResearchStat.BuildTime));
+            info.Seconds = WithBuildSpeed(GameRules.UpgradeSeconds(info.TargetLevel, Research.Total(ResearchStat.BuildTime)));
             // asker türüne göre süre: uzun eğitilen asker daha uzun geliştirilir (eğitim 3 dk = 1x; 2 dk 0,67x … 10 dk 3,3x)
             if (kind == JobKind.Soldier) info.Seconds = (int)Math.Max(5, (long)info.Seconds * Math.Max(120, ContentCatalog.Soldier(soldier).TrainSeconds) / 180);
             if (info.TargetLevel > GameRules.MaxStructureLevel(lvl)) info.Block = info.TargetLevel > GameRules.MaxLevel ? "En üst seviye" : "Oyuncu seviyesi " + info.TargetLevel + " gerekli";
@@ -682,12 +699,13 @@ namespace GameCore.Game
         public const int DefElementJobOffset = 100;
 
         // ---------- Kule geliştirme dalları ve element (kullanıcı kararı 25.11.2026) ----------
-        public static string BranchName(TowerType t, int branch) => t == TowerType.Wall ? (branch == 1 ? "Can" : "Zırh") : (branch == 1 ? "Saldırı hızı" : "Saldırı hasarı");
+        public static string BranchName(TowerType t, int branch) => t == TowerType.Wall ? (branch == 1 ? "Can" : "Zırh") : (branch == 1 ? "Saldırı hızı" : branch == 2 ? "Saldırı hasarı" : "Menzil");
 
         /// <summary>Kuleye tıklayarak yükseltme: seviye +1 ve seçilen dal (1 veya 2) +1.</summary>
         public bool TryStartTowerUpgrade(GridPos pos, int branch, out string error)
         {
-            if (branch != 1 && branch != 2) { error = "Dal seç"; return false; }
+            bool isWall = Towers.TryGetValue(pos, out var spec) && spec.Type == TowerType.Wall;
+            if (branch < 1 || branch > (isWall ? 2 : 3)) { error = "Dal seç"; return false; }
             var info = PreviewUpgrade(JobKind.Tower, pos, SoldierType.Swordsman);
             error = info.Block;
             if (error != null) return false;

@@ -18,7 +18,7 @@ namespace GameCore.Combat
         public ResourceType Stores;
         public int Cooldown;   // mili-tick (1000 = 1 adım); ateş edince artar (istemci atış görseli bunu izler)
         public TowerElement Element, DefElement;
-        public int IntervalPct = 100, DamagePct = 100, ArmorPct; // kule geliştirme dalları (Duvar: zırh)
+        public int IntervalPct = 100, DamagePct = 100, RangePct = 100, ArmorPct; // kule geliştirme dalları (Duvar: zırh)
         public int CenterX => Pos.X * 1000;
         public int CenterY => Pos.Y * 1000;
     }
@@ -106,7 +106,7 @@ namespace GameCore.Combat
                 structures.Add(new SimStructure
                 {
                     Id = structures.Count, Pos = p, Kind = StructKind.Tower, TowerType = spec.Type, Level = spec.Level, Element = spec.Element, DefElement = spec.DefElement,
-                    IntervalPct = wall ? 100 : spec.IntervalPct, DamagePct = wall ? 100 : spec.DamagePct, ArmorPct = Math.Min(70, (wall ? spec.WallArmorPct : 0) + defense.Mods.TowerArmor),
+                    IntervalPct = wall ? 100 : spec.IntervalPct, DamagePct = wall ? 100 : spec.DamagePct, RangePct = wall ? 100 : spec.RangePct, ArmorPct = Math.Min(70, (wall ? spec.WallArmorPct : 0) + defense.Mods.TowerArmor),
                     MaxHp = max, Hp = start, StartHp = start, Disabled = perm >= 70
                 });
             }
@@ -206,7 +206,8 @@ namespace GameCore.Combat
         /// </summary>
         private SimSoldier PickTowerTarget(SimStructure t, TowerDef def)
         {
-            long r2 = (long)def.RangeMilli * def.RangeMilli;
+            long range = (long)def.RangeMilli * t.RangePct / 100;
+            long r2 = range * range;
             SimSoldier best = null; int bestCls = int.MaxValue; long bestPct = long.MaxValue, bestD = long.MaxValue;
             for (int j = 0; j < soldiers.Count; j++)
             {

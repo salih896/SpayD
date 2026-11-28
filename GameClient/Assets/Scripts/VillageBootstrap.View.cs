@@ -145,7 +145,7 @@ namespace GameClient
                                     if (tdef.Attack > 0)
                                     {
                                         var rc = Color.Lerp(el != TowerElement.None ? VillageArt.ElementColor(el) : new Color(1f, 0.92f, 0.6f), Color.white, 0.45f);
-                                        VillageArt.RangeRing(viewRoot, c, tdef.RangeMilli / 1000f, new Color(rc.r, rc.g, rc.b, sim != null ? 0.55f : 1f), sim != null ? 0.05f : 0.13f);
+                                        VillageArt.RangeRing(viewRoot, c, tdef.RangeMilli * ts.RangePct / 100000f, new Color(rc.r, rc.g, rc.b, sim != null ? 0.55f : 1f), sim != null ? 0.05f : 0.13f);
                                     }
                                 }
                                 if (sim != null && towerT != null) towerT.gameObject.AddComponent<KickAnim>(); // savaşta geri teper (birleştirilmez)
