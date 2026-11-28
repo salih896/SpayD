@@ -22,8 +22,10 @@ namespace GameClient
         public static void Ensure()
         {
             if (Skin != null) return;
-            font = Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial", "Roboto", "Helvetica" }, 16);
-            font.hideFlags = HideFlags.HideAndDontSave; // Editör yeniden yüklemede "invalid font reference" uyarısı vermesin
+            // telefonda işletim sistemi fontu bulunamayabilir (yazılar görünmez): mobilde Unity'nin yerleşik fontu
+            font = Application.isMobilePlatform ? Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf") : Font.CreateDynamicFontFromOSFont(new[] { "Segoe UI", "Arial", "Roboto", "Helvetica" }, 16);
+            if (font == null) font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            if (!Application.isMobilePlatform) font.hideFlags = HideFlags.HideAndDontSave; // Editör yeniden yüklemede "invalid font reference" uyarısı vermesin
             White = Solid(Color.white);
             Circle = MakeCircle(32);
             BarBg = Rounded(new Color(0.08f, 0.06f, 0.05f, 0.9f), new Color(0.35f, 0.26f, 0.16f), 6, 1);

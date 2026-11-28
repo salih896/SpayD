@@ -74,9 +74,14 @@ namespace GameClient
                 int fw = Mathf.Max(full.width, full.height), fh = Mathf.Min(full.width, full.height); // yatay oyun
                 if (fh > 1080) Screen.SetResolution(Mathf.RoundToInt(fw * 1080f / fh), 1080, FullScreenMode.FullScreenWindow);
             }
-            var tmp = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            baseMat = tmp.GetComponent<MeshRenderer>().sharedMaterial;
-            Destroy(tmp);
+            // URP Lit taban malzemesi: Resources'tan (telefonda CreatePrimitive eski Default-Material verir → her şey pembe)
+            baseMat = Resources.Load<Material>("Materials/BaseLit");
+            if (baseMat == null)
+            {
+                var tmp = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                baseMat = tmp.GetComponent<MeshRenderer>().sharedMaterial;
+                Destroy(tmp);
+            }
 
             cam = Camera.main;
             if (cam == null)

@@ -35,6 +35,11 @@ namespace GameClient.EditorTools
             // Google Play 64-bit ister; IL2CPP + ARM64
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+            // indirme boyutu (hedef <150 MB; telefona 30 MB altında gönderilebilsin): kod budama + boyut odaklı IL2CPP
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Android, ManagedStrippingLevel.Medium);
+            PlayerSettings.stripEngineCode = true;
+            PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.Android, Il2CppCodeGeneration.OptimizeSize);
+            PlayerSettings.SetIl2CppCompilerConfiguration(NamedBuildTarget.Android, Il2CppCompilerConfiguration.Master); // en küçük/hızlı kod (derleme biraz uzar)
             // arayüz yatay tasarlandı: yalnızca yatay, iki yöne döner
             PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
             PlayerSettings.allowedAutorotateToLandscapeLeft = true;
