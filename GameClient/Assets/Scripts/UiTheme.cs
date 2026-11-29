@@ -8,9 +8,9 @@ namespace GameClient
     /// </summary>
     public static class UiTheme
     {
-        public static readonly Color Cream = new Color(0.99f, 0.95f, 0.86f);
+        public static readonly Color Cream = new Color(1f, 0.98f, 0.95f);
         public static readonly Color GoldText = new Color(1f, 0.84f, 0.38f);
-        public static readonly Color Muted = new Color(0.80f, 0.74f, 0.64f);
+        public static readonly Color Muted = new Color(0.84f, 0.89f, 0.97f);
         public static readonly Color Good = new Color(0.55f, 0.92f, 0.45f);
         public static readonly Color Warn = new Color(1f, 0.70f, 0.35f);
 
@@ -41,10 +41,10 @@ namespace GameClient
             Skin.hideFlags = HideFlags.HideAndDontSave;
             Skin.font = font;
             var gold = new Color(0.90f, 0.70f, 0.32f);
-            var panel = Frame(new Color(0.32f, 0.22f, 0.13f, 0.97f), new Color(0.20f, 0.13f, 0.08f, 0.97f), gold, new Color(1f, 0.86f, 0.5f, 0.55f), 14);
-            var btn = Bevel(new Color(0.58f, 0.39f, 0.21f), new Color(0.40f, 0.25f, 0.12f), new Color(0.88f, 0.68f, 0.34f), 10);
-            var btnHover = Bevel(new Color(0.68f, 0.47f, 0.26f), new Color(0.48f, 0.31f, 0.16f), new Color(1f, 0.84f, 0.48f), 10);
-            var btnDown = Bevel(new Color(0.34f, 0.21f, 0.11f), new Color(0.44f, 0.28f, 0.14f), new Color(0.88f, 0.68f, 0.34f), 10, true);
+            var panel = Frame(new Color(0.17f, 0.22f, 0.34f, 0.97f), new Color(0.10f, 0.13f, 0.21f, 0.97f), gold, new Color(1f, 0.86f, 0.5f, 0.55f), 14);
+            var btn = Bevel(new Color(0.31f, 0.44f, 0.68f), new Color(0.18f, 0.27f, 0.46f), new Color(0.88f, 0.68f, 0.34f), 10);
+            var btnHover = Bevel(new Color(0.39f, 0.53f, 0.78f), new Color(0.24f, 0.34f, 0.55f), new Color(1f, 0.84f, 0.48f), 10);
+            var btnDown = Bevel(new Color(0.16f, 0.24f, 0.40f), new Color(0.22f, 0.32f, 0.52f), new Color(0.88f, 0.68f, 0.34f), 10, true);
             var btnOff = Bevel(new Color(0.32f, 0.29f, 0.26f), new Color(0.24f, 0.22f, 0.20f), new Color(0.46f, 0.41f, 0.35f), 10);
             var goldBtn = Bevel(new Color(1f, 0.84f, 0.40f), new Color(0.86f, 0.58f, 0.16f), new Color(1f, 0.96f, 0.75f), 10);
             var green = Bevel(new Color(0.42f, 0.74f, 0.30f), new Color(0.22f, 0.50f, 0.16f), new Color(0.78f, 0.97f, 0.58f), 10);
@@ -77,8 +77,8 @@ namespace GameClient
             Title = new GUIStyle(Skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, normal = { textColor = GoldText }, alignment = TextAnchor.MiddleCenter, wordWrap = false };
             Big = new GUIStyle(Skin.label) { fontSize = 17, alignment = TextAnchor.UpperCenter };
             Center = new GUIStyle(Skin.label) { alignment = TextAnchor.MiddleCenter };
-            Small = new GUIStyle(Skin.label) { fontSize = 13, normal = { textColor = Muted } };
-            Chip = new GUIStyle(Skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false, normal = { background = Frame(new Color(0.16f, 0.11f, 0.07f, 0.92f), new Color(0.09f, 0.06f, 0.04f, 0.92f), new Color(0.62f, 0.47f, 0.24f), new Color(0, 0, 0, 0), 12), textColor = Cream }, border = new RectOffset(16, 16, 16, 16), padding = new RectOffset(30, 10, 2, 2) };
+            Small = new GUIStyle(Skin.label) { fontSize = 14, normal = { textColor = Muted } };
+            Chip = new GUIStyle(Skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false, normal = { background = Frame(new Color(0.12f, 0.16f, 0.26f, 0.94f), new Color(0.07f, 0.09f, 0.16f, 0.94f), new Color(0.80f, 0.65f, 0.35f), new Color(0, 0, 0, 0), 12), textColor = Cream }, border = new RectOffset(16, 16, 16, 16), padding = new RectOffset(30, 10, 2, 2) };
             Tab = new GUIStyle(Skin.button) { fontSize = 16 };
             TabOn = new GUIStyle(Skin.button) { fontSize = 16, normal = { background = goldBtn, textColor = new Color(0.25f, 0.14f, 0.05f) }, hover = { background = goldBtn, textColor = new Color(0.2f, 0.1f, 0.04f) } };
             BtnOn = new GUIStyle(TabOn) { fontSize = 15 };
@@ -89,7 +89,7 @@ namespace GameClient
             PillBad = new GUIStyle(Pill) { normal = { background = Rounded(new Color(0.40f, 0.17f, 0.08f, 0.92f), new Color(1f, 0.6f, 0.3f), 12, 1), textColor = new Color(1f, 0.88f, 0.75f) } };
             Parchment = new GUIStyle(Skin.box) { normal = { background = Frame(new Color(0.98f, 0.92f, 0.77f, 0.99f), new Color(0.90f, 0.80f, 0.60f, 0.99f), new Color(0.50f, 0.32f, 0.14f), new Color(0.75f, 0.55f, 0.28f, 0.7f), 14), textColor = new Color(0.25f, 0.15f, 0.07f) }, alignment = TextAnchor.UpperCenter, fontSize = 16, padding = new RectOffset(18, 18, 16, 16) };
             // liste kartı: panelden açık, ince kenarlı; tamamlanan kart yeşil kenarlı
-            Card = new GUIStyle(Skin.label) { normal = { background = Rounded(new Color(0.42f, 0.30f, 0.18f, 0.95f), new Color(0.62f, 0.47f, 0.26f), 10, 1), textColor = Cream }, border = new RectOffset(12, 12, 12, 12), padding = new RectOffset(10, 10, 6, 6), margin = new RectOffset(2, 2, 3, 3), alignment = TextAnchor.MiddleLeft };
+            Card = new GUIStyle(Skin.label) { normal = { background = Rounded(new Color(0.20f, 0.27f, 0.40f, 0.95f), new Color(0.45f, 0.57f, 0.80f), 10, 1), textColor = Cream }, border = new RectOffset(12, 12, 12, 12), padding = new RectOffset(10, 10, 6, 6), margin = new RectOffset(2, 2, 3, 3), alignment = TextAnchor.MiddleLeft };
             CardDone = new GUIStyle(Card) { normal = { background = Rounded(new Color(0.24f, 0.38f, 0.17f, 0.96f), new Color(0.55f, 0.88f, 0.42f), 10, 2), textColor = Cream } };
             Section = new GUIStyle(Header) { fontSize = 16, padding = new RectOffset(4, 4, 6, 2) };
             RibbonText = new GUIStyle(Title) { fontSize = 20, normal = { textColor = new Color(0.27f, 0.15f, 0.05f) } };

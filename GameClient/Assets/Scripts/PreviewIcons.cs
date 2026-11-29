@@ -81,8 +81,12 @@ namespace GameClient
             return root;
         }
 
-        public static Texture Soldier(SoldierType t, int level) =>
-            Get("s" + (int)t + "_" + level, p => VillageArt.BuildSoldier(p, t, level));
+        public static Texture Soldier(SoldierType t, int level)
+        {
+            if (inst == null) inst = new GameObject("PreviewIcons").AddComponent<PreviewIcons>();
+            inst.sizes["s" + (int)t + "_" + level] = new Vector2Int(200, 200); // yakın çekim: net yüz
+            return Get("s" + (int)t + "_" + level, p => VillageArt.BuildSoldier(p, t, level));
+        }
 
         private static Texture Get(string key, System.Func<Transform, Transform> build)
         {
@@ -154,6 +158,16 @@ namespace GameClient
             }
             var main = Camera.main;
             var rot = main != null ? main.transform.rotation : Quaternion.Euler(30f, 45f, 0f);
+            if (key.StartsWith("s") && !key.StartsWith("s" + (int)SoldierType.Catapult + "_") && (sh != null ? sh.Value : b.size.y) > 0.05f) // yaya askerlerde SoldierHeight yok: ölçülen boy; mancınık tam görünür
+            {
+                // asker yakın çekimi (kullanıcı isteği 29.11.2026 "yüzü ve bedeni görünsün"): kamera hafif yukarıdan önden bakar,
+                // model kameraya 3/4 döner, kadraj baş + gövde (alt bacaklar dışarıda)
+                var fwd = Vector3.ProjectOnPlane(rot * Vector3.forward, Vector3.up).normalized;
+                rot = Quaternion.LookRotation(fwd) * Quaternion.Euler(12f, 0f, 0f);
+                model.rotation = Quaternion.LookRotation(-fwd) * Quaternion.Euler(0f, 28f, 0f);
+                float hh = sh != null ? sh.Value : b.max.y - model.position.y;
+                b = new Bounds(model.position + Vector3.up * hh * 0.64f, new Vector3(hh * 0.5f, hh * 0.66f, hh * 0.5f));
+            }
             cam.transform.rotation = rot;
             cam.transform.position = b.center - rot * Vector3.forward * 20f;
             // ekrana göre en geniş boyut: kutunun 8 köşesini kamera uzayına izdüşür

@@ -251,7 +251,7 @@ namespace GameClient
                 uiRects.Add(rr);
                 GUI.Label(rr, "", UiTheme.Chip);
                 GUI.DrawTexture(new Rect(rr.x + 3f, rr.y + 3f, 28f, 28f), UiTheme.ResIcon((int)t));
-                GUI.Label(new Rect(rr.x + 34f, rr.y + 1f, rr.width - 38f, 18f), "<size=13><b>" + Short(have) + "</b><color=#d8c9a8>/" + Short(cap) + "</color></size>", UiTheme.Small);
+                GUI.Label(new Rect(rr.x + 34f, rr.y + 1f, rr.width - 38f, 18f), "<size=13><b>" + Short(have) + "</b><color=#c8d4e8>/" + Short(cap) + "</color></size>", UiTheme.Small);
                 UiTheme.Bar(new Rect(rr.x + 34f, rr.y + 21f, rr.width - 42f, 8f), cap > 0 ? (float)have / cap : 0f, ResColor(t));
                 x += cw;
             }
@@ -528,67 +528,134 @@ namespace GameClient
             Sfx.PlayVoice(i);
         }
 
+        private static GUIStyle scAbility;
+
+        private string AbilityText(SoldierType t, int lvl)
+        {
+            var sb = new StringBuilder();
+            foreach (var ab in SoldierAbilities.Of(t))
+            {
+                if (sb.Length > 0) sb.Append('\n');
+                sb.Append(lvl >= ab.Level ? "<color=#9fe88a><b>" + ab.Name + "</b></color>" : "<color=#b8c4d8><b>" + ab.Name + "</b>  (Sv " + ab.Level + ")</color>");
+                sb.Append("\n<size=11><color=#dfe7f5>").Append(ab.Desc).Append("</color></size>");
+            }
+            return sb.ToString();
+        }
+
+        /// <summary>Kartın gereken yüksekliği: üst kısım + yetenek yazıları + element düğmeleri.</summary>
+        private float SoldierCardHeight(int i, float w)
+        {
+            if (scAbility == null) scAbility = new GUIStyle(UiTheme.Skin.label) { fontSize = 12, wordWrap = true, richText = true };
+            var t = (SoldierType)i;
+            float ab = scAbility.CalcHeight(new GUIContent(AbilityText(t, g.SoldierLevel(t))), w - 16f);
+            return 252f + ab + (g.SoldierUnlocked(t) ? 76f : 10f);
+        }
+
+        /// <summary>Element sırası: kilidi açık bir sonraki elemente geç (Yok → Ateş → Buz → Zehir).</summary>
+        private void CycleElement(SoldierType t, bool atk)
+        {
+            var opts = new[] { TowerElement.None, TowerElement.Fire, TowerElement.Ice, TowerElement.Poison };
+            var cur = atk ? g.SoldierAtkElement(t) : g.SoldierDefElement(t);
+            int idx = System.Array.IndexOf(opts, cur);
+            for (int k = 1; k <= opts.Length; k++)
+            {
+                var e = opts[(idx + k) % opts.Length];
+                if (!g.Unlocked(atk ? ResearchStat.SoldierAttackElement : ResearchStat.SoldierDefenseElement, e)) continue;
+                if (g.TrySetSoldierElement(t, atk, e, out var err)) LastSave(); else Toast(err);
+                return;
+            }
+        }
+
         private void DrawSoldierCard(Rect cr, int i)
         {
             if (scName == null)
             {
-                scName = new GUIStyle(UiTheme.Skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, wordWrap = false, clipping = TextClipping.Clip };
-                scSmall = new GUIStyle(UiTheme.Skin.label) { fontSize = 12, alignment = TextAnchor.UpperCenter, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = new Color(0.86f, 0.80f, 0.68f) } };
-                scBubble = new GUIStyle(UiTheme.Skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = true, normal = { textColor = new Color(0.22f, 0.13f, 0.05f) }, padding = new RectOffset(8, 8, 5, 5) };
+                scName = new GUIStyle(UiTheme.Skin.label) { fontSize = 16, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = Color.white } };
+                scSmall = new GUIStyle(UiTheme.Skin.label) { fontSize = 13, alignment = TextAnchor.UpperCenter, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = new Color(0.88f, 0.93f, 1f) } };
+                scBubble = new GUIStyle(UiTheme.Skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = true, normal = { textColor = new Color(0.12f, 0.12f, 0.2f) }, padding = new RectOffset(8, 8, 5, 5) };
             }
+            if (scAbility == null) scAbility = new GUIStyle(UiTheme.Skin.label) { fontSize = 12, wordWrap = true, richText = true };
             var t = (SoldierType)i; var d = ContentCatalog.Soldier(t);
             int lvl = g.SoldierLevel(t);
-            bool locked = !g.SoldierUnlocked(t), sel = detailSoldier == i;
-            RD(cr, locked ? new Color(0.22f, 0.20f, 0.18f, 0.92f) : sel ? new Color(0.46f, 0.33f, 0.19f, 0.96f) : new Color(0.38f, 0.27f, 0.16f, 0.95f), 0f, 12f);
-            RD(cr, sel ? new Color(1f, 0.85f, 0.4f) : new Color(0.62f, 0.47f, 0.26f), sel ? 2.5f : 1.2f, 12f);
+            bool locked = !g.SoldierUnlocked(t);
+            RD(cr, locked ? new Color(0.15f, 0.17f, 0.22f, 0.95f) : new Color(0.17f, 0.23f, 0.36f, 0.96f), 0f, 12f);
+            RD(cr, locked ? new Color(0.35f, 0.40f, 0.50f) : new Color(0.85f, 0.70f, 0.38f), 1.5f, 12f);
 
-            // canlı portre: boşta hafif sallanır; dokununca zıplar ve esner
-            var pa = new Rect(cr.x + 8, cr.y + 8, cr.width - 16, 100);
-            RD(pa, new Color(0.10f, 0.07f, 0.04f, 0.55f), 0f, 10f);
+            // canlı yakın çekim portre: boşta hafif sallanır; dokununca zıplar ve esner
+            var pa = new Rect(cr.x + 8, cr.y + 8, cr.width - 16, 112);
+            RD(pa, new Color(0.30f, 0.42f, 0.62f, 0.55f), 0f, 10f);
             float since = Time.unscaledTime - soldierPoke[i];
             float k = Mathf.Clamp01(since / 0.55f);
-            float jump = since < 0.55f ? Mathf.Sin(k * Mathf.PI) * 18f : 0f;
-            float squash = since < 0.55f ? 1f + 0.14f * Mathf.Sin(k * Mathf.PI * 2f) : 1f;
-            float bob = locked ? 0f : Mathf.Sin(Time.unscaledTime * 2.2f + i * 0.7f) * 2.5f;
-            float sz = 90f, iw = sz * squash, ih = sz / squash;
-            float shadowW = 46f * (1f - jump / 40f);
-            RD(new Rect(pa.center.x - shadowW * 0.5f, pa.yMax - 10f, shadowW, 7f), new Color(0f, 0f, 0f, 0.35f), 0f, 4f);
-            var ir = new Rect(pa.center.x - iw * 0.5f, pa.yMax - 6f - ih - jump + bob, iw, ih);
+            float jump = since < 0.55f ? Mathf.Sin(k * Mathf.PI) * 10f : 0f;
+            float squash = since < 0.55f ? 1f + 0.10f * Mathf.Sin(k * Mathf.PI * 2f) : 1f;
+            float bob = locked ? 0f : Mathf.Sin(Time.unscaledTime * 2.2f + i * 0.7f) * 2f;
+            float sz = 112f, iw = sz * squash, ih = sz / squash;
+            var ir = new Rect(pa.center.x - iw * 0.5f, pa.yMax - ih - jump + bob + 4f, iw, ih);
             var pv = PreviewIcons.Soldier(t, lvl);
             var oldC = GUI.color;
-            GUI.color = locked ? new Color(1f, 1f, 1f, 0.45f) : Color.white;
-            if (pv != null) GUI.DrawTexture(ir, pv, ScaleMode.ScaleToFit, true);
-            else UiTheme.Dot(new Rect(ir.center.x - 28f, ir.center.y - 28f, 56f, 56f), new Color(0.4f, 0.35f, 0.3f));
+            GUI.BeginGroup(pa); // portre çerçeveden taşmasın
+            GUI.color = locked ? new Color(1f, 1f, 1f, 0.5f) : Color.white;
+            var irl = new Rect(ir.x - pa.x, ir.y - pa.y, ir.width, ir.height);
+            if (pv != null) GUI.DrawTexture(irl, pv, ScaleMode.ScaleToFit, true);
+            else UiTheme.Dot(new Rect(irl.center.x - 28f, irl.center.y - 28f, 56f, 56f), new Color(0.4f, 0.45f, 0.55f));
             GUI.color = oldC;
-            if (GUI.Button(pa, GUIContent.none, GUIStyle.none)) { detailSoldier = sel ? -1 : i; PokeSoldier(i); }
+            GUI.EndGroup();
+            if (GUI.Button(pa, GUIContent.none, GUIStyle.none)) PokeSoldier(i);
 
             // rozetler: kapladığı yer (sol üst), adet (sağ üst)
-            GUI.Label(new Rect(pa.x + 4, pa.y + 4, 60, 18), "<size=11><color=#9fd0ff>" + GameRules.Housing(t) + " yer</color></size>");
+            GUI.Label(new Rect(pa.x + 4, pa.y + 3, 70, 18), "<size=12><b><color=#cfe6ff>" + GameRules.Housing(t) + " yer</color></b></size>");
             int have = g.Inventory.Get(t);
             if (have > 0) { var cb = new Rect(pa.xMax - 46, pa.y + 4, 42, 22); RD(cb, new Color(0.85f, 0.25f, 0.15f, 0.95f), 0f, 11f); GUI.Label(cb, "<size=12><b>x" + have + "</b></size>", UiTheme.Center); }
 
-            GUI.Label(new Rect(cr.x + 6, pa.yMax + 4, cr.width - 12, 20), d.Name, scName);
-            GUI.Label(new Rect(cr.x + 6, pa.yMax + 24, cr.width - 12, 18), "<color=#ffd560>" + VillageArt.RankName(lvl) + "</color>  Sv " + lvl + "   Can " + ContentCatalog.Scaled(d.Hp, lvl) + "  Hasar " + ContentCatalog.Scaled(d.Attack, lvl), scSmall);
+            GUI.Label(new Rect(cr.x + 6, pa.yMax + 4, cr.width - 12, 22), d.Name, scName);
+            GUI.Label(new Rect(cr.x + 6, pa.yMax + 26, cr.width - 12, 20), "<color=#ffd560>" + VillageArt.RankName(lvl) + "</color>  Sv " + lvl + "   Can " + ContentCatalog.Scaled(d.Hp, lvl) + "  Hasar " + ContentCatalog.Scaled(d.Attack, lvl), scSmall);
 
             string err;
+            float y = pa.yMax + 50;
             if (locked)
             {
                 string why = ResearchCatalog.FindSpecial(ResearchStat.SoldierUnlock, i) != null ? "Akademi araştırmasıyla açılır" : "Sv " + d.UnlockLevel + "'de açılır";
-                GUI.Label(new Rect(cr.x + 8, cr.yMax - 62, cr.width - 16, 50), "<size=13><color=#ffb070>" + why + "</color></size>", UiTheme.Center);
+                GUI.Label(new Rect(cr.x + 8, y, cr.width - 16, 40), "<size=13><color=#ffb070><b>" + why + "</b></color></size>", UiTheme.Center);
+                y += 40;
             }
             else
             {
                 int ts = Mathf.Max(5, (int)((long)d.TrainSeconds * (1000 - g.Research.Total(ResearchStat.TrainTime)) / 1000));
-                if (GUI.Button(new Rect(cr.x + 8, cr.yMax - 82, cr.width - 16, 44), "EĞİT\n<size=11>" + d.Cost + " | " + Dur(ts) + "</size>", UiTheme.BtnGreen))
+                if (GUI.Button(new Rect(cr.x + 8, y, cr.width - 16, 44), "EĞİT\n<size=12>" + d.Cost + " | " + Dur(ts) + "</size>", UiTheme.BtnGreen))
                 {
                     if (g.TryTrain(t, out err)) { AddLog(d.Name + " eğitimi sıraya alındı"); PokeSoldier(i); }
                     else Toast(err);
                 }
                 var up = g.PreviewUpgrade(JobKind.Soldier, new GridPos(0, 0), t);
                 GUI.enabled = up.Block == null;
-                if (GUI.Button(new Rect(cr.x + 8, cr.yMax - 36, cr.width - 16, 30), "<size=12>" + (up.Block == null ? "Sv " + up.TargetLevel + " yükselt | " + Dur(up.Seconds) : up.Block) + "</size>"))
+                if (GUI.Button(new Rect(cr.x + 8, y + 48, cr.width - 16, 32), "<size=12>" + (up.Block == null ? "Sv " + up.TargetLevel + " yükselt | " + Dur(up.Seconds) : up.Block) + "</size>"))
                 { if (g.TryStartUpgrade(JobKind.Soldier, new GridPos(0, 0), t, out err)) { Toast("Yükseltme başladı"); PokeSoldier(i); } else Toast(err); }
                 GUI.enabled = true;
+                y += 84;
+            }
+
+            // yetenekler (açılır pencere yok: hepsi kartın altında yazılı)
+            string abText = AbilityText(t, lvl);
+            float abH = scAbility.CalcHeight(new GUIContent(abText), cr.width - 16f);
+            RD(new Rect(cr.x + 6, y, cr.width - 12, abH + 8), new Color(0.08f, 0.11f, 0.18f, 0.6f), 0f, 8f);
+            GUI.Label(new Rect(cr.x + 8, y + 4, cr.width - 16, abH), abText, scAbility);
+            y += abH + 14;
+
+            // element seçimi: dokundukça kilidi açık bir sonraki elemente geçer
+            if (!locked)
+            {
+                for (int pass = 0; pass < 2; pass++)
+                {
+                    bool atk = pass == 0;
+                    var cur = atk ? g.SoldierAtkElement(t) : g.SoldierDefElement(t);
+                    bool anyOpen = g.Unlocked(atk ? ResearchStat.SoldierAttackElement : ResearchStat.SoldierDefenseElement, TowerElement.Fire)
+                        || g.Unlocked(atk ? ResearchStat.SoldierAttackElement : ResearchStat.SoldierDefenseElement, TowerElement.Ice)
+                        || g.Unlocked(atk ? ResearchStat.SoldierAttackElement : ResearchStat.SoldierDefenseElement, TowerElement.Poison);
+                    GUI.enabled = anyOpen;
+                    string lab = (atk ? "Saldırı: " : "Savunma: ") + (cur == TowerElement.None ? (anyOpen ? "Yok" : "kilitli") : ContentCatalog.ElementName(cur));
+                    if (GUI.Button(new Rect(cr.x + 8, y + pass * 32, cr.width - 16, 28), "<size=12>" + lab + "</size>", cur != TowerElement.None ? UiTheme.BtnOn : GUI.skin.button)) CycleElement(t, atk);
+                    GUI.enabled = true;
+                }
             }
 
             // konuşma baloncuğu: portrenin üstünde, 2,8 sn; son 0,4 sn'de söner
@@ -598,9 +665,9 @@ namespace GameClient
                 float bw = cr.width - 10f, bh = Mathf.Min(64f, scBubble.CalcHeight(new GUIContent(soldierSay[i]), bw) + 4f);
                 var bub = new Rect(cr.x + 5f, cr.y + 6f - (1f - a) * 6f, bw, bh);
                 GUI.color = new Color(1f, 1f, 1f, a);
-                RD(new Rect(bub.center.x - 7f, bub.yMax - 4f, 14f, 12f), new Color(1f, 0.97f, 0.88f), 0f, 3f); // kuyruk
-                RD(bub, new Color(1f, 0.97f, 0.88f), 0f, 10f);
-                RD(bub, new Color(0.45f, 0.30f, 0.12f), 1.5f, 10f);
+                RD(new Rect(bub.center.x - 7f, bub.yMax - 4f, 14f, 12f), new Color(1f, 1f, 0.96f), 0f, 3f); // kuyruk
+                RD(bub, new Color(1f, 1f, 0.96f), 0f, 10f);
+                RD(bub, new Color(0.25f, 0.35f, 0.55f), 1.5f, 10f);
                 GUI.Label(bub, soldierSay[i], scBubble);
                 GUI.color = oldC;
             }
@@ -626,52 +693,20 @@ namespace GameClient
             string err;
             // askerler 4'lü kart ızgarası (kullanıcı isteği 29.11.2026); ayrıntı, seçilen kartın satırının altında açılır
             float gridW = r.width - 24f - 28f, cw4 = (gridW - 3f * 8f) / 4f;
-            const float ch4 = 248f;
             for (int row = 0; row * 4 < ContentCatalog.SoldierTypeCount; row++)
             {
+                float rowH = 0f; // satırdaki en uzun kart (yetenek yazıları farklı uzunlukta)
+                for (int c = 0; c < 4 && row * 4 + c < ContentCatalog.SoldierTypeCount; c++) rowH = Mathf.Max(rowH, SoldierCardHeight(row * 4 + c, cw4));
                 GUILayout.BeginHorizontal();
                 for (int c = 0; c < 4; c++)
                 {
                     int ci = row * 4 + c;
-                    var cr = GUILayoutUtility.GetRect(cw4, ch4, GUILayout.Width(cw4), GUILayout.Height(ch4));
+                    var cr = GUILayoutUtility.GetRect(cw4, rowH, GUILayout.Width(cw4), GUILayout.Height(rowH));
                     if (ci < ContentCatalog.SoldierTypeCount) DrawSoldierCard(cr, ci);
                     if (c < 3) GUILayout.Space(8);
                 }
                 GUILayout.EndHorizontal();
-                GUILayout.Space(6);
-                int i = detailSoldier;
-                if (i < row * 4 || i >= row * 4 + 4 || i >= ContentCatalog.SoldierTypeCount) continue;
-                var t = (SoldierType)i; var d = ContentCatalog.Soldier(t);
-                int lvl = g.SoldierLevel(t);
-                {
-                    var sb2 = new StringBuilder();
-                    int nx = lvl + 1;
-                    sb2.Append("<size=13>Şimdi Sv ").Append(lvl).Append(": Can ").Append(ContentCatalog.Scaled(d.Hp, lvl)).Append("  Hasar ").Append(ContentCatalog.Scaled(d.Attack, lvl))
-                       .Append("   →   Sv ").Append(nx).Append(": Can <color=#8fe07a>").Append(ContentCatalog.Scaled(d.Hp, nx)).Append("</color>  Hasar <color=#8fe07a>").Append(ContentCatalog.Scaled(d.Attack, nx)).Append("</color>");
-                    string nv = VillageArt.LevelVisualName(nx);
-                    if (nv.Length > 0) sb2.Append("   Görsel: <color=#ffd560>").Append(nv).Append("</color>");
-                    sb2.Append("\nYetenekler (savaşta otomatik):");
-                    foreach (var ab in SoldierAbilities.Of(t))
-                        sb2.Append("\n  ").Append(lvl >= ab.Level ? "<color=#8fe07a>✔ " : "<color=#b0a090>Sv " + ab.Level + " ").Append(ab.Name).Append("</color> — ").Append(ab.Desc);
-                    sb2.Append("</size>");
-                    GUILayout.Label(sb2.ToString(), UiTheme.Pill);
-                    // element seçimi (Element ağacında araştırılan Ateş/Buz/Zehir; ücretsiz, sonraki savaşlarda geçerli)
-                    for (int pass = 0; pass < 2; pass++)
-                    {
-                        bool atk = pass == 0;
-                        GUILayout.BeginHorizontal();
-                        GUILayout.Label("<size=13>" + (atk ? "Saldırı elementi:" : "Savunma elementi:") + "</size>", GUILayout.Width(140));
-                        var cur = atk ? g.SoldierAtkElement(t) : g.SoldierDefElement(t);
-                        foreach (var e in new[] { TowerElement.None, TowerElement.Fire, TowerElement.Ice, TowerElement.Poison })
-                        {
-                            bool ok = g.Unlocked(atk ? ResearchStat.SoldierAttackElement : ResearchStat.SoldierDefenseElement, e);
-                            string lab = (e == TowerElement.None ? "Yok" : ContentCatalog.ElementName(e)) + (ok ? "" : " (kilitli)");
-                            if (GUILayout.Button("<size=12>" + lab + "</size>", cur == e ? UiTheme.BtnOn : (ok ? UiTheme.BtnGreen : GUI.skin.button), GUILayout.Width(110), GUILayout.Height(28)))
-                            { if (g.TrySetSoldierElement(t, atk, e, out err)) { LastSave(); } else Toast(err); }
-                        }
-                        GUILayout.EndHorizontal();
-                    }
-                }
+                GUILayout.Space(8);
             }
             GUILayout.Space(8);
             UiTheme.SectionHeaderLayout("EĞİTİM SIRASI (" + g.Queue.Items.Count + ")", r.width - 60f);
@@ -724,8 +759,8 @@ namespace GameClient
             Modal(r, "AKADEMİ");
             if (rsName == null)
             {
-                rsName = new GUIStyle(UiTheme.Skin.label) { fontSize = 14, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip };
-                rsStat = new GUIStyle(UiTheme.Skin.label) { fontSize = 12, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = new Color(0.86f, 0.80f, 0.68f) } };
+                rsName = new GUIStyle(UiTheme.Skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = Color.white } };
+                rsStat = new GUIStyle(UiTheme.Skin.label) { fontSize = 13, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = new Color(0.88f, 0.93f, 1f) } };
                 rsTag = new GUIStyle(UiTheme.Skin.label) { fontSize = 11, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleRight, wordWrap = false };
                 rsBadge = new GUIStyle(UiTheme.Center) { fontSize = 13, fontStyle = FontStyle.Bold };
             }
@@ -763,7 +798,7 @@ namespace GameClient
             for (int k = 0; k < g.Research.Slots; k++)
             {
                 var sr = new Rect(sx + k * (sw + 8f), hy + 2, sw, 54);
-                RD(sr, new Color(0.10f, 0.07f, 0.04f, 0.6f), 0f, 10f);
+                RD(sr, new Color(0.07f, 0.10f, 0.17f, 0.75f), 0f, 10f);
                 RD(sr, new Color(accent.r, accent.g, accent.b, 0.5f), 1.5f, 10f);
                 if (k < g.Research.Active.Count)
                 {
@@ -777,7 +812,7 @@ namespace GameClient
                     if (sh > 0f && sh < f) RD(new Rect(pb.x + pb.width * sh - 8f, pb.y + 2, 16f, pb.height - 4), new Color(1f, 1f, 1f, 0.35f), 0f, 4f);
                     GUI.Label(new Rect(sr.x + 10, sr.y + 38, sr.width - 20, 16), "<size=11>kalan " + Dur(a.RemainingSeconds) + "</size>", rsStat);
                 }
-                else GUI.Label(sr, "<size=12><color=#b0a090>Boş araştırma yuvası</color></size>", UiTheme.Center);
+                else GUI.Label(sr, "<size=13><color=#c4d0e4>Boş araştırma yuvası</color></size>", UiTheme.Center);
             }
 
             // ---- araştırma kartları (seviye satırları) ----
@@ -814,7 +849,7 @@ namespace GameClient
                 bool reached = g.Level >= lv;
                 var br = new Rect(badgeW * 0.5f - 20f, y + rowH * 0.5f - 20f, 40f, 40f);
                 UiTheme.Dot(new Rect(br.x - 3, br.y - 3, br.width + 6, br.height + 6), reached ? accent : new Color(0.35f, 0.32f, 0.28f));
-                UiTheme.Dot(br, new Color(0.16f, 0.11f, 0.07f));
+                UiTheme.Dot(br, new Color(0.10f, 0.14f, 0.23f));
                 GUI.Label(br, "<size=10>Sv</size>\n" + lv, rsBadge);
                 for (int c = 1; c <= cols; c++)
                 {
@@ -836,17 +871,17 @@ namespace GameClient
             string reason = done || active ? null : g.Research.LockReason(d, g.Level, g.UniversityLevel);
             bool sel = selResearch == d.Id;
             var old = GUI.color;
-            GUI.color = new Color(1f, 1f, 1f, alpha * (reason != null ? 0.6f : 1f));
+            GUI.color = new Color(1f, 1f, 1f, alpha * (reason != null ? 0.85f : 1f));
             if (sel) rc = new Rect(rc.x - 2f, rc.y - 2f, rc.width + 4f, rc.height + 4f); // seçili kart hafif büyük
-            Color fill = done ? new Color(0.20f, 0.36f, 0.16f, 0.95f) : active ? new Color(0.14f, 0.26f, 0.42f, 0.95f) : reason == null ? new Color(0.38f, 0.27f, 0.15f, 0.95f) : new Color(0.24f, 0.21f, 0.18f, 0.9f);
+            Color fill = done ? new Color(0.20f, 0.36f, 0.16f, 0.95f) : active ? new Color(0.14f, 0.26f, 0.42f, 0.95f) : reason == null ? new Color(0.22f, 0.30f, 0.47f, 0.96f) : new Color(0.16f, 0.18f, 0.24f, 0.94f);
             RD(rc, fill, 0f, 10f);
-            Color edge = done ? new Color(0.55f, 0.9f, 0.42f) : active ? new Color(0.5f, 0.78f, 1f) : reason == null ? Color.Lerp(accent, Color.white, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f)) : new Color(0.42f, 0.38f, 0.32f);
+            Color edge = done ? new Color(0.55f, 0.9f, 0.42f) : active ? new Color(0.5f, 0.78f, 1f) : reason == null ? Color.Lerp(accent, Color.white, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f)) : new Color(0.40f, 0.45f, 0.56f);
             RD(rc, edge, sel ? 3f : (reason == null && !done && !active ? 2f : 1.2f), 10f);
             if (sel) RD(new Rect(rc.x - 3, rc.y - 3, rc.width + 6, rc.height + 6), new Color(1f, 1f, 1f, 0.6f), 1.5f, 12f);
             RD(new Rect(rc.x + 6, rc.y + 8, 4, rc.height - 16), accent, 0f, 2f); // ağaç renginde şerit
             GUI.Label(new Rect(rc.x + 16, rc.y + 5, rc.width - 90, 20), d.Name, rsName);
             GUI.Label(new Rect(rc.x + 16, rc.y + 25, rc.width - 24, 18), StatText(d), rsStat);
-            string tag = done ? "<color=#9fe88a>TAMAM</color>" : active ? "<color=#9fd0ff>SÜRÜYOR</color>" : reason == null ? "<color=#ffd560>AÇIK</color>" : (d.Level > g.Level ? "<color=#b0a090>Sv " + d.Level + "</color>" : "<color=#b0a090>KİLİTLİ</color>");
+            string tag = done ? "<color=#9fe88a>TAMAM</color>" : active ? "<color=#9fd0ff>SÜRÜYOR</color>" : reason == null ? "<color=#ffd560>AÇIK</color>" : (d.Level > g.Level ? "<color=#c4d0e4>Sv " + d.Level + "</color>" : "<color=#c4d0e4>KİLİTLİ</color>");
             GUI.Label(new Rect(rc.xMax - 80, rc.y + 5, 72, 18), tag, rsTag);
             if (active)
             {
@@ -864,17 +899,17 @@ namespace GameClient
         /// <summary>Seçili araştırma: ad, etki, maliyet, süre, durum ve BAŞLAT; başlatınca ışık patlaması + ses.</summary>
         private void DrawResearchDetail(Rect dr, Color accent)
         {
-            RD(dr, new Color(0.12f, 0.08f, 0.05f, 0.75f), 0f, 12f);
+            RD(dr, new Color(0.07f, 0.10f, 0.17f, 0.88f), 0f, 12f);
             RD(dr, new Color(accent.r, accent.g, accent.b, 0.7f), 2f, 12f);
             var sel = selResearch != null ? ResearchCatalog.Get(selResearch) : null;
             if (sel == null)
             {
-                GUI.Label(new Rect(dr.x + 16, dr.y + 10, dr.width - 32, dr.height - 20), "<size=14>Bir araştırma kartına dokun.</size>\n<size=12><color=#d8c9a8>1. sütun: güçlü bonus (bir önceki seviyeyi ister). Diğer sütunlar: haklar, yeni askerler, elementler.</color></size>");
+                GUI.Label(new Rect(dr.x + 16, dr.y + 10, dr.width - 32, dr.height - 20), "<size=14>Bir araştırma kartına dokun.</size>\n<size=12><color=#c8d4e8>1. sütun: güçlü bonus (bir önceki seviyeyi ister). Diğer sütunlar: haklar, yeni askerler, elementler.</color></size>");
                 return;
             }
             string reason = g.Research.LockReason(sel, g.Level, g.UniversityLevel);
             bool done = g.Research.IsDone(sel.Id), active = g.Research.IsActive(sel.Id);
-            GUI.Label(new Rect(dr.x + 16, dr.y + 8, dr.width - 230, 24), "<size=17><b>" + sel.Name + "</b></size>  <size=12><color=#d8c9a8>Sv " + sel.Level + "</color></size>");
+            GUI.Label(new Rect(dr.x + 16, dr.y + 8, dr.width - 230, 24), "<size=17><b>" + sel.Name + "</b></size>  <size=12><color=#c8d4e8>Sv " + sel.Level + "</color></size>");
             GUI.Label(new Rect(dr.x + 16, dr.y + 34, dr.width - 230, 20), "<size=14><color=#ffd560>" + StatText(sel) + "</color></size>");
             string status = done ? "<color=#9fe88a>Tamamlandı</color>" : active ? "<color=#9fd0ff>Araştırılıyor</color>" : reason == null ? "<color=#9fe88a>Başlatılabilir</color>" : "<color=#ffb070>" + reason + "</color>";
             GUI.Label(new Rect(dr.x + 16, dr.y + 56, dr.width - 230, 46), "<size=12>Maliyet: " + g.Research.CostFor(sel, g.Config, g.Level) + "   Süre: " + Dur(g.Research.SecondsFor(sel)) + "\n" + status + "</size>");
@@ -979,7 +1014,7 @@ namespace GameClient
                     GUILayout.BeginHorizontal(done ? UiTheme.CardDone : UiTheme.Card, GUILayout.Width(rowW), GUILayout.Height(62));
                     GUILayout.BeginVertical(GUILayout.Width(rowW - 140f));
                     string status = done ? "<color=#8fe07a><b>TAMAMLANDI</b></color>  " : "";
-                    GUILayout.Label("<size=14>" + status + "<b>" + q.Name + "</b></size>   <size=12><color=#d8c9a8>Ödül: " + QuestCatalog.RewardFor(q, g.Config, g.Level) + " + " + q.Xp + " XP</color></size>");
+                    GUILayout.Label("<size=14>" + status + "<b>" + q.Name + "</b></size>   <size=12><color=#c8d4e8>Ödül: " + QuestCatalog.RewardFor(q, g.Config, g.Level) + " + " + q.Xp + " XP</color></size>");
                     int prog = Mathf.Min(g.Quests.ProgressOf(q.Id), q.Target);
                     var barR = GUILayoutUtility.GetRect(rowW - 220f, 14f, GUILayout.Width(rowW - 220f), GUILayout.Height(14f));
                     UiTheme.Bar(barR, q.Target > 0 ? (float)prog / q.Target : 0f, done ? new Color(0.5f, 0.9f, 0.4f) : new Color(0.95f, 0.75f, 0.25f));
@@ -1033,7 +1068,7 @@ namespace GameClient
                 GUI.Box(pr, "", UiTheme.Chip);
                 var pv = PreviewIcons.Village(t.Seed + "_" + t.Level, t.Defense);
                 if (pv != null) GUI.DrawTexture(new Rect(pr.x + 2f, pr.y + 2f, pr.width - 4f, pr.height - 4f), pv, ScaleMode.ScaleToFit, true);
-                else GUI.Label(pr, "<color=#d8c9a8>Keşif yapılıyor...</color>", UiTheme.Center);
+                else GUI.Label(pr, "<color=#c8d4e8>Keşif yapılıyor...</color>", UiTheme.Center);
                 float iy = pr.yMax + 6f;
                 GUI.Label(new Rect(cr.x + 12, iy, cr.width - 24, ch - (iy - cr.y) - 52f),
                     "<b>" + t.Name + "</b>\nKule " + t.Defense.Towers.Count + "   Bina " + t.Defense.Buildings.Count + "   Giriş " + t.Defense.Layout.EntranceCount + "   Tuzak ?" +
@@ -1044,7 +1079,7 @@ namespace GameClient
             }
             float by = r.y + 38 + ch + 10;
             if (Btn(new Rect(r.x + 10, by, 180, 34), "Hedefleri yenile")) { targetSeed++; targets = null; }
-            GUI.Label(new Rect(r.x + 200, by - 2, r.width - 210, r.yMax - by), "<size=12><color=#d8c9a8>İpucu: askerleri kırmızı alana dokunarak (basılı tutarak) gönder. Tuzaklar keşifte görünmez. Duvarlar yer askerlerini üstüne çeker (uçanlar geçer); Ateş alan hasarı, Buz yavaşlatma, Zehir zayıflatma, Şimşek zincir vurur. Zafer için %75 (%90: 2 yıldız, %100: 3 yıldız).</color></size>");
+            GUI.Label(new Rect(r.x + 200, by - 2, r.width - 210, r.yMax - by), "<size=12><color=#c8d4e8>İpucu: askerleri kırmızı alana dokunarak (basılı tutarak) gönder. Tuzaklar keşifte görünmez. Duvarlar yer askerlerini üstüne çeker (uçanlar geçer); Ateş alan hasarı, Buz yavaşlatma, Zehir zayıflatma, Şimşek zincir vurur. Zafer için %75 (%90: 2 yıldız, %100: 3 yıldız).</color></size>");
         }
 
         // ---------- Test ordusu ----------
@@ -1055,7 +1090,7 @@ namespace GameClient
             int housing = 0;
             foreach (var kv in testArmy) housing += kv.Value * GameRules.Housing(kv.Key);
             Modal(r, "TEST ORDUSU  —  " + cnt + " asker, " + housing + " yer");
-            GUI.Label(new Rect(r.x + 20, r.y + 30, r.width - 40, 22), "<size=13><color=#d8c9a8>Kendi köyüne saldırı testi: istediğin askeri seç (en çok " + TestArmyMaxSoldiers + " asker). Seviyeler senin asker seviyelerin; ordun harcanmaz, ödül yok.</color></size>");
+            GUI.Label(new Rect(r.x + 20, r.y + 30, r.width - 40, 22), "<size=13><color=#c8d4e8>Kendi köyüne saldırı testi: istediğin askeri seç (en çok " + TestArmyMaxSoldiers + " asker). Seviyeler senin asker seviyelerin; ordun harcanmaz, ödül yok.</color></size>");
             // askerler kaydırılabilir liste; başlat düğmesi her ekranda pencerenin altında sabit
             float by = r.yMax - 48;
             var listR = new Rect(r.x + 10, r.y + 56, r.width - 20, by - r.y - 62);
@@ -1131,7 +1166,7 @@ namespace GameClient
             if (GUILayout.Button((testTowerElements ? "[x]" : "[ ]") + " Kulelere element (test)", testTowerElements ? UiTheme.BtnOn : GUI.skin.button, W, H)) testTowerElements = !testTowerElements;
             if (GUILayout.Button("Element bilgisi", W, H)) showElementInfo = true;
             GUILayout.EndHorizontal();
-            GUILayout.Label("<size=12><color=#d8c9a8>Kurduğun savunmayı dene: askerleri sen seç, ödül yok, ordun harcanmaz.</color></size>", GUILayout.Width(cw));
+            GUILayout.Label("<size=12><color=#c8d4e8>Kurduğun savunmayı dene: askerleri sen seç, ödül yok, ordun harcanmaz.</color></size>", GUILayout.Width(cw));
             GUILayout.Space(8);
 
             UiTheme.SectionHeaderLayout("TEST ARAÇLARI (zaman / kaynak)", cw);
