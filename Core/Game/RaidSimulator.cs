@@ -22,7 +22,7 @@ namespace GameCore.Game
             for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++)
                 if (ContentCatalog.Soldier((SoldierType)i).UnlockLevel <= level && GameCore.Progression.ResearchCatalog.FindSpecial(GameCore.Progression.ResearchStat.SoldierUnlock, i) == null) unlocked.Add((SoldierType)i); // araştırmalı askerler baskında yok
             if (unlocked.Count == 0) unlocked.Add(SoldierType.Swordsman);
-            int total = 6 + level * 7 / 4; // GEÇİCİ: geç oyun zorluğu (Sv30 ≈ 58 asker)
+            int total = 5 + level * 13 / 10; // approved #104: zayıflatıldı (Sv30 58 → 44 asker); GEÇİCİ
             for (int i = 0; i < total; i++)
             {
                 var t = unlocked[i % unlocked.Count];
@@ -39,8 +39,12 @@ namespace GameCore.Game
             if (!g.VillageValid(out err) || g.Towers.Count == 0) return null;
 
             var levels = new Dictionary<SoldierType, int>();
-            for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) levels[(SoldierType)i] = GameRules.ExpectedStructureLevel(level); // tipik oyuncu asker seviyesi
-            int ap = TargetGenerator.ExpectedAttackResearchPermille(level);
+            // approved #104: baskıncı oyuncunun gerçek savunmasına göre: asker seviyesi kulelerinin ortalamasının en çok 1 üstü
+            int towerLevels = 0, archers = 0;
+            foreach (var t in g.Towers.Values) if (t.Type != TowerType.Wall) { towerLevels += t.Level; archers++; }
+            int raiderLevel = Math.Min(GameRules.ExpectedStructureLevel(level), (archers > 0 ? towerLevels / archers : 1) + 1);
+            for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) levels[(SoldierType)i] = raiderLevel;
+            int ap = TargetGenerator.ExpectedAttackResearchPermille(level) * 72 / 100;
             var sim = BotBattle.Run(g.MakeDefense(), RaiderArmy(level), levels, new CombatMods { SoldierDamage = ap, SoldierHp = ap }, 9001 + day * 17 + level);
             var res = sim.Result(g.ResourcesNow(), g.Config, level);
 
