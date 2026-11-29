@@ -15,6 +15,18 @@ namespace GameClient
         private static AudioClip[] clips;
         private static AudioSource[] pool;
         private static AudioSource music;
+        private static AudioClip villageMusic, battleMusic;
+
+        /// <summary>Savaşta savaş müziği, köyde köy müziği (her karede çağrılabilir; değişince parça baştan çalar).</summary>
+        public static void SetBattle(bool battle)
+        {
+            if (music == null) return;
+            var want = battle ? battleMusic : villageMusic;
+            if (music.clip == want) return;
+            music.clip = want;
+            music.volume = battle ? 0.26f : 0.22f;
+            if (MusicOn) music.Play();
+        }
         private static float[] lastPlay;
         private static int next;
         private static System.Random rng = new System.Random(5);
@@ -41,7 +53,8 @@ namespace GameClient
             pool = new AudioSource[12];
             for (int i = 0; i < pool.Length; i++) { pool[i] = host.gameObject.AddComponent<AudioSource>(); pool[i].playOnAwake = false; pool[i].spatialBlend = 0f; }
             music = host.gameObject.AddComponent<AudioSource>();
-            music.clip = MakeMusic(); music.loop = true; music.volume = 0.22f; music.playOnAwake = false;
+            villageMusic = MakeVillageMusic(); battleMusic = MakeBattleMusic();
+            music.clip = villageMusic; music.loop = true; music.volume = 0.22f; music.playOnAwake = false;
             if (MusicOn) music.Play();
         }
 
@@ -208,36 +221,75 @@ namespace GameClient
         }
 
         /// <summary>
-        /// Arka plan müziği: D dorian, 92 BPM, 8 ölçü döngü: ud (telli) ezgisi + yumuşak bordun (D-A) + hafif davul.
+        /// Köy müziği (kullanıcı isteği 29.11.2026 "müziği değiştir"): G majör, 84 BPM, sakin pastoral; ud arpejleri
+        /// (G-D-Em-C) + flüt benzeri titreşimli ezgi + hafif çıngırak. 8 ölçü döngü.
         /// </summary>
-        private static AudioClip MakeMusic()
+        private static AudioClip MakeVillageMusic()
         {
-            const float beat = 60f / 92f;
-            int beats = 32;
-            var b = Buf(beats * beat);
-            // bordun (dem): D2 + A2 yumuşak üçgen, her ölçü yeniden
+            const float beat = 60f / 84f;
+            var b = Buf(32 * beat);
+            int[][] chords = { new[] { -14, -10, -7 }, new[] { -19, -15, -12 }, new[] { -17, -14, -10 }, new[] { -21, -17, -14 } }; // G, D, Em, C (A4'e göre)
             for (int bar = 0; bar < 8; bar++)
             {
-                Tone(b, bar * 4 * beat, 4 * beat, N(-31), N(-31), 1, 0.12f, 0.3f, 0.25f);
-                Tone(b, bar * 4 * beat, 4 * beat, N(-24), N(-24), 1, 0.07f, 0.3f, 0.25f);
+                var ch = chords[bar % 4];
+                for (int k = 0; k < 8; k++) // sekizlik arpej: kök-üçlü-beşli-üçlü...
+                    Pluck(b, (bar * 4 + k * 0.5f) * beat, N(ch[new[] { 0, 1, 2, 1, 0, 2, 1, 2 }[k]]), beat * 1.4f, 0.16f, 0.996f);
+                Tone(b, bar * 4 * beat, 4 * beat, N(ch[0] - 12), N(ch[0] - 12), 1, 0.09f, 0.2f, 0.4f); // yumuşak bas
             }
-            // ezgi (D dorian; yarım ton A4'e göre): sekizlik notalar, -99 = sus
-            int[] mel =
-            {
-                -7, -99, -5, -3, 0, -3, -5, -7,   -3, -99, 0, 2, 3, 2, 0, -3,
-                -5, -99, -3, 0, -3, -5, -7, -10,  -7, -99, -99, -5, -7, -99, -99, -99,
-                5, -99, 3, 2, 0, 2, 3, 5,          7, 5, 3, 2, 0, -99, -3, -5,
-                -3, 0, -3, -5, -7, -5, -3, 0,      -7, -99, -99, -99, -7, -99, -99, -99,
-            };
+            // flüt: dörtlük/ikilik notalar (yarım ton, A4'e göre; -99 = sus), yumuşak atak, titreşim
+            int[] mel = { -2, 0, 2, -99, 2, 3, 5, 3,  2, 0, -2, -99, -5, -2, 0, -99,  3, 5, 7, 5,  3, 2, 0, -2,  -5, -3, -2, 0,  -2, -99, -99, -99 };
             for (int i = 0; i < mel.Length; i++)
-                if (mel[i] > -99) Pluck(b, i * beat * 0.5f, N(mel[i]), beat * 1.2f, 0.32f, 0.997f);
-            // hafif davul: her vuruşta yumuşak tok ses, ölçü başında daha güçlü
-            for (int i = 0; i < beats; i++)
             {
-                Tone(b, i * beat, 0.2f, 110, 55, 0, i % 4 == 0 ? 0.22f : 0.1f, 0.002f, 18f);
-                if (i % 2 == 1) Noise(b, i * beat, 0.06f, 0.5f, 0.05f, 45f);
+                if (mel[i] == -99) continue;
+                float st = i * beat, du = beat * 0.95f;
+                int s0 = (int)(st * Rate), n = (int)(du * Rate);
+                double ph = 0;
+                float f = N(mel[i] + 12);
+                for (int k = 0; k < n && s0 + k < b.Length; k++)
+                {
+                    float t = k / (float)Rate;
+                    ph += f * (1f + 0.006f * Mathf.Sin(t * 33f)) / Rate;
+                    float pp = (float)(ph - System.Math.Floor(ph)) * 6.2832f;
+                    float env = Mathf.Min(1f, t / 0.06f) * Mathf.Min(1f, (du - t) / 0.08f);
+                    b[s0 + k] += (Mathf.Sin(pp) + 0.15f * Mathf.Sin(2f * pp)) * env * 0.16f;
+                }
             }
-            return Clip("Music", b);
+            for (int i = 0; i < 64; i++) Noise(b, i * beat * 0.5f, 0.05f, 0.7f, i % 2 == 0 ? 0.035f : 0.02f, 50f); // çıngırak
+            return Clip("VillageMusic", b);
+        }
+
+        /// <summary>
+        /// Savaş müziği (kullanıcı isteği 29.11.2026 "saldırıda farklı müzik"): D minör, 132 BPM, gergin ve hızlı:
+        /// savaş davulları (tom), staccato bas, trampet 2-4'te, borazan benzeri kare dalga ezgi. 8 ölçü döngü.
+        /// </summary>
+        private static AudioClip MakeBattleMusic()
+        {
+            const float beat = 60f / 132f;
+            var b = Buf(32 * beat);
+            int[] roots = { -19, -19, -16, -14, -19, -19, -12, -14 }; // D D F G D D A G (bas)
+            for (int bar = 0; bar < 8; bar++)
+            {
+                for (int k = 0; k < 8; k++) // staccato sekizlik bas
+                    Tone(b, (bar * 4 + k * 0.5f) * beat, beat * 0.35f, N(roots[bar] - 12), N(roots[bar] - 12), 2, 0.13f, 0.003f, 14f);
+                for (int k = 0; k < 4; k++) // davul: her vuruşta tok tom, 1. ve 3.'de daha güçlü
+                {
+                    float st = (bar * 4 + k) * beat;
+                    Tone(b, st, 0.25f, 120, 50, 0, k % 2 == 0 ? 0.42f : 0.28f, 0.002f, 14f);
+                    if (k % 2 == 1) Noise(b, st, 0.14f, 0.55f, 0.22f, 22f); // trampet
+                }
+                Tone(b, (bar * 4 + 3.5f) * beat, 0.18f, 160, 70, 0, 0.2f, 0.002f, 16f); // ölçü sonu tom dolgusu
+            }
+            // borazan ezgisi: kısa motifler (sekizlik birimi; -99 = sus)
+            int[] mel = { 5, -99, 5, 7, 8, -99, 7, 5,  3, -99, 3, 5, 7, -99, -99, -99,  5, -99, 5, 7, 8, 10, 12, -99,  10, 8, 7, 5, 7, -99, -99, -99,
+                          12, -99, 12, 10, 8, -99, 7, 8,  10, -99, 8, 7, 5, -99, -99, -99,  3, 5, 7, 8, 7, 5, 3, 2,  5, -99, -99, -99, 5, -99, -99, -99 };
+            for (int i = 0; i < mel.Length; i++)
+            {
+                if (mel[i] == -99) continue;
+                float st = i * beat * 0.5f;
+                Tone(b, st, beat * 0.48f, N(mel[i] - 2), N(mel[i] - 2), 2, 0.11f, 0.01f, 3f);
+                Tone(b, st, beat * 0.48f, N(mel[i] - 2), N(mel[i] - 2), 3, 0.06f, 0.01f, 3f);
+            }
+            return Clip("BattleMusic", b);
         }
     }
 }

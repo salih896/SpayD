@@ -187,6 +187,7 @@ namespace GameClient
         {
             HandleInput();
             CheckQuestCompletions();
+            Sfx.SetBattle(sim != null); // savaşta savaş müziği, köyde köy müziği
             if (DayCycle.NightChanged) { DayCycle.NightChanged = false; dirty = true; } // gece pencere ışıkları
             ProductionPops(); // köyde "+N kaynak" yazıları
             if (sim != null) StepBattle();
