@@ -73,6 +73,30 @@ namespace GameCore.Game
         public List<UpgradeJob> Jobs = new List<UpgradeJob>();
         public long[] ProdAccumMilli = new long[4];
         public int BattlesFought, BattlesWon, TotalStars;
+        /// <summary>Kupa (approved #105): saldırı zaferinde +8 + 4×yıldız, yenilgide -6 (0'ın altına inmez). Rakip eşleştirmesinde kullanılır.</summary>
+        public int Trophies;
+        /// <summary>Sefer bölümlerinde alınan en iyi yıldız (0 = kazanılmadı).</summary>
+        public int[] CampaignStars = new int[Campaign.Count];
+
+        public bool CampaignUnlocked(int i) => i == 0 || (i > 0 && i < Campaign.Count && CampaignStars[i - 1] > 0);
+
+        /// <summary>Sefer sonucu: en iyi yıldız kaydı; ilk zaferde bölüm ödülü (kaynak + XP). Ordu harcanmaz.</summary>
+        public List<LevelUpInfo> FinishCampaign(int i, BattleResult r, out bool firstClear)
+        {
+            firstClear = false;
+            var ups = new List<LevelUpInfo>();
+            if (i < 0 || i >= Campaign.Count || !CampaignUnlocked(i)) return ups;
+            firstClear = r.Victory && CampaignStars[i] == 0;
+            if (r.Stars > CampaignStars[i]) CampaignStars[i] = r.Stars;
+            if (firstClear)
+            {
+                var lv = Campaign.Levels[i];
+                foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
+                    if (lv.Reward.Get(t) > 0) Wallet.TryAdd(t, lv.Reward.Get(t), Level, out _, out _);
+                ups = AddXp(lv.Xp);
+            }
+            return ups;
+        }
         public int LastRaidDay = -1;
         public RaidReport LastRaid;
         public long LastUnixSeconds;
@@ -847,6 +871,7 @@ namespace GameCore.Game
             BattlesFought++;
             if (r.Victory) BattlesWon++;
             TotalStars += r.Stars;
+            Trophies = Math.Max(0, Trophies + (r.Victory ? 8 + 4 * r.Stars : -6));
             Quests.Report(QuestEvent.BattleFought, 1, lvl);
             if (r.Victory) Quests.Report(QuestEvent.BattleWon, 1, lvl);
             Quests.Report(QuestEvent.StarsEarned, r.Stars, lvl);

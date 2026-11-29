@@ -212,6 +212,63 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void Campaign_EveryLevel_IsWonBySimpleSendAll()
+        {
+            // eğitim bölümü kazanılabilir olmalı: botun "hepsini gönder" yerleşimiyle bile zafer
+            var cfg = ResourceConfig.CreateDefault();
+            var sb = new StringBuilder();
+            bool allWon = true;
+            for (int i = 0; i < Campaign.Count; i++)
+            {
+                var lv = Campaign.Levels[i];
+                var levels = new Dictionary<SoldierType, int>();
+                for (int k = 0; k < ContentCatalog.SoldierTypeCount; k++) levels[(SoldierType)k] = lv.SoldierLevel;
+                var t = Campaign.Target(i);
+                var sim = new BattleSim(t.Defense, new Dictionary<SoldierType, int>(lv.Army), levels, 9100 + i);
+                // istemcideki "Hepsini Gönder" ile aynı yerleşim: girişlere sırayla, tüm türler
+                var lay = t.Defense.Layout; var xs = new List<int>();
+                for (int x = 0; x < lay.Size; x++) if (lay.IsEntrance(new GridPos(x, 0))) xs.Add(x);
+                if (xs.Count == 0) xs.Add(lay.Size / 2);
+                int n = 0;
+                for (int k = 0; k < ContentCatalog.SoldierTypeCount; k++)
+                    while (sim.StockOf((SoldierType)k) > 0 && sim.Deploy((SoldierType)k, xs[n % xs.Count], 1 + (n / xs.Count) % 2, out _)) n++;
+                int guard = BattleSim.TimeLimitTicks + 5;
+                while (!sim.Finished && guard-- > 0) sim.Step();
+                var res = sim.Result(t.Pool, cfg, t.Level);
+                sb.Append(i + 1).Append(": %").Append(res.OverallDamagePct).Append(res.Victory ? " zafer " : " YENİLGİ ").Append(res.Stars).Append("*\n");
+                allWon &= res.Victory;
+            }
+            TestContext.WriteLine(sb.ToString());
+            Assert.IsTrue(allWon, sb.ToString());
+        }
+
+        [Test]
+        public void Campaign_UnlocksInOrder_RewardsFirstClearOnce_AndSaves()
+        {
+            // approved #105: bölümler sırayla açılır; ilk zafer ödüllü, tekrar ödül yok; yıldızlar ve kupa kayda girer
+            var g = GameState.NewGame();
+            Assert.IsTrue(g.CampaignUnlocked(0));
+            Assert.IsFalse(g.CampaignUnlocked(1));
+            long xp0 = g.TotalXp;
+            var win = new BattleResult { Victory = true, Stars = 2 };
+            g.FinishCampaign(0, win, out bool first);
+            Assert.IsTrue(first);
+            Assert.AreEqual(2, g.CampaignStars[0]);
+            Assert.Greater(g.TotalXp, xp0);
+            Assert.IsTrue(g.CampaignUnlocked(1));
+            long xp1 = g.TotalXp;
+            g.FinishCampaign(0, new BattleResult { Victory = true, Stars = 3 }, out first);
+            Assert.IsFalse(first);
+            Assert.AreEqual(3, g.CampaignStars[0]);
+            Assert.AreEqual(xp1, g.TotalXp);
+            g.Trophies = 57;
+            var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual(3, h.CampaignStars[0]);
+            Assert.AreEqual(57, h.Trophies);
+            for (int i = 0; i < Campaign.Count; i++) Assert.IsNotNull(Campaign.Target(i).Defense);
+        }
+
+        [Test]
         public void RangeBranch_And_VillagerHouseBuildSpeed()
         {
             // approved #103: menzil dalı +%3/puan (en çok +%45); köylü evi her seviye +%1,5 inşaat hızı (en çok +%50)

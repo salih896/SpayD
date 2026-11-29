@@ -26,6 +26,8 @@ namespace GameCore.Game
             sb.AppendLine("v " + Version);
             sb.AppendLine("t " + I(unixSeconds));
             sb.AppendLine("xp " + I(g.TotalXp));
+            sb.AppendLine("trophy " + g.Trophies);
+            sb.AppendLine("camp " + string.Join(" ", g.CampaignStars));
             sb.AppendLine("w " + g.Wallet.Get(ResourceType.Wood) + " " + g.Wallet.Get(ResourceType.Stone) + " " + g.Wallet.Get(ResourceType.Gold) + " " + g.Wallet.Get(ResourceType.Iron));
             sb.AppendLine("acc " + I(g.ProdAccumMilli[0]) + " " + I(g.ProdAccumMilli[1]) + " " + I(g.ProdAccumMilli[2]) + " " + I(g.ProdAccumMilli[3]));
             sb.AppendLine("stats " + g.BattlesFought + " " + g.BattlesWon + " " + g.TotalStars + " " + g.LastRaidDay);
@@ -90,6 +92,8 @@ namespace GameCore.Game
                         case "v": versionOk = int.Parse(p[1]) == Version; break;
                         case "t": unixSeconds = long.Parse(p[1], CultureInfo.InvariantCulture); break;
                         case "xp": g.TotalXp = long.Parse(p[1], CultureInfo.InvariantCulture); break;
+                        case "trophy": g.Trophies = int.Parse(p[1]); break;
+                        case "camp": for (int ci = 1; ci < p.Length && ci <= Campaign.Count; ci++) g.CampaignStars[ci - 1] = int.Parse(p[ci]); break;
                         case "w":
                             g.Wallet.SetAmount(ResourceType.Wood, int.Parse(p[1])); g.Wallet.SetAmount(ResourceType.Stone, int.Parse(p[2]));
                             g.Wallet.SetAmount(ResourceType.Gold, int.Parse(p[3])); g.Wallet.SetAmount(ResourceType.Iron, int.Parse(p[4])); break;

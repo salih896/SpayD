@@ -1043,23 +1043,86 @@ namespace GameClient
             if (targets != null && targetsLevel == g.Level) return;
             targetsLevel = g.Level;
             targets = new TargetInfo[3];
-            for (int d = 0; d < 3; d++) targets[d] = TargetGenerator.Generate(g.Level, d, targetSeed * 3 + d);
+            var rng = new System.Random(targetSeed * 7 + g.Level);
+            for (int d = 0; d < 3; d++)
+            {
+                targets[d] = TargetGenerator.Generate(g.Level, d, targetSeed * 3 + d);
+                targets[d].PlayerName = OpponentNames[rng.Next(OpponentNames.Length)] + (rng.Next(2) == 0 ? "" : "_" + rng.Next(10, 99));
+                targets[d].Trophies = Mathf.Max(0, g.Trophies + (d - 1) * 30 + rng.Next(-12, 13)); // kupaya yakın rakipler
+            }
+        }
+
+        // shortcut: sunucu yokken rakipler yapay (bot); gerçek çok oyunculu sunucu (Aşama 7) onaylanınca gerçek oyunculardan eşleşir
+        private static readonly string[] OpponentNames =
+        {
+            "KaraŞövalye", "DemirYumruk", "AltınOk", "SessizHançer", "KızılEjder", "BoraBey", "AyYıldız", "KuleKıran", "GeceKartalı", "TaşKalp",
+            "ŞahinGöz", "ÇelikBilek", "YıldırımAli", "GölgeAvcı", "KartalYuva", "BuzKraliçe", "AteşKılıç", "KöyAğası", "DağKurdu", "ZeytinDalı"
+        };
+
+        private int attackMode, campSel;
+        private static GUIStyle campWrap;
+
+        /// <summary>Sefer: 10 bölümlük eğitim haritası (yıldızlar, kilitler) + seçili bölümün dersi, ordusu, ödülü ve BAŞLAT.</summary>
+        private void DrawCampaign(Rect r)
+        {
+            if (campWrap == null) campWrap = new GUIStyle(UiTheme.Skin.label) { wordWrap = true, richText = true };
+            float top = r.y + 84, cw = (r.width - 28f - 4 * 8f) / 5f, chh = 104f;
+            for (int i = 0; i < Campaign.Count; i++)
+            {
+                var lv = Campaign.Levels[i];
+                bool open = g.CampaignUnlocked(i), sel = campSel == i;
+                int stars = g.CampaignStars[i];
+                var cr = new Rect(r.x + 14 + (i % 5) * (cw + 8f), top + (i / 5) * (chh + 10f), cw, chh);
+                RD(cr, open ? (stars > 0 ? new Color(0.16f, 0.34f, 0.22f, 0.96f) : new Color(0.20f, 0.28f, 0.44f, 0.96f)) : new Color(0.14f, 0.16f, 0.21f, 0.94f), 0f, 12f);
+                RD(cr, sel ? new Color(1f, 0.85f, 0.4f) : open ? new Color(0.5f, 0.62f, 0.85f) : new Color(0.32f, 0.36f, 0.45f), sel ? 3f : 1.5f, 12f);
+                var nb = new Rect(cr.x + 8, cr.y + 8, 30, 30);
+                UiTheme.Dot(nb, open ? new Color(0.95f, 0.75f, 0.3f) : new Color(0.4f, 0.42f, 0.48f));
+                GUI.Label(nb, "<b>" + (i + 1) + "</b>", UiTheme.Center);
+                GUI.Label(new Rect(cr.x + 42, cr.y + 8, cr.width - 48, 40), "<size=14><b>" + lv.Name + "</b></size>", campWrap);
+                for (int s = 0; s < 3; s++) // yıldızlar (altın = kazanılmış)
+                    UiTheme.Dot(new Rect(cr.x + 12 + s * 26, cr.yMax - 30, 20, 20), s < stars ? new Color(1f, 0.82f, 0.25f) : new Color(0.3f, 0.33f, 0.4f));
+                if (!open) GUI.Label(new Rect(cr.xMax - 70, cr.yMax - 30, 64, 22), "<size=12><color=#c4d0e4>KİLİTLİ</color></size>");
+                if (GUI.Button(cr, GUIContent.none, GUIStyle.none)) campSel = i;
+            }
+            // seçili bölüm ayrıntısı
+            var lvs = Campaign.Levels[campSel];
+            float dy = top + 2 * (chh + 10f) + 6;
+            var dr = new Rect(r.x + 14, dy, r.width - 28, r.yMax - dy - 12);
+            RD(dr, new Color(0.07f, 0.10f, 0.17f, 0.88f), 0f, 12f);
+            RD(dr, new Color(0.85f, 0.70f, 0.38f), 2f, 12f);
+            var army = new System.Text.StringBuilder();
+            foreach (var kv in lvs.Army) army.Append(army.Length > 0 ? ", " : "").Append(kv.Value).Append(" ").Append(ContentCatalog.Soldier(kv.Key).Name);
+            bool cleared = g.CampaignStars[campSel] > 0;
+            GUI.Label(new Rect(dr.x + 16, dr.y + 10, dr.width - 230, dr.height - 20),
+                "<size=18><b>" + (campSel + 1) + ". " + lvs.Name + "</b></size>  <size=13><color=#c8d4e8>Düşman köyü Sv " + lvs.EnemyLevel + "</color></size>\n" +
+                "<size=14>" + lvs.Lesson + "</size>\n\n" +
+                "<size=13><color=#ffd560>Ordun:</color> " + army + "  <color=#c8d4e8>(Sv " + lvs.SoldierLevel + ")</color>\n" +
+                "<color=#ffd560>İlk zafer ödülü:</color> " + (cleared ? "<color=#9fe88a>alındı</color>" : lvs.Reward + " + " + lvs.Xp + " XP") + "</size>", campWrap);
+            bool openSel = g.CampaignUnlocked(campSel);
+            GUI.enabled = openSel;
+            if (GUI.Button(new Rect(dr.xMax - 200, dr.y + dr.height * 0.5f - 30, 184, 60), openSel ? "<size=18>BAŞLAT</size>" : "<size=14>Önceki bölümü kazan</size>", UiTheme.BtnRed)) StartCampaignBattle(campSel);
+            GUI.enabled = true;
         }
 
         private void DrawAttack(float w, float h)
         {
             EnsureTargets();
             var r = ModalRect(w, h);
-            Modal(r, "SALDIR  —  " + g.ReadySoldiers + " asker hazır (" + g.ReadyHousing + " yer)");
+            Modal(r, "SALDIR  —  Kupan: " + g.Trophies);
+            int cleared = 0; foreach (var cs in g.CampaignStars) if (cs > 0) cleared++;
+            if (SelBtn(new Rect(r.x + 14, r.y + 30, 220, 42), "OYUNCULAR", attackMode == 0)) attackMode = 0;
+            if (SelBtn(new Rect(r.x + 242, r.y + 30, 220, 42), "SEFER (" + cleared + "/" + Campaign.Count + ")", attackMode == 1)) attackMode = 1;
+            GUI.Label(new Rect(r.x + 474, r.y + 38, r.width - 490, 26), attackMode == 0 ? "<size=13><color=#c8d4e8>" + g.ReadySoldiers + " asker hazır (" + g.ReadyHousing + " yer) — kupana yakın rakipler</color></size>" : "<size=13><color=#c8d4e8>Oyunu öğreten 10 eğitim saldırısı — ordun harcanmaz</color></size>");
+            if (attackMode == 1) { DrawCampaign(r); return; }
             string[] dn = { "KOLAY", "NORMAL", "ZOR" };
             var diffCol = new[] { new Color(0.2f, 0.5f, 0.15f), new Color(0.6f, 0.38f, 0.05f), new Color(0.7f, 0.15f, 0.1f) };
             float cw = (r.width - 40f) / 3f;
-            float ch = Mathf.Min(r.height - 96f, 430f);
+            float ch = Mathf.Min(r.height - 140f, 430f);
             var dark = new GUIStyle(UiTheme.Skin.label) { normal = { textColor = new Color(0.25f, 0.15f, 0.07f) }, fontSize = 13 };
             for (int d = 0; d < 3; d++)
             {
                 var t = targets[d];
-                var cr = new Rect(r.x + 10 + d * (cw + 10), r.y + 38, cw, ch);
+                var cr = new Rect(r.x + 10 + d * (cw + 10), r.y + 82, cw, ch);
                 GUI.Box(cr, "", UiTheme.Parchment);
                 var head = new GUIStyle(UiTheme.Title) { fontSize = 19, normal = { textColor = diffCol[d] } };
                 GUI.Label(new Rect(cr.x + 8, cr.y + 6, cr.width - 16, 26), dn[d] + "  <size=13>Sv " + t.Level + "</size>", head);
@@ -1072,13 +1135,13 @@ namespace GameClient
                 else GUI.Label(pr, "<color=#c8d4e8>Keşif yapılıyor...</color>", UiTheme.Center);
                 float iy = pr.yMax + 6f;
                 GUI.Label(new Rect(cr.x + 12, iy, cr.width - 24, ch - (iy - cr.y) - 52f),
-                    "<b>" + t.Name + "</b>\nKule " + t.Defense.Towers.Count + "   Bina " + t.Defense.Buildings.Count + "   Giriş " + t.Defense.Layout.EntranceCount + "   Tuzak ?" +
+                    "<b>" + t.PlayerName + "</b>   <color=#8a5a10>Kupa " + t.Trophies + "</color>\n" + t.Name + "\nKule " + t.Defense.Towers.Count + "   Bina " + t.Defense.Buildings.Count + "   Giriş " + t.Defense.Layout.EntranceCount + "   Tuzak ?" +
                     "\nYağma: " + t.Pool + "\nXP x" + ((100 + GameState.BattleXpPctPerTargetLevel * (t.Level - 1)) / 100f).ToString("0.00"), dark);
                 var bb = new Rect(cr.x + 12, cr.yMax - 48, cr.width - 24, 40);
                 uiRects.Add(bb);
                 if (GUI.Button(Pressed(bb), "SALDIR", UiTheme.BtnRed)) StartBattle(t);
             }
-            float by = r.y + 38 + ch + 10;
+            float by = r.y + 82 + ch + 10;
             if (Btn(new Rect(r.x + 10, by, 180, 34), "Hedefleri yenile")) { targetSeed++; targets = null; }
             GUI.Label(new Rect(r.x + 200, by - 2, r.width - 210, r.yMax - by), "<size=12><color=#c8d4e8>İpucu: askerleri kırmızı alana dokunarak (basılı tutarak) gönder. Tuzaklar keşifte görünmez. Duvarlar yer askerlerini üstüne çeker (uçanlar geçer); Ateş alan hasarı, Buz yavaşlatma, Zehir zayıflatma, Şimşek zincir vurur. Zafer için %75 (%90: 2 yıldız, %100: 3 yıldız).</color></size>");
         }
@@ -1296,7 +1359,7 @@ namespace GameClient
             uiRects.Add(box);
             GUI.Box(box, "", UiTheme.Parchment);
             var head = new GUIStyle(UiTheme.Title) { fontSize = 32, normal = { textColor = r.Victory ? new Color(0.25f, 0.55f, 0.15f) : new Color(0.7f, 0.15f, 0.1f) } };
-            string title = Watching ? (r.Victory ? "KÖYÜN DÜŞTÜ" : "SAVUNMA DAYANDI") : (testBattle ? "TEST: " : "") + (r.Victory ? "ZAFER!" : "YENİLGİ");
+            string title = Watching ? (r.Victory ? "KÖYÜN DÜŞTÜ" : "SAVUNMA DAYANDI") : (campaignIndex >= 0 ? "SEFER: " : testBattle ? "TEST: " : "") + (r.Victory ? "ZAFER!" : "YENİLGİ");
             if (Watching) head.normal.textColor = r.Victory ? new Color(0.7f, 0.15f, 0.1f) : new Color(0.25f, 0.55f, 0.15f); // savunanın gözünden
             GUI.Label(new Rect(box.x, box.y + 10, box.width, 42), title, head);
             // yıldızlar sırayla parlayarak yerine oturur
@@ -1320,7 +1383,7 @@ namespace GameClient
             GUI.color = new Color(1f, 1f, 1f, ease);
             float y = box.y + 124f;
             int shownPct = Mathf.RoundToInt(Mathf.Lerp(0f, r.OverallDamagePct, Mathf.Clamp01((t - 0.2f) / 0.9f))); // sayarak artar
-            Line(box, ref y, "Genel hasar: %" + shownPct + (testBattle ? "   (test: ödül yok)" : "   XP: +" + (lastOutcome != null ? lastOutcome.XpGained : r.Xp)));
+            Line(box, ref y, "Genel hasar: %" + shownPct + (campaignIndex >= 0 ? "   (sefer: ödül ilk zaferde)" : testBattle ? "   (test: ödül yok)" : "   XP: +" + (lastOutcome != null ? lastOutcome.XpGained : r.Xp)));
             Line(box, ref y, "Yağma: " + (r.Loot.Wood + r.Loot.Stone + r.Loot.Gold + r.Loot.Iron > 0 ? r.Loot.ToString() : "yok"));
             Line(box, ref y, "Ölü " + BattleResult.Total(r.LostDead) + "  Yaralı " + BattleResult.Total(r.LostInjured) + "  Feda " + BattleResult.Total(r.LostSacrificed));
             Line(box, ref y, "Dönen asker: " + BattleResult.Total(r.Returned));

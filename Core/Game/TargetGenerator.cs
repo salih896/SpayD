@@ -15,6 +15,8 @@ namespace GameCore.Game
         public DefenseSetup Defense;
         public ResourceCost Pool;   // yağmalanabilir kaynak havuzu
         public int Seed;
+        public string PlayerName; // rakip oyuncu adı (sunucu gelene kadar yapay rakip)
+        public int Trophies;      // rakibin kupası
     }
 
     /// <summary>

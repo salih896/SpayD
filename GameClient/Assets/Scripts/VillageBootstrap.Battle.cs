@@ -138,6 +138,29 @@ namespace GameClient
         }
 
         private bool testBattle;
+        private int campaignIndex = -1; // >= 0: sefer bölümü oynanıyor
+
+        /// <summary>Sefer bölümü (approved #105): bölümün sabit ordusu ve köyü; oyuncunun ordusu harcanmaz.</summary>
+        private void StartCampaignBattle(int i)
+        {
+            if (!g.CampaignUnlocked(i)) { Toast("Önce önceki bölümü kazan"); return; }
+            var lv = Campaign.Levels[i];
+            var stock = new Dictionary<SoldierType, int>(lv.Army);
+            var levels = new Dictionary<SoldierType, int>();
+            for (int k = 0; k < ContentCatalog.SoldierTypeCount; k++) levels[(SoldierType)k] = lv.SoldierLevel;
+            var target = Campaign.Target(i);
+            sim = new BattleSim(target.Defense, stock, levels, 9100 + i);
+            curTarget = target;
+            testBattle = true; campaignIndex = i;
+            battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; tickAcc = 0f;
+            for (int k = 0; k < ContentCatalog.SoldierTypeCount; k++)
+                if (sim.StockOf((SoldierType)k) > 0) { selSoldier = (SoldierType)k; break; }
+            DestroyDyn();
+            tab = Tab.Village;
+            dirty = true;
+            ResetCamera();
+            popups.Add("Bölüm " + (i + 1) + ": " + lv.Name + "\n" + lv.Lesson);
+        }
 
         /// <summary>
         /// Bir simülasyon adımının gerçek süresi (kullanıcı kararı 15.11.2026: savaş %40 yavaş). Simülasyon 10 adım = "1 savaş saniyesi"
@@ -193,6 +216,14 @@ namespace GameClient
             battleOver = true;
             lastResult = sim.Result(curTarget.Pool, g.Config, curTarget.Level);
             OnBattleFinishedFx(lastResult.Victory); // konfeti / duyuru
+            if (campaignIndex >= 0)
+            {
+                var ups = g.FinishCampaign(campaignIndex, lastResult, out bool first);
+                AddLevelUpPopups(ups);
+                if (first) { var lv = Campaign.Levels[campaignIndex]; popups.Add("Bölüm tamamlandı!\n" + lv.Name + " ödülü: " + lv.Reward + " + " + lv.Xp + " XP" + (campaignIndex + 1 < Campaign.Count ? "\nSıradaki bölüm açıldı." : "\nSeferi bitirdin!")); }
+                LastSave();
+                lastOutcome = null; return;
+            }
             if (testBattle) { lastOutcome = null; return; } // test: ordu/yağma/XP işlenmez
             lastOutcome = g.FinishAttack(sim, lastResult, curTarget.Level);
             AddLevelUpPopups(lastOutcome.LevelUps);
@@ -201,7 +232,7 @@ namespace GameClient
 
         private void CloseBattle()
         {
-            sim = null; battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; testBattle = false;
+            sim = null; battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; testBattle = false; campaignIndex = -1;
             celebrate = false; floatTexts.Clear(); structPrevHp = null;
             DestroyDyn();
             dirty = true;
