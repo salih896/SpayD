@@ -532,7 +532,7 @@ namespace GameClient
                 var t = (SoldierType)i; var d = ContentCatalog.Soldier(t);
                 int lvl = g.SoldierLevel(t);
                 bool locked = !g.SoldierUnlocked(t);
-                GUILayout.BeginHorizontal(GUILayout.Height(44));
+                GUILayout.BeginHorizontal(UiTheme.Card, GUILayout.Height(54));
                 { // askerin 3B önizlemesi (kendi seviyesindeki görünümüyle)
                     var pv = PreviewIcons.Soldier(t, lvl);
                     var pr = GUILayoutUtility.GetRect(44f, 44f, GUILayout.Width(44f), GUILayout.Height(44f));
@@ -584,7 +584,7 @@ namespace GameClient
                 }
             }
             GUILayout.Space(8);
-            GUILayout.Label("EĞİTİM SIRASI (" + g.Queue.Items.Count + ")", UiTheme.Header);
+            UiTheme.SectionHeaderLayout("EĞİTİM SIRASI (" + g.Queue.Items.Count + ")", r.width - 60f);
             int cancelIdx = -1;
             for (int i = 0; i < g.Queue.Items.Count; i++)
             {
@@ -596,7 +596,7 @@ namespace GameClient
             }
             if (cancelIdx >= 0) { if (g.TryCancelTrain(cancelIdx, out err)) Toast("İptal edildi"); else Toast(err); }
             GUILayout.Space(8);
-            GUILayout.Label("YÜKSELTMELER (" + g.Jobs.Count + "/" + g.Builders * g.JobQueueDepth + "; " + g.Builders + " işçi" + (g.JobQueueDepth > 1 ? ", köylü başına " + g.JobQueueDepth + " iş" : "") + ")", UiTheme.Header);
+            UiTheme.SectionHeaderLayout("YÜKSELTMELER (" + g.Jobs.Count + "/" + g.Builders * g.JobQueueDepth + "; " + g.Builders + " işçi" + (g.JobQueueDepth > 1 ? ", köylü başına " + g.JobQueueDepth + " iş" : "") + ")", r.width - 60f);
             for (int ji = 0; ji < g.Jobs.Count; ji++)
             {
                 var j = g.Jobs[ji];
@@ -610,69 +610,203 @@ namespace GameClient
         }
 
         // ---------- Araştırma ----------
+        // ---------- Akademi (yeni tasarım 29.11.2026: renkli ağaç sekmeleri, araştırma kartları, canlı yuvalar, animasyonlar) ----------
+        private static readonly Color[] TreeColors =
+        {
+            new Color(1f, 0.80f, 0.30f), new Color(0.45f, 0.65f, 1f), new Color(1f, 0.45f, 0.35f), new Color(0.92f, 0.62f, 0.30f),
+            new Color(0.50f, 0.85f, 0.40f), new Color(0.72f, 0.52f, 1f), new Color(0.40f, 0.90f, 0.90f)
+        };
+        private int researchScrolledTree = -1;
+
+        /// <summary>Yuvarlak dolgu/kenar çizer; renk doğrusal renk uzayı için düzeltilir (IMGUI koyu tonları iki kez karartıyordu).</summary>
+        private static void RD(Rect r, Color c, float border, float radius)
+        {
+            if (QualitySettings.activeColorSpace == ColorSpace.Linear) c = new Color(Mathf.LinearToGammaSpace(c.r), Mathf.LinearToGammaSpace(c.g), Mathf.LinearToGammaSpace(c.b), c.a);
+            GUI.DrawTexture(r, UiTheme.White, ScaleMode.StretchToFill, true, 0f, c, border, radius);
+        }
+        private float researchTabTime, researchStartFx = -10f;
+        private Rect researchStartRect;
+        private static GUIStyle rsName, rsStat, rsTag, rsBadge;
+
         private void DrawResearch(float w, float h)
         {
             var r = ModalRect(w, h);
             Modal(r, "AKADEMİ");
+            if (rsName == null)
+            {
+                rsName = new GUIStyle(UiTheme.Skin.label) { fontSize = 14, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip };
+                rsStat = new GUIStyle(UiTheme.Skin.label) { fontSize = 12, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = new Color(0.86f, 0.80f, 0.68f) } };
+                rsTag = new GUIStyle(UiTheme.Skin.label) { fontSize = 11, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleRight, wordWrap = false };
+                rsBadge = new GUIStyle(UiTheme.Center) { fontSize = 13, fontStyle = FontStyle.Bold };
+            }
+            var tree = (ResearchTree)researchTree;
+            var accent = TreeColors[researchTree];
+
+            // ---- ağaç sekmeleri: renkli nokta + ad + ilerleme ----
+            float tabW = (r.width - 28f - (TreeNames.Length - 1) * 4f) / TreeNames.Length;
+            for (int i = 0; i < TreeNames.Length; i++)
+            {
+                int done = 0, all = 0;
+                foreach (var rd in ResearchCatalog.All) if ((int)rd.Tree == i) { all++; if (g.Research.IsDone(rd.Id)) done++; }
+                var tr = new Rect(r.x + 14 + i * (tabW + 4f), r.y + 30, tabW, 46);
+                if (SelBtn(tr, "<size=13>" + TreeNames[i] + "</size>\n<size=11>" + done + "/" + all + "</size>", researchTree == i))
+                { researchTree = i; researchTabTime = Time.unscaledTime; researchScrolledTree = -1; }
+                UiTheme.Dot(new Rect(tr.x + 7, tr.y + 7, 10, 10), TreeColors[i]);
+            }
+
+            // ---- üst bilgi: Akademi seviyesi + yükseltme, araştırma yuvaları (canlı ilerleme) ----
+            float hy = r.y + 84;
             var upos = selCell;
             if (!g.Buildings.TryGetValue(upos, out var usel) || usel.Type != BuildingType.University)
                 foreach (var kv in g.Buildings) if (kv.Value.Type == BuildingType.University) { upos = kv.Key; usel = kv.Value; break; }
+            GUI.Label(new Rect(r.x + 16, hy, 200, 22), "Akademi Sv " + g.UniversityLevel, UiTheme.Section);
             if (usel != null && usel.Type == BuildingType.University)
             {
                 var info = g.PreviewUpgrade(JobKind.Building, upos, SoldierType.Swordsman);
-                var ub = new Rect(r.xMax - 330, r.y - 8, 220, 34);
-                uiRects.Add(ub);
+                var ub = new Rect(r.x + 14, hy + 24, 240, 32);
                 string ue;
-                if (GUI.Button(ub, "<size=12>" + (info.Block ?? "Akademi Sv " + info.TargetLevel + "  " + info.Cost + " | " + Dur(info.Seconds)) + "</size>", info.Block == null ? UiTheme.BtnGreen : GUI.skin.button) && info.Block == null)
+                if (Btn(ub, "<size=12>" + (info.Block ?? "Yükselt Sv " + info.TargetLevel + " | " + Dur(info.Seconds)) + "</size>") && info.Block == null)
                 { if (g.TryStartUpgrade(JobKind.Building, upos, SoldierType.Swordsman, out ue)) Toast("Akademi yükseltmesi başladı"); else Toast(ue); }
             }
-            float bw = Mathf.Min(110f, (r.width - 16f) / TreeNames.Length - 2f);
-            for (int i = 0; i < TreeNames.Length; i++)
+            else GUI.Label(new Rect(r.x + 16, hy + 26, 300, 22), g.Level < ResearchState.UniversityUnlockLevel ? "<size=12>Sv5'te açılır, sonra Akademi kur</size>" : "<size=12>Önce Akademi kur</size>", UiTheme.Small);
+            float sx = r.x + 270, sw = Mathf.Min(260f, (r.xMax - 16 - sx - (g.Research.Slots - 1) * 8f) / Mathf.Max(1, g.Research.Slots));
+            for (int k = 0; k < g.Research.Slots; k++)
             {
-                if (SelBtn(new Rect(r.x + 8 + i * (bw + 2), r.y + 30, bw, 32), TreeNames[i], researchTree == i)) { researchTree = i; scrollPos = Vector2.zero; }
+                var sr = new Rect(sx + k * (sw + 8f), hy + 2, sw, 54);
+                RD(sr, new Color(0.10f, 0.07f, 0.04f, 0.6f), 0f, 10f);
+                RD(sr, new Color(accent.r, accent.g, accent.b, 0.5f), 1.5f, 10f);
+                if (k < g.Research.Active.Count)
+                {
+                    var a = g.Research.Active[k];
+                    var ad = ResearchCatalog.Get(a.Id);
+                    float total = Mathf.Max(1, g.Research.SecondsFor(ad)), f = Mathf.Clamp01(1f - a.RemainingSeconds / total);
+                    GUI.Label(new Rect(sr.x + 10, sr.y + 4, sr.width - 20, 20), ad.Name, rsName);
+                    var pb = new Rect(sr.x + 10, sr.y + 28, sr.width - 20, 12);
+                    UiTheme.Bar(pb, f, new Color(0.45f, 0.75f, 1f));
+                    float sh = Mathf.Repeat(Time.unscaledTime * 0.6f, 1.4f) - 0.2f; // ilerleme çubuğunda kayan parıltı
+                    if (sh > 0f && sh < f) RD(new Rect(pb.x + pb.width * sh - 8f, pb.y + 2, 16f, pb.height - 4), new Color(1f, 1f, 1f, 0.35f), 0f, 4f);
+                    GUI.Label(new Rect(sr.x + 10, sr.y + 38, sr.width - 20, 16), "<size=11>kalan " + Dur(a.RemainingSeconds) + "</size>", rsStat);
+                }
+                else GUI.Label(sr, "<size=12><color=#b0a090>Boş araştırma yuvası</color></size>", UiTheme.Center);
             }
 
-            string head = "Akademi Sv " + g.UniversityLevel + (g.Level < ResearchState.UniversityUnlockLevel ? " (Sv5'te açılır, sonra Akademi kur)" : "") + "   Yuva " + g.Research.Active.Count + "/" + g.Research.Slots;
-            foreach (var a in g.Research.Active) head += "   | " + ResearchCatalog.Get(a.Id).Name + " " + Dur(a.RemainingSeconds);
-            GUI.Label(new Rect(r.x + 12, r.y + 68, r.width - 700, 24), head, UiTheme.Small);
-            { var area = new Rect(r.x + 8, r.y + 100, r.width - 16, r.height - 202); DragScroll(area, ref scrollPos); GUILayout.BeginArea(area); }
-            scrollPos = GUILayout.BeginScrollView(scrollPos);
+            // ---- araştırma kartları (seviye satırları) ----
+            int cols = 1;
+            foreach (var rd in ResearchCatalog.All) if (rd.Tree == tree && rd.Column > cols) cols = rd.Column;
+            var area = new Rect(r.x + 10, r.y + 148, r.width - 20, r.height - 272);
+            const float rowH = 62f, badgeW = 56f;
+            float colW = (area.width - badgeW - 24f - (cols - 1) * 6f) / cols;
+            var levels = new List<int>();
+            int firstOpen = -1;
             for (int lv = 1; lv <= ResearchCatalog.MaxLevel; lv++)
             {
-                bool any = false;
-                for (int c = 1; c <= 6; c++) if (ResearchCatalog.Find((ResearchTree)researchTree, lv, c) != null) any = true;
+                bool any = false, open = false;
+                for (int c = 1; c <= cols; c++) { var d = ResearchCatalog.Find(tree, lv, c); if (d != null) { any = true; if (!g.Research.IsDone(d.Id)) open = true; } }
                 if (!any) continue;
-                GUILayout.BeginHorizontal(GUILayout.Height(40));
-                GUILayout.Label("Sv " + lv, GUILayout.Width(44));
-                int cols = 1;
-                foreach (var rd in ResearchCatalog.All) if ((int)rd.Tree == researchTree && rd.Column > cols) cols = rd.Column;
-                float colW = cols <= 2 ? 300f : cols == 3 ? 230f : 180f; // 1. sütun bonus, sonrakiler özel araştırmalar
+                if (open && firstOpen < 0) firstOpen = levels.Count;
+                levels.Add(lv);
+            }
+            if (researchScrolledTree != researchTree) { researchScrolledTree = researchTree; researchTabTime = Time.unscaledTime; scrollPos.y = Mathf.Max(0f, (firstOpen < 0 ? 0 : firstOpen) * rowH - rowH * 0.5f); } // açık ilk seviyeye kaydır
+            DragScroll(area, ref scrollPos);
+            uiRects.Add(area);
+            scrollPos = GUI.BeginScrollView(area, scrollPos, new Rect(0, 0, area.width - 20f, levels.Count * rowH + 8f));
+            // seviye rozetlerini bağlayan dikey çizgi
+            RD(new Rect(badgeW * 0.5f - 2f, rowH * 0.5f, 4f, Mathf.Max(0f, (levels.Count - 1) * rowH)), new Color(accent.r, accent.g, accent.b, 0.35f), 0f, 2f);
+            float since = Time.unscaledTime - researchTabTime;
+            for (int ri = 0; ri < levels.Count; ri++)
+            {
+                int lv = levels[ri];
+                float y = ri * rowH;
+                if (y + rowH < scrollPos.y - 10f || y > scrollPos.y + area.height + 10f) continue; // görünmeyen satır çizilmez
+                float appear = Mathf.Clamp01((since - (ri - (firstOpen < 0 ? 0 : firstOpen)) * 0.035f) / 0.25f); // sırayla kayarak gelir
+                appear = 1f - (1f - appear) * (1f - appear);
+                float slide = (1f - appear) * 40f;
+                bool reached = g.Level >= lv;
+                var br = new Rect(badgeW * 0.5f - 20f, y + rowH * 0.5f - 20f, 40f, 40f);
+                UiTheme.Dot(new Rect(br.x - 3, br.y - 3, br.width + 6, br.height + 6), reached ? accent : new Color(0.35f, 0.32f, 0.28f));
+                UiTheme.Dot(br, new Color(0.16f, 0.11f, 0.07f));
+                GUI.Label(br, "<size=10>Sv</size>\n" + lv, rsBadge);
                 for (int c = 1; c <= cols; c++)
                 {
-                    var d = ResearchCatalog.Find((ResearchTree)researchTree, lv, c);
-                    if (d == null) { GUILayout.Label("", GUILayout.Width(colW)); continue; }
-                    string st = g.Research.IsDone(d.Id) ? "[OK]" : (g.Research.IsActive(d.Id) ? "[...]" : (g.Research.LockReason(d, g.Level, g.UniversityLevel) == null ? "[>]" : "[X]"));
-                    var style = selResearch == d.Id ? UiTheme.BtnOn : (g.Research.IsDone(d.Id) ? UiTheme.BtnGreen : GUI.skin.button);
-                    if (GUILayout.Button(st + " " + d.Name, style, GUILayout.Width(colW), GUILayout.Height(38))) selResearch = d.Id;
+                    var d = ResearchCatalog.Find(tree, lv, c);
+                    if (d == null) continue;
+                    var rc = new Rect(badgeW + 6f + (c - 1) * (colW + 6f) + slide, y + 4f, colW, rowH - 8f);
+                    DrawResearchCard(rc, d, accent, appear);
                 }
-                GUILayout.EndHorizontal();
             }
-            GUILayout.EndScrollView();
-            GUILayout.EndArea();
+            GUI.EndScrollView();
 
-            // Seçili araştırma ayrıntısı
-            var sel = selResearch != null ? ResearchCatalog.Get(selResearch) : null;
-            var dr = new Rect(r.x + 6, r.y + r.height - 94, r.width - 12, 88);
-            GUI.Box(dr, "");
-            if (sel == null) { GUI.Label(new Rect(dr.x + 8, dr.y + 6, dr.width - 16, 70), "Bir araştırma seç. 1. sütun: bonus (bir önceki seviyeyi ister). Diğer sütunlar: haklar, askerler, elementler (aynı adlı bir öncekini ister)."); return; }
-            string reason = g.Research.LockReason(sel, g.Level, g.UniversityLevel);
-            string bonus = StatText(sel);
-            GUI.Label(new Rect(dr.x + 8, dr.y + 4, dr.width - 180, 80), sel.Name + "  (Sv " + sel.Level + ")  " + bonus + "\nMaliyet: " + g.Research.CostFor(sel, g.Config, g.Level) + "   Süre: " + Dur(g.Research.SecondsFor(sel)) + "\n" + (reason ?? "Başlatılabilir"));
-            if (reason == null)
+            DrawResearchDetail(new Rect(r.x + 10, r.yMax - 120, r.width - 20, 108), accent);
+        }
+
+        /// <summary>Araştırma kartı: durumuna göre renk (bitti yeşil, sürüyor mavi + ilerleme, açık altın nabız, kilitli soluk); dokununca seçilir.</summary>
+        private void DrawResearchCard(Rect rc, ResearchDef d, Color accent, float alpha)
+        {
+            bool done = g.Research.IsDone(d.Id), active = g.Research.IsActive(d.Id);
+            string reason = done || active ? null : g.Research.LockReason(d, g.Level, g.UniversityLevel);
+            bool sel = selResearch == d.Id;
+            var old = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, alpha * (reason != null ? 0.6f : 1f));
+            if (sel) rc = new Rect(rc.x - 2f, rc.y - 2f, rc.width + 4f, rc.height + 4f); // seçili kart hafif büyük
+            Color fill = done ? new Color(0.20f, 0.36f, 0.16f, 0.95f) : active ? new Color(0.14f, 0.26f, 0.42f, 0.95f) : reason == null ? new Color(0.38f, 0.27f, 0.15f, 0.95f) : new Color(0.24f, 0.21f, 0.18f, 0.9f);
+            RD(rc, fill, 0f, 10f);
+            Color edge = done ? new Color(0.55f, 0.9f, 0.42f) : active ? new Color(0.5f, 0.78f, 1f) : reason == null ? Color.Lerp(accent, Color.white, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f)) : new Color(0.42f, 0.38f, 0.32f);
+            RD(rc, edge, sel ? 3f : (reason == null && !done && !active ? 2f : 1.2f), 10f);
+            if (sel) RD(new Rect(rc.x - 3, rc.y - 3, rc.width + 6, rc.height + 6), new Color(1f, 1f, 1f, 0.6f), 1.5f, 12f);
+            RD(new Rect(rc.x + 6, rc.y + 8, 4, rc.height - 16), accent, 0f, 2f); // ağaç renginde şerit
+            GUI.Label(new Rect(rc.x + 16, rc.y + 5, rc.width - 90, 20), d.Name, rsName);
+            GUI.Label(new Rect(rc.x + 16, rc.y + 25, rc.width - 24, 18), StatText(d), rsStat);
+            string tag = done ? "<color=#9fe88a>TAMAM</color>" : active ? "<color=#9fd0ff>SÜRÜYOR</color>" : reason == null ? "<color=#ffd560>AÇIK</color>" : (d.Level > g.Level ? "<color=#b0a090>Sv " + d.Level + "</color>" : "<color=#b0a090>KİLİTLİ</color>");
+            GUI.Label(new Rect(rc.xMax - 80, rc.y + 5, 72, 18), tag, rsTag);
+            if (active)
             {
+                foreach (var a in g.Research.Active)
+                    if (a.Id == d.Id)
+                    {
+                        float f = Mathf.Clamp01(1f - a.RemainingSeconds / (float)Mathf.Max(1, g.Research.SecondsFor(d)));
+                        UiTheme.Bar(new Rect(rc.x + 16, rc.yMax - 10, rc.width - 28, 6), f, new Color(0.45f, 0.75f, 1f));
+                    }
+            }
+            GUI.color = old;
+            if (GUI.Button(rc, GUIContent.none, GUIStyle.none)) selResearch = d.Id;
+        }
+
+        /// <summary>Seçili araştırma: ad, etki, maliyet, süre, durum ve BAŞLAT; başlatınca ışık patlaması + ses.</summary>
+        private void DrawResearchDetail(Rect dr, Color accent)
+        {
+            RD(dr, new Color(0.12f, 0.08f, 0.05f, 0.75f), 0f, 12f);
+            RD(dr, new Color(accent.r, accent.g, accent.b, 0.7f), 2f, 12f);
+            var sel = selResearch != null ? ResearchCatalog.Get(selResearch) : null;
+            if (sel == null)
+            {
+                GUI.Label(new Rect(dr.x + 16, dr.y + 10, dr.width - 32, dr.height - 20), "<size=14>Bir araştırma kartına dokun.</size>\n<size=12><color=#d8c9a8>1. sütun: güçlü bonus (bir önceki seviyeyi ister). Diğer sütunlar: haklar, yeni askerler, elementler.</color></size>");
+                return;
+            }
+            string reason = g.Research.LockReason(sel, g.Level, g.UniversityLevel);
+            bool done = g.Research.IsDone(sel.Id), active = g.Research.IsActive(sel.Id);
+            GUI.Label(new Rect(dr.x + 16, dr.y + 8, dr.width - 230, 24), "<size=17><b>" + sel.Name + "</b></size>  <size=12><color=#d8c9a8>Sv " + sel.Level + "</color></size>");
+            GUI.Label(new Rect(dr.x + 16, dr.y + 34, dr.width - 230, 20), "<size=14><color=#ffd560>" + StatText(sel) + "</color></size>");
+            string status = done ? "<color=#9fe88a>Tamamlandı</color>" : active ? "<color=#9fd0ff>Araştırılıyor</color>" : reason == null ? "<color=#9fe88a>Başlatılabilir</color>" : "<color=#ffb070>" + reason + "</color>";
+            GUI.Label(new Rect(dr.x + 16, dr.y + 56, dr.width - 230, 46), "<size=12>Maliyet: " + g.Research.CostFor(sel, g.Config, g.Level) + "   Süre: " + Dur(g.Research.SecondsFor(sel)) + "\n" + status + "</size>");
+            if (!done && !active && reason == null)
+            {
+                var sb = new Rect(dr.xMax - 200, dr.y + 22, 184, 56);
+                float pulse = 1f + 0.03f * Mathf.Sin(Time.unscaledTime * 5f);
+                var pr = new Rect(sb.center.x - sb.width * pulse * 0.5f, sb.center.y - sb.height * pulse * 0.5f, sb.width * pulse, sb.height * pulse);
                 string err;
-                uiRects.Add(new Rect(dr.x + dr.width - 160, dr.y + 24, 150, 40));
-                if (GUI.Button(new Rect(dr.x + dr.width - 160, dr.y + 24, 150, 40), "BAŞLAT", UiTheme.BtnGreen)) { if (g.TryResearch(sel.Id, out err)) { AddLog("Araştırma başladı: " + sel.Name); } else Toast(err); }
+                if (Btn(pr, "<size=18>BAŞLAT</size>"))
+                {
+                    if (g.TryResearch(sel.Id, out err)) { AddLog("Araştırma başladı: " + sel.Name); Toast("Araştırma başladı: " + sel.Name); Sfx.Play(Sfx.Id.Reward, 0.8f, 0f); researchStartFx = Time.unscaledTime; researchStartRect = dr; }
+                    else Toast(err);
+                }
+            }
+            // başlatma patlaması: kartın çevresinde genişleyip sönen ışık halkası
+            float t = (Time.unscaledTime - researchStartFx) / 0.6f;
+            if (t >= 0f && t < 1f)
+            {
+                float grow = 12f + 40f * t;
+                var fr = new Rect(researchStartRect.x - grow, researchStartRect.y - grow, researchStartRect.width + grow * 2f, researchStartRect.height + grow * 2f);
+                RD(fr, new Color(1f, 0.9f, 0.5f, 0.7f * (1f - t)), 4f, 16f);
             }
         }
 
