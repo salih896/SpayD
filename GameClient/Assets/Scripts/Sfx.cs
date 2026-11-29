@@ -57,6 +57,54 @@ namespace GameClient
             src.PlayOneShot(clips[k], Mathf.Clamp01(vol) * 0.8f);
         }
 
+        // ---- asker sesleri (kullanıcı isteği 29.11.2026 "her karakterin sesi olsun"): tür başına kısa "konuşma" mırıltısı ----
+        // (taban perde Hz, hece sayısı, hece süresi sn, nefes/gürültü oranı) — sıra SoldierType ile aynı
+        private static readonly float[,] VoiceParams =
+        {
+            { 160, 2, 0.12f, 0.15f }, { 200, 3, 0.09f, 0.10f }, { 130, 3, 0.14f, 0.05f }, { 520, 5, 0.06f, 0.10f }, { 180, 3, 0.10f, 0.20f },
+            { 170, 2, 0.11f, 0.15f }, { 950, 4, 0.07f, 0.00f }, { 75, 2, 0.22f, 0.25f }, { 60, 3, 0.15f, 0.60f }, { 110, 2, 0.18f, 0.50f },
+            { 140, 2, 0.13f, 0.10f }, { 230, 2, 0.10f, 0.70f }, { 260, 3, 0.12f, 0.05f }, { 190, 2, 0.12f, 0.15f }, { 300, 4, 0.07f, 0.30f },
+        };
+        private static AudioClip[] voices;
+
+        /// <summary>Asker türünün sesi (kışlada dokununca/eğitilince).</summary>
+        public static void PlayVoice(int type)
+        {
+            if (pool == null || !On) return;
+            if (voices == null) { voices = new AudioClip[VoiceParams.GetLength(0)]; for (int i = 0; i < voices.Length; i++) voices[i] = MakeVoice(i); }
+            if (type < 0 || type >= voices.Length) return;
+            var src = pool[next++ % pool.Length];
+            src.pitch = 1f + ((float)rng.NextDouble() * 2f - 1f) * 0.05f;
+            src.PlayOneShot(voices[type], 0.75f);
+        }
+
+        /// <summary>Heceli mırıltı: temel ton + 2 üst harmonik, hece başına inip çıkan perde, titreşim, hecenin başında nefes.</summary>
+        private static AudioClip MakeVoice(int type)
+        {
+            float f0 = VoiceParams[type, 0], len = VoiceParams[type, 2], breath = VoiceParams[type, 3];
+            int syl = (int)VoiceParams[type, 1];
+            var b = Buf(syl * len + 0.15f);
+            for (int s = 0; s < syl; s++)
+            {
+                float st = s * len, f = f0 * (s % 2 == 0 ? 1f : 1.18f) * (1f + 0.08f * (float)rng.NextDouble());
+                float fe = f * (s == syl - 1 ? 0.8f : 1.05f); // son hece aşağı iner (cümle sonu)
+                int s0 = (int)(st * Rate), n = (int)(len * 0.92f * Rate);
+                double ph = 0;
+                for (int i = 0; i < n && s0 + i < b.Length; i++)
+                {
+                    float t = i / (float)Rate, k = i / (float)n;
+                    float fr = Mathf.Lerp(f, fe, k) * (1f + 0.03f * Mathf.Sin(t * 38f));
+                    ph += fr / Rate;
+                    float p = (float)(ph - System.Math.Floor(ph)) * 6.2832f;
+                    float v = Mathf.Sin(p) + 0.5f * Mathf.Sin(2f * p) + 0.28f * Mathf.Sin(3f * p);
+                    float env = Mathf.Sin(Mathf.PI * Mathf.Clamp01(k * 1.15f));
+                    b[s0 + i] += v * env * 0.35f * (1f - breath * 0.7f);
+                }
+                if (breath > 0f) Noise(b, st, len * 0.9f, 0.35f, 0.5f * breath, 9f, 0.01f);
+            }
+            return Clip("Voice" + type, b);
+        }
+
         // ================= sentez =================
         private static float[] Buf(float sec) => new float[Mathf.CeilToInt(sec * Rate)];
 
