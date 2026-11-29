@@ -113,10 +113,16 @@ namespace GameClient
         }
 
         /// <summary>Telefonda listeyi parmakla sürükleyerek kaydır (IMGUI kaydırma çubuğu dokunmatikte çok ince). Sürükleme basılı düğmeyi iptal eder.</summary>
-        private static void DragScroll(Rect area, ref Vector2 pos)
+        private bool dragScrolling;
+
+        private void DragScroll(Rect area, ref Vector2 pos)
         {
             var e = Event.current;
+            if (e.type == EventType.MouseDown || e.type == EventType.MouseUp) dragScrolling = false;
             if (e.type != EventType.MouseDrag || !area.Contains(e.mousePosition)) return;
+            // parmak birkaç piksel titrese de dokunuş tıklama sayılır (yoksa telefonda "Ödülü al" gibi düğmeler hiç tetiklenmiyordu)
+            if (!dragScrolling && (e.mousePosition - uiPressPos).sqrMagnitude < 12f * 12f) return;
+            dragScrolling = true;
             pos.y = Mathf.Max(0f, pos.y - e.delta.y); // üst sınırı BeginScrollView kırpar
             GUIUtility.hotControl = 0;
             e.Use();
