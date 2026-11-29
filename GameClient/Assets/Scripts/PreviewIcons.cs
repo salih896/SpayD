@@ -124,6 +124,7 @@ namespace GameClient
 
         private void LateUpdate()
         {
+            RenderLive();
             if (pendingKey != null)
             {
                 if (--waitFrames > 0) return;
@@ -197,6 +198,75 @@ namespace GameClient
             cam.targetTexture = null;
             cache[key] = rt;
             Clear();
+        }
+
+        // ---------- Canlı portre (kullanıcı isteği 29.11.2026: dokununca mimik + "savaşa hazırım" animasyonu) ----------
+        private Transform liveRoot, liveModel, liveHead;
+        private RenderTexture liveRT;
+        private SoldierType liveType;
+        private float liveStart, liveUntil;
+        private Quaternion liveHeadRest;
+        private Vector3 liveHeadScale;
+
+        /// <summary>Askeri canlı oynat: kendi saldırı hareketi (kılıç savurma, ok, büyü...) + kafa mimiği, ~2,4 sn her karede çizilir.</summary>
+        public static void PlayLive(SoldierType t, int level)
+        {
+            if (inst == null) inst = new GameObject("PreviewIcons").AddComponent<PreviewIcons>();
+            inst.StartLive(t, level);
+        }
+
+        /// <summary>Bu tür şu an canlı oynuyorsa onun dokusu, yoksa null (durağan portre kullanılır).</summary>
+        public static Texture LiveTexture(SoldierType t) =>
+            inst != null && inst.liveModel != null && inst.liveType == t && Time.unscaledTime < inst.liveUntil ? inst.liveRT : null;
+
+        private void StartLive(SoldierType t, int level)
+        {
+            if (liveRoot == null) { liveRoot = new GameObject("PreviewLive").transform; liveRoot.SetParent(transform, false); liveRoot.position = Stage + new Vector3(40f, 0f, 0f); }
+            if (liveModel != null) Destroy(liveModel.gameObject);
+            liveModel = VillageArt.BuildSoldier(liveRoot, t, level);
+            if (liveModel == null) return;
+            foreach (var ps in liveModel.GetComponentsInChildren<ParticleSystem>(true)) Destroy(ps.gameObject);
+            SetLayer(liveModel, Layer);
+            if (liveRT == null) { liveRT = new RenderTexture(200, 200, 16, RenderTextureFormat.ARGB32) { antiAliasing = 2, name = "preview_live" }; liveRT.Create(); }
+            liveType = t; liveStart = Time.unscaledTime; liveUntil = liveStart + 2.4f;
+            liveHead = ModelLibrary.FindDeep(liveModel, "head");
+            if (liveHead != null) { liveHeadRest = liveHead.localRotation; liveHeadScale = liveHead.localScale; }
+            liveModel.GetComponent<GameClient.ISoldierAnim>()?.TriggerAttack(1.1f); // savaş hareketi
+        }
+
+        private void RenderLive()
+        {
+            if (liveModel == null) return;
+            float t = Time.unscaledTime - liveStart;
+            if (t > 2.6f) { Destroy(liveModel.gameObject); liveModel = null; return; }
+            // mimik: kafa önce şişip kararlı bir sağ-sol sallanır, sonra kesin bir baş onayı (animasyondan sonra uygulanır)
+            if (liveHead != null)
+            {
+                float puff = t < 0.35f ? Mathf.Sin(t / 0.35f * Mathf.PI) * 0.26f : 0f;
+                float shake = t > 0.25f && t < 0.9f ? Mathf.Sin((t - 0.25f) * 28f) * 20f * (1f - (t - 0.25f) / 0.65f) : 0f;
+                float nod = t > 1.0f && t < 1.5f ? Mathf.Sin((t - 1.0f) / 0.5f * Mathf.PI) * 22f : 0f;
+                liveHead.localScale = liveHeadScale * (1f + puff);
+                liveHead.localRotation = liveHead.localRotation * Quaternion.Euler(nod, shake, 0f);
+            }
+            // kadraj: durağan yakın çekimle aynı (önden 3/4, baş + gövde)
+            var main = Camera.main;
+            var rot0 = main != null ? main.transform.rotation : Quaternion.Euler(30f, 45f, 0f);
+            var fwd = Vector3.ProjectOnPlane(rot0 * Vector3.forward, Vector3.up).normalized;
+            var rot = Quaternion.LookRotation(fwd) * Quaternion.Euler(12f, 0f, 0f);
+            liveModel.rotation = Quaternion.LookRotation(-fwd) * Quaternion.Euler(0f, 28f, 0f);
+            var sh = liveModel.GetComponent<SoldierHeight>();
+            float hh = sh != null ? sh.Value : 0f;
+            if (hh <= 0.05f) { var rs = liveModel.GetComponentsInChildren<Renderer>(); if (rs.Length > 0) { var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); hh = bb.max.y - liveModel.position.y; } }
+            bool full = liveType == SoldierType.Catapult;
+            var center = liveModel.position + Vector3.up * hh * (full ? 0.5f : 0.64f);
+            cam.transform.rotation = rot;
+            cam.transform.position = center - rot * Vector3.forward * 20f;
+            cam.aspect = 1f;
+            cam.orthographicSize = hh * (full ? 0.75f : 0.52f); // canlıda biraz geniş: silah savurması kadraja girsin
+            cam.targetTexture = liveRT;
+            cam.Render();
+            cam.targetTexture = null;
+            if (liveHead != null) liveHead.localScale = liveHeadScale; // animasyon dışı ölçek kalmasın
         }
 
         private void Clear()

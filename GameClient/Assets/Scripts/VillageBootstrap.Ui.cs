@@ -526,6 +526,7 @@ namespace GameClient
             soldierPoke[i] = Time.unscaledTime;
             soldierSay[i] = SoldierLines.Random(i);
             Sfx.PlayVoice(i);
+            PreviewIcons.PlayLive((SoldierType)i, g.SoldierLevel((SoldierType)i)); // mimik + savaş hareketi
         }
 
         private static GUIStyle scAbility;
@@ -591,7 +592,7 @@ namespace GameClient
             float bob = locked ? 0f : Mathf.Sin(Time.unscaledTime * 2.2f + i * 0.7f) * 2f;
             float sz = 112f, iw = sz * squash, ih = sz / squash;
             var ir = new Rect(pa.center.x - iw * 0.5f, pa.yMax - ih - jump + bob + 4f, iw, ih);
-            var pv = PreviewIcons.Soldier(t, lvl);
+            var pv = PreviewIcons.LiveTexture(t) ?? PreviewIcons.Soldier(t, lvl); // dokununca canlı oynayan portre
             var oldC = GUI.color;
             GUI.BeginGroup(pa); // portre çerçeveden taşmasın
             GUI.color = locked ? new Color(1f, 1f, 1f, 0.5f) : Color.white;
