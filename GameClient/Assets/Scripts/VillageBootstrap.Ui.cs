@@ -689,9 +689,37 @@ namespace GameClient
                 top += 88;
             }
             else GUI.Label(new Rect(r.x + 20, top, r.width - 40, 22), "<color=#ffb070>Önce KÖY DÜZENİ'nden Kışla kur</color>", UiTheme.Small);
+            string err;
+            // eğitim sırası en üstte (kullanıcı isteği 29.11.2026): sıra no + portre + kalan süre; ilkinde ilerleme çubuğu, X = iptal
+            {
+                var qr = new Rect(r.x + 12, top, r.width - 24, 104);
+                RD(qr, new Color(0.07f, 0.10f, 0.17f, 0.88f), 0f, 12f);
+                RD(qr, new Color(0.85f, 0.70f, 0.38f), 1.5f, 12f);
+                int qn = g.Queue.Items.Count;
+                GUI.Label(new Rect(qr.x + 12, qr.y + 6, 150, 40), "<size=14><b>EĞİTİM SIRASI</b></size>\n<size=12><color=#c8d4e8>" + (qn == 0 ? "boş — aşağıdan asker eğit" : qn + " asker, toplam " + Dur(g.Queue.TotalSecondsRemaining)) + "</color></size>");
+                float qw = 74f, qx = qr.x + 160f;
+                int fit = Mathf.Max(1, (int)((qr.xMax - qx - 8f) / (qw + 6f))), cancelIdx = -1;
+                for (int i = 0; i < qn && i < fit; i++)
+                {
+                    var it = g.Queue.Items[i];
+                    if (i == fit - 1 && qn > fit) { GUI.Label(new Rect(qx, qr.y + 30, qw, 40), "<size=16><b>+" + (qn - fit + 1) + "</b></size>", UiTheme.Center); break; }
+                    var cr = new Rect(qx, qr.y + 6, qw, qr.height - 12);
+                    RD(cr, i == 0 ? new Color(0.20f, 0.30f, 0.20f, 0.95f) : new Color(0.17f, 0.22f, 0.33f, 0.95f), 0f, 10f);
+                    var pv = PreviewIcons.Soldier(it.Type, g.SoldierLevel(it.Type));
+                    if (pv != null) GUI.DrawTexture(new Rect(cr.x + 7, cr.y + 4, cr.width - 14, cr.width - 14), pv, ScaleMode.ScaleToFit);
+                    var nb = new Rect(cr.x + 3, cr.y + 3, 22, 22);
+                    UiTheme.Dot(nb, i == 0 ? new Color(0.45f, 0.85f, 0.4f) : new Color(0.95f, 0.75f, 0.3f));
+                    GUI.Label(nb, "<size=12><b>" + (i + 1) + "</b></size>", UiTheme.Center);
+                    if (i == 0) UiTheme.Bar(new Rect(cr.x + 5, cr.yMax - 26, cr.width - 10, 6), 1f - Mathf.Clamp01(it.RemainingSeconds / (float)Mathf.Max(1, ContentCatalog.Soldier(it.Type).TrainSeconds)), new Color(0.45f, 0.85f, 0.4f));
+                    GUI.Label(new Rect(cr.x, cr.yMax - 20, cr.width, 18), "<size=12>" + Dur(it.RemainingSeconds) + "</size>", UiTheme.Center);
+                    if (GUI.Button(new Rect(cr.xMax - 22, cr.y + 2, 20, 20), "<size=11>X</size>", UiTheme.BtnRed)) cancelIdx = i;
+                    qx += qw + 6f;
+                }
+                if (cancelIdx >= 0) { if (g.TryCancelTrain(cancelIdx, out err)) Toast("İptal edildi"); else Toast(err); }
+                top += qr.height + 8;
+            }
             { var area = new Rect(r.x + 12, top, r.width - 24, r.yMax - top - 10); DragScroll(area, ref scrollPos); GUILayout.BeginArea(area); }
             scrollPos = GUILayout.BeginScrollView(scrollPos);
-            string err;
             // askerler 4'lü kart ızgarası (kullanıcı isteği 29.11.2026); ayrıntı, seçilen kartın satırının altında açılır
             float gridW = r.width - 24f - 28f, cw4 = (gridW - 3f * 8f) / 4f;
             for (int row = 0; row * 4 < ContentCatalog.SoldierTypeCount; row++)
@@ -709,18 +737,6 @@ namespace GameClient
                 GUILayout.EndHorizontal();
                 GUILayout.Space(8);
             }
-            GUILayout.Space(8);
-            UiTheme.SectionHeaderLayout("EĞİTİM SIRASI (" + g.Queue.Items.Count + ")", r.width - 60f);
-            int cancelIdx = -1;
-            for (int i = 0; i < g.Queue.Items.Count; i++)
-            {
-                var it = g.Queue.Items[i];
-                GUILayout.BeginHorizontal();
-                GUILayout.Label((i + 1) + ". " + ContentCatalog.Soldier(it.Type).Name + "  kalan " + Dur(it.RemainingSeconds), GUILayout.Width(380));
-                if (GUILayout.Button("İptal", GUILayout.Width(80))) cancelIdx = i;
-                GUILayout.EndHorizontal();
-            }
-            if (cancelIdx >= 0) { if (g.TryCancelTrain(cancelIdx, out err)) Toast("İptal edildi"); else Toast(err); }
             GUILayout.Space(8);
             UiTheme.SectionHeaderLayout("YÜKSELTMELER (" + g.Jobs.Count + "/" + g.Builders * g.JobQueueDepth + "; " + g.Builders + " işçi" + (g.JobQueueDepth > 1 ? ", köylü başına " + g.JobQueueDepth + " iş" : "") + ")", r.width - 60f);
             for (int ji = 0; ji < g.Jobs.Count; ji++)

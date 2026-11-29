@@ -139,6 +139,7 @@ namespace GameClient
 
         private bool testBattle;
         private int campaignIndex = -1; // >= 0: sefer bölümü oynanıyor
+        private bool battlePan; // bu dokunuş kamerayı kaydırıyor (kırmızı alanın dışında başladı)
 
         /// <summary>Sefer bölümü (approved #105): bölümün sabit ordusu ve köyü; oyuncunun ordusu harcanmaz.</summary>
         private void StartCampaignBattle(int i)
@@ -781,7 +782,16 @@ namespace GameClient
 
         private void HandleBattleInput(Vector2 pos, bool down, bool held, bool pinching)
         {
-            if (battleOver || sim.Finished || dragBlocked || pinching || (!held && !down)) { deployTimer = 0f; return; }
+            if (dragBlocked || pinching || (!held && !down)) { deployTimer = 0f; return; }
+            // kırmızı alanın dışında basılırsa sürükleme kamerayı kaydırır (köydeki gibi); içinde basılırsa asker gönderir
+            if (down) battlePan = battleOver || sim.Finished || !TryGetZoneCell(pos, out _, out _);
+            if (battlePan)
+            {
+                Vector2 delta = UnityEngine.InputSystem.Pointer.current.delta.ReadValue();
+                if (!down && RayToPlane(pos, out var cur) && RayToPlane(pos - delta, out var prev)) { var mv = prev - cur; target += mv; panVel = Time.deltaTime > 0f ? Vector3.Lerp(panVel, mv / Time.deltaTime, 0.5f) : panVel; }
+                return;
+            }
+            if (battleOver || sim.Finished) return;
             deployTimer -= Time.deltaTime;
             if (!down && deployTimer > 0f) return;
             if (!TryGetZoneCell(pos, out int x, out int row)) return;

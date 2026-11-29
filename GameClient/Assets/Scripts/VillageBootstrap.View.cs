@@ -133,6 +133,12 @@ namespace GameClient
                                 Vector3 top = default;
                                 var towerT = el != TowerElement.None ? ModelArt.TryBuildElementTower(viewRoot, el, tl, dmg, c, out top) : null;
                                 if (towerT != null) FxKit.TowerIdle(towerT, el, top);
+                                else if (ts != null && ts.Type == TowerType.Wall)
+                                {
+                                    bool W(int ax, int ay) { var q = new GridPos(ax, ay); return layout.InBounds(q) && layout.Get(q) == CellKind.Tower && view.Towers.TryGetValue(q, out var o) && o.Type == TowerType.Wall; }
+                                    var link = new[] { W(x, y + 1), W(x + 1, y), W(x, y - 1), W(x - 1, y) };
+                                    towerT = VillageArt.BuildWallSegment(viewRoot, c, tl, dmg, link, IsRoad(x, y + 1) || IsRoad(x, y - 1)); // yol K/G'deyse duvar ona paralel (doğu-batı)
+                                }
                                 else
                                 {
                                     towerT = VillageArt.BuildTower(viewRoot, ts != null ? ContentCatalog.ModelLook(ts.Type, ts.Element) : TowerType.Archer, tl, dmg, c);

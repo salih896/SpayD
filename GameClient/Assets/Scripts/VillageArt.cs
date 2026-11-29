@@ -443,12 +443,12 @@ namespace GameClient
         // ---------- Kuleler ----------
         public static Transform BuildTower(Transform parent, TowerType t, int level, bool damaged, Vector3 pos)
         {
+            if (t == TowerType.Wall) return BuildWallSegment(parent, pos, level, damaged, null, true); // köyde komşulara bağlanır (View)
             var model = ModelArt.TryBuildTower(parent, t, level, damaged, pos);
             if (model != null) return model;
             int tier = Tier(level);
             float lv = 1f + tier * 0.08f + Mathf.Min(0.1f, (level - 1) * 0.005f);
             var g = Group(parent, t.ToString(), pos, 0f, 1f);
-            if (t == TowerType.Wall) { BuildWall(g, tier, damaged); return g; }
             var body = tier == 0 ? WoodLight : (t == TowerType.Elf ? StoneLight : (tier >= 3 ? StoneLight : Stone));
             var stone = damaged ? Color.Lerp(StoneDark, Dark, 0.3f) : body;
             float h = 0.95f * lv;
@@ -521,34 +521,69 @@ namespace GameClient
             return g;
         }
 
-        /// <summary>Duvar: kademe 0 ahşap çit (kazık), 1 taş duvar, 2 mazgallı, 3 altın şerit, 4 sancak + kristal. Seviye boyunu artırır.</summary>
-        private static void BuildWall(Transform g, int tier, bool damaged)
+        /// <summary>
+        /// Duvar parçası (kullanıcı isteği 29.11.2026: daha güzel duvar, yolla hizalı): ortada taş direk, komşu duvarlara uzanan kollar
+        /// (link: K/D/G/B). Komşu duvar yoksa kollar yola paralel uzanır (alongX). Kademe: 0 ahşap çit, 1 taş, 2 mazgal, 3 altın şerit, 4 sancak.
+        /// </summary>
+        public static Transform BuildWallSegment(Transform parent, Vector3 pos, int level, bool damaged, bool[] link, bool alongX)
         {
-            if (tier == 0)
+            int tier = Tier(level);
+            var g = Group(parent, "Wall", pos, 0f, 1f);
+            bool any = link != null && (link[0] || link[1] || link[2] || link[3]);
+            var arms = any ? link : (alongX ? new[] { false, true, false, true } : new[] { true, false, true, false });
+            float wh = 0.42f + tier * 0.06f;
+            int[] dx = { 0, 1, 0, -1 }, dz = { 1, 0, -1, 0 };
+            if (tier == 0) // ahşap çit: sivri kazıklar + bağ kirişi
             {
-                for (int i = 0; i < 6; i++)
+                Part(g, Shape.Cyl, new Vector3(0, 0.3f, 0), new Vector3(0.2f, 0.6f, 0.2f), damaged ? WoodDark : Wood);
+                Part(g, Shape.Cone, new Vector3(0, 0.66f, 0), new Vector3(0.2f, 0.16f, 0.2f), WoodLight);
+                for (int i = 0; i < 4; i++)
                 {
-                    float x = -0.4f + i * 0.16f;
-                    Part(g, Shape.Cyl, new Vector3(x, 0.24f, 0), new Vector3(0.12f, 0.48f, 0.12f), damaged ? WoodDark : Wood);
-                    Part(g, Shape.Cone, new Vector3(x, 0.54f, 0), new Vector3(0.12f, 0.14f, 0.12f), WoodLight);
+                    if (!arms[i]) continue;
+                    var d = new Vector3(dx[i], 0, dz[i]);
+                    for (int k = 1; k <= 3; k++)
+                    {
+                        var p = d * (0.13f * k + 0.04f);
+                        Part(g, Shape.Cyl, p + new Vector3(0, 0.25f, 0), new Vector3(0.11f, 0.5f, 0.11f), damaged ? WoodDark : Wood);
+                        Part(g, Shape.Cone, p + new Vector3(0, 0.55f, 0), new Vector3(0.11f, 0.12f, 0.11f), WoodLight);
+                    }
+                    Part(g, Shape.Box, d * 0.27f + new Vector3(0, 0.3f, 0), dx[i] != 0 ? new Vector3(0.5f, 0.05f, 0.13f) : new Vector3(0.13f, 0.05f, 0.5f), WoodDark);
                 }
-                Part(g, Shape.Box, new Vector3(0, 0.3f, -0.07f), new Vector3(0.9f, 0.05f, 0.03f), WoodDark);
-                return;
+                return g;
             }
-            float wh = 0.45f + tier * 0.07f;
             var stone = damaged ? StoneDark : (tier >= 3 ? StoneLight : Stone);
-            Part(g, Shape.Box, new Vector3(0, 0.04f, 0), new Vector3(0.98f, 0.08f, 0.44f), StoneDark);
-            Part(g, Shape.Box, new Vector3(0, wh * 0.5f, 0), new Vector3(0.94f, wh, 0.34f), stone);
-            for (int i = 0; i < 4; i++) Part(g, Shape.Box, new Vector3(-0.33f + i * 0.22f, wh * 0.45f, -0.172f), new Vector3(0.18f, 0.004f, 0.004f), StoneDark); // taş derzleri
-            if (tier >= 2)
-                for (int i = 0; i < 5; i++) Part(g, Shape.Box, new Vector3(-0.38f + i * 0.19f, wh + 0.06f, 0), new Vector3(0.12f, 0.12f, 0.34f), stone);
-            if (tier >= 3) Part(g, Shape.Box, new Vector3(0, wh - 0.03f, -0.175f), new Vector3(0.95f, 0.04f, 0.01f), Mat(GoldC, 0.85f, 0.25f));
+            var trim = damaged ? Dark : StoneDark;
+            for (int i = 0; i < 4; i++) // kollar: kaide + gövde + taş sıraları + yürüyüş yolu + mazgallar
+            {
+                if (!arms[i]) continue;
+                bool ax = dx[i] != 0;
+                var d = new Vector3(dx[i], 0, dz[i]);
+                Vector3 S(float len, float h, float th) => ax ? new Vector3(len, h, th) : new Vector3(th, h, len);
+                Part(g, Shape.Box, d * 0.26f + new Vector3(0, 0.04f, 0), S(0.52f, 0.08f, 0.4f), trim);
+                Part(g, Shape.Box, d * 0.26f + new Vector3(0, wh * 0.5f, 0), S(0.52f, wh, 0.3f), stone);
+                Part(g, Shape.Box, d * 0.26f + new Vector3(0, wh * 0.55f, 0), S(0.53f, 0.012f, 0.31f), trim);
+                Part(g, Shape.Box, d * 0.26f + new Vector3(0, wh * 0.25f, 0), S(0.53f, 0.012f, 0.31f), trim);
+                Part(g, Shape.Box, d * 0.26f + new Vector3(0, wh + 0.015f, 0), S(0.52f, 0.03f, 0.34f), trim);
+                if (tier >= 2) foreach (float k in new[] { 0.2f, 0.42f }) Part(g, Shape.Box, d * k + new Vector3(0, wh + 0.08f, 0), S(0.11f, 0.11f, 0.32f), stone);
+                if (tier >= 3) Part(g, Shape.Box, d * 0.26f + new Vector3(0, wh - 0.05f, 0), S(0.53f, 0.03f, 0.315f), Mat(GoldC, 0.85f, 0.25f));
+            }
+            // orta direk: kollardan yüksek, şapkalı, köşe mazgallı, ok yarığı
+            float ph = wh + 0.16f;
+            Part(g, Shape.Box, new Vector3(0, 0.05f, 0), new Vector3(0.46f, 0.1f, 0.46f), trim);
+            Part(g, Shape.Box, new Vector3(0, ph * 0.5f, 0), new Vector3(0.38f, ph, 0.38f), stone);
+            Part(g, Shape.Box, new Vector3(0, ph + 0.03f, 0), new Vector3(0.44f, 0.06f, 0.44f), trim);
+            foreach (var x in new[] { -0.15f, 0.15f }) foreach (var z in new[] { -0.15f, 0.15f })
+                    Part(g, Shape.Box, new Vector3(x, ph + 0.11f, z), new Vector3(0.1f, 0.1f, 0.1f), stone);
+            Part(g, Shape.Box, new Vector3(0, ph * 0.55f, -0.192f), new Vector3(0.05f, 0.12f, 0.01f), Dark);
             if (tier >= 4)
             {
-                foreach (var x in new[] { -0.4f, 0.4f }) Flag(g, new Vector3(x, wh + 0.12f, 0), 0.35f, new Color(0.55f, 0.15f, 0.65f));
-                var gem = Part(g, Shape.Pyramid, new Vector3(0, wh * 0.6f, -0.18f), new Vector3(0.1f, 0.14f, 0.02f), Mat(new Color(0.55f, 0.9f, 1f), 0.95f, 2f));
+                Flag(g, new Vector3(0, ph + 0.1f, 0), 0.4f, new Color(0.55f, 0.15f, 0.65f));
+                var gem = Part(g, Shape.Pyramid, new Vector3(0, ph * 0.35f, -0.2f), new Vector3(0.08f, 0.12f, 0.02f), Mat(new Color(0.55f, 0.9f, 1f), 0.95f, 2f));
                 Animate(gem, ArtMotion.Kind.Bob, 2f, 0.01f);
             }
+            if (damaged)
+                for (int i = 0; i < 3; i++) Part(g, Shape.Box, new Vector3(-0.22f + i * 0.2f, 0.04f, -0.3f), new Vector3(0.09f, 0.07f, 0.08f), StoneDark, new Vector3(0, i * 35f, 12f));
+            return g;
         }
 
         // ---------- Yol, giriş, tuzak ----------
