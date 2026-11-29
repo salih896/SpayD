@@ -165,6 +165,7 @@ namespace GameClient
                     }
                     FxKit.TrapTrigger(DynRoot(), te.Type, new Vector3(te.Cell.X, 0.15f, te.Cell.Y), Mathf.Max(1f, speed));
                     if (trapAnims.TryGetValue(te.Cell, out var ta) && ta != null) ta.Trigger();
+                    Sfx.Play(te.Type == TrapType.Bomb ? Sfx.Id.Explosion : Sfx.Id.Trap, 0.6f);
                     if (te.Type == TrapType.Bomb) Shake(0.1f, 0.22f); // dikenler fırlar, çene kapanır... (patlayıcı kendi kaybolur)
                 }
                 sim.TrapEvents.Clear();
@@ -380,6 +381,9 @@ namespace GameClient
             bool tower = tg.Kind == StructKind.Tower;
             var center = new Vector3(tg.Pos.X, tower ? 0.55f : 0.35f, tg.Pos.Y);
             float spd = Mathf.Max(1f, speed);
+            Sfx.Id atkSnd = !IsRangedView(s.Type) ? Sfx.Id.Swing : s.Type == SoldierType.Crossbowman ? Sfx.Id.Bolt : s.Type == SoldierType.Archer ? Sfx.Id.Arrow
+                : s.Type == SoldierType.Fairy ? Sfx.Id.Magic : s.Type == SoldierType.Mage || s.Type == SoldierType.DragonRider ? Sfx.Id.Fire : Sfx.Id.Build;
+            Sfx.Play(atkSnd, 0.3f, 0.12f);
             float delay = impact; // animasyonun darbe anı (gerçek sn; hız çarpanı animasyona zaten yansıdı)
             if (IsRangedView(s.Type))
             {
@@ -675,6 +679,7 @@ namespace GameClient
             float dist = Vector3.Distance(a, b);
             if (e == TowerElement.Lightning)
             {
+                Sfx.Play(Sfx.Id.Zap, 0.55f);
                 FxKit.Muzzle(DynRoot(), e, a, b - a, spd, 0.8f);
                 FxKit.Lightning(DynRoot(), a, b, col); FxKit.Impact(DynRoot(), e, b, 0.8f, spd);
                 // zincir: hedefin 2 hücre yakınındaki en yakın 2 asker (simülasyondaki sıçramanın görsel karşılığı)
@@ -700,12 +705,15 @@ namespace GameClient
             switch (e)
             {
                 case TowerElement.Fire:
+                    Sfx.Play(Sfx.Id.Fire, 0.6f);
                     t = PxShot("fireball", 105f, () => VillageArt.Fireball(DynRoot(), 0.22f)); cellsPerSec = 3.5f; arc = 0.35f;
                     onHit = p => { FxKit.Impact(DynRoot(), e, p, 1.1f, spd); PxHit("burning", p, 70f, 0.05f, 1.4f); Shake(0.05f, 0.18f); }; break; // alan 1,2 hücre
                 case TowerElement.Ice:
+                    Sfx.Play(Sfx.Id.Ice, 0.5f);
                     t = PxShot("ice-lance", 140f, () => VillageArt.Projectile(DynRoot(), TowerType.Ice)); cellsPerSec = 8f; arc = 0.1f;
                     onHit = p => FxKit.Impact(DynRoot(), e, p, 0.8f, spd); break;
                 case TowerElement.Poison:
+                    Sfx.Play(Sfx.Id.Poison, 0.5f);
                     t = PxShot("poison-shot", 125f, () => VillageArt.MagicOrb(DynRoot(), col, 0.12f)); cellsPerSec = 5f; arc = 0.25f;
                     onHit = p => FxKit.Impact(DynRoot(), e, p, 0.85f, spd); break;
                 case TowerElement.Ballista:
@@ -713,15 +721,18 @@ namespace GameClient
                     // dev balista oku: hızlı, düz; isabette ağır darbe
                     if (towerViews.TryGetValue(tower.Pos, out var bv) && bv != null)
                         bv.GetComponentInChildren<BallistaAim>()?.Fire(ContentCatalog.TowerFor(tower.TowerType, e).IntervalTicks * SimTickSeconds / spd);
+                    Sfx.Play(Sfx.Id.Bolt, 0.75f);
                     t = VillageArt.Arrow(DynRoot()); t.localScale = Vector3.one * 3.2f; cellsPerSec = 10f; arc = 0.04f; trail = new Color(1f, 0.93f, 0.75f, 0.9f); // iri ok + açık iz: uzaktan seçilsin
                     onHit = p => { FxKit.Impact(DynRoot(), e, p, 1.0f, spd); Shake(0.04f, 0.12f); };
                     break;
                 }
                 case TowerElement.Magic:
+                    Sfx.Play(Sfx.Id.Magic, 0.5f);
                     t = PxShot("arcane-orb", 160f, () => VillageArt.MagicOrb(DynRoot(), col, 0.15f)); cellsPerSec = 5.5f; arc = 0.15f;
                     onHit = p => FxKit.Impact(DynRoot(), e, p, 0.8f, spd); break;
                 default: // elementsiz ve Ok
                 {
+                    Sfx.Play(Sfx.Id.Arrow, 0.45f);
                     t = PxShot("arrow", 95f, () => VillageArt.Arrow(DynRoot()), e == TowerElement.Arrow ? new Color(1f, 0.95f, 0.7f) : (Color?)null); cellsPerSec = 9f; arc = 0.25f;
                     // kritik: simülasyondaki deterministik formülün aynısı (atış bir önceki adımda oldu)
                     var def = ContentCatalog.TowerFor(tower.TowerType, e);
@@ -743,7 +754,7 @@ namespace GameClient
             deployTimer -= Time.deltaTime;
             if (!down && deployTimer > 0f) return;
             if (!TryGetZoneCell(pos, out int x, out int row)) return;
-            if (!sim.Deploy(selSoldier, x, row, out string err)) Toast(err);
+            if (!sim.Deploy(selSoldier, x, row, out string err)) Toast(err); else Sfx.Play(Sfx.Id.Deploy, 0.5f, 0.15f);
             deployTimer = 0.12f;
         }
 

@@ -90,6 +90,8 @@ namespace GameClient
                 go.tag = "MainCamera";
                 cam = go.AddComponent<Camera>();
             }
+            if (FindAnyObjectByType<AudioListener>() == null) cam.gameObject.AddComponent<AudioListener>();
+            Sfx.Init(cam.transform); // tüm sesler kodla üretilir (dosya yok)
             cam.orthographic = true;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.12f, 0.15f, 0.20f);
@@ -218,13 +220,18 @@ namespace GameClient
             // eğitimi biten asker kışladan çıkar (yalnızca görsel; en çok 3 tanesi)
             int shown = 0;
             for (int i = 0; i < armyBefore.Length && shown < 3; i++)
-                if (g.Inventory.Get((SoldierType)i) > armyBefore[i]) { SoldierCameo((SoldierType)i); shown++; }
+                if (g.Inventory.Get((SoldierType)i) > armyBefore[i]) { SoldierCameo((SoldierType)i); Sfx.Play(Sfx.Id.Deploy, 0.5f); shown++; }
             // biten inşaat/yükseltme: altın ışık sütunu (yalnızca görsel)
             foreach (var p in before)
             {
                 bool still = false;
                 foreach (var j in g.Jobs) if (j.Pos.Equals(p) && j.Kind != JobKind.Soldier) { still = true; break; }
-                if (!still) FxKit.LevelUpBurst(null, new Vector3(p.X, 0f, p.Y));
+                if (!still)
+                {
+                    FxKit.LevelUpBurst(null, new Vector3(p.X, 0f, p.Y));
+                    PopText(new Vector3(p.X, 1.3f, p.Y), "TAMAMLANDI!", new Color(1f, 0.88f, 0.4f), 20f, 1.6f);
+                    Sfx.Play(Sfx.Id.Reward, 0.7f);
+                }
             }
             FlushLevelUps();
             if (ev.Count > 0) dirty = true;

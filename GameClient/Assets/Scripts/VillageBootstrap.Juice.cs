@@ -114,6 +114,7 @@ namespace GameClient
         /// <summary>Yapı yıkıldı: çökme efekti + sarsıntı + yazı.</summary>
         private void StructureDestroyed(SimStructure st)
         {
+            Sfx.Play(st.Kind == StructKind.Tower ? Sfx.Id.Explosion : Sfx.Id.Crumble, 0.8f);
             var p = new Vector3(st.Pos.X, 0f, st.Pos.Y);
             bool tower = st.Kind == StructKind.Tower;
             FxKit.Collapse(DynRoot(), p, tower ? 1.2f : 1f, Mathf.Max(1f, speed));
@@ -206,10 +207,12 @@ namespace GameClient
             long perHour = (long)GameCore.Game.GameRules.BasePerHour(res) * ContentCatalog.ScalePct(b.Value.Level) / 100;
             int amount = Mathf.Max(1, Mathf.RoundToInt(perHour * 6f / 3600f));
             PopText(new Vector3(b.Key.X, 1.1f, b.Key.Y), "+" + amount + " " + ResName(res), ResColor(res), 16f, 1.6f);
+            Sfx.Play(Sfx.Id.Coin, 0.25f);
         }
 
         private void DropPuff(Vector3 p)
         {
+            Sfx.Play(Sfx.Id.Build, 0.7f);
             FxKit.GroundRing(null, new Vector3(p.x, 0.05f, p.z), new Color(1f, 0.95f, 0.75f), new Color(0.9f, 0.75f, 0.45f), 1.2f);
         }
 
@@ -217,6 +220,7 @@ namespace GameClient
         private void LevelUpFx(int level)
         {
             Banner("SEVİYE " + level + "!", new Color(0.55f, 0.85f, 1f));
+            Sfx.Play(Sfx.Id.LevelUp, 0.9f, 0f);
             FxKit.Confetti(null, new Vector3((layout.Size - 1) * 0.5f, 3f, (layout.Size - 1) * 0.5f));
         }
 
@@ -230,6 +234,7 @@ namespace GameClient
 
         private void OnBattleFinishedFx(bool victory)
         {
+            Sfx.Play(victory != Watching ? Sfx.Id.Victory : Sfx.Id.Defeat, 0.9f, 0f); // izlemede sonuç savunanın gözünden
             if (Watching) { resultTime = Time.unscaledTime; Banner(victory ? "KÖYÜN DÜŞTÜ" : "SAVUNMA DAYANDI!", victory ? new Color(1f, 0.45f, 0.35f) : new Color(0.55f, 1f, 0.45f)); return; }
             celebrate = victory;
             resultTime = Time.unscaledTime;

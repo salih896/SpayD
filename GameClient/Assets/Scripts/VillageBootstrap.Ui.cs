@@ -157,6 +157,13 @@ namespace GameClient
 
         private void OnGUI()
         {
+            var raw = Event.current.rawType;
+            DrawGui();
+            if (raw == EventType.MouseDown && Event.current.type == EventType.Used) Sfx.Play(Sfx.Id.Click, 0.6f);
+        }
+
+        private void DrawGui()
+        {
             if (g == null || view == null) return;
             UiTheme.Ensure();
             GUI.skin = UiTheme.Skin;
@@ -765,7 +772,7 @@ namespace GameClient
             if (claimId != null)
             {
                 string err;
-                if (g.TryClaimQuest(claimId, out var ups, out err)) { AddLevelUpPopups(ups); AddLog("Görev ödülü alındı"); Toast("Ödül alındı"); questSeen.Remove(claimId); dirty = true; }
+                if (g.TryClaimQuest(claimId, out var ups, out err)) { AddLevelUpPopups(ups); AddLog("Görev ödülü alındı"); Toast("Ödül alındı"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); questSeen.Remove(claimId); dirty = true; }
                 else Toast(err);
             }
         }
@@ -887,6 +894,10 @@ namespace GameClient
             if (GUILayout.Button("Kaydet", W, H)) { LastSave(); Toast("Kaydedildi"); }
             if (GUILayout.Button("Grafik: " + (GraphicsFx.High ? "Yüksek" : "Düşük"), W, H)) { GraphicsFx.High = !GraphicsFx.High; dirty = true; if (envRoot != null) { Destroy(envRoot.gameObject); envRoot = null; } }
             if (GUILayout.Button("Gün/Gece: " + (DayCycle.RealTime ? "Gerçek saat" : "Hep gündüz"), W, H)) DayCycle.RealTime = !DayCycle.RealTime;
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Ses: " + (Sfx.On ? "Açık" : "Kapalı"), Sfx.On ? UiTheme.BtnOn : GUI.skin.button, W, H)) Sfx.On = !Sfx.On;
+            if (GUILayout.Button("Müzik: " + (Sfx.MusicOn ? "Açık" : "Kapalı"), Sfx.MusicOn ? UiTheme.BtnOn : GUI.skin.button, W, H)) Sfx.MusicOn = !Sfx.MusicOn;
             GUILayout.EndHorizontal();
             GUILayout.Space(8);
 
