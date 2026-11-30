@@ -233,7 +233,7 @@ Amaç: Araştırma süresi ve maliyeti; saldıran askerler ve kuleler için zır
 
 | Seviye | Araştırma 1 | Araştırma 4 | Araştırma 5 | Araştırma 6 |
 |---|---|---|---|---|
-| 1 | Hızlı Araştırma I [ResearchTime:20] | — | — | — |
+| 1 | Hızlı Araştırma I [ResearchTime:20] | — | — | Ok [TowerAttackElement:1] |
 | 2 | Ucuz Araştırma I [ResearchCost:15] | — | — | — |
 | 3 | Hızlı Araştırma II [ResearchTime:20] | — | — | — |
 | 4 | Ucuz Araştırma II [ResearchCost:15] | — | — | — |
@@ -273,7 +273,7 @@ Amaç: Kule saldırı ve savunma elementleri, asker saldırı ve savunma element
 
 | Seviye | Araştırma 1 | Araştırma 4 | Araştırma 5 | Araştırma 6 |
 |---|---|---|---|---|
-| 1 | Element Ustalığı 1 [ElementMastery:8] | Ok [TowerAttackElement:1] | — | — |
+| 1 | Element Ustalığı 1 [ElementMastery:8] | — | — | — |
 | 2 | Element Ustalığı 2 [ElementMastery:8] | — | — | — |
 | 3 | Element Ustalığı 3 [ElementMastery:8] | Ateş [TowerAttackElement:2] | — | — |
 | 4 | Element Ustalığı 4 [ElementMastery:8] | — | — | — |

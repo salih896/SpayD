@@ -119,7 +119,11 @@ namespace GameClient
                 foreach (var tw in target.Defense.Towers.Values)
                 {
                     // oyuncunun verdiği element korunur (Balista dahil); yalnızca elementsizlere sırayla Ok..Balista
-                    if (tw.Type == TowerType.Archer) { if (tw.Element == TowerElement.None) tw.Element = (TowerElement)(1 + ei % 7); }
+                    if (tw.Type == TowerType.Archer)
+                    {
+                        if (tw.Element == TowerElement.None) tw.Element = new[] { TowerElement.Fire, TowerElement.Ice, TowerElement.Magic, TowerElement.Lightning }[ei % 4];
+                        if (tw.Science == TowerElement.None) tw.Science = new[] { TowerElement.Arrow, TowerElement.Poison, TowerElement.Ballista }[ei % 3];
+                    }
                     else if (tw.Type == TowerType.Wall) { if (tw.DefElement == TowerElement.None) tw.DefElement = (TowerElement)(2 + ei % 3); } // savunma elementi yalnızca Duvarda
                     ei++;
                 }
@@ -609,7 +613,7 @@ namespace GameClient
                 if (structPrevAlive[i] && !st.Alive) StructureDestroyed(st); // toz, moloz, sarsıntı, "YIKILDI"
                 structPrevAlive[i] = st.Alive;
 
-                if (st.Kind == StructKind.Tower && st.Element == TowerElement.Ballista && towerViews.TryGetValue(st.Pos, out var bv) && bv != null)
+                if (st.Kind == StructKind.Tower && st.Science == TowerElement.Ballista && towerViews.TryGetValue(st.Pos, out var bv) && bv != null)
                 {
                     var aimer = bv.GetComponentInChildren<BallistaAim>();
                     if (aimer != null) { var tg = st.Alive ? sim.TowerTargetOf(st) : null; aimer.AimAt(tg != null ? new Vector3(tg.X / 1000f, 0f, tg.Y / 1000f) : (Vector3?)null); }
@@ -703,14 +707,14 @@ namespace GameClient
             var first = sim.TowerTargetOf(tower); // simülasyonla aynı hedef kuralı
             if (first == null) return;
             SpawnShot(tower, first, 0f);
-            if (ContentCatalog.TowerFor(tower.TowerType, tower.Element).ExtraArrows > 0) SpawnShot(tower, sim.SecondArrowTarget(tower, first), 0.18f); // Ok: 2. ok (yandan çıkar)
+            if (ContentCatalog.TowerFor(tower.TowerType, tower.Element, tower.Science).ExtraArrows > 0) SpawnShot(tower, sim.SecondArrowTarget(tower, first), 0.18f); // Ok: 2. ok (yandan çıkar)
         }
 
         private void SpawnShot(SimStructure tower, SimSoldier best, float side)
         {
             if (best == null) return;
             TowerKick(tower.Pos, tower.Element == TowerElement.Fire ? 0.12f : 0.07f); // ateş eden kule bir an geri teper
-            var e = tower.Element;
+            var e = tower.Science != TowerElement.None ? tower.Science : tower.Element; // mermi biçimi bilimden (Ok/Zehir/Balista), yoksa elementten
             var col = VillageArt.ElementColor(e);
             var a = new Vector3(tower.Pos.X + side, 1.25f, tower.Pos.Y - side);
             var b = new Vector3(best.X / 1000f + side * 0.3f, best.Flying ? 1.0f : 0.25f, best.Y / 1000f);
@@ -759,7 +763,7 @@ namespace GameClient
                 {
                     // dev balista oku: hızlı, düz; isabette ağır darbe
                     if (towerViews.TryGetValue(tower.Pos, out var bv) && bv != null)
-                        bv.GetComponentInChildren<BallistaAim>()?.Fire(ContentCatalog.TowerFor(tower.TowerType, e).IntervalTicks * SimTickSeconds / spd);
+                        bv.GetComponentInChildren<BallistaAim>()?.Fire(ContentCatalog.TowerFor(tower.TowerType, tower.Element, tower.Science).IntervalTicks * SimTickSeconds / spd);
                     Sfx.Play(Sfx.Id.Bolt, 0.75f);
                     t = VillageArt.Arrow(DynRoot()); t.localScale = Vector3.one * 3.2f; cellsPerSec = 10f; arc = 0.04f; trail = new Color(1f, 0.93f, 0.75f, 0.9f); // iri ok + açık iz: uzaktan seçilsin
                     onHit = p => { FxKit.Impact(DynRoot(), e, p, 1.0f, spd); Shake(0.04f, 0.12f); };
@@ -774,7 +778,7 @@ namespace GameClient
                     Sfx.Play(Sfx.Id.Arrow, 0.45f);
                     t = PxShot("arrow", 95f, () => VillageArt.Arrow(DynRoot()), e == TowerElement.Arrow ? new Color(1f, 0.95f, 0.7f) : (Color?)null); cellsPerSec = 9f; arc = 0.25f;
                     // kritik: simülasyondaki deterministik formülün aynısı (atış bir önceki adımda oldu)
-                    var def = ContentCatalog.TowerFor(tower.TowerType, e);
+                    var def = ContentCatalog.TowerFor(tower.TowerType, tower.Element, tower.Science);
                     bool crit = def.CritPct > 0 && ((sim.Tick - 1) * 31 + tower.Id * 17 + best.Id * 7) % 100 < def.CritPct;
                     if (crit) t.localScale = Vector3.one * 1.4f;
                     onHit = p => FxKit.Impact(DynRoot(), e, p, crit ? 0.9f : 0.5f, spd, crit);

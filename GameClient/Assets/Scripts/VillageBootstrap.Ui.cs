@@ -354,7 +354,7 @@ namespace GameClient
         // ---------- Seçili yapı (alt orta kart) ----------
         private void DrawSelectPanel(float w, float h)
         {
-            float ph = towerElemMenu ? 222f : 184f; // element menüsü açıkken bir satır daha
+            float ph = towerElemMenu ? 244f : 184f; // element + bilim menüsü açıkken iki satır daha
             var r = new Rect(w * 0.5f - 230f, h - ph - 12f, 460f, ph);
             Panel(r);
             var xr = new Rect(r.xMax - 40f, r.y - 12f, 40f, 40f);
@@ -379,13 +379,13 @@ namespace GameClient
             }
             else if (g.Towers.TryGetValue(p, out var t))
             {
-                var d = ContentCatalog.TowerFor(t.Type, t.Element);
+                var d = ContentCatalog.TowerFor(t.Type, t.Element, t.Science);
                 bool wall = t.Type == TowerType.Wall;
-                GUI.Label(new Rect(x, y, iw - 150, 26), ContentCatalog.Tower(t.Type).Name + "  <size=14>Sv " + t.Level + (wall ? "" : "   Element: " + ContentCatalog.ElementName(t.Element)) + (t.DefElement != TowerElement.None ? "   Savunma: " + ContentCatalog.ElementName(t.DefElement) : "") + "</size>", UiTheme.Header);
+                GUI.Label(new Rect(x, y, iw - 150, 26), ContentCatalog.Tower(t.Type).Name + "  <size=14>Sv " + t.Level + (wall ? "" : "   Element: " + ContentCatalog.ElementName(t.Element) + "   Bilim: " + ContentCatalog.ElementName(t.Science)) + (t.DefElement != TowerElement.None ? "   Savunma: " + ContentCatalog.ElementName(t.DefElement) : "") + "</size>", UiTheme.Header);
                 {
                     var eb = new Rect(r.xMax - 150, r.y + 8, 100, 30);
                     uiRects.Add(eb);
-                    if (GUI.Button(eb, towerElemMenu ? "Geri" : "Element", towerElemMenu ? GUI.skin.button : UiTheme.BtnGreen)) towerElemMenu = !towerElemMenu;
+                    if (GUI.Button(eb, towerElemMenu ? "Geri" : "Elm/Bilim", towerElemMenu ? GUI.skin.button : UiTheme.BtnGreen)) towerElemMenu = !towerElemMenu;
                 }
                 y += 28;
                 if (towerElemMenu) { DrawElementMenu(x, y, iw, p, wall); return; }
@@ -394,7 +394,8 @@ namespace GameClient
                 int atk = CombatMods.Apply(ContentCatalog.Scaled(d.Attack, t.Level), m.TowerDamage) * t.DamagePct / 100;
                 string info = wall ? "Can " + hp + "   Zırh %" + t.WallArmorPct + "   (can " + t.BranchA + ", zırh " + t.BranchB + " puan)   Saldırmaz; askerleri üstüne çeker"
                     : "Can " + hp + "   Hasar " + atk + "   " + AtkSpeed(System.Math.Max(1, d.IntervalTicks * t.IntervalPct / 100)) + "   Menzil " + (d.RangeMilli * t.RangePct / 100000f).ToString("0.0")
-                      + "\n" + ContentCatalog.ElementEffect(t.Element);
+                      + "\n" + (t.Element == TowerElement.None && t.Science == TowerElement.None ? ContentCatalog.ElementEffect(TowerElement.None)
+                        : (t.Science != TowerElement.None ? ContentCatalog.ElementEffect(t.Science) : "") + (t.Element != TowerElement.None && t.Science != TowerElement.None ? "  +  " : "") + (t.Element != TowerElement.None ? ContentCatalog.ElementEffect(t.Element) : ""));
                 if (g.Wears.TryGetValue(p, out var wr) && wr.PermanentDamagePct > 0)
                 {
                     info += "   <color=#ffb070>Hasar %" + wr.PermanentDamagePct + (wr.IsDisabled ? " (DEVRE DIŞI)" : "") + "</color>";
@@ -476,17 +477,21 @@ namespace GameClient
                 { string err; if (g.TryApplyDefElement(p, e, out err)) { Toast(ContentCatalog.ElementName(e) + " savunması uygulanıyor"); towerElemMenu = false; } else Toast(err); }
             }
             if (wall) return;
-            var els = new[] { TowerElement.Arrow, TowerElement.Fire, TowerElement.Ice, TowerElement.Poison, TowerElement.Magic, TowerElement.Lightning, TowerElement.Ballista };
-            g.ElementBlock(p, TowerElement.Arrow, out var cost);
-            GUI.Label(new Rect(x, y, iw, 20), "<size=12>Uygulama: " + cost + "  " + Dur(GameRules.ElementApplySeconds) + "   (önce Akademi > Element ağacı Sv1'de araştır)</size>");
+            // iki geliştirme yuvası (approved #111): ELEMENT (Ateş/Buz/Büyü/Şimşek) + BİLİM (Ok/Zehir/Balista), ikisi birlikte uygulanabilir
+            var els = new[] { TowerElement.Fire, TowerElement.Ice, TowerElement.Magic, TowerElement.Lightning, TowerElement.Arrow, TowerElement.Poison, TowerElement.Ballista };
+            g.ElementBlock(p, TowerElement.Fire, out var cost);
+            GUI.Label(new Rect(x, y, iw, 20), "<size=12>Uygulama: " + cost + "  " + Dur(GameRules.ElementApplySeconds) + "   Element ve Bilim birlikte uygulanabilir (Akademi: Element ve Bilim ağaçları)</size>");
             y += 22;
-            float bw = (iw - 10) / 3f;
+            float bw = (iw - 15) / 4f;
             for (int i = 0; i < els.Length; i++)
             {
                 var e = els[i];
                 string block = g.ElementBlock(p, e, out _);
                 bool locked = !g.ElementUnlocked(e);
-                var rb = new Rect(x + (i % 3) * (bw + 5), y + (i / 3) * 46, bw, 42);
+                bool sci = ContentCatalog.IsScience(e);
+                int col = sci ? i - 4 : i;
+                if (col == 0) GUI.Label(new Rect(x, y + (sci ? 66 : 0), iw, 18), "<size=12><b>" + (sci ? "BİLİM" : "ELEMENT") + "</b></size>");
+                var rb = new Rect(x + col * (bw + 5), y + (sci ? 84 : 18), bw, 42);
                 uiRects.Add(rb);
                 string label = "<size=12><b>" + ContentCatalog.ElementName(e) + "</b>" + (locked ? " (kilitli)" : "") + "\n<size=11>" + ElementShort(e) + "</size></size>";
                 if (GUI.Button(rb, label, block == null ? UiTheme.BtnGreen : GUI.skin.button))
@@ -979,7 +984,7 @@ namespace GameClient
                 case ResearchStat.SoldierArmor: return "Saldıran askerlere +" + d.Permille + " zırh";
                 case ResearchStat.TowerArmor: return "Kuleler %" + d.Permille + " daha az hasar alır";
                 case ResearchStat.SoldierUnlock: return "Yeni asker: " + d.Name;
-                case ResearchStat.TowerAttackElement: return "Kule elementi: " + d.Name;
+                case ResearchStat.TowerAttackElement: return (ContentCatalog.IsScience((TowerElement)d.Permille) ? "Kule bilim geliştirmesi: " : "Kule elementi: ") + d.Name;
                 case ResearchStat.TowerDefenseElement: return "Duvar savunma elementi: " + d.Name;
                 case ResearchStat.SoldierAttackElement: return "Asker saldırı elementi: " + d.Name;
                 case ResearchStat.SoldierDefenseElement: return "Asker savunma elementi: " + d.Name;

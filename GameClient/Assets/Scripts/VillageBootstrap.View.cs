@@ -129,7 +129,7 @@ namespace GameClient
                                 view.Towers.TryGetValue(p, out var ts);
                                 int tl = ts != null ? ts.Level : 1;
                                 bool dmg = ts != null && ts.PermanentDamagePct > 0;
-                                var el = ts != null && ts.Type == TowerType.Archer ? ts.Element : TowerElement.None;
+                                var el = ts != null && ts.Type == TowerType.Archer ? ContentCatalog.VisualElement(ts.Element, ts.Science) : TowerElement.None;
                                 // elementli kule: kendine özgü model + tepede sürekli element efekti (FxKit)
                                 Vector3 top = default;
                                 var towerT = el != TowerElement.None ? ModelArt.TryBuildElementTower(viewRoot, el, tl, dmg, c, out top) : null;
@@ -142,13 +142,13 @@ namespace GameClient
                                 }
                                 else
                                 {
-                                    towerT = VillageArt.BuildTower(viewRoot, ts != null ? ContentCatalog.ModelLook(ts.Type, ts.Element) : TowerType.Archer, tl, dmg, c);
+                                    towerT = VillageArt.BuildTower(viewRoot, ts != null ? ContentCatalog.ModelLook(ts.Type, el) : TowerType.Archer, tl, dmg, c);
                                     if (el != TowerElement.None) VillageArt.ElementAura(viewRoot, c, el, ModelLibrary.WorldHeight(towerT) + 0.18f); // model yoksa eski aura
                                 }
                                 towerViews[p] = towerT;
                                 if (ts != null && (sim != null || p.Equals(selCell)) && draft == null)
                                 {
-                                    var tdef = ContentCatalog.TowerFor(ts.Type, ts.Element);
+                                    var tdef = ContentCatalog.TowerFor(ts.Type, ts.Element, ts.Science);
                                     if (tdef.Attack > 0)
                                     {
                                         var rc = Color.Lerp(el != TowerElement.None ? VillageArt.ElementColor(el) : new Color(1f, 0.92f, 0.6f), Color.white, 0.45f);

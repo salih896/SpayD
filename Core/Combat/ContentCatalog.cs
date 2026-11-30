@@ -109,6 +109,49 @@ namespace GameCore.Combat
         /// <summary>Kulenin savaş tanımı: Okçu Kulesi + element; elementsiz veya eski tür → katalogdaki tanım.</summary>
         public static TowerDef TowerFor(TowerType t, TowerElement e) => t == TowerType.Archer && e != TowerElement.None ? elementDefs[(int)e] : Towers[(int)t];
 
+        /// <summary>Bilim geliştirmesi mi (Ok / Zehir / Balista)? Diğerleri Element geliştirmesi (Ateş / Buz / Büyü / Şimşek).</summary>
+        public static bool IsScience(TowerElement e) => e == TowerElement.Arrow || e == TowerElement.Poison || e == TowerElement.Ballista;
+
+        private static readonly TowerDef[,] comboDefs = new TowerDef[8, 8];
+
+        /// <summary>
+        /// İki geliştirmeli kule (approved #111): Bilim atış biçimini verir (Ok 2 hızlı ok, Zehir, Balista), Element etkisini ekler
+        /// (Ateş alan + yanma, Buz yavaşlatma + donma, Büyü uçana bonus + delme, Şimşek 2 askere sıçrama); eklenen etki için vuruş hasarı düşer (Büyü hariç).
+        /// Tek geliştirme varsa o geliştirmenin kendi tanımı.
+        /// </summary>
+        public static TowerDef TowerFor(TowerType t, TowerElement element, TowerElement science)
+        {
+            if (t != TowerType.Archer || science == TowerElement.None) return TowerFor(t, element);
+            if (element == TowerElement.None) return TowerFor(t, science);
+            var c = comboDefs[(int)element, (int)science];
+            if (c != null) return c;
+            var s = elementDefs[(int)science];
+            c = new TowerDef
+            {
+                Type = s.Type, Name = s.Name + " + " + ElementName(element), Hp = s.Hp, Attack = s.Attack, IntervalTicks = s.IntervalTicks, RangeMilli = s.RangeMilli,
+                CanHitAir = true, UnlockLevel = s.UnlockLevel, BuildCost = s.BuildCost, CritPct = s.CritPct, CritMultPct = s.CritMultPct, ExtraArrows = s.ExtraArrows,
+                ArmorPiercePct = s.ArmorPiercePct, PoisonTicks = s.PoisonTicks, PoisonPermille = s.PoisonPermille, WeakenPct = s.WeakenPct
+            };
+            var e = elementDefs[(int)element];
+            switch (element)
+            {
+                case TowerElement.Fire: c.Attack = c.Attack * 80 / 100; c.SplashMilli = e.SplashMilli; c.BurnTicks = e.BurnTicks; c.BurnPermille = e.BurnPermille; break;
+                case TowerElement.Ice: c.Attack = c.Attack * 75 / 100; c.SlowTicks = e.SlowTicks; c.FreezeStackPct = e.FreezeStackPct; c.FreezeMaxStacks = e.FreezeMaxStacks; break;
+                case TowerElement.Magic: c.BonusVsAirPct = e.BonusVsAirPct; c.ArmorPiercePct = System.Math.Max(c.ArmorPiercePct, e.ArmorPiercePct); break;
+                case TowerElement.Lightning: c.Attack = c.Attack * 75 / 100; c.ChainCount = e.ChainCount; break;
+            }
+            c.Attack = System.Math.Max(1, c.Attack);
+            return comboDefs[(int)element, (int)science] = c;
+        }
+
+        /// <summary>Element döngüsünde kulenin saldırı elementi: Ateş/Buz elementi, yoksa Zehir bilimi (diğerleri nötr).</summary>
+        public static TowerElement CycleElement(TowerElement element, TowerElement science) =>
+            element == TowerElement.Fire || element == TowerElement.Ice ? element : science == TowerElement.Poison ? TowerElement.Poison : element;
+
+        /// <summary>Görünüm (model/mermi): Balista bilimi kendi modelini korur; yoksa element, o da yoksa bilim.</summary>
+        public static TowerElement VisualElement(TowerElement element, TowerElement science) =>
+            science == TowerElement.Ballista ? science : element != TowerElement.None ? element : science;
+
         public static string ElementName(TowerElement e)
         {
             switch (e)

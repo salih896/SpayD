@@ -38,6 +38,38 @@ namespace GameCore.Tests
         private static TowerSpec Archer(TowerElement e) => new TowerSpec(TowerType.Archer) { Element = e };
 
         [Test]
+        public void Tower_HasElementAndScienceSlots_CombinedAndSaved()
+        {
+            // approved #111: Element (Ateş/Buz/Büyü/Şimşek) + Bilim (Ok/Zehir/Balista) birlikte; Ok araştırması Bilim ağacında
+            Assert.AreEqual(ResearchTree.Science, ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Arrow).Tree);
+            var combo = ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Fire, TowerElement.Arrow);
+            Assert.AreEqual(1, combo.ExtraArrows, "bilim atış biçimi: 2 ok");
+            Assert.Greater(combo.SplashMilli, 0, "element etkisi: alan");
+            Assert.Greater(combo.BurnTicks, 0);
+            var g = Rich(30);
+            string err;
+            Assert.IsTrue(g.TryPlaceTower(P(4, 1), TowerType.Archer, out err), err);
+            foreach (var e in new[] { TowerElement.Fire, TowerElement.Arrow }) g.Research.ForceComplete(ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)e).Id);
+            Assert.IsTrue(g.TryApplyElement(P(4, 1), TowerElement.Fire, out err), err);
+            g.Advance(GameRules.ElementApplySeconds + 1, 0);
+            Assert.IsTrue(g.TryApplyElement(P(4, 1), TowerElement.Arrow, out err), err);
+            g.Advance(GameRules.ElementApplySeconds + 1, 0);
+            Assert.AreEqual(TowerElement.Fire, g.Towers[P(4, 1)].Element, "element yerinde kalır");
+            Assert.AreEqual(TowerElement.Arrow, g.Towers[P(4, 1)].Science);
+            var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual(TowerElement.Fire, h.Towers[P(4, 1)].Element);
+            Assert.AreEqual(TowerElement.Arrow, h.Towers[P(4, 1)].Science);
+            // eski kayıt: Balista element yuvasındaydı → Bilim yuvasına taşınır
+            g.Towers[P(4, 1)].Element = TowerElement.Ballista; g.Towers[P(4, 1)].Science = TowerElement.None;
+            var old = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual(TowerElement.None, old.Towers[P(4, 1)].Element);
+            Assert.AreEqual(TowerElement.Ballista, old.Towers[P(4, 1)].Science);
+            // eski araştırma kaydı (v3): Element ağacındaki Ok → Bilim ağacındaki Ok
+            var v3 = GameSave.Load(GameSave.Save(GameState.NewGame(), 1).Replace("rv " + GameSave.ResearchCatalogVersion, "rv 3") + "rdone 6-01-2\n", ResourceConfig.CreateDefault(), out _);
+            Assert.IsTrue(v3.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Arrow).Id));
+        }
+
+        [Test]
         public void ArrowElement_FiresTwoArrows_AtTwoSoldiers()
         {
             // kullanıcı kararı 30.11.2026: Ok araştırması yapılmış kule her atışta 2 ok atar (başka askere; yoksa aynı hedefe)

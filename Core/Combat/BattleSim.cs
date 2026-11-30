@@ -17,7 +17,7 @@ namespace GameCore.Combat
         public bool Alive = true, Disabled, IsResource, IsDepot;
         public ResourceType Stores;
         public int Cooldown;   // mili-tick (1000 = 1 adım); ateş edince artar (istemci atış görseli bunu izler)
-        public TowerElement Element, DefElement;
+        public TowerElement Element, Science, DefElement;
         public int IntervalPct = 100, DamagePct = 100, RangePct = 100, ArmorPct; // kule geliştirme dalları (Duvar: zırh)
         public int CenterX => Pos.X * 1000;
         public int CenterY => Pos.Y * 1000;
@@ -99,14 +99,14 @@ namespace GameCore.Combat
             foreach (var p in defense.Layout.CellsOf(CellKind.Tower))
             {
                 if (!defense.Towers.TryGetValue(p, out var spec)) spec = new TowerSpec(TowerType.Archer);
-                var def = ContentCatalog.TowerFor(spec.Type, spec.Element);
+                var def = ContentCatalog.TowerFor(spec.Type, spec.Element, spec.Science);
                 bool wall = spec.Type == TowerType.Wall;
                 int max = CombatMods.Apply(ContentCatalog.Scaled(def.Hp, spec.Level) * (wall ? spec.WallHpPct : 100) / 100, defense.Mods.TowerHp);
                 int perm = Math.Max(0, Math.Min(100, spec.PermanentDamagePct));
                 int start = Math.Max(1, max * (100 - perm) / 100);
                 structures.Add(new SimStructure
                 {
-                    Id = structures.Count, Pos = p, Kind = StructKind.Tower, TowerType = spec.Type, Level = spec.Level, Element = spec.Element, DefElement = spec.DefElement,
+                    Id = structures.Count, Pos = p, Kind = StructKind.Tower, TowerType = spec.Type, Level = spec.Level, Element = spec.Element, Science = spec.Science, DefElement = spec.DefElement,
                     IntervalPct = wall ? 100 : spec.IntervalPct, DamagePct = wall ? 100 : spec.DamagePct, RangePct = wall ? 100 : spec.RangePct, ArmorPct = Math.Min(70, (wall ? spec.WallArmorPct : 0) + defense.Mods.TowerArmor),
                     MaxHp = max, Hp = start, StartHp = start, Disabled = perm >= 70
                 });
@@ -232,14 +232,14 @@ namespace GameCore.Combat
         public SimSoldier TowerTargetOf(SimStructure t)
         {
             if (t == null || t.Kind != StructKind.Tower) return null;
-            return PickTowerTarget(t, ContentCatalog.TowerFor(t.TowerType, t.Element));
+            return PickTowerTarget(t, ContentCatalog.TowerFor(t.TowerType, t.Element, t.Science));
         }
 
         /// <summary>Ok elementinin 2. okunun hedefi: menzildeki başka asker, yoksa ilk hedef (istemci görseli de bunu kullanır).</summary>
         public SimSoldier SecondArrowTarget(SimStructure t, SimSoldier first)
         {
             if (t == null || first == null) return null;
-            return PickTowerTarget(t, ContentCatalog.TowerFor(t.TowerType, t.Element), first) ?? first;
+            return PickTowerTarget(t, ContentCatalog.TowerFor(t.TowerType, t.Element, t.Science), first) ?? first;
         }
 
         private void StepTowers()
@@ -249,7 +249,8 @@ namespace GameCore.Combat
                 var t = structures[i];
                 if (!t.Alive || t.Kind != StructKind.Tower || t.Disabled) continue;
                 if (t.Cooldown > 0) { t.Cooldown -= 1000; continue; }
-                var def = ContentCatalog.TowerFor(t.TowerType, t.Element);
+                var def = ContentCatalog.TowerFor(t.TowerType, t.Element, t.Science);
+                var cyc = ContentCatalog.CycleElement(t.Element, t.Science);
                 if (def.Attack <= 0) continue; // Duvar ateş etmez
                 var best = PickTowerTarget(t, def);
                 if (best == null) continue;
@@ -259,7 +260,7 @@ namespace GameCore.Combat
                     if (!tgt.Alive) break;
                     int dmg = CombatMods.Apply(CombatMath.TowerDamage(def, t.Level, tgt.Flying, tgt.Mounted, tgt.ArmorPct), setup.Mods.TowerDamage) * t.DamagePct / 100;
                     if (t.Element == TowerElement.Fire) dmg = dmg * (100 - tgt.FireResistPct) / 100;
-                    dmg = dmg * CombatMath.ElementPct(t.Element, tgt.DefElement) / 100; // element döngüsü / direnç
+                    dmg = dmg * CombatMath.ElementPct(cyc, tgt.DefElement) / 100; // element döngüsü / direnç
                     // Ok: kritik (deterministik: adım/kule/asker kimliğinden)
                     if (def.CritPct > 0 && (Tick * 31 + t.Id * 17 + tgt.Id * 7) % 100 < def.CritPct) dmg = dmg * def.CritMultPct / 100;
                     // Buz: aynı askere 3 sn içinde tekrar vurdukça yığın artar, her yığın +% hasar
@@ -281,7 +282,7 @@ namespace GameCore.Combat
                             var o = soldiers[j];
                             if (o == tgt || !o.Alive) continue;
                             if (o.Flying && !def.CanHitAir) continue;
-                            if (CombatMath.DistSq(tgt.X, tgt.Y, o.X, o.Y) <= sr2) { int sd = Math.Max(1, dmg / 2 * CombatMath.ElementPct(t.Element, o.DefElement) / CombatMath.ElementPct(t.Element, tgt.DefElement)); Hit(o, sd); ApplyOnHit(o, def, sd); }
+                            if (CombatMath.DistSq(tgt.X, tgt.Y, o.X, o.Y) <= sr2) { int sd = Math.Max(1, dmg / 2 * CombatMath.ElementPct(cyc, o.DefElement) / CombatMath.ElementPct(cyc, tgt.DefElement)); Hit(o, sd); ApplyOnHit(o, def, sd); }
                         }
                     }
                 }
@@ -610,7 +611,7 @@ namespace GameCore.Combat
                 if (taunt > 0 && CombatMath.DistSq(s.X, s.Y, st.CenterX, st.CenterY) <= (long)taunt * taunt) return -1;
             }
             // Uçanlar Duvar'ı yok sayar (approved #42): yalnızca başka yapı kalmazsa
-            if (s.Flying && st.Kind == StructKind.Tower && ContentCatalog.TowerFor(st.TowerType, st.Element).Attack <= 0) return 9;
+            if (s.Flying && st.Kind == StructKind.Tower && ContentCatalog.TowerFor(st.TowerType, st.Element, st.Science).Attack <= 0) return 9;
             // Hedef öncelikleri (kullanıcı kararı 15.11.2026): Goblin önce kaynak depoları, Atlı önce kuleler, diğer herkes en yakın yapı
             switch (s.Type)
             {

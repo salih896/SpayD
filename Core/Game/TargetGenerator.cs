@@ -35,7 +35,7 @@ namespace GameCore.Game
         /// Seviye başına hedef gücü düzeltmesi (‰; kule hasarı/canı ve bina canı). Rastgele savaş matrisinde her seviyede
         /// ≈ %50 zafer için otomatik kalibre edilir (BalanceSimTests.CalibrateLevelPower → docs/power-calibration.txt). İndeks = seviye.
         /// </summary>
-        public static int[] LevelPowerPermille = { 0, 0, 0, 4050, 1850, -300, -750, 100, -350, 100, 50, 200, 650, 1250, 750, 900, 800, 900, 800, 600, 1450, 1150, 550, 800, 850, 700, 200, 450, 400, 550, 1150 }; // kalibre 30.11.2026 (tür dengesi, element dengesi, yoldaki duvar, tek kule yükseltmesi sonrası)
+        public static int[] LevelPowerPermille = { 0, 0, 0, 4050, 8700, -300, -600, 450, -50, 300, 300, 400, -200, 0, -150, 150, 50, 0, -50, 0, 500, 800, -200, -100, -150, -250, -500, -500, -600, -400, -150 }; // kalibre 30.11.2026 (tür dengesi, element dengesi, yoldaki duvar, tek kule yükseltmesi sonrası)
 
         /// <summary>Kule sayısı çarpanı (%): denge ayarı. Varsayılan 100.</summary>
         public static int TowerScalePct = 100;
@@ -193,14 +193,18 @@ namespace GameCore.Game
             if (playerLevel >= 16) defs.Add(TowerElement.Poison);
             if (t == TowerType.Wall && defs.Count > 0) spec.DefElement = defs[index % defs.Count];
             if (t != TowerType.Archer || playerLevel < 6) return spec;
-            var avail = new List<TowerElement> { TowerElement.None, TowerElement.Arrow, TowerElement.Fire };
-            if (playerLevel >= 9) avail.Add(TowerElement.Ice);
-            if (playerLevel >= 12) avail.Add(TowerElement.Poison);
-            if (playerLevel >= 15) avail.Add(TowerElement.Magic);
-            if (playerLevel >= 18) avail.Add(TowerElement.Lightning);
-            if (playerLevel >= 22) avail.Add(TowerElement.Ballista);
-            if (playerLevel >= 12) avail.Remove(TowerElement.None);
-            spec.Element = avail[index % avail.Count];
+            // tipik oyuncu: Element (Ateş/Buz/Büyü/Şimşek) ve Bilim (Ok/Zehir/Balista) ayrı yuvalar (approved #111)
+            var els = new List<TowerElement> { TowerElement.None, TowerElement.Fire };
+            if (playerLevel >= 9) els.Add(TowerElement.Ice);
+            if (playerLevel >= 15) els.Add(TowerElement.Magic);
+            if (playerLevel >= 18) els.Add(TowerElement.Lightning);
+            if (playerLevel >= 12) els.Remove(TowerElement.None);
+            var scs = new List<TowerElement> { TowerElement.None, TowerElement.Arrow };
+            if (playerLevel >= 12) scs.Add(TowerElement.Poison);
+            if (playerLevel >= 22) scs.Add(TowerElement.Ballista);
+            if (playerLevel >= 20) scs.Remove(TowerElement.None);
+            spec.Element = els[index % els.Count];
+            spec.Science = scs[(index + 1) % scs.Count];
             return spec;
         }
 

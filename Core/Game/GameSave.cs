@@ -35,7 +35,7 @@ namespace GameCore.Game
             sb.AppendLine("layout " + g.Layout.Size + " " + g.Layout.RoadLimit + " " + g.Layout.EntranceLimit);
             foreach (var p in g.Layout.CellsOf(CellKind.Road).Concat(g.Layout.WallCells())) sb.AppendLine("road " + p.X + " " + p.Y + " " + (int)g.Layout.GetRoadTier(p));
             foreach (var p in g.Layout.EntrancePositions()) sb.AppendLine("ent " + p.X + " " + p.Y);
-            foreach (var kv in g.Towers) sb.AppendLine("tower " + kv.Key.X + " " + kv.Key.Y + " " + (int)kv.Value.Type + " " + kv.Value.Level + " " + (int)kv.Value.Element + " " + kv.Value.BranchA + " " + kv.Value.BranchB + " " + (int)kv.Value.DefElement + " " + kv.Value.BranchC);
+            foreach (var kv in g.Towers) sb.AppendLine("tower " + kv.Key.X + " " + kv.Key.Y + " " + (int)kv.Value.Type + " " + kv.Value.Level + " " + (int)kv.Value.Element + " " + kv.Value.BranchA + " " + kv.Value.BranchB + " " + (int)kv.Value.DefElement + " " + kv.Value.BranchC + " " + (int)kv.Value.Science);
             foreach (var kv in g.SoldierElements) sb.AppendLine("sel " + (int)kv.Key + " " + (int)kv.Value.atk + " " + (int)kv.Value.def);
             foreach (var kv in g.Buildings) sb.AppendLine("build " + kv.Key.X + " " + kv.Key.Y + " " + (int)kv.Value.Type + " " + kv.Value.Level);
             foreach (var kv in g.Traps) sb.AppendLine("trap " + kv.Key.X + " " + kv.Key.Y + " " + (int)kv.Value);
@@ -104,7 +104,7 @@ namespace GameCore.Game
                         case "layout": layout = new VillageLayout(int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3])); break;
                         case "road": roadRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]) }); break;
                         case "ent": entRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]) }); break;
-                        case "tower": towerRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]), int.Parse(p[4]), p.Length > 5 ? int.Parse(p[5]) : 0, p.Length > 6 ? int.Parse(p[6]) : 0, p.Length > 7 ? int.Parse(p[7]) : 0, p.Length > 8 ? int.Parse(p[8]) : 0, p.Length > 9 ? int.Parse(p[9]) : 0 }); break;
+                        case "tower": towerRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]), int.Parse(p[4]), p.Length > 5 ? int.Parse(p[5]) : 0, p.Length > 6 ? int.Parse(p[6]) : 0, p.Length > 7 ? int.Parse(p[7]) : 0, p.Length > 8 ? int.Parse(p[8]) : 0, p.Length > 9 ? int.Parse(p[9]) : 0, p.Length > 10 ? int.Parse(p[10]) : 0 }); break;
                         case "sel": g.SoldierElements[(SoldierType)int.Parse(p[1])] = ((TowerElement)int.Parse(p[2]), (TowerElement)int.Parse(p[3])); break;
                         case "build": buildRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]), int.Parse(p[4]) }); break;
                         case "trap": g.Traps[new GridPos(int.Parse(p[1]), int.Parse(p[2]))] = (TrapType)int.Parse(p[3]); break;
@@ -168,7 +168,9 @@ namespace GameCore.Game
                     var elem = (TowerElement)r[4];
                     // 25.11.2026: kaldırılan kule türleri → Okçu Kulesi + karşılık gelen element
                     if (type != TowerType.Archer && type != TowerType.Wall) { elem = ContentCatalog.LegacyElement(type); type = TowerType.Archer; }
-                    g.Towers[pos] = new TowerSpec(type, r[3], 0) { Element = elem, BranchA = r[5], BranchB = r[6], BranchC = type == TowerType.Wall ? 0 : r[8], DefElement = type == TowerType.Wall ? (TowerElement)r[7] : TowerElement.None }; // savunma elementi yalnızca Duvarda (27.11.2026)
+                    var sci = (TowerElement)r[9];
+                    if (ContentCatalog.IsScience(elem)) { sci = elem; elem = TowerElement.None; } // 30.11.2026: Ok/Zehir/Balista artık Bilim yuvasında
+                    g.Towers[pos] = new TowerSpec(type, r[3], 0) { Element = elem, Science = type == TowerType.Archer ? sci : TowerElement.None, BranchA = r[5], BranchB = r[6], BranchC = type == TowerType.Wall ? 0 : r[8], DefElement = type == TowerType.Wall ? (TowerElement)r[7] : TowerElement.None }; // savunma elementi yalnızca Duvarda (27.11.2026)
                 }
                 foreach (var r in buildRows) { var pos = new GridPos(r[0], r[1]); if (layout.TryPlace(pos, CellKind.Building, out e)) g.Buildings[pos] = new BuildingSpec((BuildingType)r[2], r[3]); }
                 g.Layout = layout;
@@ -198,16 +200,29 @@ namespace GameCore.Game
         }
 
         /// <summary>Araştırma kataloğu sürümü (25.11.2026: düşük değerli araştırmalar kaldırıldı, 257 araştırma = 2).</summary>
-        public const int ResearchCatalogVersion = 3; // 3: 30.11.2026 ağaç düzeni (Bilim kilitleri, ayrı depo araştırması, Mimarlık yapım hızı)
+        public const int ResearchCatalogVersion = 4; // 3: 30.11.2026 ağaç düzeni (Bilim kilitleri, ayrı depo araştırması, Mimarlık yapım hızı); 4: Ok Bilim'e
 
         /// <summary>Kayıttaki araştırma kimliği → güncel kimlik(ler). Sürüm 1: önce LegacyResearch; sürüm 2: V2Map (ada göre üretildi).</summary>
         internal static string[] MapResearch(int version, string id)
         {
             if (version >= ResearchCatalogVersion && GameCore.Progression.ResearchCatalog.Get(id) != null) return new[] { id };
-            string v2 = version == 2 ? id : LegacyResearch(id); // güncel sürümde bilinmeyen kimlik: eski özel araştırma olabilir
-            if (v2 == null) return new string[0];
-            return V2Map.TryGetValue(v2, out var m) ? m : new[] { v2 };
+            string[] v3;
+            if (version >= 3) v3 = new[] { id };
+            else
+            {
+                string v2 = version == 2 ? id : LegacyResearch(id); // eski özel araştırma kimliği
+                if (v2 == null) return new string[0];
+                v3 = V2Map.TryGetValue(v2, out var m) ? m : new[] { v2 };
+            }
+            var res = new List<string>();
+            foreach (var x in v3) { if (V3Map.TryGetValue(x, out var m3)) res.AddRange(m3); else res.Add(x); }
+            return res.ToArray();
         }
+
+        private static readonly Dictionary<string, string[]> V3Map = new Dictionary<string, string[]>
+        {
+            { "6-01-2", new[] { "5-01-4" } }, // Ok: Element → Bilim (approved #111)
+        };
 
         private static readonly Dictionary<string, string[]> V2Map = new Dictionary<string, string[]>
         {

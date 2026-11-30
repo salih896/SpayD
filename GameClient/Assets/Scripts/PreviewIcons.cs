@@ -71,7 +71,8 @@ namespace GameClient
                         case GameCore.Village.CellKind.Tower:
                             if (d.Towers.TryGetValue(p, out var t))
                             {
-                                var m = t.Type == TowerType.Archer && t.Element != TowerElement.None ? ModelArt.TryBuildElementTower(root, t.Element, t.Level, false, c, out _) : null;
+                                var ve = ContentCatalog.VisualElement(t.Element, t.Science);
+                                var m = t.Type == TowerType.Archer && ve != TowerElement.None ? ModelArt.TryBuildElementTower(root, ve, t.Level, false, c, out _) : null;
                                 if (m == null) VillageArt.BuildTower(root, t.Type, t.Level, false, c);
                             }
                             break;
