@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using GameCore.Combat;
 using GameCore.Economy;
 using GameCore.Grid;
@@ -38,6 +39,8 @@ namespace GameCore.Game
         private readonly GameState g;
         public readonly Dictionary<GridPos, DraftItem> Cells = new Dictionary<GridPos, DraftItem>();
         public readonly Dictionary<GridPos, DraftItem> Traps = new Dictionary<GridPos, DraftItem>();
+        /// <summary>Yolun üstündeki duvarlar (approved #106): altındaki yol öğesi Cells'te kalır.</summary>
+        public readonly Dictionary<GridPos, DraftItem> Walls = new Dictionary<GridPos, DraftItem>();
         public readonly List<DraftItem> Inventory = new List<DraftItem>();
         public readonly HashSet<GridPos> Entrances = new HashSet<GridPos>();
         private int nextId = 1;
@@ -49,12 +52,12 @@ namespace GameCore.Game
         {
             g = state;
             var L = g.Layout;
-            foreach (var p in L.CellsOf(CellKind.Road))
+            foreach (var p in L.CellsOf(CellKind.Road).Concat(L.WallCells()))
                 Cells[p] = new DraftItem { Id = nextId++, Kind = DraftKind.Road, Tier = L.GetRoadTier(p), HasOrigin = true, Origin = p, Locked = g.IsUpgrading(JobKind.Road, p, SoldierType.Swordsman) };
             foreach (var p in L.CellsOf(CellKind.Building))
                 if (g.Buildings.TryGetValue(p, out var b)) Cells[p] = new DraftItem { Id = nextId++, Kind = DraftKind.Building, Building = b.Type, HasOrigin = true, Origin = p };
             foreach (var p in L.CellsOf(CellKind.Tower))
-                if (g.Towers.TryGetValue(p, out var t)) Cells[p] = new DraftItem { Id = nextId++, Kind = DraftKind.Tower, Tower = t.Type, HasOrigin = true, Origin = p };
+                if (g.Towers.TryGetValue(p, out var t)) (L.IsWall(p) ? Walls : Cells)[p] = new DraftItem { Id = nextId++, Kind = DraftKind.Tower, Tower = t.Type, HasOrigin = true, Origin = p };
             var trapKeys = new List<GridPos>(g.Traps.Keys);
             trapKeys.Sort((a, b) => a.Y != b.Y ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X));
             foreach (var p in trapKeys) Traps[p] = new DraftItem { Id = nextId++, Kind = DraftKind.Trap, Trap = g.Traps[p], HasOrigin = true, Origin = p };
@@ -70,6 +73,7 @@ namespace GameCore.Game
         {
             foreach (var kv in Cells) yield return kv.Value;
             foreach (var kv in Traps) yield return kv.Value;
+            foreach (var kv in Walls) yield return kv.Value;
             foreach (var i in Inventory) yield return i;
         }
 
@@ -83,7 +87,7 @@ namespace GameCore.Game
             for (int n = RoadTotal; n < RoadLimit; n++) Inventory.Add(new DraftItem { Id = nextId++, Kind = DraftKind.Road, Tier = RoadTier.Wood });
         }
 
-        public DraftItem At(GridPos p) => Traps.TryGetValue(p, out var t) ? t : (Cells.TryGetValue(p, out var c) ? c : null);
+        public DraftItem At(GridPos p) => Traps.TryGetValue(p, out var t) ? t : Walls.TryGetValue(p, out var w) ? w : (Cells.TryGetValue(p, out var c) ? c : null);
 
         public ResourceCost CostOf(DraftItem it)
         {
@@ -123,6 +127,7 @@ namespace GameCore.Game
         {
             error = null;
             if (Traps.TryGetValue(p, out var trap)) { Traps.Remove(p); Inventory.Add(trap); return trap; }
+            if (Walls.TryGetValue(p, out var wall)) { Walls.Remove(p); Inventory.Add(wall); return wall; }
             if (!Cells.TryGetValue(p, out var it)) { error = "Burada bir şey yok"; return null; }
             if (it.Locked) { error = "Bu yol geliştiriliyor, taşınamaz"; return null; }
             Cells.Remove(p);
@@ -136,6 +141,7 @@ namespace GameCore.Game
         {
             int n = 0;
             foreach (var p in new List<GridPos>(Traps.Keys)) { Inventory.Add(Traps[p]); Traps.Remove(p); n++; }
+            foreach (var p in new List<GridPos>(Walls.Keys)) { Inventory.Add(Walls[p]); Walls.Remove(p); n++; }
             var keys = new List<GridPos>(Cells.Keys);
             keys.Sort((a, b) => a.Y != b.Y ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X));
             foreach (var p in keys)
@@ -161,8 +167,19 @@ namespace GameCore.Game
                 if (!Cells.TryGetValue(p, out var road) || road.Kind != DraftKind.Road) { error = "Tuzak yalnızca yola konur"; return false; }
                 if (Entrances.Contains(p)) { error = "Girişe tuzak konmaz"; return false; }
                 if (Traps.ContainsKey(p)) { error = "Bu yolda zaten tuzak var"; return false; }
+                if (Walls.ContainsKey(p)) { error = "Bu yolda duvar var"; return false; }
                 Inventory.Remove(it);
                 Traps[p] = it;
+                return true;
+            }
+            if (it.Kind == DraftKind.Tower && it.Tower == TowerType.Wall) // duvar yolun üstüne konur ve yolu kapatır
+            {
+                if (!Cells.TryGetValue(p, out var road) || road.Kind != DraftKind.Road) { error = "Duvar yolun üzerine konur: bir yola bırak"; return false; }
+                if (Entrances.Contains(p)) { error = "Girişe duvar konmaz"; return false; }
+                if (Traps.ContainsKey(p)) { error = "Bu yolda tuzak var"; return false; }
+                if (Walls.ContainsKey(p)) { error = "Bu yolda zaten duvar var"; return false; }
+                Inventory.Remove(it);
+                Walls[p] = it;
                 return true;
             }
             if (Cells.ContainsKey(p)) { error = "Hücre dolu"; return false; }
@@ -233,6 +250,7 @@ namespace GameCore.Game
             if (Inventory.Remove(it)) return true;
             foreach (var kv in Cells) if (kv.Value == it) { Cells.Remove(kv.Key); return true; }
             foreach (var kv in Traps) if (kv.Value == it) { Traps.Remove(kv.Key); return true; }
+            foreach (var kv in Walls) if (kv.Value == it) { Walls.Remove(kv.Key); return true; }
             return false;
         }
 
@@ -245,6 +263,7 @@ namespace GameCore.Game
             if (Entrances.Remove(p)) return true;
             if (Entrances.Count >= g.Layout.EntranceLimit) { error = "Giriş sınırı " + g.Layout.EntranceLimit; return false; }
             if (Traps.ContainsKey(p)) { error = "Girişte tuzak olamaz: önce tuzağı kaldır"; return false; }
+            if (Walls.ContainsKey(p)) { error = "Girişte duvar olamaz: önce duvarı kaldır"; return false; }
             Entrances.Add(p);
             return true;
         }
@@ -256,6 +275,7 @@ namespace GameCore.Game
             string e;
             foreach (var kv in Cells) if (kv.Value.Kind == DraftKind.Road) L.TryPlace(kv.Key, CellKind.Road, out e, kv.Value.Tier);
             foreach (var p in Entrances) L.ToggleEntrance(p, out e);
+            foreach (var kv in Walls) L.PlaceWallOnRoad(kv.Key, out e);
             foreach (var kv in Cells)
             {
                 if (kv.Value.Kind == DraftKind.Tower) L.TryPlace(kv.Key, CellKind.Tower, out e, RoadTier.Wood, false);
@@ -281,6 +301,7 @@ namespace GameCore.Game
             var L = BuildLayout();
             var bad = new HashSet<GridPos>();
             var roads = new HashSet<GridPos>(L.CellsOf(CellKind.Road));
+            roads.UnionWith(L.WallCells());
             var seen = new HashSet<GridPos>();
             var q = new Queue<GridPos>();
             foreach (var e in Entrances) if (roads.Contains(e) && seen.Add(e)) q.Enqueue(e);
@@ -292,7 +313,7 @@ namespace GameCore.Game
             }
             foreach (var r in roads) if (!seen.Contains(r)) bad.Add(r);
             foreach (var p in L.CellsOf(CellKind.Building)) if (!L.HasAdjacentRoad(p)) bad.Add(p);
-            foreach (var p in L.CellsOf(CellKind.Tower)) if (!L.HasAdjacentRoad(p)) bad.Add(p);
+            foreach (var p in L.CellsOf(CellKind.Tower)) if (!L.IsWall(p) && !L.HasAdjacentRoad(p)) bad.Add(p);
             return bad;
         }
 
@@ -309,6 +330,11 @@ namespace GameCore.Game
                     int perm = it.HasOrigin && g.Wears.TryGetValue(it.Origin, out var w) ? w.PermanentDamagePct : 0;
                     d.Towers[kv.Key] = new TowerSpec(it.Tower, LevelOf(it), perm);
                 }
+            }
+            foreach (var kv in Walls)
+            {
+                int perm = kv.Value.HasOrigin && g.Wears.TryGetValue(kv.Value.Origin, out var w) ? w.PermanentDamagePct : 0;
+                d.Towers[kv.Key] = new TowerSpec(kv.Value.Tower, LevelOf(kv.Value), perm);
             }
             foreach (var kv in Traps) d.Traps[kv.Key] = kv.Value.Trap;
             return d;

@@ -186,18 +186,65 @@ namespace GameCore.Tests
             var g = Rich(30);
             string err;
             Assert.IsTrue(g.TryPlaceTower(P(4, 1), TowerType.Archer, out err), err);
-            Assert.IsTrue(g.TryPlaceTower(P(6, 2), TowerType.Wall, out err), err);
+            Assert.IsTrue(g.TryPlaceTower(P(5, 3), TowerType.Wall, out err), err); // duvar yolun üstünde (approved #106)
             g.Research.ForceComplete(ResearchCatalog.FindSpecial(ResearchStat.TowerDefenseElement, (int)TowerElement.Fire).Id);
             Assert.IsFalse(g.TryApplyDefElement(P(4, 1), TowerElement.Fire, out err));
             StringAssert.Contains("Duvar", err);
-            Assert.IsTrue(g.TryApplyDefElement(P(6, 2), TowerElement.Fire, out err), err);
+            Assert.IsTrue(g.TryApplyDefElement(P(5, 3), TowerElement.Fire, out err), err);
             g.Advance(GameRules.ElementApplySeconds + 1, 0);
-            Assert.AreEqual(TowerElement.Fire, g.Towers[P(6, 2)].DefElement);
+            Assert.AreEqual(TowerElement.Fire, g.Towers[P(5, 3)].DefElement);
             // eski kayıt: Okçu Kulesinde savunma elementi → yüklemede kaldırılır
             g.Towers[P(4, 1)].DefElement = TowerElement.Ice;
             var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
             Assert.AreEqual(TowerElement.None, h.Towers[P(4, 1)].DefElement);
-            Assert.AreEqual(TowerElement.Fire, h.Towers[P(6, 2)].DefElement);
+            Assert.AreEqual(TowerElement.Fire, h.Towers[P(5, 3)].DefElement);
+        }
+
+        [Test]
+        public void Wall_GoesOnRoad_KeepsRoadCount_SurvivesSaveAndDraft()
+        {
+            // approved #106: duvar yalnızca yolun üstüne; yol hakkı değişmez; kayıt ve Köy Düzeni taslağı duvarı yolda tutar
+            var g = Rich(30);
+            string err;
+            int roads = g.Layout.RoadCount;
+            Assert.IsFalse(g.TryPlaceTower(P(6, 2), TowerType.Wall, out err));
+            StringAssert.Contains("yol", err);
+            Assert.IsTrue(g.TryPlaceTower(P(5, 3), TowerType.Wall, out err), err);
+            Assert.IsTrue(g.Layout.IsWall(P(5, 3)));
+            Assert.AreEqual(roads, g.Layout.RoadCount);
+            var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.IsTrue(h.Layout.IsWall(P(5, 3)));
+            Assert.AreEqual(TowerType.Wall, h.Towers[P(5, 3)].Type);
+            Assert.AreEqual(roads, h.Layout.RoadCount);
+            var d = new LayoutDraft(h);
+            Assert.IsTrue(d.Walls.ContainsKey(P(5, 3)));
+            Assert.IsTrue(d.BuildLayout().IsWall(P(5, 3)));
+        }
+
+        [Test]
+        public void Wall_OnRoad_BlocksSoldiersUntilDestroyed()
+        {
+            // approved #106: yoldaki duvar yolu kapatır; askerler duvarı yıkmadan arkasındaki yapıya geçemez
+            var layout = new VillageLayout(11, 7, 1);
+            for (int y = 0; y <= 6; y++) Assert.IsTrue(layout.TryPlace(P(5, y), CellKind.Road, out _));
+            Assert.IsTrue(layout.ToggleEntrance(P(5, 0), out _));
+            Assert.IsTrue(layout.PlaceWallOnRoad(P(5, 3), out _));
+            Assert.IsTrue(layout.TryPlace(P(6, 6), CellKind.Building, out _));
+            var setup = new DefenseSetup(layout);
+            setup.Towers[P(5, 3)] = new TowerSpec(TowerType.Wall);
+            setup.Buildings[P(6, 6)] = new BuildingSpec(BuildingType.VillagerHouse, 1);
+            var sim = new BattleSim(setup, new Dictionary<SoldierType, int> { { SoldierType.Swordsman, 12 } }, new Dictionary<SoldierType, int> { { SoldierType.Swordsman, 10 } }, 1);
+            for (int i = 0; i < 12; i++) sim.Deploy(SoldierType.Swordsman, 5, 1, out _);
+            SimStructure wall = null, house = null;
+            foreach (var st in sim.Structures) { if (st.Kind == StructKind.Tower) wall = st; else house = st; }
+            int guard = BattleSim.TimeLimitTicks + 5;
+            while (!sim.Finished && guard-- > 0)
+            {
+                sim.Step();
+                if (wall.Alive) foreach (var s in sim.Soldiers) if (s.Alive) Assert.Less(s.Y, 3000, "duvar ayaktayken asker duvarın arkasına geçemez");
+            }
+            Assert.IsFalse(wall.Alive);
+            Assert.IsFalse(house.Alive, "duvar yıkılınca yol açılır");
         }
 
         [Test]

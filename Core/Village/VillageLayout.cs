@@ -30,6 +30,8 @@ namespace GameCore.Village
         private readonly Dictionary<GridPos, CellKind> cells = new Dictionary<GridPos, CellKind>();
         private readonly HashSet<GridPos> entrances = new HashSet<GridPos>();
         private readonly Dictionary<GridPos, RoadTier> roadTiers = new Dictionary<GridPos, RoadTier>();
+        // yolun üstündeki duvarlar (approved #106): hücre Kule'dir ama yol ağına sayılır (yol hakkı, bağlantı); savaşta yıkılana dek yolu kapatır
+        private readonly HashSet<GridPos> walls = new HashSet<GridPos>();
 
         private static readonly int[] Dx = { 0, 1, 0, -1 };
         private static readonly int[] Dy = { -1, 0, 1, 0 };
@@ -45,7 +47,22 @@ namespace GameCore.Village
         public CellKind Get(GridPos p) => cells.TryGetValue(p, out var k) ? k : CellKind.Empty;
         public bool IsEntrance(GridPos p) => entrances.Contains(p);
         public int EntranceCount => entrances.Count;
-        public int RoadCount => cells.Count(c => c.Value == CellKind.Road);
+        public int RoadCount => cells.Count(c => c.Value == CellKind.Road) + walls.Count;
+        public bool IsWall(GridPos p) => walls.Contains(p);
+        /// <summary>Yol ağı karesi: yol ya da yolun üstündeki duvar.</summary>
+        public bool IsPath(GridPos p) => Get(p) == CellKind.Road || walls.Contains(p);
+        public List<GridPos> WallCells() { var l = new List<GridPos>(walls); l.Sort(CompareYX); return l; }
+
+        /// <summary>Yol karesine duvar koyar (yol hakkı değişmez, yol malzemesi altında saklanır). Girişe ve tuzaklı yola GameState/taslak karar verir.</summary>
+        public bool PlaceWallOnRoad(GridPos p, out string error)
+        {
+            error = null;
+            if (Get(p) != CellKind.Road) { error = "Duvar yolun üzerine konur: bir yola koy"; return false; }
+            if (IsEntrance(p)) { error = "Girişe duvar konmaz"; return false; }
+            cells[p] = CellKind.Tower;
+            walls.Add(p);
+            return true;
+        }
 
         /// <summary>Belirli türdeki hücreler, sıralı (Y sonra X): deterministik dolaşım için.</summary>
         public List<GridPos> CellsOf(CellKind kind)
@@ -97,6 +114,7 @@ namespace GameCore.Village
         {
             if (!cells.Remove(p)) return false;
             entrances.Remove(p);
+            walls.Remove(p);
             roadTiers.Remove(p);
             return true;
         }
@@ -137,6 +155,7 @@ namespace GameCore.Village
             foreach (var kv in cells) n.cells[kv.Key] = kv.Value;
             foreach (var e in entrances) n.entrances.Add(e);
             foreach (var kv in roadTiers) n.roadTiers[kv.Key] = kv.Value;
+            foreach (var w in walls) n.walls.Add(w);
             return n;
         }
 
@@ -147,6 +166,7 @@ namespace GameCore.Village
             foreach (var kv in cells) if (n.InBounds(kv.Key)) n.cells[kv.Key] = kv.Value;
             foreach (var e in entrances) if (n.InBounds(e)) n.entrances.Add(e);
             foreach (var kv in roadTiers) if (n.InBounds(kv.Key)) n.roadTiers[kv.Key] = kv.Value;
+            foreach (var w in walls) if (n.InBounds(w)) n.walls.Add(w);
             return n;
         }
 
@@ -160,13 +180,14 @@ namespace GameCore.Village
             if (buildings.Count == 0) { error = "En az 1 kaynak binası gerekli"; return false; }
 
             var roads = new HashSet<GridPos>(cells.Where(c => c.Value == CellKind.Road).Select(c => c.Key));
+            roads.UnionWith(walls); // yoldaki duvar yol ağının parçası
             if (roads.Count < RoadLimit) { error = "Tüm yol haklarını kullanmalısın (" + roads.Count + "/" + RoadLimit + ")"; return false; }
             if (roads.Count > RoadLimit) { error = "Fazla yol var (" + roads.Count + "/" + RoadLimit + "): " + (roads.Count - RoadLimit) + " yol kaldır"; return false; }
 
             int unreached = roads.Count - FloodFromEntrances(roads);
             if (unreached > 0) { error = "Yollar birbirine bağlı değil: " + unreached + " yol parçası girişe ulaşmıyor"; return false; }
 
-            foreach (var t in cells.Where(c => c.Value == CellKind.Tower).OrderBy(c => c.Key.Y).ThenBy(c => c.Key.X).Select(c => c.Key))
+            foreach (var t in cells.Where(c => c.Value == CellKind.Tower && !walls.Contains(c.Key)).OrderBy(c => c.Key.Y).ThenBy(c => c.Key.X).Select(c => c.Key))
                 if (!HasAdjacentRoad(t)) { error = "Kule " + t + " yola bağlı değil"; return false; }
             foreach (var b in buildings.OrderBy(c => c.Y).ThenBy(c => c.X))
                 if (!HasAdjacentRoad(b)) { error = "Bina " + b + " yola bağlı değil"; return false; }
@@ -203,7 +224,7 @@ namespace GameCore.Village
         public bool HasAdjacentRoad(GridPos p)
         {
             for (int i = 0; i < 4; i++)
-                if (Get(new GridPos(p.X + Dx[i], p.Y + Dy[i])) == CellKind.Road) return true;
+                if (IsPath(new GridPos(p.X + Dx[i], p.Y + Dy[i]))) return true;
             return false;
         }
     }

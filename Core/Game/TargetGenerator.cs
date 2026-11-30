@@ -122,7 +122,14 @@ namespace GameCore.Game
                 if (towers < towerTarget && AdjacentRoad(layout, p))
                 {
                     var tt = towerTypes[ti++ % towerTypes.Count];
-                    if (layout.TryPlace(p, CellKind.Tower, out e)) { setup.Towers[p] = TargetTower(tt, structLevel, level, towers); towers++; }
+                    if (tt == TowerType.Wall) // duvar yolun üstüne (approved #106): girişten uzak, rastgele bir yol karesi
+                    {
+                        var rs = layout.CellsOf(CellKind.Road).FindAll(q => q.Y >= 2 && !layout.IsEntrance(q));
+                        if (rs.Count == 0) continue;
+                        var at = rs[rng.Next(rs.Count)];
+                        if (layout.PlaceWallOnRoad(at, out e)) { setup.Towers[at] = TargetTower(tt, structLevel, level, towers); towers++; }
+                    }
+                    else if (layout.TryPlace(p, CellKind.Tower, out e)) { setup.Towers[p] = TargetTower(tt, structLevel, level, towers); towers++; }
                 }
             }
             foreach (var kv in keyed)

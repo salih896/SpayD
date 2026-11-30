@@ -1,3 +1,4 @@
+using System.Linq;
 using System;
 using System.Collections.Generic;
 using System.Globalization;
@@ -32,7 +33,7 @@ namespace GameCore.Game
             sb.AppendLine("acc " + I(g.ProdAccumMilli[0]) + " " + I(g.ProdAccumMilli[1]) + " " + I(g.ProdAccumMilli[2]) + " " + I(g.ProdAccumMilli[3]));
             sb.AppendLine("stats " + g.BattlesFought + " " + g.BattlesWon + " " + g.TotalStars + " " + g.LastRaidDay);
             sb.AppendLine("layout " + g.Layout.Size + " " + g.Layout.RoadLimit + " " + g.Layout.EntranceLimit);
-            foreach (var p in g.Layout.CellsOf(CellKind.Road)) sb.AppendLine("road " + p.X + " " + p.Y + " " + (int)g.Layout.GetRoadTier(p));
+            foreach (var p in g.Layout.CellsOf(CellKind.Road).Concat(g.Layout.WallCells())) sb.AppendLine("road " + p.X + " " + p.Y + " " + (int)g.Layout.GetRoadTier(p));
             foreach (var p in g.Layout.EntrancePositions()) sb.AppendLine("ent " + p.X + " " + p.Y);
             foreach (var kv in g.Towers) sb.AppendLine("tower " + kv.Key.X + " " + kv.Key.Y + " " + (int)kv.Value.Type + " " + kv.Value.Level + " " + (int)kv.Value.Element + " " + kv.Value.BranchA + " " + kv.Value.BranchB + " " + (int)kv.Value.DefElement + " " + kv.Value.BranchC);
             foreach (var kv in g.SoldierElements) sb.AppendLine("sel " + (int)kv.Key + " " + (int)kv.Value.atk + " " + (int)kv.Value.def);
@@ -156,8 +157,9 @@ namespace GameCore.Game
                 foreach (var r in towerRows)
                 {
                     var pos = new GridPos(r[0], r[1]);
-                    if (!layout.TryPlace(pos, CellKind.Tower, out e, RoadTier.Wood, false)) continue;
                     var type = (TowerType)r[2];
+                    bool placed = type == TowerType.Wall && layout.Get(pos) == CellKind.Road ? layout.PlaceWallOnRoad(pos, out e) : layout.TryPlace(pos, CellKind.Tower, out e, RoadTier.Wood, false);
+                    if (!placed) continue;
                     var elem = (TowerElement)r[4];
                     // 25.11.2026: kaldırılan kule türleri → Okçu Kulesi + karşılık gelen element
                     if (type != TowerType.Archer && type != TowerType.Wall) { elem = ContentCatalog.LegacyElement(type); type = TowerType.Archer; }

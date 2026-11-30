@@ -511,7 +511,8 @@ namespace GameCore.Game
             if (Towers.Count >= MaxTowers) { error = "Kule sınırı " + MaxTowers + (MaxTowers < GameRules.MaxTowerSlots ? " (Akademi: Kule Hakkı araştırmalarıyla " + GameRules.MaxTowerSlots + "'e çıkar)" : ""); return false; }
             var cost = GameRules.Scale(def.BuildCost, Config, lvl, 100);
             if (!Wallet.CanAfford(cost, lvl, SpendArea.Building, out error)) return false;
-            if (!Layout.TryPlace(p, CellKind.Tower, out error)) return false;
+            if (t == TowerType.Wall && Traps.ContainsKey(p)) { error = "Bu yolda tuzak var"; return false; }
+            if (!(t == TowerType.Wall ? Layout.PlaceWallOnRoad(p, out error) : Layout.TryPlace(p, CellKind.Tower, out error))) return false; // duvar yolun üstüne (approved #106)
             Wallet.TrySpend(cost, lvl, SpendArea.Building, out error);
             Towers[p] = new TowerSpec(t, 1, 0);
             Wears[p] = new TowerWear();
@@ -553,7 +554,9 @@ namespace GameCore.Game
                 if (d.CountBuildings(t) > MaxCountOf(t)) { error = ContentCatalog.Building(t).Name + " sınırı " + MaxCountOf(t); return false; }
             if (d.TowerCount > MaxTowers) { error = "Kule sınırı " + MaxTowers; return false; }
             if (d.TrapCount > MaxTraps) { error = "Tuzak hakkı " + MaxTraps; return false; }
-            foreach (var kv in d.Cells)
+            var placed = new List<KeyValuePair<GridPos, DraftItem>>(d.Cells);
+            placed.AddRange(d.Walls); // yoldaki duvarlar (approved #106)
+            foreach (var kv in placed)
             {
                 var it = kv.Value;
                 if (!it.IsNew) continue;
@@ -573,7 +576,7 @@ namespace GameCore.Game
             var move = new Dictionary<GridPos, GridPos>();
             int newBuildings = 0, newTowers = 0;
             bool newLumberDepot = false;
-            foreach (var kv in d.Cells)
+            foreach (var kv in placed)
             {
                 var it = kv.Value;
                 if (it.Kind == DraftKind.Building)

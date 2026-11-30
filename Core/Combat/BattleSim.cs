@@ -66,6 +66,7 @@ namespace GameCore.Combat
         private readonly Dictionary<SoldierType, int> stock = new Dictionary<SoldierType, int>();
         private readonly Dictionary<SoldierType, int> levels;
         private readonly HashSet<GridPos> roads;
+        private readonly List<SimStructure> roadWalls = new List<SimStructure>(); // yolu kapatan duvarlar (approved #106)
         private readonly List<GridPos> entrances;
         private readonly DeterministicRng rng;
         private readonly int size;
@@ -109,6 +110,7 @@ namespace GameCore.Combat
                     IntervalPct = wall ? 100 : spec.IntervalPct, DamagePct = wall ? 100 : spec.DamagePct, RangePct = wall ? 100 : spec.RangePct, ArmorPct = Math.Min(70, (wall ? spec.WallArmorPct : 0) + defense.Mods.TowerArmor),
                     MaxHp = max, Hp = start, StartHp = start, Disabled = perm >= 70
                 });
+                if (defense.Layout.IsWall(p)) roadWalls.Add(structures[structures.Count - 1]);
             }
             foreach (var p in defense.Layout.CellsOf(CellKind.Building))
             {
@@ -180,6 +182,8 @@ namespace GameCore.Combat
             if (Finished) return;
             StepTowers();
             for (int i = 0; i < soldiers.Count; i++) StepSoldier(soldiers[i]);
+            for (int i = roadWalls.Count - 1; i >= 0; i--) // yıkılan duvarın karesi yürünebilir yol olur
+                if (!roadWalls[i].Alive) { roads.Add(roadWalls[i].Pos); roadWalls.RemoveAt(i); }
             Tick++;
             CheckFinish();
         }

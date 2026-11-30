@@ -21,7 +21,7 @@ namespace GameClient
             return m;
         }
 
-        private bool IsRoad(int x, int y) => layout.Get(new GridPos(x, y)) == CellKind.Road;
+        private bool IsRoad(int x, int y) => layout.IsPath(new GridPos(x, y)); // yoldaki duvar da yol ağına bağlı çizilir
 
         private Transform envRoot;
         private int envSize = -1;
@@ -123,6 +123,7 @@ namespace GameClient
                             }
                             break;
                         case CellKind.Tower:
+                            if (layout.IsWall(p)) VillageArt.BuildRoad(viewRoot, c, layout.GetRoadTier(p), new[] { IsRoad(x, y + 1), IsRoad(x + 1, y), IsRoad(x, y - 1), IsRoad(x - 1, y) }, seed); // duvarın altındaki yol
                             if (IsDestroyed(p)) { VillageArt.BuildRubble(viewRoot, c, seed); break; }
                             {
                                 view.Towers.TryGetValue(p, out var ts);
