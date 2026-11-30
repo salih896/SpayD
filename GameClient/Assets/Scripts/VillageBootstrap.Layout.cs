@@ -373,7 +373,7 @@ namespace GameClient
                 GUI.Label(new Rect(cr.x + 4f, cr.y + 62f, cw - 8f, ch - 62f), "<size=11>" + sub + "</size>", dark);
                 palCards[i] = (kind, type, invItem, enabled, sub.Replace("\n", " "));
             }
-            HandlePaletteDrag(new Rect(0f, 0f, inner.width, inner.height), cw);
+            HandlePaletteDrag(new Rect(0f, 0f, inner.width, inner.height), cw, maxScroll > 0f);
             GUI.EndGroup();
 
             // sürüklenen öğe etiketi (parmağın yanında)
@@ -389,7 +389,7 @@ namespace GameClient
             }
         }
             /// <summary>Palet dokunuşu: yana sürükle = kaydır, yukarı sürükle = kartı köye taşı, dokun = bilgi / neden açılmadığı.</summary>
-        private void HandlePaletteDrag(Rect r, float cw)
+        private void HandlePaletteDrag(Rect r, float cw, bool canScroll)
         {
             var ev = Event.current;
             if (ev.type == EventType.MouseDown && r.Contains(ev.mousePosition) && dragItem == null)
@@ -402,11 +402,13 @@ namespace GameClient
             else if (ev.type == EventType.MouseDrag && palArmed)
             {
                 var d = ev.mousePosition - palStart;
-                if (!palScrolling)
-                {
-                    if (Mathf.Abs(d.x) > 12f && Mathf.Abs(d.x) >= Mathf.Abs(d.y)) palScrolling = true;
-                    else if (d.y < -12f && palPress >= 0) { palArmed = false; StartPaletteItem(palPress); ev.Use(); return; }
-                }
+                // kart alma önce gelir (30.11.2026: çapraz sürükleme kaydırma sayılıyor, yol kartı takılı kalıp yerleşmiyordu):
+                // yukarı doğru (yataydan ~27° dik), panelin üstüne çıkınca ya da kaydıracak yer yokken her sürükleme kartı alır;
+                // yalnızca neredeyse yatay sürükleme (ve kaydırılacak kart varsa) paleti kaydırır
+                bool leftPanel = ev.mousePosition.y < r.y - 4f;
+                if (palPress >= 0 && (leftPanel || (!palScrolling && ((d.y < -12f && -d.y * 2f >= Mathf.Abs(d.x)) || (!canScroll && d.sqrMagnitude > 144f)))))
+                { palArmed = false; palScrolling = false; StartPaletteItem(palPress); ev.Use(); return; }
+                if (!palScrolling && canScroll && Mathf.Abs(d.x) > 12f && Mathf.Abs(d.x) > Mathf.Abs(d.y) * 2f) palScrolling = true;
                 if (palScrolling) invScroll -= ev.delta.x;
                 ev.Use();
             }
