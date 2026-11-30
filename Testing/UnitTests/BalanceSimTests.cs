@@ -537,6 +537,50 @@ namespace GameCore.Tests
             Assert.Pass(sb.ToString());
         }
 
+        /// <summary>
+        /// Kule geliştirme taraması: Normal köyün tüm Okçu Kuleleri aynı (Element, Bilim) ile; tipik karışık ordu saldırır.
+        /// Hücre = saldıranın zafer% / ort.hasar% (düşük = kule güçlü). Sv10/20/30, 40 savaş.
+        /// </summary>
+        [Test, Explicit("Denge taraması; elle çalıştırılır")]
+        public void TowerSweep_ElementScienceCombos()
+        {
+            var cfg = ResourceConfig.CreateDefault();
+            int[] lvls = { 10, 20, 30 };
+            var els = new[] { TowerElement.None, TowerElement.Fire, TowerElement.Ice, TowerElement.Magic, TowerElement.Lightning };
+            var scs = new[] { TowerElement.None, TowerElement.Arrow, TowerElement.Poison, TowerElement.Ballista };
+            var sb = new StringBuilder("KULE TARAMASI — tüm okçu kuleleri aynı Element+Bilim, Normal köy, tipik karışık ordu, 40 savaş. hücre = saldıran zafer% / hasar% (düşük = kule güçlü)\nElement + Bilim");
+            foreach (var l in lvls) sb.Append(" | Sv").Append(l);
+            sb.Append("\n");
+            foreach (var e in els) foreach (var sc in scs)
+            {
+                sb.Append((ContentCatalog.ElementName(e) + " + " + ContentCatalog.ElementName(sc)).PadRight(18));
+                foreach (var lvl in lvls)
+                {
+                    var types = new List<SoldierType>();
+                    for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) if (ContentCatalog.Soldier((SoldierType)i).UnlockLevel <= lvl) types.Add((SoldierType)i);
+                    int army = ArmyHousing(lvl), baseLv = GameRules.ExpectedStructureLevel(lvl), ap = TargetGenerator.ExpectedAttackResearchPermille(lvl);
+                    var rng = new System.Random(4242 + lvl);
+                    int wins = 0, dmg = 0;
+                    for (int k = 0; k < 40; k++)
+                    {
+                        var tgt = TargetGenerator.Generate(lvl, 1, rng.Next(1, 1000000));
+                        foreach (var tw in tgt.Defense.Towers.Values) if (tw.Type == TowerType.Archer) { tw.Element = e; tw.Science = sc; }
+                        var stock = RandomArmy(rng, types, army, out _);
+                        var levels = new Dictionary<SoldierType, int>();
+                        foreach (var st in types) levels[st] = baseLv;
+                        var res = BotBattle.Run(tgt.Defense, stock, levels, new CombatMods { SoldierDamage = ap, SoldierHp = ap }, rng.Next(1, 1000000)).Result(tgt.Pool, cfg, tgt.Level);
+                        if (res.Victory) wins++;
+                        dmg += res.OverallDamagePct;
+                    }
+                    sb.Append(" | ").Append((wins * 100 / 40).ToString().PadLeft(3)).Append("/").Append((dmg / 40).ToString().PadLeft(3));
+                }
+                sb.Append("\n");
+            }
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "..", "docs", "tower-sweep.txt");
+            try { File.WriteAllText(path, sb.ToString()); } catch { }
+            Assert.Pass(sb.ToString());
+        }
+
         [Test]
         public void BattleMatrix_RandomTenTrialsPerLevel()
         {

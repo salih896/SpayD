@@ -15,7 +15,7 @@ namespace GameClient
         public static readonly Color Warn = new Color(1f, 0.70f, 0.35f);
 
         public static GUISkin Skin { get; private set; }
-        public static GUIStyle Header, Title, Small, Chip, Tab, TabOn, BtnOn, BtnGreen, BtnRed, Pill, PillBad, Parchment, Big, Center, Card, CardDone, Section, RibbonText, BtnGold;
+        public static GUIStyle Header, Title, Small, Chip, Tab, TabOn, BtnOn, BtnGreen, BtnRed, Pill, PillBad, Parchment, Big, Center, Card, CardDone, Section, RibbonText, BtnGold, BtnUpgrade;
         public static Texture2D White, Circle, BarBg, BarFill, Ribbon, Divider;
         private static Font font;
 
@@ -51,6 +51,9 @@ namespace GameClient
             var greenHover = Bevel(new Color(0.50f, 0.82f, 0.36f), new Color(0.28f, 0.58f, 0.20f), new Color(0.86f, 1f, 0.66f), 10);
             var red = Bevel(new Color(0.84f, 0.32f, 0.22f), new Color(0.58f, 0.16f, 0.12f), new Color(1f, 0.64f, 0.48f), 10);
             var redHover = Bevel(new Color(0.92f, 0.40f, 0.28f), new Color(0.66f, 0.20f, 0.15f), new Color(1f, 0.72f, 0.56f), 10);
+            // yapı yükseltme düğmesi: turuncu, diğer düğmelerden ayrılsın (kullanıcı isteği 30.11.2026)
+            var orange = Bevel(new Color(1f, 0.62f, 0.16f), new Color(0.86f, 0.34f, 0.05f), new Color(1f, 0.90f, 0.62f), 10);
+            var orangeHover = Bevel(new Color(1f, 0.72f, 0.28f), new Color(0.94f, 0.44f, 0.10f), new Color(1f, 0.96f, 0.74f), 10);
 
             Skin.box = new GUIStyle { normal = { background = panel, textColor = Cream }, border = new RectOffset(20, 20, 20, 20), padding = new RectOffset(12, 12, 10, 10), alignment = TextAnchor.MiddleCenter, fontSize = 15, font = font, wordWrap = true };
             Skin.button = new GUIStyle
@@ -85,6 +88,7 @@ namespace GameClient
             BtnGold = new GUIStyle(TabOn) { fontSize = 15 };
             BtnGreen = new GUIStyle(Skin.button) { normal = { background = green, textColor = Color.white }, hover = { background = greenHover, textColor = Color.white } };
             BtnRed = new GUIStyle(Skin.button) { normal = { background = red, textColor = Color.white }, hover = { background = redHover, textColor = Color.white } };
+            BtnUpgrade = new GUIStyle(Skin.button) { fontSize = 17, fontStyle = FontStyle.Bold, normal = { background = orange, textColor = Color.white }, hover = { background = orangeHover, textColor = Color.white }, active = { background = orange, textColor = new Color(1f, 0.95f, 0.8f) } };
             Pill = new GUIStyle(Skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false, normal = { background = Rounded(new Color(0.12f, 0.30f, 0.14f, 0.92f), new Color(0.52f, 0.86f, 0.42f), 12, 1), textColor = new Color(0.86f, 1f, 0.8f) }, border = new RectOffset(12, 12, 12, 12), padding = new RectOffset(10, 10, 3, 3) };
             PillBad = new GUIStyle(Pill) { normal = { background = Rounded(new Color(0.40f, 0.17f, 0.08f, 0.92f), new Color(1f, 0.6f, 0.3f), 12, 1), textColor = new Color(1f, 0.88f, 0.75f) } };
             Parchment = new GUIStyle(Skin.box) { normal = { background = Frame(new Color(0.98f, 0.92f, 0.77f, 0.99f), new Color(0.90f, 0.80f, 0.60f, 0.99f), new Color(0.50f, 0.32f, 0.14f), new Color(0.75f, 0.55f, 0.28f, 0.7f), 14), textColor = new Color(0.25f, 0.15f, 0.07f) }, alignment = TextAnchor.UpperCenter, fontSize = 16, padding = new RectOffset(18, 18, 16, 16) };

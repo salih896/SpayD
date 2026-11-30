@@ -354,7 +354,7 @@ namespace GameClient
         // ---------- Seçili yapı (alt orta kart) ----------
         private void DrawSelectPanel(float w, float h)
         {
-            float ph = 184f;
+            float ph = 204f;
             var r = new Rect(w * 0.5f - 230f, h - ph - 12f, 460f, ph);
             Panel(r);
             var xr = new Rect(r.xMax - 40f, r.y - 12f, 40f, 40f);
@@ -381,7 +381,7 @@ namespace GameClient
             {
                 var d = ContentCatalog.TowerFor(t.Type, t.Element, t.Science);
                 bool wall = t.Type == TowerType.Wall;
-                GUI.Label(new Rect(x, y, iw - 250, 26), ContentCatalog.Tower(t.Type).Name + "  <size=14>Sv " + t.Level + (wall ? "" : "   Element: " + ContentCatalog.ElementName(t.Element) + "   Bilim: " + ContentCatalog.ElementName(t.Science)) + (t.DefElement != TowerElement.None ? "   Savunma: " + ContentCatalog.ElementName(t.DefElement) : "") + "</size>", UiTheme.Header);
+                GUI.Label(new Rect(x, y, iw - 250, 26), ContentCatalog.Tower(t.Type).Name + "  <size=14>Sv " + t.Level + "</size>", UiTheme.Header);
                 // sekmeler (approved #112): Yükselt | Element | Bilim  (Duvar: Yükselt | Savunma)
                 {
                     string[] tabs = wall ? new[] { "Yükselt", "Savunma" } : new[] { "Yükselt", "Element", "Bilim" };
@@ -399,19 +399,21 @@ namespace GameClient
                 var m = g.Research.Mods();
                 int hp = CombatMods.Apply(ContentCatalog.Scaled(d.Hp, t.Level) * (wall ? t.WallHpPct : 100) / 100, m.TowerHp);
                 int atk = CombatMods.Apply(ContentCatalog.Scaled(d.Attack, t.Level), m.TowerDamage) * t.DamagePct / 100;
-                string info = wall ? "Can " + hp + "   Zırh %" + t.WallArmorPct + "   (can " + t.BranchA + ", zırh " + t.BranchB + " puan)   Saldırmaz; askerleri üstüne çeker"
+                string slots = wall ? "<color=#ffd560>Savunma:</color> " + ContentCatalog.ElementName(t.DefElement) + "\n"
+                    : "<color=#ffd560>Element:</color> " + ContentCatalog.ElementName(t.Element) + "   <color=#ffd560>Bilim:</color> " + ContentCatalog.ElementName(t.Science) + "\n";
+                string info = slots + (wall ? "Can " + hp + "   Zırh %" + t.WallArmorPct + "   (can " + t.BranchA + ", zırh " + t.BranchB + " puan)   Saldırmaz; askerleri üstüne çeker"
                     : "Can " + hp + "   Hasar " + atk + "   " + AtkSpeed(System.Math.Max(1, d.IntervalTicks * (t.Element == TowerElement.Fire ? 100 : t.IntervalPct) / 100)) + "   Menzil " + (d.RangeMilli * t.RangePct / 100000f).ToString("0.0")
                       + "\n" + (t.Element == TowerElement.None && t.Science == TowerElement.None ? ContentCatalog.ElementEffect(TowerElement.None)
-                        : (t.Science != TowerElement.None ? ContentCatalog.ElementEffect(t.Science) : "") + (t.Element != TowerElement.None && t.Science != TowerElement.None ? "  +  " : "") + (t.Element != TowerElement.None ? ContentCatalog.ElementEffect(t.Element) : ""));
+                        : (t.Science != TowerElement.None ? ContentCatalog.ElementEffect(t.Science) : "") + (t.Element != TowerElement.None && t.Science != TowerElement.None ? "  +  " : "") + (t.Element != TowerElement.None ? ContentCatalog.ElementEffect(t.Element) : "")));
                 if (g.Wears.TryGetValue(p, out var wr) && wr.PermanentDamagePct > 0)
                 {
                     info += "   <color=#ffb070>Hasar %" + wr.PermanentDamagePct + (wr.IsDisabled ? " (DEVRE DIŞI)" : "") + "</color>";
                     string e;
-                    var rb = new Rect(r.xMax - 260, r.y + 8, 100, 30);
+                    var rb = new Rect(x, r.yMax - 36, 96, 28); // sekmelerle çakışmasın: sol alt
                     uiRects.Add(rb);
                     if (GUI.Button(rb, "Onar", UiTheme.BtnRed)) { if (g.TryRepair(p, out e)) { Toast("Onarıldı"); dirty = true; } else Toast(e); }
                 }
-                GUI.Label(new Rect(x, y, iw, 40), "<size=12>" + info + "</size>"); y += 40;
+                GUI.Label(new Rect(x, y, iw, 56), "<size=12>" + info + "</size>"); y += 56;
                 DrawTowerUpgrade(x, y, iw, p, t.Type);
             }
             else if (layout.Get(p) == CellKind.Road)
@@ -430,12 +432,20 @@ namespace GameClient
                 var ub = new Rect(x + iw - 160, y, 160, 50);
                 uiRects.Add(ub);
                 string err;
-                if (GUI.Button(ub, "Geliştir", UiTheme.BtnGreen)) { if (g.TryUpgradeRoad(p, out err)) { Toast("Yol geliştirme başladı"); dirty = true; } else Toast(err); }
+                if (UpgradeButton(ub, "GELİŞTİR")) { if (g.TryUpgradeRoad(p, out err)) { Toast("Yol geliştirme başladı"); dirty = true; } else Toast(err); }
             }
             else GUI.Label(new Rect(x, y, iw, 48), "Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir");
         }
 
         private int towerTab; // 0 Yükselt, 1 Element (Duvar: Savunma), 2 Bilim
+
+        /// <summary>Yapı yükseltme düğmesi: turuncu, arkasında nabız gibi atan altın parıltı; diğer düğmelerden belirgin ayrılır.</summary>
+        private static bool UpgradeButton(Rect rb, string label)
+        {
+            float pulse = 0.5f + 0.5f * Mathf.Sin(Time.realtimeSinceStartup * 4f);
+            RD(new Rect(rb.x - 5f, rb.y - 5f, rb.width + 10f, rb.height + 10f), new Color(1f, 0.80f, 0.25f, 0.25f + 0.40f * pulse), 0f, 16f);
+            return GUI.Button(rb, label, UiTheme.BtnUpgrade);
+        }
 
         /// <summary>Kule yükseltmesi: saldıran kule tek düğme (hız + hasar + menzil birlikte, approved #107), Duvar iki dal (can / zırh). Her yükseltme seviye +1.</summary>
         private void DrawTowerUpgrade(float x, float y, float iw, GridPos p, TowerType type)
@@ -443,7 +453,7 @@ namespace GameClient
             var info = g.PreviewUpgrade(JobKind.Tower, p, SoldierType.Swordsman);
             if (info.Block != null && info.TargetLevel == 0) { GUI.Label(new Rect(x, y, iw, 24), info.Block); return; }
             int branches = 1;
-            float bw = 190f, bx0 = x + iw - branches * (bw + 6f);
+            float bw = 220f, bx0 = x + iw - branches * (bw + 6f);
             GUI.Label(new Rect(x, y, bx0 - x - 6f, 60), "<size=12>Sv " + info.TargetLevel + ": " + info.Cost + "\n" + Dur(info.Seconds) + (info.Block != null ? "\n<color=#ffb070>" + info.Block + "</color>" : "") + "</size>");
             for (int b = 1; b <= branches; b++)
             {
@@ -452,8 +462,8 @@ namespace GameClient
                 GUI.enabled = info.Block == null;
                 string err;
                 int br = 0;
-                string label = type == TowerType.Wall ? "YÜKSELT\n<size=11>can +%4  zırh +%1,5</size>" : "YÜKSELT\n<size=11>hız +%2  hasar +%3  menzil +%1</size>";
-                if (GUI.Button(rb, "<size=12>" + label + "</size>", UiTheme.BtnGreen))
+                string label = type == TowerType.Wall ? "YÜKSELT\n<size=10>can +%4  zırh +%1,5</size>" : "YÜKSELT\n<size=10>hız +%2 · hasar +%3 · menzil +%1</size>";
+                if (info.Block == null ? UpgradeButton(rb, "<size=14>" + label + "</size>") : GUI.Button(rb, "<size=12>" + label + "</size>"))
                 { if (g.TryStartTowerUpgrade(p, br, out err)) Toast("Yükseltme başladı: " + GameState.BranchName(type, br)); else Toast(err); }
                 GUI.enabled = true;
             }
@@ -495,8 +505,9 @@ namespace GameClient
         {
             switch (e)
             {
-                case TowerElement.Arrow: return "Kritik, hızlı"; case TowerElement.Fire: return "Alan + yanma"; case TowerElement.Ice: return "Yavaşlatır, donma";
-                case TowerElement.Poison: return "Zehir, zayıflatır"; case TowerElement.Magic: return "Uçana +%100"; default: return "2 askere sıçrar";
+                case TowerElement.Arrow: return "2 ok, kritik"; case TowerElement.Fire: return "Alan + yanma"; case TowerElement.Ice: return "Yavaşlatır";
+                case TowerElement.Poison: return "Zehir, zayıflatır"; case TowerElement.Magic: return "Uçana +%100"; case TowerElement.Ballista: return "Uzun menzil, delici";
+                default: return "2 askere sıçrar";
             }
         }
 
@@ -508,7 +519,7 @@ namespace GameClient
             var rb = new Rect(x + iw - 160, y + 6, 160, 50);
             uiRects.Add(rb);
             string err;
-            if (info.Block == null && GUI.Button(rb, "Yükselt", UiTheme.BtnGreen)) { if (g.TryStartUpgrade(kind, p, s, out err)) { Toast("Yükseltme başladı"); } else Toast(err); }
+            if (info.Block == null && UpgradeButton(rb, "YÜKSELT")) { if (g.TryStartUpgrade(kind, p, s, out err)) { Toast("Yükseltme başladı"); } else Toast(err); }
             if (info.Block != null) GUI.Label(rb, "<size=12>" + info.Block + "</size>", UiTheme.PillBad); // neden yükseltilemediği (ör. boşta köylü yok)
             return y + 60;
         }
