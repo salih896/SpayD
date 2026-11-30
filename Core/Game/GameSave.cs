@@ -77,6 +77,7 @@ namespace GameCore.Game
                 var entRows = new List<int[]>();
                 var towerRows = new List<int[]>();
                 var doneRows = new List<string>(); int researchVersion = 1;
+                var activeRows = new List<KeyValuePair<string, int>>();
                 bool oldRoadResearch = false, oldTrapResearch = false; // 27.11.2026 öncesi tek araştırmalar → ağaçtaki yeni araştırmalar
                 var buildRows = new List<int[]>();
                 var daily = new List<string>();
@@ -118,7 +119,7 @@ namespace GameCore.Game
                             }); break;
                         case "rv": researchVersion = int.Parse(p[1]); break;
                         case "rdone": doneRows.Add(p[1]); break;
-                        case "ract": g.Research.ForceActive(p[1], int.Parse(p[2])); break;
+                        case "ract": activeRows.Add(new KeyValuePair<string, int>(p[1], int.Parse(p[2]))); break;
                         case "qp": qpRows.Add(p); break;
                         case "qd":
                             dailyDay = int.Parse(p[1]);
@@ -133,7 +134,7 @@ namespace GameCore.Game
                                 TowersDamaged = int.Parse(p[9])
                             };
                             break;
-                        case "aq": { var rid = LegacyAcademyResearch(p[1]); if (rid != null) g.Research.ForceComplete(rid); } break; // eski görev kaydı → aynı hakkı veren araştırma
+                        case "aq": { var rid = LegacyAcademyResearch(p[1]); if (rid != null) foreach (var nid in MapResearch(2, rid)) g.Research.ForceComplete(nid); } break; // eski görev kaydı → aynı hakkı veren araştırma
                         case "rr": oldRoadResearch = p[1] == "1" || int.Parse(p[2]) > 0; break;   // yapılmış ya da süren (ödenmiş) eski araştırma
                         case "trr": oldTrapResearch = p[1] == "1" || int.Parse(p[2]) > 0; break;
                         case "job":
@@ -147,9 +148,13 @@ namespace GameCore.Game
                 foreach (var r in entRows) layout.ToggleEntrance(new GridPos(r[0], r[1]), out e);
                 // araştırmalar: güncel katalog kimlikleri olduğu gibi; eski katalogda (sürüm 1) yalnızca özel araştırmalar eşlenir
                 foreach (var id in doneRows)
+                    foreach (var nid in MapResearch(researchVersion, id))
+                        if (GameCore.Progression.ResearchCatalog.Get(nid) != null) g.Research.ForceComplete(nid);
+                foreach (var a in activeRows)
                 {
-                    string nid = researchVersion >= ResearchCatalogVersion && GameCore.Progression.ResearchCatalog.Get(id) != null ? id : LegacyResearch(id);
-                    if (nid != null && GameCore.Progression.ResearchCatalog.Get(nid) != null) g.Research.ForceComplete(nid);
+                    var ids = MapResearch(researchVersion, a.Key);
+                    foreach (var nid in ids.Length > 0 ? ids : new[] { a.Key })
+                        if (!g.Research.IsDone(nid)) { g.Research.ForceActive(nid, a.Value); break; }
                 }
                 // eski Yol geliştirme / Tuzak Ustalığı: tüm yol basamağı ve tuzak hakkı araştırmaları tamamlanmış sayılır
                 foreach (var d in GameCore.Progression.ResearchCatalog.All)
@@ -193,7 +198,61 @@ namespace GameCore.Game
         }
 
         /// <summary>Araştırma kataloğu sürümü (25.11.2026: düşük değerli araştırmalar kaldırıldı, 257 araştırma = 2).</summary>
-        public const int ResearchCatalogVersion = 2;
+        public const int ResearchCatalogVersion = 3; // 3: 30.11.2026 ağaç düzeni (Bilim kilitleri, ayrı depo araştırması, Mimarlık yapım hızı)
+
+        /// <summary>Kayıttaki araştırma kimliği → güncel kimlik(ler). Sürüm 1: önce LegacyResearch; sürüm 2: V2Map (ada göre üretildi).</summary>
+        internal static string[] MapResearch(int version, string id)
+        {
+            if (version >= ResearchCatalogVersion && GameCore.Progression.ResearchCatalog.Get(id) != null) return new[] { id };
+            string v2 = version == 2 ? id : LegacyResearch(id); // güncel sürümde bilinmeyen kimlik: eski özel araştırma olabilir
+            if (v2 == null) return new string[0];
+            return V2Map.TryGetValue(v2, out var m) ? m : new[] { v2 };
+        }
+
+        private static readonly Dictionary<string, string[]> V2Map = new Dictionary<string, string[]>
+        {
+            { "0-08-2", new[] { "0-08-2", "0-10-3" } },
+            { "0-14-2", new[] { "0-14-2", "0-16-3" } },
+            { "0-20-2", new[] { "0-20-2", "0-22-3" } },
+            { "0-27-2", new[] { "0-27-2", "0-29-3" } },
+            { "2-04-2", new[] { "2-19-2" } },
+            { "2-09-2", new[] { "2-04-2" } },
+            { "2-19-2", new[] { "5-19-4" } },
+            { "2-24-2", new[] { "2-09-2" } },
+            { "3-01-1", new[] { "4-01-1" } },
+            { "3-03-1", new[] { "4-03-1" } },
+            { "3-05-1", new[] { "4-05-1" } },
+            { "3-07-1", new[] { "4-07-1" } },
+            { "3-09-1", new[] { "4-09-1" } },
+            { "3-11-1", new[] { "4-11-1" } },
+            { "3-13-1", new[] { "4-13-1" } },
+            { "3-15-1", new[] { "4-15-1" } },
+            { "3-17-1", new[] { "4-17-1" } },
+            { "3-19-1", new[] { "4-19-1" } },
+            { "3-21-1", new[] { "4-21-1" } },
+            { "3-23-1", new[] { "4-23-1" } },
+            { "3-25-1", new[] { "4-25-1" } },
+            { "3-27-1", new[] { "4-27-1" } },
+            { "3-29-1", new[] { "4-29-1" } },
+            { "4-01-1", new[] { "3-01-1" } },
+            { "4-03-1", new[] { "3-03-1" } },
+            { "4-03-2", new[] { "4-14-2" } },
+            { "4-05-1", new[] { "3-05-1" } },
+            { "4-07-1", new[] { "3-07-1" } },
+            { "4-09-1", new[] { "3-09-1" } },
+            { "4-11-1", new[] { "3-11-1" } },
+            { "4-13-1", new[] { "3-13-1" } },
+            { "4-15-1", new[] { "3-15-1" } },
+            { "4-17-1", new[] { "3-17-1" } },
+            { "4-19-1", new[] { "3-19-1" } },
+            { "4-21-1", new[] { "3-21-1" } },
+            { "4-23-1", new[] { "3-23-1" } },
+            { "4-25-1", new[] { "3-25-1" } },
+            { "4-27-1", new[] { "3-27-1" } },
+            { "4-29-1", new[] { "3-29-1" } },
+            { "6-09-2", new[] { "5-09-4" } },
+            { "6-22-2", new[] { "5-22-4" } },
+        };
 
         /// <summary>Eski katalogdaki özel araştırma → yeni kimlik (bonus araştırmaları taşınmaz).</summary>
         internal static string LegacyResearch(string id)

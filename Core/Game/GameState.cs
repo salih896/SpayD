@@ -185,28 +185,63 @@ namespace GameCore.Game
                 case BuildingType.VillagerHouse: return MaxVillagerHouses;
                 case BuildingType.Barracks: return Math.Min(GameRules.MaxBarracksCount, 1 + Research.Total(ResearchStat.BarracksSlot));
                 case BuildingType.University: return Math.Min(GameRules.MaxAcademyCount, 1 + Research.Total(ResearchStat.AcademySlot));
-                case BuildingType.Forest: case BuildingType.LumberDepot: return ResourceSlots(ResearchStat.WoodSlot);
-                case BuildingType.StoneQuarry: case BuildingType.StoneDepot: return ResourceSlots(ResearchStat.StoneSlot);
-                case BuildingType.GoldMine: case BuildingType.Bank: return ResourceSlots(ResearchStat.GoldSlot);
-                case BuildingType.IronMine: case BuildingType.IronDepot: return ResourceSlots(ResearchStat.IronSlot);
+                // üretim yeri ve depo ayrı araştırılır (kullanıcı kararı 30.11.2026)
+                case BuildingType.Forest: return ResourceSlots(ResearchStat.WoodSlot);
+                case BuildingType.LumberDepot: return ResourceSlots(ResearchStat.WoodDepotSlot);
+                case BuildingType.StoneQuarry: return ResourceSlots(ResearchStat.StoneSlot);
+                case BuildingType.StoneDepot: return ResourceSlots(ResearchStat.StoneDepotSlot);
+                case BuildingType.GoldMine: return ResourceSlots(ResearchStat.GoldSlot);
+                case BuildingType.Bank: return ResourceSlots(ResearchStat.GoldDepotSlot);
+                case BuildingType.IronMine: return ResourceSlots(ResearchStat.IronSlot);
+                case BuildingType.IronDepot: return ResourceSlots(ResearchStat.IronDepotSlot);
                 default: return GameRules.MaxBuildingCount(t, Level);
             }
         }
+
+        /// <summary>Mimarlık "Tasarruflu Yapım": yeni yapı/kule bedeli de düşer (yükseltmeyle aynı oran; kullanıcı kararı 30.11.2026).</summary>
+        public ResourceCost BuildDiscount(ResourceCost c) => ResearchCatalog.Scale(c, Research.Total(ResearchStat.UpgradeCost));
 
         private int ResourceSlots(ResearchStat s) => Math.Min(GameRules.MaxResourceBuildingCount, 1 + Research.Total(s));
 
         /// <summary>Yol hakkı: seviyeyle + Köy Gelişimi "Yol Hakkı I-IV" (+2'şer; araştırma bitince eklenir, kayıtta saklanır).</summary>
         private void AddRoadSlots(int n) => Layout = Layout.WithLimits(Layout.RoadLimit + n, RoadRules.MaxEntrances);
 
-        /// <summary>Sınırı araştırmayla artan yapılar için ipucu.</summary>
+        /// <summary>Sınırı araştırmayla artan yapılar için ipucu: gereken araştırmanın adı ve yeri (kullanıcı isteği 30.11.2026).</summary>
         public string LimitHint(BuildingType t)
         {
-            if (t == BuildingType.VillagerHouse && MaxVillagerHouses < GameRules.MaxVillagerHouses) return " (Akademi araştırmasıyla artar)";
-            if (t == BuildingType.Barracks && MaxCountOf(t) < GameRules.MaxBarracksCount) return " (Akademi: Kışla II-III)";
-            if (t == BuildingType.University && MaxCountOf(t) < GameRules.MaxAcademyCount) return " (Akademi: Akademi II)";
-            if (GameRules.ProducedBy(t).HasValue || ContentCatalog.Building(t).IsDepot)
-                if (MaxCountOf(t) < GameRules.MaxResourceBuildingCount) return " (Akademi: Ekonomi bölge araştırması)";
-            return "";
+            var st = SlotStatOf(t);
+            return st.HasValue && MaxCountOf(t) < SlotMaxOf(t) ? " — " + SlotResearchHint(st.Value) : "";
+        }
+
+        public static ResearchStat? SlotStatOf(BuildingType t)
+        {
+            switch (t)
+            {
+                case BuildingType.VillagerHouse: return ResearchStat.VillagerHouseSlot;
+                case BuildingType.Barracks: return ResearchStat.BarracksSlot;
+                case BuildingType.University: return ResearchStat.AcademySlot;
+                case BuildingType.Forest: return ResearchStat.WoodSlot;
+                case BuildingType.LumberDepot: return ResearchStat.WoodDepotSlot;
+                case BuildingType.StoneQuarry: return ResearchStat.StoneSlot;
+                case BuildingType.StoneDepot: return ResearchStat.StoneDepotSlot;
+                case BuildingType.GoldMine: return ResearchStat.GoldSlot;
+                case BuildingType.Bank: return ResearchStat.GoldDepotSlot;
+                case BuildingType.IronMine: return ResearchStat.IronSlot;
+                case BuildingType.IronDepot: return ResearchStat.IronDepotSlot;
+                default: return null;
+            }
+        }
+
+        private static int SlotMaxOf(BuildingType t) => t == BuildingType.VillagerHouse ? GameRules.MaxVillagerHouses : t == BuildingType.Barracks ? GameRules.MaxBarracksCount
+            : t == BuildingType.University ? GameRules.MaxAcademyCount : GameRules.MaxResourceBuildingCount;
+
+        /// <summary>Hakkı artıran sıradaki (yapılmamış) araştırma: "Akademi > Savunma: Kule Hakkı II araştırması gerekli (Akademi Sv6)".</summary>
+        public string SlotResearchHint(ResearchStat stat)
+        {
+            foreach (var d in ResearchCatalog.All)
+                if (d.Stat == stat && !Research.IsDone(d.Id))
+                    return "Akademi > " + ResearchCatalog.TreeName(d.Tree) + ": " + d.Name + " araştırması gerekli (Akademi Sv" + d.Level + ")";
+            return "en çok sayıya ulaşıldı";
         }
 
         // ---------- Yol geliştirme ----------
@@ -220,7 +255,7 @@ namespace GameCore.Game
             var next = RoadRules.Next(cur);
             if (Level < RoadRules.MinLevel(next)) { error = RoadRules.Name(next) + " yol Sv " + RoadRules.MinLevel(next) + "'te açılır"; return false; }
             if (!RoadTierResearched(next)) { error = "Akademi: Köy Gelişimi'nde Yol Geliştirme " + RoadRules.Rank(next) + " (" + RoadRules.Name(next) + ") araştırması gerekli"; return false; }
-            if (FreeBuilders <= 0) { error = "Boş işçi yok"; return false; }
+            if (FreeBuilders <= 0) { error = "Boşta köylü yok (hepsi çalışıyor)"; return false; }
             var cost = RoadRules.UpgradeCost(next);
             if (!Wallet.TrySpend(cost, Level, SpendArea.Upgrade, out error)) return false;
             int secs = WithBuildSpeed((int)Math.Max(5, (long)RoadRules.UpgradeSeconds(next) * (1000 - Math.Min(900, Research.Total(ResearchStat.BuildTime))) / 1000));
@@ -451,7 +486,8 @@ namespace GameCore.Game
                     if (Towers.TryGetValue(j.Pos, out var t))
                     {
                         t.Level = j.TargetLevel;
-                        if (j.Branch == 1) t.BranchA++; else if (j.Branch == 2) t.BranchB++; else if (j.Branch == 3) t.BranchC++;
+                        if (t.Type != TowerType.Wall && j.Branch == 0) { t.BranchA++; t.BranchB++; t.BranchC++; } // tek yükseltme: hız + hasar + menzil (approved #107)
+                        else if (j.Branch == 1) t.BranchA++; else if (j.Branch == 2) t.BranchB++; else if (j.Branch == 3) t.BranchC++;
                         return ContentCatalog.Tower(t.Type).Name + " Sv " + j.TargetLevel + (j.Branch > 0 ? " (" + BranchName(t.Type, j.Branch) + ")" : "");
                     }
                     return "Kule yükseltildi";
@@ -491,7 +527,7 @@ namespace GameCore.Game
             }
             if (!Layout.InBounds(p) || Layout.Get(p) != CellKind.Empty) { error = "Hücre dolu"; return false; }
             if (!Layout.HasAdjacentRoad(p)) { error = "Bina yola bağlı olmalı"; return false; }
-            var cost = GameRules.Scale(GameRules.BuildCostOf(t), Config, lvl, 100);
+            var cost = BuildDiscount(GameRules.Scale(GameRules.BuildCostOf(t), Config, lvl, 100));
             if (!Wallet.CanAfford(cost, lvl, SpendArea.Building, out error)) return false;
             if (!Layout.TryPlace(p, CellKind.Building, out error)) return false;
             Wallet.TrySpend(cost, lvl, SpendArea.Building, out error);
@@ -508,8 +544,8 @@ namespace GameCore.Game
             var def = ContentCatalog.Tower(t);
             int lvl = Level;
             if (lvl < def.UnlockLevel) { error = def.Name + " Sv " + def.UnlockLevel + "'de açılır"; return false; }
-            if (Towers.Count >= MaxTowers) { error = "Kule sınırı " + MaxTowers + (MaxTowers < GameRules.MaxTowerSlots ? " (Akademi: Kule Hakkı araştırmalarıyla " + GameRules.MaxTowerSlots + "'e çıkar)" : ""); return false; }
-            var cost = GameRules.Scale(def.BuildCost, Config, lvl, 100);
+            if (Towers.Count >= MaxTowers) { error = "Kule sınırı " + MaxTowers + (MaxTowers < GameRules.MaxTowerSlots ? " — " + SlotResearchHint(ResearchStat.TowerSlot) : ""); return false; }
+            var cost = BuildDiscount(GameRules.Scale(def.BuildCost, Config, lvl, 100));
             if (!Wallet.CanAfford(cost, lvl, SpendArea.Building, out error)) return false;
             if (t == TowerType.Wall && Traps.ContainsKey(p)) { error = "Bu yolda tuzak var"; return false; }
             if (!(t == TowerType.Wall ? Layout.PlaceWallOnRoad(p, out error) : Layout.TryPlace(p, CellKind.Tower, out error))) return false; // duvar yolun üstüne (approved #106)
@@ -532,7 +568,7 @@ namespace GameCore.Game
             int lvl = Level;
             if (lvl < d.UnlockLevel) { error = d.Name + " tuzağı Sv " + d.UnlockLevel + "'te açılır"; return false; }
             if (!Traps.ContainsKey(p) && Traps.Count >= MaxTraps)
-            { error = "Tuzak hakkı " + MaxTraps + (MaxTraps < GameRules.ResearchTrapSlots ? " (Akademi: Savunma'da Tuzak Hakkı ile " + GameRules.ResearchTrapSlots + ")" : ""); return false; }
+            { error = "Tuzak hakkı " + MaxTraps + (MaxTraps < GameRules.ResearchTrapSlots ? " — " + SlotResearchHint(ResearchStat.TrapSlot) : ""); return false; }
             var cost = GameRules.Scale(d.Cost, Config, lvl, 100);
             if (!Wallet.TrySpend(cost, lvl, SpendArea.Building, out error)) return false;
             Traps[p] = t;
@@ -644,7 +680,7 @@ namespace GameCore.Game
             else if (kind == JobKind.Soldier && !SoldierUnlocked(soldier)) info.Block = SoldierLockReason(soldier);
             else if (IsUpgrading(kind, pos, soldier)) info.Block = "Yükseltme sürüyor";
             else if (kind == JobKind.Tower && IsUpgrading(JobKind.TowerElement, pos, soldier)) info.Block = "Element uygulanıyor";
-            else if (FreeBuilders <= 0) info.Block = "Boş işçi yok (Köylü Evi ekle)";
+            else if (FreeBuilders <= 0) info.Block = "Boşta köylü yok (hepsi çalışıyor)";
             return info;
         }
 
@@ -709,7 +745,7 @@ namespace GameCore.Game
             if (t.DefElement == e) return "Zaten " + ContentCatalog.ElementName(e) + " savunması";
             if (!Unlocked(ResearchStat.TowerDefenseElement, e)) return "Akademi: Element ağacında " + ContentCatalog.ElementName(e) + " Kalkanı gerekli";
             if (IsUpgrading(JobKind.Tower, pos, SoldierType.Swordsman) || IsUpgrading(JobKind.TowerElement, pos, SoldierType.Swordsman)) return "Kulede iş sürüyor";
-            if (FreeBuilders <= 0) return "Boş işçi yok (Köylü Evi ekle)";
+            if (FreeBuilders <= 0) return "Boşta köylü yok (hepsi çalışıyor)";
             return null;
         }
 
@@ -726,13 +762,14 @@ namespace GameCore.Game
         public const int DefElementJobOffset = 100;
 
         // ---------- Kule geliştirme dalları ve element (kullanıcı kararı 25.11.2026) ----------
-        public static string BranchName(TowerType t, int branch) => t == TowerType.Wall ? (branch == 1 ? "Can" : "Zırh") : (branch == 1 ? "Saldırı hızı" : branch == 2 ? "Saldırı hasarı" : "Menzil");
+        public static string BranchName(TowerType t, int branch) => t == TowerType.Wall ? (branch == 1 ? "Can" : "Zırh") : (branch == 1 ? "Saldırı hızı" : branch == 2 ? "Saldırı hasarı" : branch == 3 ? "Menzil" : "Hız + hasar + menzil");
 
-        /// <summary>Kuleye tıklayarak yükseltme: seviye +1 ve seçilen dal (1 veya 2) +1.</summary>
+        /// <summary>Kuleye tıklayarak yükseltme: saldıran kule tek yükseltme (dal yok, approved #107); Duvar can (1) / zırh (2) seçer.</summary>
         public bool TryStartTowerUpgrade(GridPos pos, int branch, out string error)
         {
             bool isWall = Towers.TryGetValue(pos, out var spec) && spec.Type == TowerType.Wall;
-            if (branch < 1 || branch > (isWall ? 2 : 3)) { error = "Dal seç"; return false; }
+            if (!isWall) branch = 0;
+            else if (branch < 1 || branch > 2) { error = "Dal seç"; return false; }
             var info = PreviewUpgrade(JobKind.Tower, pos, SoldierType.Swordsman);
             error = info.Block;
             if (error != null) return false;
@@ -756,9 +793,9 @@ namespace GameCore.Game
             cost = GameRules.ElementCost(t.Level, Config, Level);
             if (e == TowerElement.None) return "Element seç";
             if (t.Element == e) return "Zaten " + ContentCatalog.ElementName(e);
-            if (!ElementUnlocked(e)) { var rd = ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)e); return "Akademi: Element ağacında " + ContentCatalog.ElementName(e) + " araştırması gerekli" + (rd != null ? " (Sv" + rd.Level + ")" : ""); }
+            if (!ElementUnlocked(e)) { var rd = ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)e); return "Akademi: " + (rd != null ? ResearchCatalog.TreeName(rd.Tree) : "Element") + " ağacında " + ContentCatalog.ElementName(e) + " araştırması gerekli" + (rd != null ? " (Akademi Sv" + rd.Level + ")" : ""); }
             if (IsUpgrading(JobKind.Tower, pos, SoldierType.Swordsman) || IsUpgrading(JobKind.TowerElement, pos, SoldierType.Swordsman)) return "Kulede iş sürüyor";
-            if (FreeBuilders <= 0) return "Boş işçi yok (Köylü Evi ekle)";
+            if (FreeBuilders <= 0) return "Boşta köylü yok (hepsi çalışıyor)";
             return null;
         }
 
@@ -828,7 +865,7 @@ namespace GameCore.Game
         {
             var d = ContentCatalog.Soldier(t);
             var r = ResearchCatalog.FindSpecial(ResearchStat.SoldierUnlock, (int)t);
-            if (r != null && !Research.IsDone(r.Id)) return d.Name + ": Akademi > Askerî ağacında araştırma gerekli (Sv" + r.Level + ")";
+            if (r != null && !Research.IsDone(r.Id)) return d.Name + ": Akademi > " + ResearchCatalog.TreeName(r.Tree) + " ağacında " + r.Name + " araştırması gerekli (Akademi Sv" + r.Level + ")";
             return d.Name + " Sv " + d.UnlockLevel + "'de açılır";
         }
 

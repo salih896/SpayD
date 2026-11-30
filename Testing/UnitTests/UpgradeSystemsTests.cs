@@ -36,18 +36,20 @@ namespace GameCore.Tests
             var g = Rich(30);
             string err;
             int wood = g.Wallet.Get(ResourceType.Wood);
-            for (int y = 1; y <= 4; y++) Assert.IsTrue(g.TryToggleTrap(P(5, y), TrapType.Spikes, out err), err);
+            // başta 2 tuzak; Tuzak Hakkı I-II +2'şer → 6 (kullanıcı kararı 30.11.2026)
+            for (int y = 1; y <= 2; y++) Assert.IsTrue(g.TryToggleTrap(P(5, y), TrapType.Spikes, out err), err);
             Assert.Less(g.Wallet.Get(ResourceType.Wood), wood, "Tuzak ücretli");
-            Assert.IsFalse(g.TryToggleTrap(P(5, 5), TrapType.Spikes, out err));
-            StringAssert.Contains("Tuzak hakkı 4", err);
+            Assert.IsFalse(g.TryToggleTrap(P(5, 3), TrapType.Spikes, out err));
+            StringAssert.Contains("Tuzak hakkı 2", err);
             Assert.IsTrue(g.TryToggleTrap(P(5, 1), TrapType.Bomb, out err), "Var olan tuzağı değiştirmek hakkı aşmaz: " + err);
 
             var trapRs = new List<ResearchDef>(ResearchCatalog.All).FindAll(d => d.Stat == ResearchStat.TrapSlot);
             Assert.AreEqual(2, trapRs.Count, "Savunma: Tuzak Hakkı I-II");
             g.Research.ForceComplete(trapRs[0].Id);
-            Assert.AreEqual(5, g.MaxTraps);
+            Assert.AreEqual(4, g.MaxTraps);
             g.Research.ForceComplete(trapRs[1].Id);
             Assert.AreEqual(6, g.MaxTraps);
+            for (int y = 3; y <= 4; y++) Assert.IsTrue(g.TryToggleTrap(P(5, y), TrapType.Spikes, out err), err);
             Assert.IsTrue(g.TryToggleTrap(P(5, 5), TrapType.Shock, out err), err);
             Assert.IsTrue(g.TryToggleTrap(P(5, 6), TrapType.Frost, out err), err);
             Assert.IsFalse(g.TryToggleTrap(P(5, 7), TrapType.Frost, out err));
@@ -170,13 +172,13 @@ namespace GameCore.Tests
             var g = Rich(10);
             g.AddBuildingDirect(P(2, 2), BuildingType.University, 1);
             foreach (var d in ResearchCatalog.All) if (d.Stat == ResearchStat.RoadTier && d.Permille <= 1) g.Research.ForceComplete(d.Id);
-            g.Research.ForceComplete(ResearchCatalog.FindSpecial(ResearchStat.TrapSlot, 1).Id);
+            g.Research.ForceComplete(ResearchCatalog.FindSpecial(ResearchStat.TrapSlot, 2).Id);
             string err;
             Assert.IsTrue(g.TryUpgradeRoad(P(5, 3), out err), err);
             g.Advance(50, 0);
             string text = GameSave.Save(g, 3);
             var h = GameSave.Load(text, ResourceConfig.CreateDefault(), out _);
-            Assert.AreEqual(5, h.MaxTraps);
+            Assert.AreEqual(4, h.MaxTraps);
             Assert.IsTrue(h.IsUpgrading(JobKind.Road, P(5, 3), SoldierType.Swordsman));
             Assert.AreEqual(text, GameSave.Save(h, 3));
         }

@@ -132,10 +132,12 @@ namespace GameCore.Tests
             g.Advance(GameRules.ElementApplySeconds + 1, 0);
             Assert.AreEqual(TowerElement.Fire, g.Towers[P(4, 1)].Element);
 
-            Assert.IsTrue(g.TryStartTowerUpgrade(P(4, 1), 2, out err), err);
+            Assert.IsTrue(g.TryStartTowerUpgrade(P(4, 1), 0, out err), err);
             g.Advance(100000, 0);
             Assert.AreEqual(2, g.Towers[P(4, 1)].Level);
+            Assert.AreEqual(1, g.Towers[P(4, 1)].BranchA, "tek yükseltme hız, hasar ve menzili birlikte artırır (approved #107)");
             Assert.AreEqual(1, g.Towers[P(4, 1)].BranchB);
+            Assert.AreEqual(1, g.Towers[P(4, 1)].BranchC);
 
             var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
             Assert.AreEqual(TowerElement.Fire, h.Towers[P(4, 1)].Element);

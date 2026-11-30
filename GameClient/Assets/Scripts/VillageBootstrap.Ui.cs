@@ -429,13 +429,13 @@ namespace GameClient
 
         private bool towerElemMenu;
 
-        /// <summary>Kule yükseltmesi: Okçu üç dal (saldırı hızı / hasar / menzil), Duvar iki dal (can / zırh). Her yükseltme seviye +1.</summary>
+        /// <summary>Kule yükseltmesi: saldıran kule tek düğme (hız + hasar + menzil birlikte, approved #107), Duvar iki dal (can / zırh). Her yükseltme seviye +1.</summary>
         private void DrawTowerUpgrade(float x, float y, float iw, GridPos p, TowerType type)
         {
             var info = g.PreviewUpgrade(JobKind.Tower, p, SoldierType.Swordsman);
             if (info.Block != null && info.TargetLevel == 0) { GUI.Label(new Rect(x, y, iw, 24), info.Block); return; }
-            int branches = type == TowerType.Wall ? 2 : 3;
-            float bw = 104f, bx0 = x + iw - branches * (bw + 6f);
+            int branches = type == TowerType.Wall ? 2 : 1;
+            float bw = type == TowerType.Wall ? 104f : 190f, bx0 = x + iw - branches * (bw + 6f);
             GUI.Label(new Rect(x, y, bx0 - x - 6f, 60), "<size=12>Sv " + info.TargetLevel + ": " + info.Cost + "\n" + Dur(info.Seconds) + (info.Block != null ? "\n<color=#ffb070>" + info.Block + "</color>" : "") + "</size>");
             for (int b = 1; b <= branches; b++)
             {
@@ -443,9 +443,11 @@ namespace GameClient
                 uiRects.Add(rb);
                 GUI.enabled = info.Block == null;
                 string err;
-                int pts = g.Towers.TryGetValue(p, out var tsb) ? (b == 1 ? tsb.BranchA : b == 2 ? tsb.BranchB : tsb.BranchC) : 0;
-                if (GUI.Button(rb, "<size=12>+ " + GameState.BranchName(type, b) + " (" + pts + ")</size>", UiTheme.BtnGreen))
-                { if (g.TryStartTowerUpgrade(p, b, out err)) Toast("Yükseltme başladı: " + GameState.BranchName(type, b)); else Toast(err); }
+                int br = type == TowerType.Wall ? b : 0;
+                int pts = g.Towers.TryGetValue(p, out var tsb) ? (b == 1 ? tsb.BranchA : tsb.BranchB) : 0;
+                string label = type == TowerType.Wall ? "+ " + GameState.BranchName(type, b) + " (" + pts + ")" : "YÜKSELT\n<size=11>hız +%2  hasar +%3  menzil +%1</size>";
+                if (GUI.Button(rb, "<size=12>" + label + "</size>", UiTheme.BtnGreen))
+                { if (g.TryStartTowerUpgrade(p, br, out err)) Toast("Yükseltme başladı: " + GameState.BranchName(type, br)); else Toast(err); }
                 GUI.enabled = true;
             }
         }
@@ -510,7 +512,7 @@ namespace GameClient
             uiRects.Add(rb);
             string err;
             if (info.Block == null && GUI.Button(rb, "Yükselt", UiTheme.BtnGreen)) { if (g.TryStartUpgrade(kind, p, s, out err)) { Toast("Yükseltme başladı"); } else Toast(err); }
-            if (info.Block != null) GUI.Label(rb, "Yükseltilemez", UiTheme.PillBad);
+            if (info.Block != null) GUI.Label(rb, "<size=12>" + info.Block + "</size>", UiTheme.PillBad); // neden yükseltilemediği (ör. boşta köylü yok)
             return y + 60;
         }
 
@@ -961,13 +963,17 @@ namespace GameClient
                 case ResearchStat.TowerSlot: return "+1 Kule hakkı";
                 case ResearchStat.BarracksSlot: return "+1 Kışla hakkı";
                 case ResearchStat.AcademySlot: return "+1 Akademi hakkı (+1 araştırma yuvası)";
-                case ResearchStat.WoodSlot: return "+1 Orman ve +1 Kereste Deposu hakkı";
-                case ResearchStat.StoneSlot: return "+1 Taş Ocağı ve +1 Taş Deposu hakkı";
-                case ResearchStat.GoldSlot: return "+1 Altın Madeni ve +1 Banka hakkı";
-                case ResearchStat.IronSlot: return "+1 Demir Madeni ve +1 Demir Deposu hakkı";
+                case ResearchStat.WoodSlot: return "+1 Orman hakkı";
+                case ResearchStat.StoneSlot: return "+1 Taş Ocağı hakkı";
+                case ResearchStat.GoldSlot: return "+1 Altın Madeni hakkı";
+                case ResearchStat.IronSlot: return "+1 Demir Madeni hakkı";
+                case ResearchStat.WoodDepotSlot: return "+1 Kereste Deposu hakkı";
+                case ResearchStat.StoneDepotSlot: return "+1 Taş Deposu hakkı";
+                case ResearchStat.GoldDepotSlot: return "+1 Banka hakkı";
+                case ResearchStat.IronDepotSlot: return "+1 Demir Deposu hakkı";
                 case ResearchStat.RoadSlot: return "+" + d.Permille + " yol hakkı";
                 case ResearchStat.RoadTier: return "Yol geliştirme: " + RoadRules.Name(RoadRules.ByRank(d.Permille)) + " (Sv" + RoadRules.MinLevel(RoadRules.ByRank(d.Permille)) + ")";
-                case ResearchStat.TrapSlot: return "+1 tuzak hakkı";
+                case ResearchStat.TrapSlot: return "+" + d.Permille + " tuzak hakkı";
                 case ResearchStat.AutoRepair: return "Kuleler savunmadan sonra kendiliğinden onarılır";
                 case ResearchStat.JobQueue: return "Köylü başına +1 sıralı iş";
                 case ResearchStat.SoldierArmor: return "Saldıran askerlere +" + d.Permille + " zırh";

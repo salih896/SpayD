@@ -53,7 +53,7 @@ namespace GameCore.Tests
             Assert.AreEqual(1, g.PendingLevelUps.Count);
         }
 
-        private static readonly string House1 = ResearchCatalog.MakeId(4, 1, 2), House2 = ResearchCatalog.MakeId(4, 3, 2),
+        private static readonly string House1 = ResearchCatalog.MakeId(4, 1, 2), House2 = ResearchCatalog.MakeId(4, 14, 2), // Köylü Evi II Akademi Sv14 (30.11.2026)
             Barracks2 = ResearchCatalog.MakeId(4, 8, 2), Academy2 = ResearchCatalog.MakeId(4, 12, 2), Barracks3 = ResearchCatalog.MakeId(4, 18, 2);
         private static readonly string[] TowerR = { ResearchCatalog.MakeId(1, 3, 2), ResearchCatalog.MakeId(1, 6, 2), ResearchCatalog.MakeId(1, 10, 2), ResearchCatalog.MakeId(1, 15, 2), ResearchCatalog.MakeId(1, 20, 2) };
         private static string Tower1 => TowerR[0];
@@ -144,11 +144,14 @@ namespace GameCore.Tests
             Assert.AreEqual(1, g.MaxCountOf(BuildingType.Forest), "seviye 2. kopya vermez");
             g.Research.ForceComplete(ResearchCatalog.FindSpecial(ResearchStat.WoodSlot, 1).Id);
             Assert.AreEqual(2, g.MaxCountOf(BuildingType.Forest));
+            Assert.AreEqual(1, g.MaxCountOf(BuildingType.LumberDepot), "depo ayrı araştırılır (30.11.2026)");
+            g.Research.ForceComplete(ResearchCatalog.FindSpecial(ResearchStat.WoodDepotSlot, 1).Id);
             Assert.AreEqual(2, g.MaxCountOf(BuildingType.LumberDepot));
             Assert.AreEqual(1, g.MaxCountOf(BuildingType.StoneQuarry));
-            foreach (var st in new[] { ResearchStat.StoneSlot, ResearchStat.GoldSlot, ResearchStat.IronSlot }) g.Research.ForceComplete(ResearchCatalog.FindSpecial(st, 1).Id);
+            foreach (var st in new[] { ResearchStat.StoneSlot, ResearchStat.GoldSlot, ResearchStat.IronSlot, ResearchStat.IronDepotSlot, ResearchStat.GoldDepotSlot }) g.Research.ForceComplete(ResearchCatalog.FindSpecial(st, 1).Id);
             Assert.AreEqual(2, g.MaxCountOf(BuildingType.IronDepot));
             Assert.AreEqual(2, g.MaxCountOf(BuildingType.Bank));
+            Assert.AreEqual(1, g.MaxCountOf(BuildingType.StoneDepot));
         }
 
         [Test]
@@ -251,7 +254,7 @@ namespace GameCore.Tests
             Assert.IsTrue(old.Research.IsDone(House2));
             Assert.IsTrue(old.Research.IsDone(TowerR[1]), "a_tower1 → Kule Hakkı II (Sv6)");
             // eski katalog (rv 1) kimliği: 4-15-4 → Savunma Kule Hakkı IV (güncel katalogda 4-15-4 artık Yol Geliştirme II)
-            var v1 = GameSave.Load(text.Replace("rv 2", "rv 1") + "rdone 4-15-4\n", ResourceConfig.CreateDefault(), out _);
+            var v1 = GameSave.Load(text.Replace("rv " + GameSave.ResearchCatalogVersion, "rv 1") + "rdone 4-15-4\n", ResourceConfig.CreateDefault(), out _);
             Assert.IsTrue(v1.Research.IsDone(TowerR[3]), "eski 4-15-4 → Savunma Kule Hakkı IV");
             Assert.AreEqual(3, old.MaxVillagerHouses);
         }

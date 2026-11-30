@@ -19,9 +19,25 @@ namespace GameCore.Tests
         [Test]
         public void ResearchCatalog_Has474UniqueEntries()
         {
-            Assert.AreEqual(264, ResearchCatalog.All.Count); // + Balista (27.11.2026) // + Tuzak Hakkı I-II, Yol Geliştirme I-IV (27.11.2026)
+            Assert.AreEqual(269, ResearchCatalog.All.Count); // + ayrı depo araştırmaları I-IV, Mancınık (30.11.2026) // + Balista (27.11.2026) // + Tuzak Hakkı I-II, Yol Geliştirme I-IV (27.11.2026)
             var ids = new HashSet<string>();
             foreach (var d in ResearchCatalog.All) Assert.IsTrue(ids.Add(d.Id), d.Id);
+        }
+
+        [Test]
+        public void OldV2Save_ResearchMovesToNewPlaces()
+        {
+            // 30.11.2026 ağaç düzeni: eski kimlikler ada göre yeni yerlerine taşınır; eski bölge araştırması hem üretim yeri hem depo hakkı verir
+            var g = GameState.NewGame();
+            string text = GameSave.Save(g, 1).Replace("rv " + GameSave.ResearchCatalogVersion, "rv 2") + "rdone 2-04-2\nrdone 0-08-2\nrdone 6-22-2\nrdone 4-03-2\n";
+            var h = GameSave.Load(text, ResourceConfig.CreateDefault(), out _);
+            Assert.IsTrue(h.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.SoldierUnlock, (int)SoldierType.Shieldbearer).Id), "eski Kalkanlı");
+            Assert.IsFalse(h.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.SoldierUnlock, (int)SoldierType.Assassin).Id), "Suikastçı yeni yerinde (eski Kalkanlı kimliği) yapılmış sayılmaz");
+            Assert.IsTrue(h.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.WoodSlot, 1).Id));
+            Assert.IsTrue(h.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.WoodDepotSlot, 1).Id));
+            Assert.IsTrue(h.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Ballista).Id), "Balista Bilim'e taşındı");
+            Assert.AreEqual(ResearchTree.Science, ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Ballista).Tree);
+            Assert.AreEqual(2, h.MaxVillagerHouses, "eski Köylü Evi II");
         }
 
         [Test]
@@ -271,11 +287,11 @@ namespace GameCore.Tests
         [Test]
         public void RangeBranch_And_VillagerHouseBuildSpeed()
         {
-            // approved #103: menzil dalı +%3/puan (en çok +%45); köylü evi her seviye +%1,5 inşaat hızı (en çok +%50)
+            // approved #107: tek yükseltmede menzil +%1/yükseltme (en çok +%30); köylü evi her seviye +%1,5 inşaat hızı (en çok +%50)
             var spec = new TowerSpec(TowerType.Archer, 5, 0) { BranchC = 4 };
-            Assert.AreEqual(112, spec.RangePct);
+            Assert.AreEqual(104, spec.RangePct);
             spec.BranchC = 40;
-            Assert.AreEqual(145, spec.RangePct);
+            Assert.AreEqual(130, spec.RangePct);
             var g = GameState.NewGame();
             Assert.AreEqual(0, g.BuildSpeedPermille);
             int before = g.WithBuildSpeed(1000);

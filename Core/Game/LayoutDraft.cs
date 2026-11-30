@@ -5,6 +5,7 @@ using GameCore.Combat;
 using GameCore.Economy;
 using GameCore.Grid;
 using GameCore.Village;
+using GameCore.Progression;
 
 namespace GameCore.Game
 {
@@ -94,8 +95,8 @@ namespace GameCore.Game
             int lvl = g.Level;
             switch (it.Kind)
             {
-                case DraftKind.Building: return GameRules.Scale(GameRules.BuildCostOf(it.Building), g.Config, lvl, 100);
-                case DraftKind.Tower: return GameRules.Scale(ContentCatalog.Tower(it.Tower).BuildCost, g.Config, lvl, 100);
+                case DraftKind.Building: return g.BuildDiscount(GameRules.Scale(GameRules.BuildCostOf(it.Building), g.Config, lvl, 100));
+                case DraftKind.Tower: return g.BuildDiscount(GameRules.Scale(ContentCatalog.Tower(it.Tower).BuildCost, g.Config, lvl, 100));
                 case DraftKind.Trap: return GameRules.Scale(TrapCatalog.Get(it.Trap).Cost, g.Config, lvl, 100);
                 default: return default;
             }
@@ -208,7 +209,7 @@ namespace GameCore.Game
                     {
                         var t = (TowerType)type; var d = ContentCatalog.Tower(t);
                         if (lvl < d.UnlockLevel) { error = d.Name + " Sv " + d.UnlockLevel + "'de açılır"; return null; }
-                        if (TowerCount >= g.MaxTowers) { error = "Kule sınırı " + g.MaxTowers + (g.MaxTowers < GameRules.MaxTowerSlots ? " (Akademi: Kule Hakkı araştırmalarıyla artar)" : ""); return null; }
+                        if (TowerCount >= g.MaxTowers) { error = "Kule sınırı " + g.MaxTowers + (g.MaxTowers < GameRules.MaxTowerSlots ? " — " + g.SlotResearchHint(ResearchStat.TowerSlot) : ""); return null; }
                         it.Tower = t; break;
                     }
                 case DraftKind.Trap:
@@ -216,7 +217,7 @@ namespace GameCore.Game
                         var t = (TrapType)type; var d = TrapCatalog.Get(t);
                         if (d == null) { error = "Geçersiz tuzak"; return null; }
                         if (lvl < d.UnlockLevel) { error = d.Name + " tuzağı Sv " + d.UnlockLevel + "'te açılır"; return null; }
-                        if (TrapCount >= g.MaxTraps) { error = "Tuzak hakkı " + g.MaxTraps + (g.MaxTraps < GameRules.ResearchTrapSlots ? " (Akademi: Savunma'da Tuzak Hakkı ile " + GameRules.ResearchTrapSlots + ")" : ""); return null; }
+                        if (TrapCount >= g.MaxTraps) { error = "Tuzak hakkı " + g.MaxTraps + (g.MaxTraps < GameRules.ResearchTrapSlots ? " — " + g.SlotResearchHint(ResearchStat.TrapSlot) : ""); return null; }
                         it.Trap = t; break;
                     }
                 default: error = "Yol hakkı seviyeyle artar"; return null;
@@ -230,9 +231,7 @@ namespace GameCore.Game
 
         private string LimitHint(BuildingType t)
         {
-            if (g.LimitHint(t) != "") return g.LimitHint(t);
-            if (t == BuildingType.Barracks && g.Level < 26) return g.Level < 13 ? " (2. kışla Sv13'te)" : " (3. kışla Sv26'da)";
-            return "";
+            return g.LimitHint(t);
         }
 
         /// <summary>Henüz ödenmemiş yeni satın almayı iptal et. Var olan yapı/kule/tuzak/yol satılamaz (approved #99).</summary>

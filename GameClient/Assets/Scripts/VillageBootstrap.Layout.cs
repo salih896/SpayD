@@ -27,6 +27,9 @@ namespace GameClient
         private bool LayoutMode => draft != null;
         private int invTab;
         private float invScroll;
+        // palet: yana sürükleyince kayar, yukarı sürükleyince kart köye taşınır (kullanıcı isteği 30.11.2026)
+        private int palPress = -1; private Vector2 palStart; private bool palArmed, palScrolling;
+        private readonly Dictionary<int, (DraftKind kind, int type, DraftItem item, bool enabled, string reason)> palCards = new Dictionary<int, (DraftKind, int, DraftItem, bool, string)>();
         private DraftItem dragItem;
         private bool dragFromCell;
         private GridPos dragOrigin;
@@ -290,14 +293,10 @@ namespace GameClient
             for (int ti = 0; ti < BattleSim.TowerTypeCount; ti++) if (ContentCatalog.Tower((TowerType)ti).UnlockLevel <= ProgressionRules.MaxLevel) shopTowers.Add((TowerType)ti);
             int count = invTab == 0 ? groups.Count : (invTab == 1 ? ShopBuildingOrder.Length : invTab == 2 ? shopTowers.Count : TrapCatalog.Count);
             float content = count * (cw + 6f);
-            float maxScroll = Mathf.Max(0f, content - (area.width - 60f));
+            float maxScroll = Mathf.Max(0f, content - area.width);
             invScroll = Mathf.Clamp(invScroll, 0f, maxScroll);
-            if (maxScroll > 0f)
-            {
-                if (Btn(new Rect(area.x, area.y + ch * 0.5f - 22f, 26f, 44f), "<")) invScroll -= cw * 2f;
-                if (Btn(new Rect(area.xMax - 26f, area.y + ch * 0.5f - 22f, 26f, 44f), ">")) invScroll += cw * 2f;
-            }
-            var inner = new Rect(area.x + 30f, area.y, area.width - 60f, area.height);
+            var inner = area;
+            palCards.Clear();
             GUI.BeginGroup(inner);
             if (invTab == 0 && groups.Count == 0)
                 GUI.Label(new Rect(0, 30, inner.width, 40), "<color=#d8c9a8>Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin.</color>");
@@ -322,7 +321,7 @@ namespace GameClient
                     int have = draft.CountBuildings(bt), lim = g.MaxCountOf(bt);
                     bool locked = g.Level < d.UnlockLevel;
                     title = d.Name;
-                    sub = locked ? "Sv " + d.UnlockLevel + "'de açılır" : have + "/" + lim + "\n" + GameRules.Scale(GameRules.BuildCostOf(bt), g.Config, g.Level, 100);
+                    sub = locked ? "Sv " + d.UnlockLevel + "'de inşa edilir" : have >= lim ? have + "/" + lim + " dolu" + g.LimitHint(bt) : have + "/" + lim + "\n" + g.BuildDiscount(GameRules.Scale(GameRules.BuildCostOf(bt), g.Config, g.Level, 100));
                     enabled = !locked && have < lim;
                     col = BuildingColor(bt);
                 }
@@ -332,7 +331,8 @@ namespace GameClient
                     kind = DraftKind.Tower; type = (int)tt;
                     bool locked = g.Level < d.UnlockLevel;
                     title = d.Name;
-                    sub = locked ? "Sv " + d.UnlockLevel + "'de açılır" : "Kule " + draft.TowerCount + "/" + g.MaxTowers + "\n" + GameRules.Scale(d.BuildCost, g.Config, g.Level, 100);
+                    sub = locked ? "Sv " + d.UnlockLevel + "'de inşa edilir" : draft.TowerCount >= g.MaxTowers ? "Kule " + draft.TowerCount + "/" + g.MaxTowers + " dolu — " + g.SlotResearchHint(GameCore.Progression.ResearchStat.TowerSlot)
+                        : "Kule " + draft.TowerCount + "/" + g.MaxTowers + "\n" + g.BuildDiscount(GameRules.Scale(d.BuildCost, g.Config, g.Level, 100)) + (tt == TowerType.Wall ? "\nyolun üstüne" : "");
                     enabled = !locked && draft.TowerCount < g.MaxTowers;
                     col = TowerColor(tt);
                 }
@@ -342,7 +342,8 @@ namespace GameClient
                     kind = DraftKind.Trap; type = (int)tp;
                     bool locked = g.Level < d.UnlockLevel;
                     title = d.Name;
-                    sub = locked ? "Sv " + d.UnlockLevel + "'de açılır" : "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + "\n" + GameRules.Scale(d.Cost, g.Config, g.Level, 100);
+                    sub = locked ? "Sv " + d.UnlockLevel + "'de açılır" : draft.TrapCount >= g.MaxTraps ? "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + " dolu — " + g.SlotResearchHint(GameCore.Progression.ResearchStat.TrapSlot)
+                        : "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + "\n" + GameRules.Scale(d.Cost, g.Config, g.Level, 100);
                     enabled = !locked && draft.TrapCount < g.MaxTraps;
                     col = TrapColor(tp);
                 }
@@ -370,21 +371,9 @@ namespace GameClient
                 else UiTheme.Dot(new Rect(cr.x + cw * 0.5f - 18f, cr.y + 6f, 36f, 36f), col);
                 GUI.Label(new Rect(cr.x + 4f, cr.y + 42f, cw - 8f, 22f), "<b>" + title + "</b>", dark);
                 GUI.Label(new Rect(cr.x + 4f, cr.y + 62f, cw - 8f, ch - 62f), "<size=11>" + sub + "</size>", dark);
-                // basınca sürükleme başlar
-                var e = Event.current;
-                if (e.type == EventType.MouseDown && cr.Contains(e.mousePosition) && dragItem == null)
-                {
-                    e.Use();
-                    if (invTab == 0) { dragItem = invItem; dragFromCell = false; }
-                    else
-                    {
-                        string err;
-                        var it = draft.AddNew(kind, type, out err);
-                        if (it == null) Toast(err);
-                        else { dragItem = it; dragFromCell = false; }
-                    }
-                }
+                palCards[i] = (kind, type, invItem, enabled, sub.Replace("\n", " "));
             }
+            HandlePaletteDrag(new Rect(0f, 0f, inner.width, inner.height), cw);
             GUI.EndGroup();
 
             // sürüklenen öğe etiketi (parmağın yanında)
@@ -398,6 +387,46 @@ namespace GameClient
                 var r = new Rect(w * 0.5f - 230f, h - InvPanelH - 40f, 460f, 32f);
                 GUI.Label(r, "<size=12>Alt kenardaki yola dokun: giriş aç / kapat</size>", UiTheme.Pill); uiRects.Add(r);
             }
+        }
+            /// <summary>Palet dokunuşu: yana sürükle = kaydır, yukarı sürükle = kartı köye taşı, dokun = bilgi / neden açılmadığı.</summary>
+        private void HandlePaletteDrag(Rect r, float cw)
+        {
+            var ev = Event.current;
+            if (ev.type == EventType.MouseDown && r.Contains(ev.mousePosition) && dragItem == null)
+            {
+                int idx = Mathf.FloorToInt((ev.mousePosition.x + invScroll) / (cw + 6f));
+                bool onCard = palCards.ContainsKey(idx) && (ev.mousePosition.x + invScroll) - idx * (cw + 6f) <= cw;
+                palPress = onCard ? idx : -1; palStart = ev.mousePosition; palArmed = true; palScrolling = false;
+                ev.Use();
+            }
+            else if (ev.type == EventType.MouseDrag && palArmed)
+            {
+                var d = ev.mousePosition - palStart;
+                if (!palScrolling)
+                {
+                    if (Mathf.Abs(d.x) > 12f && Mathf.Abs(d.x) >= Mathf.Abs(d.y)) palScrolling = true;
+                    else if (d.y < -12f && palPress >= 0) { palArmed = false; StartPaletteItem(palPress); ev.Use(); return; }
+                }
+                if (palScrolling) invScroll -= ev.delta.x;
+                ev.Use();
+            }
+            else if (ev.type == EventType.MouseUp && palArmed)
+            {
+                palArmed = false;
+                if (!palScrolling && palPress >= 0 && palCards.TryGetValue(palPress, out var c))
+                    Toast(c.enabled ? "Kartı yukarı, köye sürükle" : c.reason);
+                ev.Use();
+            }
+        }
+
+        private void StartPaletteItem(int i)
+        {
+            if (!palCards.TryGetValue(i, out var c)) return;
+            if (invTab == 0) { dragItem = c.item; dragFromCell = false; return; }
+            if (!c.enabled) { Toast(c.reason); return; }
+            var it = draft.AddNew(c.kind, c.type, out string err);
+            if (it == null) Toast(err);
+            else { dragItem = it; dragFromCell = false; }
         }
     }
 }

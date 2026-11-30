@@ -16,7 +16,7 @@ namespace GameCore.Game
         /// <summary>Kule hakkı (kullanıcı kararı 25.11.2026): 3 ile başlar; yalnızca Akademi "Kule Hakkı I-V" araştırmalarıyla +5 → en çok 8.</summary>
         public const int StartTowerSlots = 3, MaxTowerSlots = 8;
         /// <summary>Tuzak hakkı (kullanıcı isteği): başta 4, Akademi "Tuzak Ustalığı" araştırmasıyla 6.</summary>
-        public const int StartTrapSlots = 4, ResearchTrapSlots = 6;
+        public const int StartTrapSlots = 2, ResearchTrapSlots = 6; // başta 2 tuzak (kullanıcı kararı 30.11.2026), Tuzak Hakkı I-II +2'şer
         /// <summary>Tuzak Ustalığı araştırması (GEÇİCİ): 12 saat; 3000 odun, 1500 taş.</summary>
         /// <summary>Köylü evi: başta 1, Akademi "Köylü Evi I-II" araştırmalarıyla en çok 3.</summary>
         public const int StartVillagerHouses = 1, MaxVillagerHouses = 3;

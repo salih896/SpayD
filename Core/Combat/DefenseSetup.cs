@@ -10,15 +10,15 @@ namespace GameCore.Combat
         public TowerElement Element;
         /// <summary>Savunma elementi (Ateş/Buz/Zehir): bu elementle saldıran askerlerden az hasar alır (direnç) / döngüye göre.</summary>
         public TowerElement DefElement;
-        /// <summary>Geliştirme dalları (kuleye tıklayarak): Okçu A = saldırı hızı, B = hasar; Duvar A = can, B = zırh. Her yükseltme seviye +1 ve seçilen dal +1.</summary>
+        /// <summary>Geliştirme puanları: saldıran kule tek yükseltme (approved #107) = seviye +1 ve A (hız), B (hasar), C (menzil) birlikte +1; Duvar A = can, B = zırh (dal seçilir).</summary>
         public int BranchA, BranchB, BranchC; // C = menzil (yalnızca saldıran kule; approved #103)
         public TowerSpec(TowerType type, int level = 1, int permanentDamagePct = 0) { Type = type; Level = level; PermanentDamagePct = permanentDamagePct; }
         public TowerSpec With(int permanentDamagePct) => new TowerSpec(Type, Level, permanentDamagePct) { Element = Element, DefElement = DefElement, BranchA = BranchA, BranchB = BranchB, BranchC = BranchC };
 
-        // Dal etkileri (GEÇİCİ): Okçu hız %3/puan (en az %40 aralık), hasar +%4/puan; Duvar can +%5/puan, zırh %2/puan (en çok %60).
-        public int IntervalPct => System.Math.Max(40, 100 - 3 * BranchA);
-        public int DamagePct => 100 + 4 * BranchB;
-        public int RangePct => System.Math.Min(145, 100 + 3 * BranchC);
+        // Etkiler (GEÇİCİ, approved #107): her yükseltme saldırı hızı +%2 (en az %55 aralık), hasar +%3, menzil +%1 (en çok +%30); Duvar can +%5/puan, zırh %2/puan (en çok %60).
+        public int IntervalPct => System.Math.Max(55, 100 - 2 * BranchA);
+        public int DamagePct => 100 + 3 * BranchB;
+        public int RangePct => System.Math.Min(130, 100 + BranchC);
         public int WallHpPct => 100 + 5 * BranchA;
         public int WallArmorPct => System.Math.Min(60, 2 * BranchB);
     }

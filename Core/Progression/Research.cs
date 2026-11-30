@@ -15,7 +15,8 @@ namespace GameCore.Progression
         WoodSlot, StoneSlot, GoldSlot, IronSlot, RoadSlot,         // ek kaynak yapısı (üretim + depo) / ek yol
         AutoRepair, JobQueue, SoldierArmor, TowerArmor,            // Mimarlık/Bilim özel: bayrak, +iş sırası, +zırh
         SoldierUnlock, TowerAttackElement, TowerDefenseElement, SoldierAttackElement, SoldierDefenseElement, // Değer = asker türü / element kimliği
-        RoadTier, TrapSlot                                          // yol geliştirme basamağı (Değer = sıra 1-4) / +tuzak hakkı (27.11.2026)
+        RoadTier, TrapSlot,                                         // yol geliştirme basamağı (Değer = sıra 1-4) / +tuzak hakkı (27.11.2026)
+        WoodDepotSlot, StoneDepotSlot, GoldDepotSlot, IronDepotSlot // ek depo hakkı; ...Slot artık yalnızca üretim yapısı (30.11.2026)
     }
 
     public sealed class ResearchDef
@@ -58,6 +59,8 @@ namespace GameCore.Progression
         public static IReadOnlyList<ResearchDef> All => all;
         public static ResearchDef Get(string id) => byId.TryGetValue(id, out var d) ? d : null;
         public static ResearchDef Find(ResearchTree tree, int level, int col) => Get(MakeId((int)tree, level, col));
+        private static readonly string[] treeNames = { "Ekonomi", "Savunma", "Askerî", "Mimarlık", "Köy Gelişimi", "Bilim", "Element" };
+        public static string TreeName(ResearchTree t) => treeNames[(int)t];
 
         /// <summary>Özel araştırma (asker kilidi, element kilidi vb.): etkisi ve değeri eşleşen ilk araştırma.</summary>
         public static ResearchDef FindSpecial(ResearchStat stat, int value)
