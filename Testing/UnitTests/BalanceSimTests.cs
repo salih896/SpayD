@@ -500,6 +500,43 @@ namespace GameCore.Tests
             Assert.Pass(sb.ToString());
         }
 
+        /// <summary>Asker türü taraması: her seviyede yalnızca o türden ordu (tipik yer, seviye, araştırma) × Normal köy. Aşırı güçlü/zayıf türleri bulmak için.</summary>
+        [Test, Explicit("Denge taraması; elle çalıştırılır")]
+        public void UnitSweep_PerTypeWinRate()
+        {
+            var cfg = ResourceConfig.CreateDefault();
+            int[] lvls = { 5, 10, 15, 20, 25, 30 };
+            var sb = new StringBuilder("TÜR TARAMASI — yalnızca o tür, Normal köy, 30 savaş/hücre. hücre = zafer% / ort.hasar%\nTür");
+            foreach (var l in lvls) sb.Append(" | Sv").Append(l);
+            sb.Append("\n");
+            for (int ti = 0; ti < ContentCatalog.SoldierTypeCount; ti++)
+            {
+                var t = (SoldierType)ti; var def = ContentCatalog.Soldier(t);
+                sb.Append(def.Name.PadRight(17));
+                foreach (var lvl in lvls)
+                {
+                    if (def.UnlockLevel > lvl) { sb.Append(" |    -   "); continue; }
+                    int army = ArmyHousing(lvl), n = System.Math.Max(1, army / GameRules.Housing(t));
+                    int baseLv = GameRules.ExpectedStructureLevel(lvl), ap = TargetGenerator.ExpectedAttackResearchPermille(lvl);
+                    int wins = 0, dmg = 0;
+                    var rng = new System.Random(9000 + lvl * 37 + ti);
+                    for (int k = 0; k < 30; k++)
+                    {
+                        var tgt = TargetGenerator.Generate(lvl, 1, rng.Next(1, 1000000));
+                        var sim = BotBattle.Run(tgt.Defense, new Dictionary<SoldierType, int> { { t, n } }, new Dictionary<SoldierType, int> { { t, baseLv } }, new CombatMods { SoldierDamage = ap, SoldierHp = ap }, rng.Next(1, 1000000));
+                        var res = sim.Result(tgt.Pool, cfg, tgt.Level);
+                        if (res.Victory) wins++;
+                        dmg += res.OverallDamagePct;
+                    }
+                    sb.Append(" | ").Append((wins * 100 / 30).ToString().PadLeft(3)).Append("/").Append((dmg / 30).ToString().PadLeft(3));
+                }
+                sb.Append("\n");
+            }
+            string path = Path.Combine(Directory.GetCurrentDirectory(), "..", "docs", "unit-sweep.txt");
+            try { File.WriteAllText(path, sb.ToString()); } catch { }
+            Assert.Pass(sb.ToString());
+        }
+
         [Test]
         public void BattleMatrix_RandomTenTrialsPerLevel()
         {

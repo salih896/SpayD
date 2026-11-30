@@ -52,7 +52,7 @@ namespace GameCore.Tests
         {
             var basic = ContentCatalog.TowerFor(TowerType.Archer, TowerElement.None);
             var arrow = ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Arrow);
-            Assert.Greater(arrow.Attack, basic.Attack); Assert.Less(arrow.IntervalTicks, basic.IntervalTicks); Assert.Greater(arrow.CritPct, 0);
+            Assert.Less(arrow.IntervalTicks, basic.IntervalTicks); Assert.Greater(arrow.CritPct, 0); // Ok: hızlı + kritik (denge 30.11.2026: vuruş başı hasar düştü)
             var fire = ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Fire);
             Assert.Greater(fire.SplashMilli, 0); Assert.Greater(fire.BurnTicks, 0); Assert.Greater(fire.IntervalTicks, 3 * basic.IntervalTicks, "çok yavaş");
             var ice = ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Ice);

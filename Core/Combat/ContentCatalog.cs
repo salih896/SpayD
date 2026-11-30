@@ -15,30 +15,30 @@ namespace GameCore.Combat
         private static readonly SoldierDef[] Soldiers =
         {
             // Dengeli ön hat
-            new SoldierDef { Type = SoldierType.Swordsman, Name = "Uzun Kılıç", Hp = 70, Attack = 14, IntervalTicks = 8, RangeMilli = 1500, SpeedMilli = 70, ArmorPct = 10, TrainSeconds = 120, UnlockLevel = 3, Cost = new ResourceCost(40) },
+            new SoldierDef { Type = SoldierType.Swordsman, Name = "Uzun Kılıç", Hp = 61, Attack = 12, IntervalTicks = 8, RangeMilli = 1500, SpeedMilli = 70, ArmorPct = 10, TrainSeconds = 120, UnlockLevel = 3, Cost = new ResourceCost(40) },
             // Uzaktan, kırılgan
-            new SoldierDef { Type = SoldierType.Archer, Name = "Okçu", Hp = 60, Attack = 17, IntervalTicks = 10, RangeMilli = 2000, SpeedMilli = 70, TrainSeconds = 180, UnlockLevel = 3, Cost = new ResourceCost(45) },
+            new SoldierDef { Type = SoldierType.Archer, Name = "Okçu", Hp = 48, Attack = 14, IntervalTicks = 10, RangeMilli = 2000, SpeedMilli = 70, TrainSeconds = 180, UnlockLevel = 3, Cost = new ResourceCost(45) },
             // Alan hasarı, ateşe dirençli
-            new SoldierDef { Type = SoldierType.Mage, Name = "Büyücü", Hp = 50, Attack = 43, IntervalTicks = 18, RangeMilli = 2000, SpeedMilli = 60, FireResistPct = 25, SplashMilli = 1500, TrainSeconds = 300, UnlockLevel = 7, Cost = new ResourceCost(70, 30) },
+            new SoldierDef { Type = SoldierType.Mage, Name = "Büyücü", Hp = 69, Attack = 59, IntervalTicks = 18, RangeMilli = 2000, SpeedMilli = 60, FireResistPct = 25, SplashMilli = 1500, TrainSeconds = 300, UnlockLevel = 7, Cost = new ResourceCost(70, 30) },
             // Çok hızlı, ucuz, kaynak avcısı
             new SoldierDef { Type = SoldierType.Goblin, Name = "Goblin", Hp = 35, Attack = 13, IntervalTicks = 6, RangeMilli = 1500, SpeedMilli = 160, TrainSeconds = 120, UnlockLevel = 4, Cost = new ResourceCost(20) },
             // Hızlı ve dayanıklı, mızrak kulesine zayıf
-            new SoldierDef { Type = SoldierType.Cavalry, Name = "Atlı Kılıçlı", Hp = 260, Attack = 22, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 150, ArmorPct = 20, Mounted = true, TrainSeconds = 600, UnlockLevel = 9, Cost = new ResourceCost(90, 60) },
+            new SoldierDef { Type = SoldierType.Cavalry, Name = "Atlı Kılıçlı", Hp = 390, Attack = 33, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 150, ArmorPct = 20, Mounted = true, TrainSeconds = 600, UnlockLevel = 9, Cost = new ResourceCost(90, 60) },
             // Yavaş, yüksek zırh
-            new SoldierDef { Type = SoldierType.Spearman, Name = "Mızraklı", Hp = 150, Attack = 12, IntervalTicks = 10, RangeMilli = 2000, SpeedMilli = 40, ArmorPct = 30, TrainSeconds = 300, UnlockLevel = 5, Cost = new ResourceCost(60, 15) },
+            new SoldierDef { Type = SoldierType.Spearman, Name = "Mızraklı", Hp = 176, Attack = 14, IntervalTicks = 10, RangeMilli = 2000, SpeedMilli = 40, ArmorPct = 30, TrainSeconds = 300, UnlockLevel = 5, Cost = new ResourceCost(60, 15) },
             // Uçar, yolu yok sayar; mızrak kulesi vuramaz
-            new SoldierDef { Type = SoldierType.Fairy, Name = "Peri", Hp = 55, Attack = 9, IntervalTicks = 8, RangeMilli = 2000, SpeedMilli = 100, Flying = true, TrainSeconds = 300, UnlockLevel = 11, Cost = new ResourceCost(100, 80) },
+            new SoldierDef { Type = SoldierType.Fairy, Name = "Peri", Hp = 81, Attack = 14, IntervalTicks = 8, RangeMilli = 2000, SpeedMilli = 100, Flying = true, TrainSeconds = 300, UnlockLevel = 11, Cost = new ResourceCost(100, 80) },
             // Çok dayanıklı, yavaş; yalnızca kulelere yürür (kule ateşini üstüne çeker)
-            new SoldierDef { Type = SoldierType.Giant, Name = "Dev", Hp = 600, Attack = 30, IntervalTicks = 15, RangeMilli = 1500, SpeedMilli = 30, ArmorPct = 25, TrainSeconds = 600, UnlockLevel = 13, Cost = new ResourceCost(160, 110) },
+            new SoldierDef { Type = SoldierType.Giant, Name = "Dev", Hp = 1051, Attack = 52, IntervalTicks = 15, RangeMilli = 1500, SpeedMilli = 30, ArmorPct = 25, TrainSeconds = 600, UnlockLevel = 13, Cost = new ResourceCost(160, 110) },
             // Kuşatma: çok uzak menzil, alan hasarı, kırılgan ve yavaş
-            new SoldierDef { Type = SoldierType.Catapult, Name = "Mancınık", Hp = 140, Attack = 70, IntervalTicks = 35, RangeMilli = 2000, SpeedMilli = 30, SplashMilli = 1500, TrainSeconds = 600, UnlockLevel = 17, Cost = new ResourceCost(220, 140, 60) },
+            new SoldierDef { Type = SoldierType.Catapult, Name = "Mancınık", Hp = 273, Attack = 137, IntervalTicks = 35, RangeMilli = 2000, SpeedMilli = 30, SplashMilli = 1500, TrainSeconds = 600, UnlockLevel = 17, Cost = new ResourceCost(220, 140, 60) },
             // Uçan ağır birlik: ateşe dirençli, alan hasarı; elf kulesine zayıf
-            new SoldierDef { Type = SoldierType.DragonRider, Name = "Ejderha Binicisi", Hp = 420, Attack = 34, IntervalTicks = 12, RangeMilli = 2000, SpeedMilli = 90, FireResistPct = 50, SplashMilli = 1000, Flying = true, TrainSeconds = 600, UnlockLevel = 21, Cost = new ResourceCost(260, 200, 110) },
+            new SoldierDef { Type = SoldierType.DragonRider, Name = "Ejderha Binicisi", Hp = 1210, Attack = 97, IntervalTicks = 12, RangeMilli = 2000, SpeedMilli = 90, FireResistPct = 50, SplashMilli = 1000, Flying = true, TrainSeconds = 600, UnlockLevel = 21, Cost = new ResourceCost(260, 200, 110) },
             // Askerî araştırmayla açılanlar (kullanıcı kararı 25.11.2026; değerler GEÇİCİ)
             // Kalkanlı: çok zırhlı, yavaş; kuleler önce onu hedefler
-            new SoldierDef { Type = SoldierType.Shieldbearer, Name = "Kalkanlı", Hp = 380, Attack = 8, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 50, ArmorPct = 40, TrainSeconds = 300, UnlockLevel = 19, Cost = new ResourceCost(80) },
+            new SoldierDef { Type = SoldierType.Shieldbearer, Name = "Kalkanlı", Hp = 735, Attack = 16, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 50, ArmorPct = 40, TrainSeconds = 300, UnlockLevel = 19, Cost = new ResourceCost(80) },
             // Suikastçı: çok hızlı, yüksek hasar, az can; önce kulelere gider
-            new SoldierDef { Type = SoldierType.Assassin, Name = "Suikastçı", Hp = 80, Attack = 26, IntervalTicks = 8, RangeMilli = 1500, SpeedMilli = 140, TrainSeconds = 300, UnlockLevel = 4, Cost = new ResourceCost(90, 40) },
+            new SoldierDef { Type = SoldierType.Assassin, Name = "Suikastçı", Hp = 116, Attack = 38, IntervalTicks = 8, RangeMilli = 1500, SpeedMilli = 140, TrainSeconds = 300, UnlockLevel = 4, Cost = new ResourceCost(90, 40) },
             // Şifacı: saldırmaz, 2 hücredeki askerleri iyileştirir (uzaktan durur)
             new SoldierDef { Type = SoldierType.Healer, Name = "Şifacı", Hp = 140, Attack = 0, IntervalTicks = 10, RangeMilli = 2000, SpeedMilli = 70, TrainSeconds = 420, UnlockLevel = 14, Cost = new ResourceCost(120, 80) },
             // Arbaletli: uzun menzil, kulelere bonus
@@ -82,6 +82,7 @@ namespace GameCore.Combat
         };
 
         // ---------- Kule elementleri (kullanıcı kararı 25.11.2026; sayılar GEÇİCİ) ----------
+        // Denge 30.11.2026: tek hedefe saniyelik hasar elementsiz kuleye (4,0) göre: Ok 5,0 · Balista 4,4 · Büyü 4,0 · Ateş 3,2+alan · Buz 3,0+yavaşlatma · Şimşek 3,0×3 · Zehir 2,8+zehir
         private static readonly TowerDef[] elementDefs = BuildElementDefs();
 
         private static TowerDef[] BuildElementDefs()
@@ -94,14 +95,14 @@ namespace GameCore.Combat
             };
             var d = new TowerDef[8];
             d[0] = a;
-            d[1] = E(TowerElement.Arrow, "Okçu Kulesi (Ok)", 130, 4); d[1].CritPct = 20; d[1].CritMultPct = 200;               // yüksek hasar, kritik, hızlı
-            d[2] = E(TowerElement.Fire, "Okçu Kulesi (Ateş)", 260, 25); d[2].SplashMilli = 1200; d[2].BurnTicks = 30; d[2].BurnPermille = 40; // alan + yanma, çok yavaş
-            d[3] = E(TowerElement.Ice, "Okçu Kulesi (Buz)", 90, 7); d[3].SlowTicks = 25; d[3].FreezeStackPct = 15; d[3].FreezeMaxStacks = 5;  // yavaşlatma + birikerek donma
-            d[4] = E(TowerElement.Poison, "Okçu Kulesi (Zehir)", 70, 8); d[4].PoisonTicks = 40; d[4].PoisonPermille = 30; d[4].WeakenPct = 30; // zayıflatma + zamanla hasar
-            d[5] = E(TowerElement.Magic, "Okçu Kulesi (Büyü)", 130, 9); d[5].BonusVsAirPct = 100; d[5].ArmorPiercePct = 30;      // uçanlara büyük bonus
-            d[6] = E(TowerElement.Lightning, "Okçu Kulesi (Şimşek)", 120, 12); d[6].ChainCount = 2;                             // 2 askere sıçrar
+            d[1] = E(TowerElement.Arrow, "Okçu Kulesi (Ok)", 83, 4); d[1].CritPct = 20; d[1].CritMultPct = 200;               // yüksek hasar, kritik, hızlı
+            d[2] = E(TowerElement.Fire, "Okçu Kulesi (Ateş)", 400, 25); d[2].SplashMilli = 1200; d[2].BurnTicks = 30; d[2].BurnPermille = 40; // alan + yanma, çok yavaş
+            d[3] = E(TowerElement.Ice, "Okçu Kulesi (Buz)", 105, 7); d[3].SlowTicks = 25; d[3].FreezeStackPct = 15; d[3].FreezeMaxStacks = 5;  // yavaşlatma + birikerek donma
+            d[4] = E(TowerElement.Poison, "Okçu Kulesi (Zehir)", 112, 8); d[4].PoisonTicks = 40; d[4].PoisonPermille = 30; d[4].WeakenPct = 30; // zayıflatma + zamanla hasar
+            d[5] = E(TowerElement.Magic, "Okçu Kulesi (Büyü)", 180, 9); d[5].BonusVsAirPct = 100; d[5].ArmorPiercePct = 30;      // uçanlara büyük bonus
+            d[6] = E(TowerElement.Lightning, "Okçu Kulesi (Şimşek)", 180, 12); d[6].ChainCount = 2;                             // 2 askere sıçrar
             // Balista (kullanıcı kararı 27.11.2026, approved #101): çok yüksek hasar ve menzil, çok yavaş atış
-            d[7] = E(TowerElement.Ballista, "Okçu Kulesi (Balista)", 380, 30); d[7].RangeMilli = a.RangeMilli * 150 / 100; d[7].ArmorPiercePct = 40;
+            d[7] = E(TowerElement.Ballista, "Okçu Kulesi (Balista)", 660, 30); d[7].RangeMilli = a.RangeMilli * 150 / 100; d[7].ArmorPiercePct = 40;
             return d;
         }
 
@@ -123,13 +124,13 @@ namespace GameCore.Combat
         {
             switch (e)
             {
-                case TowerElement.Arrow: return "Yüksek hasar, %20 kritik (x2), hızlı atış";
+                case TowerElement.Arrow: return "En yüksek saniyelik hasar: hızlı atış, %20 kritik (x2)";
                 case TowerElement.Fire: return "Alan hasarı + yanma; çok yavaş atış";
                 case TowerElement.Ice: return "Yavaşlatır; üst üste vurdukça donma hasarı artar";
                 case TowerElement.Poison: return "Zehirler (zamanla hasar), askerin hasarını %30 düşürür";
                 case TowerElement.Magic: return "Uçanlara +%100 hasar, zırhı kısmen deler";
                 case TowerElement.Lightning: return "Vurduğu askerin yanındaki 2 askere sıçrar";
-                case TowerElement.Ballista: return "Çok yüksek hasar (x3,8), %50 uzun menzil, zırhı deler; çok yavaş atış";
+                case TowerElement.Ballista: return "Çok yüksek vuruş hasarı (x6,6), %50 uzun menzil, zırhı deler; çok yavaş atış";
                 default: return "Elementsiz okçu";
             }
         }

@@ -139,7 +139,7 @@ namespace GameCore.Tests
             var sim = new BattleSim(setup, new Dictionary<SoldierType, int> { { SoldierType.Swordsman, 1 } }, null, 1);
             sim.Deploy(SoldierType.Swordsman, 5, 1, out _);
             for (int i = 0; i < 60; i++) sim.Step();
-            Assert.AreEqual(70 - 18, sim.Soldiers[0].Hp);                     // Kılıçlı 70 can; 20 hasar (TrapCatalog), zırh %10
+            Assert.AreEqual(61 - 18, sim.Soldiers[0].Hp);                     // Kılıçlı 61 can (denge 30.11.2026); 20 hasar (TrapCatalog), zırh %10
         }
 
         [Test]

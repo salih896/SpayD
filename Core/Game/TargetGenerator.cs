@@ -35,7 +35,7 @@ namespace GameCore.Game
         /// Seviye başına hedef gücü düzeltmesi (‰; kule hasarı/canı ve bina canı). Rastgele savaş matrisinde her seviyede
         /// ≈ %50 zafer için otomatik kalibre edilir (BalanceSimTests.CalibrateLevelPower → docs/power-calibration.txt). İndeks = seviye.
         /// </summary>
-        public static int[] LevelPowerPermille = { 0, 0, 0, 4050, 8850, -300, -600, 150, -350, 0, -150, 0, -200, 600, 350, 400, 100, 1350, 1050, 400, 0, 250, 100, 250, 150, 550, 800, 1050, 1150, 1200, 1950 }; // kalibre 15.11.2026 (köy düzeni + asker yeri sonrası)
+        public static int[] LevelPowerPermille = { 0, 0, 0, 4050, 1850, -300, -750, 100, -350, 100, 50, 200, 650, 1250, 750, 900, 800, 900, 800, 600, 1450, 1150, 550, 800, 850, 700, 200, 450, 400, 550, 1150 }; // kalibre 30.11.2026 (tür dengesi, element dengesi, yoldaki duvar, tek kule yükseltmesi sonrası)
 
         /// <summary>Kule sayısı çarpanı (%): denge ayarı. Varsayılan 100.</summary>
         public static int TowerScalePct = 100;
