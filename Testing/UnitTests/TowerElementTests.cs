@@ -271,6 +271,22 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void WallUpgrade_RaisesHpAndArmorTogether()
+        {
+            // approved #112: duvar tek yükseltme; her yükseltme can ve zırhı birlikte artırır
+            var g = Rich(30);
+            string err;
+            Assert.IsTrue(g.TryPlaceTower(P(5, 3), TowerType.Wall, out err), err);
+            var w = g.Towers[P(5, 3)];
+            int hp0 = w.WallHpPct, ar0 = w.WallArmorPct;
+            Assert.IsTrue(g.TryStartTowerUpgrade(P(5, 3), 1, out err), err); // dal parametresi yok sayılır
+            g.Advance(100000, 0);
+            Assert.AreEqual(2, w.Level);
+            Assert.Greater(w.WallHpPct, hp0);
+            Assert.Greater(w.WallArmorPct, ar0);
+        }
+
+        [Test]
         public void Wall_OnRoad_BlocksSoldiersUntilDestroyed()
         {
             // approved #106: yoldaki duvar yolu kapatır; askerler duvarı yıkmadan arkasındaki yapıya geçemez

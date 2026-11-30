@@ -21,8 +21,8 @@ namespace GameCore.Combat
         public int IntervalPct => System.Math.Max(55, 100 - 2 * BranchA);
         public int DamagePct => 100 + 3 * BranchB;
         public int RangePct => System.Math.Min(130, 100 + BranchC);
-        public int WallHpPct => 100 + 5 * BranchA;
-        public int WallArmorPct => System.Math.Min(60, 2 * BranchB);
+        public int WallHpPct => 100 + 4 * BranchA;                          // Duvar tek yükseltme (approved #112): her yükseltme can +%4
+        public int WallArmorPct => System.Math.Min(60, 3 * BranchB / 2);   // ve zırh +%1,5 (en çok %60)
     }
 
     public sealed class BuildingSpec

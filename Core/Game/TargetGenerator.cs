@@ -185,7 +185,8 @@ namespace GameCore.Game
         {
             var spec = new TowerSpec(t, structLevel, 0) { BranchA = (structLevel - 1) / 2 };
             spec.BranchB = structLevel - 1 - spec.BranchA;
-            if (t != TowerType.Wall) spec.BranchA = spec.BranchB = spec.BranchC = structLevel - 1; // tek yükseltme (approved #107)
+            spec.BranchA = spec.BranchB = structLevel - 1; // tek yükseltme (approved #107, #112)
+            if (t != TowerType.Wall) spec.BranchC = structLevel - 1;
             // savunma elementi yalnızca Duvarda: Ateş Sv5, Buz Sv11, Zehir Sv16 (tipik oyuncunun araştırdığı kadar), sırayla
             var defs = new List<TowerElement>();
             if (playerLevel >= 5) defs.Add(TowerElement.Fire);

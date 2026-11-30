@@ -354,7 +354,7 @@ namespace GameClient
         // ---------- Seçili yapı (alt orta kart) ----------
         private void DrawSelectPanel(float w, float h)
         {
-            float ph = towerElemMenu ? 244f : 184f; // element + bilim menüsü açıkken iki satır daha
+            float ph = 184f;
             var r = new Rect(w * 0.5f - 230f, h - ph - 12f, 460f, ph);
             Panel(r);
             var xr = new Rect(r.xMax - 40f, r.y - 12f, 40f, 40f);
@@ -381,14 +381,21 @@ namespace GameClient
             {
                 var d = ContentCatalog.TowerFor(t.Type, t.Element, t.Science);
                 bool wall = t.Type == TowerType.Wall;
-                GUI.Label(new Rect(x, y, iw - 150, 26), ContentCatalog.Tower(t.Type).Name + "  <size=14>Sv " + t.Level + (wall ? "" : "   Element: " + ContentCatalog.ElementName(t.Element) + "   Bilim: " + ContentCatalog.ElementName(t.Science)) + (t.DefElement != TowerElement.None ? "   Savunma: " + ContentCatalog.ElementName(t.DefElement) : "") + "</size>", UiTheme.Header);
+                GUI.Label(new Rect(x, y, iw - 250, 26), ContentCatalog.Tower(t.Type).Name + "  <size=14>Sv " + t.Level + (wall ? "" : "   Element: " + ContentCatalog.ElementName(t.Element) + "   Bilim: " + ContentCatalog.ElementName(t.Science)) + (t.DefElement != TowerElement.None ? "   Savunma: " + ContentCatalog.ElementName(t.DefElement) : "") + "</size>", UiTheme.Header);
+                // sekmeler (approved #112): Yükselt | Element | Bilim  (Duvar: Yükselt | Savunma)
                 {
-                    var eb = new Rect(r.xMax - 150, r.y + 8, 100, 30);
-                    uiRects.Add(eb);
-                    if (GUI.Button(eb, towerElemMenu ? "Geri" : "Elm/Bilim", towerElemMenu ? GUI.skin.button : UiTheme.BtnGreen)) towerElemMenu = !towerElemMenu;
+                    string[] tabs = wall ? new[] { "Yükselt", "Savunma" } : new[] { "Yükselt", "Element", "Bilim" };
+                    float tw = 78f, tx = r.xMax - 46f - tabs.Length * (tw + 4f);
+                    if (towerTab >= tabs.Length) towerTab = 0;
+                    for (int ti = 0; ti < tabs.Length; ti++)
+                    {
+                        var tr = new Rect(tx + ti * (tw + 4f), r.y + 8, tw, 30);
+                        uiRects.Add(tr);
+                        if (SelBtn(tr, "<size=12>" + tabs[ti] + "</size>", towerTab == ti)) towerTab = ti;
+                    }
                 }
-                y += 28;
-                if (towerElemMenu) { DrawElementMenu(x, y, iw, p, wall); return; }
+                y += 34;
+                if (towerTab > 0) { DrawElementMenu(x, y, iw, p, wall, towerTab == 2); return; }
                 var m = g.Research.Mods();
                 int hp = CombatMods.Apply(ContentCatalog.Scaled(d.Hp, t.Level) * (wall ? t.WallHpPct : 100) / 100, m.TowerHp);
                 int atk = CombatMods.Apply(ContentCatalog.Scaled(d.Attack, t.Level), m.TowerDamage) * t.DamagePct / 100;
@@ -428,15 +435,15 @@ namespace GameClient
             else GUI.Label(new Rect(x, y, iw, 48), "Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir");
         }
 
-        private bool towerElemMenu;
+        private int towerTab; // 0 Yükselt, 1 Element (Duvar: Savunma), 2 Bilim
 
         /// <summary>Kule yükseltmesi: saldıran kule tek düğme (hız + hasar + menzil birlikte, approved #107), Duvar iki dal (can / zırh). Her yükseltme seviye +1.</summary>
         private void DrawTowerUpgrade(float x, float y, float iw, GridPos p, TowerType type)
         {
             var info = g.PreviewUpgrade(JobKind.Tower, p, SoldierType.Swordsman);
             if (info.Block != null && info.TargetLevel == 0) { GUI.Label(new Rect(x, y, iw, 24), info.Block); return; }
-            int branches = type == TowerType.Wall ? 2 : 1;
-            float bw = type == TowerType.Wall ? 104f : 190f, bx0 = x + iw - branches * (bw + 6f);
+            int branches = 1;
+            float bw = 190f, bx0 = x + iw - branches * (bw + 6f);
             GUI.Label(new Rect(x, y, bx0 - x - 6f, 60), "<size=12>Sv " + info.TargetLevel + ": " + info.Cost + "\n" + Dur(info.Seconds) + (info.Block != null ? "\n<color=#ffb070>" + info.Block + "</color>" : "") + "</size>");
             for (int b = 1; b <= branches; b++)
             {
@@ -444,58 +451,43 @@ namespace GameClient
                 uiRects.Add(rb);
                 GUI.enabled = info.Block == null;
                 string err;
-                int br = type == TowerType.Wall ? b : 0;
-                int pts = g.Towers.TryGetValue(p, out var tsb) ? (b == 1 ? tsb.BranchA : tsb.BranchB) : 0;
-                string label = type == TowerType.Wall ? "+ " + GameState.BranchName(type, b) + " (" + pts + ")" : "YÜKSELT\n<size=11>hız +%2  hasar +%3  menzil +%1</size>";
+                int br = 0;
+                string label = type == TowerType.Wall ? "YÜKSELT\n<size=11>can +%4  zırh +%1,5</size>" : "YÜKSELT\n<size=11>hız +%2  hasar +%3  menzil +%1</size>";
                 if (GUI.Button(rb, "<size=12>" + label + "</size>", UiTheme.BtnGreen))
                 { if (g.TryStartTowerUpgrade(p, br, out err)) Toast("Yükseltme başladı: " + GameState.BranchName(type, br)); else Toast(err); }
                 GUI.enabled = true;
             }
         }
 
-        /// <summary>Element menüsü: araştırılmış elementler kuleye uygulanır (90 sn + biraz kaynak).</summary>
-        private void DrawElementMenu(float x, float y, float iw, GridPos p, bool wall)
+        /// <summary>Element / Bilim / Savunma sekmesi (approved #112): araştırılmış geliştirme kuleye uygulanır (90 sn + kaynak); kilitliyse gereken araştırma yazar.</summary>
+        private void DrawElementMenu(float x, float y, float iw, GridPos p, bool wall, bool science)
         {
-            // savunma elementi (Ateş/Buz/Zehir Kalkanı) yalnızca Duvarda; Okçu Kulesi yalnızca saldırı elementi alır (27.11.2026)
-            if (wall)
+            TowerElement[] list = wall ? new[] { TowerElement.Fire, TowerElement.Ice, TowerElement.Poison }
+                : science ? new[] { TowerElement.Arrow, TowerElement.Poison, TowerElement.Ballista }
+                : new[] { TowerElement.Fire, TowerElement.Ice, TowerElement.Magic, TowerElement.Lightning };
+            var stat = wall ? ResearchStat.TowerDefenseElement : ResearchStat.TowerAttackElement;
+            ResourceCost cost;
+            if (wall) g.DefElementBlock(p, list[0], out cost); else g.ElementBlock(p, list[0], out cost);
+            string what = wall ? "Duvara saldıran o elementteki askerler %35 az hasar verir" : science ? "Bilim atış biçimini verir; Element ile birlikte uygulanabilir" : "Element etki ekler; Bilim ile birlikte uygulanabilir";
+            GUI.Label(new Rect(x, y, iw, 20), "<size=12>Uygulama: " + cost + "  " + Dur(GameRules.ElementApplySeconds) + "   " + what + "</size>");
+            y += 24;
+            float bw = (iw - (list.Length - 1) * 5f) / list.Length;
+            for (int i = 0; i < list.Length; i++)
             {
-                g.DefElementBlock(p, TowerElement.Fire, out var dcost);
-                GUI.Label(new Rect(x, y, iw, 20), "<size=12>Uygulama: " + dcost + "  " + Dur(GameRules.ElementApplySeconds) + "   Duvara saldıran o elementteki askerler %35 az hasar verir</size>");
-                y += 24;
-            }
-            float dy = y;
-            float dbw = (iw - 10) / 3f;
-            var defs = new[] { TowerElement.Fire, TowerElement.Ice, TowerElement.Poison };
-            for (int i = 0; wall && i < 3; i++)
-            {
-                var e = defs[i];
-                string block = g.DefElementBlock(p, e, out _);
-                bool locked = !g.Unlocked(ResearchStat.TowerDefenseElement, e);
-                var rb = new Rect(x + i * (dbw + 5), dy, dbw, 30);
+                var e = list[i];
+                string block = wall ? g.DefElementBlock(p, e, out _) : g.ElementBlock(p, e, out _);
+                bool locked = !g.Unlocked(stat, e);
+                var rd = ResearchCatalog.FindSpecial(stat, (int)e);
+                var rb = new Rect(x + i * (bw + 5), y, bw, 50);
                 uiRects.Add(rb);
-                if (GUI.Button(rb, "<size=12>Savunma: " + ContentCatalog.ElementName(e) + (locked ? " (kilitli)" : "") + "</size>", block == null ? UiTheme.BtnGreen : GUI.skin.button))
-                { string err; if (g.TryApplyDefElement(p, e, out err)) { Toast(ContentCatalog.ElementName(e) + " savunması uygulanıyor"); towerElemMenu = false; } else Toast(err); }
-            }
-            if (wall) return;
-            // iki geliştirme yuvası (approved #111): ELEMENT (Ateş/Buz/Büyü/Şimşek) + BİLİM (Ok/Zehir/Balista), ikisi birlikte uygulanabilir
-            var els = new[] { TowerElement.Fire, TowerElement.Ice, TowerElement.Magic, TowerElement.Lightning, TowerElement.Arrow, TowerElement.Poison, TowerElement.Ballista };
-            g.ElementBlock(p, TowerElement.Fire, out var cost);
-            GUI.Label(new Rect(x, y, iw, 20), "<size=12>Uygulama: " + cost + "  " + Dur(GameRules.ElementApplySeconds) + "   Element ve Bilim birlikte uygulanabilir (Akademi: Element ve Bilim ağaçları)</size>");
-            y += 22;
-            float bw = (iw - 15) / 4f;
-            for (int i = 0; i < els.Length; i++)
-            {
-                var e = els[i];
-                string block = g.ElementBlock(p, e, out _);
-                bool locked = !g.ElementUnlocked(e);
-                bool sci = ContentCatalog.IsScience(e);
-                int col = sci ? i - 4 : i;
-                if (col == 0) GUI.Label(new Rect(x, y + (sci ? 66 : 0), iw, 18), "<size=12><b>" + (sci ? "BİLİM" : "ELEMENT") + "</b></size>");
-                var rb = new Rect(x + col * (bw + 5), y + (sci ? 84 : 18), bw, 42);
-                uiRects.Add(rb);
-                string label = "<size=12><b>" + ContentCatalog.ElementName(e) + "</b>" + (locked ? " (kilitli)" : "") + "\n<size=11>" + ElementShort(e) + "</size></size>";
+                string sub = locked ? "<color=#ffb070>Araştır: " + (rd != null ? ResearchCatalog.TreeName(rd.Tree) + " Sv" + rd.Level : "Akademi") + "</color>" : (wall ? "Savunma" : ElementShort(e));
+                string label = "<size=13><b>" + ContentCatalog.ElementName(e) + (wall ? " Kalkanı" : "") + "</b></size>\n<size=11>" + sub + "</size>";
                 if (GUI.Button(rb, label, block == null ? UiTheme.BtnGreen : GUI.skin.button))
-                { string err; if (g.TryApplyElement(p, e, out err)) { Toast(ContentCatalog.ElementName(e) + " uygulanıyor"); towerElemMenu = false; } else Toast(err); }
+                {
+                    string err;
+                    bool ok = wall ? g.TryApplyDefElement(p, e, out err) : g.TryApplyElement(p, e, out err);
+                    if (ok) { Toast(ContentCatalog.ElementName(e) + " uygulanıyor"); towerTab = 0; } else Toast(err); // kilitliyse: "Akademi: ... araştırması gerekli"
+                }
             }
         }
 

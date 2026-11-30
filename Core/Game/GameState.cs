@@ -486,7 +486,7 @@ namespace GameCore.Game
                     if (Towers.TryGetValue(j.Pos, out var t))
                     {
                         t.Level = j.TargetLevel;
-                        if (t.Type != TowerType.Wall && j.Branch == 0) { t.BranchA++; t.BranchB++; t.BranchC++; } // tek yükseltme: hız + hasar + menzil (approved #107)
+                        if (j.Branch == 0) { t.BranchA++; t.BranchB++; if (t.Type != TowerType.Wall) t.BranchC++; } // tek yükseltme: kule hız+hasar+menzil (#107), duvar can+zırh (#112)
                         else if (j.Branch == 1) t.BranchA++; else if (j.Branch == 2) t.BranchB++; else if (j.Branch == 3) t.BranchC++;
                         return ContentCatalog.Tower(t.Type).Name + " Sv " + j.TargetLevel + (j.Branch > 0 ? " (" + BranchName(t.Type, j.Branch) + ")" : "");
                     }
@@ -764,14 +764,12 @@ namespace GameCore.Game
         public const int DefElementJobOffset = 100;
 
         // ---------- Kule geliştirme dalları ve element (kullanıcı kararı 25.11.2026) ----------
-        public static string BranchName(TowerType t, int branch) => t == TowerType.Wall ? (branch == 1 ? "Can" : "Zırh") : (branch == 1 ? "Saldırı hızı" : branch == 2 ? "Saldırı hasarı" : branch == 3 ? "Menzil" : "Hız + hasar + menzil");
+        public static string BranchName(TowerType t, int branch) => t == TowerType.Wall ? (branch == 1 ? "Can" : branch == 2 ? "Zırh" : "Can + zırh") : (branch == 1 ? "Saldırı hızı" : branch == 2 ? "Saldırı hasarı" : branch == 3 ? "Menzil" : "Hız + hasar + menzil");
 
         /// <summary>Kuleye tıklayarak yükseltme: saldıran kule tek yükseltme (dal yok, approved #107); Duvar can (1) / zırh (2) seçer.</summary>
         public bool TryStartTowerUpgrade(GridPos pos, int branch, out string error)
         {
-            bool isWall = Towers.TryGetValue(pos, out var spec) && spec.Type == TowerType.Wall;
-            if (!isWall) branch = 0;
-            else if (branch < 1 || branch > 2) { error = "Dal seç"; return false; }
+            branch = 0; // kule ve duvar tek yükseltme (approved #107, #112)
             var info = PreviewUpgrade(JobKind.Tower, pos, SoldierType.Swordsman);
             error = info.Block;
             if (error != null) return false;
