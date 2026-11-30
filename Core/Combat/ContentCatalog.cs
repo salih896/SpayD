@@ -82,7 +82,7 @@ namespace GameCore.Combat
         };
 
         // ---------- Kule elementleri (kullanıcı kararı 25.11.2026; sayılar GEÇİCİ) ----------
-        // Denge 30.11.2026: tek hedefe saniyelik hasar elementsiz kuleye (4,0) göre: Ok 5,0 · Balista 4,4 · Büyü 4,0 · Ateş 3,2+alan · Buz 3,0+yavaşlatma · Şimşek 3,0×3 · Zehir 2,8+zehir
+        // Denge 30.11.2026: tek hedefe saniyelik hasar elementsiz kuleye (4,0) göre: Ok 6,0 (2 ok × %50) · Balista 4,4 · Büyü 4,0 · Ateş 3,2+alan · Buz 3,0+yavaşlatma · Şimşek 3,0×3 · Zehir 2,8+zehir
         private static readonly TowerDef[] elementDefs = BuildElementDefs();
 
         private static TowerDef[] BuildElementDefs()
@@ -95,7 +95,7 @@ namespace GameCore.Combat
             };
             var d = new TowerDef[8];
             d[0] = a;
-            d[1] = E(TowerElement.Arrow, "Okçu Kulesi (Ok)", 83, 4); d[1].CritPct = 20; d[1].CritMultPct = 200;               // yüksek hasar, kritik, hızlı
+            d[1] = E(TowerElement.Arrow, "Okçu Kulesi (Ok)", 50, 4); d[1].CritPct = 20; d[1].CritMultPct = 200; d[1].ExtraArrows = 1; // 2 ok               // yüksek hasar, kritik, hızlı
             d[2] = E(TowerElement.Fire, "Okçu Kulesi (Ateş)", 400, 25); d[2].SplashMilli = 1200; d[2].BurnTicks = 30; d[2].BurnPermille = 40; // alan + yanma, çok yavaş
             d[3] = E(TowerElement.Ice, "Okçu Kulesi (Buz)", 105, 7); d[3].SlowTicks = 25; d[3].FreezeStackPct = 15; d[3].FreezeMaxStacks = 5;  // yavaşlatma + birikerek donma
             d[4] = E(TowerElement.Poison, "Okçu Kulesi (Zehir)", 112, 8); d[4].PoisonTicks = 40; d[4].PoisonPermille = 30; d[4].WeakenPct = 30; // zayıflatma + zamanla hasar
@@ -124,7 +124,7 @@ namespace GameCore.Combat
         {
             switch (e)
             {
-                case TowerElement.Arrow: return "En yüksek saniyelik hasar: hızlı atış, %20 kritik (x2)";
+                case TowerElement.Arrow: return "Her atışta 2 ok (iki askere), hızlı atış, %20 kritik (x2)";
                 case TowerElement.Fire: return "Alan hasarı + yanma; çok yavaş atış";
                 case TowerElement.Ice: return "Yavaşlatır; üst üste vurdukça donma hasarı artar";
                 case TowerElement.Poison: return "Zehirler (zamanla hasar), askerin hasarını %30 düşürür";

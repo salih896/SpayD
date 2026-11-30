@@ -700,13 +700,20 @@ namespace GameClient
         /// </summary>
         private void SpawnShot(SimStructure tower)
         {
-            var best = sim.TowerTargetOf(tower); // simülasyonla aynı hedef kuralı
+            var first = sim.TowerTargetOf(tower); // simülasyonla aynı hedef kuralı
+            if (first == null) return;
+            SpawnShot(tower, first, 0f);
+            if (ContentCatalog.TowerFor(tower.TowerType, tower.Element).ExtraArrows > 0) SpawnShot(tower, sim.SecondArrowTarget(tower, first), 0.18f); // Ok: 2. ok (yandan çıkar)
+        }
+
+        private void SpawnShot(SimStructure tower, SimSoldier best, float side)
+        {
             if (best == null) return;
             TowerKick(tower.Pos, tower.Element == TowerElement.Fire ? 0.12f : 0.07f); // ateş eden kule bir an geri teper
             var e = tower.Element;
             var col = VillageArt.ElementColor(e);
-            var a = new Vector3(tower.Pos.X, 1.25f, tower.Pos.Y);
-            var b = new Vector3(best.X / 1000f, best.Flying ? 1.0f : 0.25f, best.Y / 1000f);
+            var a = new Vector3(tower.Pos.X + side, 1.25f, tower.Pos.Y - side);
+            var b = new Vector3(best.X / 1000f + side * 0.3f, best.Flying ? 1.0f : 0.25f, best.Y / 1000f);
             float spd = Mathf.Max(1f, speed);
             float dist = Vector3.Distance(a, b);
             if (e == TowerElement.Lightning)

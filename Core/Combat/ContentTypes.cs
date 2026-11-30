@@ -38,6 +38,7 @@ namespace GameCore.Combat
         public int BonusVsAirPct, BonusVsMountedPct;
         public int SlowTicks;     // Buz: vurduğu askeri bu kadar tick yavaşlatır (hız yarıya)
         public int ChainCount;    // Şimşek: hedeften sonra sıçradığı ek asker sayısı (%70 hasar)
+        public int ExtraArrows;   // Ok: atış başına ek ok (başka askere; yoksa aynı hedefe) — kullanıcı kararı 30.11.2026
         public int TauntMilli;    // Duvar: bu mesafedeki yer askerleri hedef seçerken duvarı önceler
         public int CritPct, CritMultPct;          // Ok: kritik vuruş şansı ve çarpanı
         public int BurnTicks, BurnPermille;       // Ateş: yanma süresi ve tick başına hasar (vuruşun ‰'i)

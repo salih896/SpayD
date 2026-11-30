@@ -38,6 +38,21 @@ namespace GameCore.Tests
         private static TowerSpec Archer(TowerElement e) => new TowerSpec(TowerType.Archer) { Element = e };
 
         [Test]
+        public void ArrowElement_FiresTwoArrows_AtTwoSoldiers()
+        {
+            // kullanıcı kararı 30.11.2026: Ok araştırması yapılmış kule her atışta 2 ok atar (başka askere; yoksa aynı hedefe)
+            Assert.AreEqual(1, ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Arrow).ExtraArrows);
+            var sim = Start(Setup(Archer(TowerElement.Arrow)), SoldierType.Giant, 2);
+            var a = sim.Soldiers[0]; var b = sim.Soldiers[1];
+            int guard = 600;
+            while (guard-- > 0 && (a.Hp == a.MaxHp || b.Hp == b.MaxHp)) sim.Step(); // ikisi de menzile girdi
+            Assert.Less(b.Hp, b.MaxHp, "ikinci asker de menzilde vurulur");
+            int ha = a.Hp, hb = b.Hp;
+            while (guard-- > 0 && a.Hp == ha && b.Hp == hb) sim.Step();
+            Assert.IsTrue(a.Hp < ha && b.Hp < hb, "tek atışta iki asker birden vurulur (2 ok)");
+        }
+
+        [Test]
         public void OnlyArcherAndWall_AreBuildable()
         {
             foreach (TowerType t in System.Enum.GetValues(typeof(TowerType)))

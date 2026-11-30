@@ -208,7 +208,7 @@ namespace GameCore.Combat
         /// Kule hedefi (kullanıcı kararı 15.11.2026): menzildeki vurulabilir askerlerden önce yakın dövüşçüler, yoksa uzaktan
         /// saldıranlar/uçanlar; aynı grupta canı yüzde olarak en az olan. Eşitlikte en yakın, sonra kimlik (deterministik).
         /// </summary>
-        private SimSoldier PickTowerTarget(SimStructure t, TowerDef def)
+        private SimSoldier PickTowerTarget(SimStructure t, TowerDef def, SimSoldier exclude = null)
         {
             long range = (long)def.RangeMilli * t.RangePct / 100;
             long r2 = range * range;
@@ -216,7 +216,7 @@ namespace GameCore.Combat
             for (int j = 0; j < soldiers.Count; j++)
             {
                 var s = soldiers[j];
-                if (!s.Alive) continue;
+                if (!s.Alive || s == exclude) continue;
                 if (s.Flying && !def.CanHitAir) continue;
                 long d = CombatMath.DistSq(t.CenterX, t.CenterY, s.X, s.Y);
                 if (d > r2) continue;
@@ -235,6 +235,13 @@ namespace GameCore.Combat
             return PickTowerTarget(t, ContentCatalog.TowerFor(t.TowerType, t.Element));
         }
 
+        /// <summary>Ok elementinin 2. okunun hedefi: menzildeki başka asker, yoksa ilk hedef (istemci görseli de bunu kullanır).</summary>
+        public SimSoldier SecondArrowTarget(SimStructure t, SimSoldier first)
+        {
+            if (t == null || first == null) return null;
+            return PickTowerTarget(t, ContentCatalog.TowerFor(t.TowerType, t.Element), first) ?? first;
+        }
+
         private void StepTowers()
         {
             for (int i = 0; i < structures.Count; i++)
@@ -246,31 +253,36 @@ namespace GameCore.Combat
                 if (def.Attack <= 0) continue; // Duvar ateş etmez
                 var best = PickTowerTarget(t, def);
                 if (best == null) continue;
-                int dmg = CombatMods.Apply(CombatMath.TowerDamage(def, t.Level, best.Flying, best.Mounted, best.ArmorPct), setup.Mods.TowerDamage) * t.DamagePct / 100;
-                if (t.Element == TowerElement.Fire) dmg = dmg * (100 - best.FireResistPct) / 100;
-                dmg = dmg * CombatMath.ElementPct(t.Element, best.DefElement) / 100; // element döngüsü / direnç
-                // Ok: kritik (deterministik: adım/kule/asker kimliğinden)
-                if (def.CritPct > 0 && (Tick * 31 + t.Id * 17 + best.Id * 7) % 100 < def.CritPct) dmg = dmg * def.CritMultPct / 100;
-                // Buz: aynı askere 3 sn içinde tekrar vurdukça yığın artar, her yığın +% hasar
-                if (def.FreezeStackPct > 0)
+                for (int arrow = 0; arrow <= def.ExtraArrows; arrow++) // Ok elementi: 2 ok
                 {
-                    best.FreezeStacks = Tick < best.FreezeUntil ? Math.Min(def.FreezeMaxStacks, best.FreezeStacks + 1) : 1;
-                    best.FreezeUntil = Tick + 30;
-                    dmg = dmg * (100 + def.FreezeStackPct * (best.FreezeStacks - 1)) / 100;
-                }
-                dmg = Math.Max(1, dmg);
-                Hit(best, dmg);
-                ApplyOnHit(best, def, dmg);
-                if (def.ChainCount > 0) Chain(best, def, dmg * 70 / 100);
-                if (def.SplashMilli > 0)
-                {
-                    long sr2 = (long)def.SplashMilli * def.SplashMilli;
-                    for (int j = 0; j < soldiers.Count; j++)
+                    var tgt = arrow == 0 ? best : (PickTowerTarget(t, def, best) ?? best);
+                    if (!tgt.Alive) break;
+                    int dmg = CombatMods.Apply(CombatMath.TowerDamage(def, t.Level, tgt.Flying, tgt.Mounted, tgt.ArmorPct), setup.Mods.TowerDamage) * t.DamagePct / 100;
+                    if (t.Element == TowerElement.Fire) dmg = dmg * (100 - tgt.FireResistPct) / 100;
+                    dmg = dmg * CombatMath.ElementPct(t.Element, tgt.DefElement) / 100; // element döngüsü / direnç
+                    // Ok: kritik (deterministik: adım/kule/asker kimliğinden)
+                    if (def.CritPct > 0 && (Tick * 31 + t.Id * 17 + tgt.Id * 7) % 100 < def.CritPct) dmg = dmg * def.CritMultPct / 100;
+                    // Buz: aynı askere 3 sn içinde tekrar vurdukça yığın artar, her yığın +% hasar
+                    if (def.FreezeStackPct > 0)
                     {
-                        var o = soldiers[j];
-                        if (o == best || !o.Alive) continue;
-                        if (o.Flying && !def.CanHitAir) continue;
-                        if (CombatMath.DistSq(best.X, best.Y, o.X, o.Y) <= sr2) { int sd = Math.Max(1, dmg / 2 * CombatMath.ElementPct(t.Element, o.DefElement) / CombatMath.ElementPct(t.Element, best.DefElement)); Hit(o, sd); ApplyOnHit(o, def, sd); }
+                        tgt.FreezeStacks = Tick < tgt.FreezeUntil ? Math.Min(def.FreezeMaxStacks, tgt.FreezeStacks + 1) : 1;
+                        tgt.FreezeUntil = Tick + 30;
+                        dmg = dmg * (100 + def.FreezeStackPct * (tgt.FreezeStacks - 1)) / 100;
+                    }
+                    dmg = Math.Max(1, dmg);
+                    Hit(tgt, dmg);
+                    ApplyOnHit(tgt, def, dmg);
+                    if (def.ChainCount > 0) Chain(tgt, def, dmg * 70 / 100);
+                    if (def.SplashMilli > 0)
+                    {
+                        long sr2 = (long)def.SplashMilli * def.SplashMilli;
+                        for (int j = 0; j < soldiers.Count; j++)
+                        {
+                            var o = soldiers[j];
+                            if (o == tgt || !o.Alive) continue;
+                            if (o.Flying && !def.CanHitAir) continue;
+                            if (CombatMath.DistSq(tgt.X, tgt.Y, o.X, o.Y) <= sr2) { int sd = Math.Max(1, dmg / 2 * CombatMath.ElementPct(t.Element, o.DefElement) / CombatMath.ElementPct(t.Element, tgt.DefElement)); Hit(o, sd); ApplyOnHit(o, def, sd); }
+                        }
                     }
                 }
                 // aralık mili-tick; artık süre bir sonraki atışa taşınır (geliştirme dalı aralığı kısaltır)
