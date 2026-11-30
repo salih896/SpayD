@@ -29,6 +29,13 @@ namespace GameCore.Game
             sb.AppendLine("xp " + I(g.TotalXp));
             sb.AppendLine("trophy " + g.Trophies);
             sb.AppendLine("camp " + string.Join(" ", g.CampaignStars));
+            if (g.MyGuild != null)
+            {
+                var gu = g.MyGuild;
+                sb.AppendLine("guild " + gu.Xp + " " + gu.Seed + " " + gu.JoinAcc + " " + gu.HourAcc + " " + gu.Name);
+                foreach (var m in gu.Members) sb.AppendLine("gm " + (m.IsPlayer ? 1 : 0) + " " + m.Level + " " + m.Trophies + " " + m.Contribution + " " + m.Name);
+                for (int i = gu.News.Count - 1; i >= 0; i--) sb.AppendLine("gnews " + gu.News[i]);
+            }
             sb.AppendLine("w " + g.Wallet.Get(ResourceType.Wood) + " " + g.Wallet.Get(ResourceType.Stone) + " " + g.Wallet.Get(ResourceType.Gold) + " " + g.Wallet.Get(ResourceType.Iron));
             sb.AppendLine("acc " + I(g.ProdAccumMilli[0]) + " " + I(g.ProdAccumMilli[1]) + " " + I(g.ProdAccumMilli[2]) + " " + I(g.ProdAccumMilli[3]));
             sb.AppendLine("stats " + g.BattlesFought + " " + g.BattlesWon + " " + g.TotalStars + " " + g.LastRaidDay);
@@ -96,6 +103,13 @@ namespace GameCore.Game
                         case "xp": g.TotalXp = long.Parse(p[1], CultureInfo.InvariantCulture); break;
                         case "trophy": g.Trophies = int.Parse(p[1]); break;
                         case "camp": for (int ci = 1; ci < p.Length && ci <= Campaign.Count; ci++) g.CampaignStars[ci - 1] = int.Parse(p[ci]); break;
+                        case "guild":
+                            g.MyGuild = new Guild { Xp = int.Parse(p[1]), Seed = int.Parse(p[2]), JoinAcc = long.Parse(p[3], CultureInfo.InvariantCulture), HourAcc = long.Parse(p[4], CultureInfo.InvariantCulture), Name = string.Join(" ", p, 5, p.Length - 5) };
+                            break;
+                        case "gm":
+                            g.MyGuild?.Members.Add(new GuildMember { IsPlayer = p[1] == "1", Level = int.Parse(p[2]), Trophies = int.Parse(p[3]), Contribution = int.Parse(p[4]), Name = string.Join(" ", p, 5, p.Length - 5) });
+                            break;
+                        case "gnews": g.MyGuild?.Note(l.Substring(6)); break;
                         case "w":
                             g.Wallet.SetAmount(ResourceType.Wood, int.Parse(p[1])); g.Wallet.SetAmount(ResourceType.Stone, int.Parse(p[2]));
                             g.Wallet.SetAmount(ResourceType.Gold, int.Parse(p[3])); g.Wallet.SetAmount(ResourceType.Iron, int.Parse(p[4])); break;

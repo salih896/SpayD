@@ -198,6 +198,7 @@ namespace GameClient
                 case Tab.Barracks: DrawBarracks(w, h); break;
                 case Tab.Research: DrawResearch(w, h); break;
                 case Tab.Quests: DrawQuests(w, h); break;
+                case Tab.Guild: DrawGuild(w, h); break;
                 case Tab.Attack: DrawAttack(w, h); break;
                 case Tab.TestArmy: DrawTestArmy(w, h); break;
                 default: DrawMenu(w, h); break;
@@ -291,6 +292,7 @@ namespace GameClient
             // sağ alt: KÖY DÜZENİ (yapı kurmanın tek yolu) + Görev + Ayar
             if (RoundBtn(new Rect(w - 132, h - 136, 116, 116), "KÖY DÜZENİ", new Color(0.95f, 0.62f, 0.12f), false, UiTheme.Icon.Hammer)) EnterLayout();
             if (RoundBtn(new Rect(w - 106, h - 226, 74, 74), "Görev", new Color(0.30f, 0.60f, 0.28f), HasClaimable(), UiTheme.Icon.Scroll)) { tab = Tab.Quests; scrollPos = Vector2.zero; }
+            if (RoundBtn(new Rect(w - 106, h - 316, 74, 74), "Lonca", new Color(0.45f, 0.30f, 0.70f), false, UiTheme.Icon.Swords)) { tab = Tab.Guild; scrollPos = Vector2.zero; }
             if (RoundBtn(new Rect(w - 222, h - 92, 74, 74), "Ayarlar", new Color(0.36f, 0.40f, 0.50f), false, UiTheme.Icon.Gear)) tab = Tab.Menu;
 
             if (g.DamagedTowerCount() > 0)
@@ -1076,6 +1078,74 @@ namespace GameClient
             }
             questSeenInit = true; // açılışta zaten tamamlanmış olanlar sessizce işaretlenir
         }
+        private string guildNameInput = "Köy Birliği";
+
+        /// <summary>Lonca penceresi (approved #115): kur / bilgi, seviye ve XP çubuğu, üye listesi (katkıya göre), son olaylar.</summary>
+        private void DrawGuild(float w, float h)
+        {
+            var r = ModalRect(w, h);
+            var gu = g.MyGuild;
+            Modal(r, gu == null ? "LONCA" : "LONCA — " + gu.Name);
+            float x = r.x + 20, y = r.y + 34, iw = r.width - 40;
+            if (gu == null)
+            {
+                GUI.Label(new Rect(x, y, iw, 60), "<size=15>Bir lonca kur, üyelerle birlikte büyü. Lonca ilk seviyede <b>12</b> kişilik; lonca seviyesi yükseldikçe her seviyede +2, en çok <b>24</b> kişi. Zaferlerin, sefer bölümlerin ve görevlerin loncaya XP kazandırır.</size>");
+                y += 70;
+                if (g.Level < Guild.UnlockLevel) { GUI.Label(new Rect(x, y, iw, 30), "<color=#ffb070>Lonca Sv " + Guild.UnlockLevel + "'te açılır</color>"); return; }
+                GUI.Label(new Rect(x, y, 140, 34), "<size=15>Lonca adı:</size>");
+                var tf = new Rect(x + 140, y, Mathf.Min(360f, iw - 340f), 36);
+                uiRects.Add(tf);
+                guildNameInput = GUI.TextField(tf, guildNameInput, 20);
+                var cb = new Rect(tf.xMax + 16, y - 4, 180, 46);
+                uiRects.Add(cb);
+                if (GUI.Button(cb, "LONCA KUR", UiTheme.BtnGreen))
+                {
+                    if (g.TryCreateGuild(guildNameInput, out var err)) { Toast(g.MyGuild.Name + " kuruldu!"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); LastSave(); } else Toast(err);
+                }
+                GUI.Label(new Rect(x, y + 60, iw, 40), "<size=12><color=#c8d4e8>Not: çevrimiçi sunucu gelene kadar diğer üyeler yapay oyunculardır; zamanla katılır ve katkı verirler.</color></size>");
+                return;
+            }
+            int lv = gu.Level, next = gu.NextLevelXp, prev = Guild.LevelXp[lv];
+            GUI.Label(new Rect(x, y, iw * 0.5f, 30), "<size=20><b>Seviye " + lv + "</b></size>   <size=15>Üye " + gu.Members.Count + "/" + gu.Capacity + "</size>");
+            GUI.Label(new Rect(x + iw * 0.5f, y, iw * 0.5f, 30), "<size=13><color=#c8d4e8>" + (next < 0 ? "En üst seviye (24 kişi)" : "Sonraki seviye: " + Guild.CapacityOf(lv + 1) + " kişi") + "</color></size>");
+            y += 34;
+            UiTheme.Bar(new Rect(x, y, iw, 16), next < 0 ? 1f : Mathf.Clamp01((gu.Xp - prev) / (float)Mathf.Max(1, next - prev)), new Color(0.65f, 0.45f, 0.95f));
+            GUI.Label(new Rect(x, y + 16, iw, 22), "<size=12>Lonca XP " + gu.Xp + (next < 0 ? "" : " / " + next) + "   ·   katkı: zafer +10 (+10/yıldız), sefer bölümü +25, görev +5</size>");
+            y += 44;
+            float listH = r.yMax - y - 120f;
+            { var area = new Rect(x - 6, y, iw + 12, listH); DragScroll(area, ref scrollPos); GUILayout.BeginArea(area); }
+            scrollPos = GUILayout.BeginScrollView(scrollPos);
+            var members = new List<GuildMember>(gu.Members);
+            members.Sort((a, b2) => b2.Contribution.CompareTo(a.Contribution));
+            for (int i = 0; i < members.Count; i++)
+            {
+                var m = members[i];
+                var row = GUILayoutUtility.GetRect(iw - 20, 34, GUILayout.Height(34));
+                RD(row, m.IsPlayer ? new Color(0.30f, 0.24f, 0.10f, 0.9f) : new Color(0.14f, 0.18f, 0.28f, 0.85f), 0f, 8f);
+                GUI.Label(new Rect(row.x + 10, row.y + 6, 40, 24), "<b>" + (i + 1) + ".</b>");
+                GUI.Label(new Rect(row.x + 50, row.y + 6, row.width * 0.4f, 24), (m.IsPlayer ? "<color=#ffd560><b>" + m.Name + "</b></color>" : m.Name));
+                GUI.Label(new Rect(row.x + row.width * 0.45f, row.y + 6, 90, 24), "<size=13>Sv " + m.Level + "</size>");
+                GUI.Label(new Rect(row.x + row.width * 0.58f, row.y + 6, 120, 24), "<size=13><color=#e8c070>Kupa " + m.Trophies + "</color></size>");
+                GUI.Label(new Rect(row.x + row.width * 0.76f, row.y + 6, row.width * 0.24f, 24), "<size=13>Katkı " + m.Contribution + "</size>");
+                GUILayout.Space(4);
+            }
+            for (int i = members.Count; i < gu.Capacity; i++)
+            {
+                var row = GUILayoutUtility.GetRect(iw - 20, 30, GUILayout.Height(30));
+                RD(row, new Color(0.10f, 0.12f, 0.18f, 0.6f), 0f, 8f);
+                GUI.Label(new Rect(row.x + 50, row.y + 5, row.width, 22), "<size=13><color=#7f8aa0>boş yer</color></size>");
+                GUILayout.Space(4);
+            }
+            GUILayout.EndScrollView();
+            GUILayout.EndArea();
+            var nb = new Rect(x, r.yMax - 112, iw, 100);
+            RD(nb, new Color(0.07f, 0.10f, 0.17f, 0.85f), 0f, 10f);
+            var sbn = new StringBuilder("<size=13><b>SON OLAYLAR</b></size>\n<size=12>");
+            for (int i = 0; i < gu.News.Count && i < 4; i++) sbn.Append("• ").Append(gu.News[i]).Append("\n");
+            sbn.Append("<color=#9aa6bc>Diğer üyeler şimdilik yapay oyunculardır; çevrimiçi sunucu gelince gerçek oyuncular katılır.</color></size>");
+            GUI.Label(new Rect(nb.x + 10, nb.y + 6, nb.width - 20, nb.height - 10), sbn.ToString());
+        }
+
         private void DrawQuests(float w, float h)
         {
             var r = ModalRect(w, h);

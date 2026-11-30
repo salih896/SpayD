@@ -25,6 +25,33 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void Guild_Starts12_GrowsTo24_BotsJoin_AndSaves()
+        {
+            // approved #115: lonca Sv1'de 12 kişi, seviye başına +2, Sv7'de 24; yapay üyeler 2 saatte bir katılır; kayda girer
+            var g = GameState.NewGame();
+            string err;
+            Assert.IsFalse(g.TryCreateGuild("Kartallar", out err), "Sv3'ten önce kurulamaz");
+            g.AddXp(200000);
+            Assert.IsFalse(g.TryCreateGuild("ab", out err), "ad çok kısa");
+            Assert.IsTrue(g.TryCreateGuild("Kartallar", out err), err);
+            Assert.AreEqual(12, g.MyGuild.Capacity);
+            Assert.AreEqual(1, g.MyGuild.Members.Count);
+            g.Advance(Guild.JoinSeconds * 30, 0);
+            Assert.AreEqual(12, g.MyGuild.Members.Count, "yer dolunca katılım durur");
+            g.MyGuild.AddPlayerXp(Guild.LevelXp[Guild.MaxLevel]);
+            Assert.AreEqual(Guild.MaxLevel, g.MyGuild.Level);
+            Assert.AreEqual(24, g.MyGuild.Capacity);
+            g.Advance(Guild.JoinSeconds * 30, 0);
+            Assert.AreEqual(24, g.MyGuild.Members.Count);
+            var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual("Kartallar", h.MyGuild.Name);
+            Assert.AreEqual(24, h.MyGuild.Members.Count);
+            Assert.AreEqual(g.MyGuild.Xp, h.MyGuild.Xp);
+            Assert.IsNotNull(h.MyGuild.Player);
+            Assert.AreEqual(GameSave.Save(g, 1), GameSave.Save(h, 1), "kayıt birebir");
+        }
+
+        [Test]
         public void OldV2Save_ResearchMovesToNewPlaces()
         {
             // 30.11.2026 ağaç düzeni: eski kimlikler ada göre yeni yerlerine taşınır; eski bölge araştırması hem üretim yeri hem depo hakkı verir

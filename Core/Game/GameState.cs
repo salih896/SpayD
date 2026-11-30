@@ -94,11 +94,26 @@ namespace GameCore.Game
                 foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
                     if (lv.Reward.Get(t) > 0) Wallet.TryAdd(t, lv.Reward.Get(t), Level, out _, out _);
                 ups = AddXp(lv.Xp);
+                MyGuild?.AddPlayerXp(25); // lonca katkısı
             }
             return ups;
         }
         public int LastRaidDay = -1;
         public RaidReport LastRaid;
+
+        /// <summary>Lonca (approved #115); kurulmadıysa null.</summary>
+        public Guild MyGuild;
+
+        public bool TryCreateGuild(string name, out string error)
+        {
+            error = null;
+            if (MyGuild != null) { error = "Zaten bir loncadasın"; return false; }
+            if (Level < Guild.UnlockLevel) { error = "Lonca Sv " + Guild.UnlockLevel + "'te açılır"; return false; }
+            name = (name ?? "").Trim().Replace('\n', ' ').Replace('\r', ' ');
+            if (name.Length < 3 || name.Length > 20) { error = "Lonca adı 3-20 harf olmalı"; return false; }
+            MyGuild = Guild.Create(name, (int)(TotalXp % 100000) + 1, Level, Trophies);
+            return true;
+        }
         public long LastUnixSeconds;
         /// <summary>Yol geliştirme araştırması: tamamlandı mı, sürüyorsa kalan saniye (-1 = başlamadı).</summary>
         /// <summary>Yol bir sonraki basamağa geliştirilebilir mi: Köy Gelişimi'nde o basamağın Yol Geliştirme araştırması (27.11.2026).</summary>
@@ -406,6 +421,7 @@ namespace GameCore.Game
             if (seconds > MaxOfflineSeconds) seconds = MaxOfflineSeconds;
             int lvl = Level;
             RecomputeCapacity();
+            if (MyGuild != null) events.AddRange(MyGuild.Advance(seconds, lvl, Trophies)); // yapay üyeler katılır, katkı verir
 
             // Üretim (kesirler kaybolmasın diye mili birim biriktirilir)
             foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
@@ -912,6 +928,7 @@ namespace GameCore.Game
             if (r.Victory) BattlesWon++;
             TotalStars += r.Stars;
             Trophies = Math.Max(0, Trophies + (r.Victory ? 8 + 4 * r.Stars : -6));
+            if (r.Victory) MyGuild?.AddPlayerXp(10 + 10 * r.Stars); // lonca katkısı: zafer + yıldız
             Quests.Report(QuestEvent.BattleFought, 1, lvl);
             if (r.Victory) Quests.Report(QuestEvent.BattleWon, 1, lvl);
             Quests.Report(QuestEvent.StarsEarned, r.Stars, lvl);
@@ -932,6 +949,7 @@ namespace GameCore.Game
             foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
                 if (reward.Get(t) > 0) Wallet.TryAdd(t, reward.Get(t), lvl, out _, out _);
             levelUps = AddXp(q.Xp);
+            MyGuild?.AddPlayerXp(5); // lonca katkısı: görev
             return true;
         }
     }
