@@ -63,6 +63,10 @@ namespace GameClient
             new GameObject("VillageBootstrap").AddComponent<VillageBootstrap>();
         }
 
+        // Oynarken kod yeniden derlenirse (editör) bu bayrak sıfırlanır: oyun durur ve kayda DOKUNMAZ.
+        // 30.11.2026: oynarken derleme oyun durumunu sildi, otomatik kayıt boş köyü save.txt'ye ve .bak'a yazdı.
+        [NonSerialized] private bool started;
+
         private void Start()
         {
             if (Application.isMobilePlatform)
@@ -102,6 +106,7 @@ namespace GameClient
             LoadGame();
             view = g.MakeDefense();
             ResetCamera();
+            started = true;
         }
 
         // ---------- Kayıt ----------
@@ -141,6 +146,7 @@ namespace GameClient
                 g.Advance(0, DayIndex);
                 popups.Add("Köyüne hoş geldin!\nKÖY DÜZENİ düğmesine bas: yapıları envanterden sürükleyip yola bağlı yerlere bırak, sonra ONAYLA. İlk iş Kereste Deposu kur. Sv2'de kule, Sv3'te kışla ve Uzun Kılıç açılır.");
             }
+            started = true; // yüklenen (ya da yeni) oyun hazır: artık kaydedilebilir
             LastSave();
         }
 
@@ -150,6 +156,7 @@ namespace GameClient
         /// </summary>
         private void LastSave()
         {
+            if (!started) return; // kod yeniden derlendiyse ya da oyun henüz yüklenmediyse kaydetme
             try
             {
                 string tmp = SavePath + ".tmp";
@@ -167,8 +174,9 @@ namespace GameClient
             try { File.Copy(path, path + ".bozuk-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true); } catch (Exception) { }
         }
 
-        private void OnApplicationPause(bool paused) { if (paused && g != null) LastSave(); }
-        private void OnApplicationQuit() { if (g != null) LastSave(); }
+        private void OnApplicationPause(bool paused) { if (paused && started && g != null) LastSave(); }
+        private void OnApplicationQuit() { if (started && g != null) LastSave(); }
+        private bool reloadWarned;
 
         private void NewGameConfirmed()
         {
@@ -185,6 +193,11 @@ namespace GameClient
         // ---------- Döngü ----------
         private void Update()
         {
+            if (!started) // oynarken kod derlendi: durumu güvenilmez, kaydetme (Play'i yeniden başlat)
+            {
+                if (!reloadWarned) { reloadWarned = true; Debug.LogWarning("Oynarken kod yeniden derlendi: kaydı korumak için oyun duraklatıldı. Play'i durdurup yeniden başlat."); }
+                return;
+            }
             HandleInput();
             CheckQuestCompletions();
             Sfx.SetBattle(sim != null); // savaşta savaş müziği, köyde köy müziği

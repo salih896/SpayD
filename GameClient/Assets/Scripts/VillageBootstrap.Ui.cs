@@ -163,6 +163,7 @@ namespace GameClient
 
         private void OnGUI()
         {
+            if (!started) return; // oynarken kod derlendi (editör): arayüz çizilmez, kayıt korunur
             var raw = Event.current.rawType;
             DrawGui();
             if (raw == EventType.MouseDown && Event.current.type == EventType.Used) Sfx.Play(Sfx.Id.Click, 0.6f);
@@ -382,16 +383,16 @@ namespace GameClient
                 var d = ContentCatalog.TowerFor(t.Type, t.Element, t.Science);
                 bool wall = t.Type == TowerType.Wall;
                 GUI.Label(new Rect(x, y, iw - 250, 26), ContentCatalog.Tower(t.Type).Name + "  <size=14>Sv " + t.Level + "</size>", UiTheme.Header);
-                // sekmeler (approved #112): Yükselt | Element | Bilim  (Duvar: Yükselt | Savunma)
+                // sekmeler: Element | Bilim (Duvar: Savunma); seçili sekmeye tekrar dokununca yükseltme görünümüne döner (kullanıcı isteği 30.11.2026)
                 {
-                    string[] tabs = wall ? new[] { "Yükselt", "Savunma" } : new[] { "Yükselt", "Element", "Bilim" };
-                    float tw = 78f, tx = r.xMax - 46f - tabs.Length * (tw + 4f);
-                    if (towerTab >= tabs.Length) towerTab = 0;
+                    string[] tabs = wall ? new[] { "Savunma" } : new[] { "Element", "Bilim" };
+                    float tw = 82f, tx = r.xMax - 46f - tabs.Length * (tw + 4f);
+                    if (towerTab > tabs.Length) towerTab = 0;
                     for (int ti = 0; ti < tabs.Length; ti++)
                     {
                         var tr = new Rect(tx + ti * (tw + 4f), r.y + 8, tw, 30);
                         uiRects.Add(tr);
-                        if (SelBtn(tr, "<size=12>" + tabs[ti] + "</size>", towerTab == ti)) towerTab = ti;
+                        if (SelBtn(tr, "<size=12>" + tabs[ti] + "</size>", towerTab == ti + 1)) towerTab = towerTab == ti + 1 ? 0 : ti + 1;
                     }
                 }
                 y += 34;
@@ -437,7 +438,62 @@ namespace GameClient
             else GUI.Label(new Rect(x, y, iw, 48), "Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir");
         }
 
-        private int towerTab; // 0 Yükselt, 1 Element (Duvar: Savunma), 2 Bilim
+        private int towerTab; // 0 yükseltme görünümü, 1 Element (Duvar: Savunma), 2 Bilim
+
+        private static GUIStyle costTitle, costNum;
+
+        /// <summary>
+        /// Yükseltme düğmesi + üstünde gereken malzeme (simge + miktar; yetmeyen kırmızı). Malzeme satırı düğmeye sığmazsa
+        /// yazı ve simgeler birlikte küçülür; yazı kayması/taşması olmaz (kullanıcı isteği 30.11.2026).
+        /// </summary>
+        private bool CostButton(Rect rb, int targetLevel, ResourceCost cost, bool enabled)
+        {
+            if (costTitle == null)
+            {
+                costTitle = new GUIStyle(UiTheme.Skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, fontSize = 15, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = Color.white } };
+                costNum = new GUIStyle(UiTheme.Skin.label) { alignment = TextAnchor.MiddleLeft, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Overflow, padding = new RectOffset(0, 0, 0, 0) };
+            }
+            bool clicked;
+            if (enabled) clicked = UpgradeButton(rb, "");
+            else { GUI.enabled = false; GUI.Button(rb, GUIContent.none); GUI.enabled = true; clicked = false; }
+            var c = GUI.color;
+            if (!enabled) GUI.color = new Color(1f, 1f, 1f, 0.6f);
+            GUI.Label(new Rect(rb.x + 4f, rb.y + 3f, rb.width - 8f, 22f), "YÜKSELT  →  Sv " + targetLevel, costTitle);
+            int[] amt = { cost.Wood, cost.Stone, cost.Gold, cost.Iron };
+            var res = new[] { ResourceType.Wood, ResourceType.Stone, ResourceType.Gold, ResourceType.Iron };
+            const float baseIcon = 18f, gap = 3f, spacing = 10f;
+            costNum.fontSize = 14;
+            float total = 0f; int n = 0;
+            for (int i = 0; i < 4; i++) if (amt[i] > 0) { total += baseIcon + gap + costNum.CalcSize(new GUIContent(Compact(amt[i]))).x + spacing; n++; }
+            if (n == 0) { GUI.Label(new Rect(rb.x, rb.y + 26f, rb.width, 24f), "ücretsiz", costTitle); GUI.color = c; return clicked; }
+            total -= spacing;
+            float k = Mathf.Min(1f, (rb.width - 14f) / total); // sığmazsa küçült
+            costNum.fontSize = Mathf.Max(9, Mathf.FloorToInt(14 * k));
+            float icon = baseIcon * k, xx = rb.x + (rb.width - total * k) * 0.5f, cy = rb.y + 38f;
+            for (int i = 0; i < 4; i++)
+            {
+                if (amt[i] <= 0) continue;
+                GUI.DrawTexture(new Rect(xx, cy - icon * 0.5f, icon, icon), UiTheme.ResIcon(i));
+                xx += icon + gap * k;
+                string txt = Compact(amt[i]);
+                bool ok = g.Wallet.Get(res[i]) >= amt[i];
+                costNum.normal.textColor = ok ? Color.white : new Color(1f, 0.55f, 0.5f);
+                float tw = costNum.CalcSize(new GUIContent(txt)).x;
+                GUI.Label(new Rect(xx, cy - 11f, tw + 2f, 22f), txt, costNum);
+                xx += tw + spacing * k;
+            }
+            GUI.color = c;
+            return clicked;
+        }
+
+        /// <summary>Kısa sayı: 950 · 1,2k · 12k · 1,4M (kültür verisine bağlı değil; telefonda güvenli).</summary>
+        private static string Compact(int v)
+        {
+            if (v < 1000) return v.ToString();
+            if (v < 10000) { int d = v / 100; return (d / 10) + (d % 10 != 0 ? "," + (d % 10) : "") + "k"; }
+            if (v < 1000000) return (v / 1000) + "k";
+            int m = v / 100000; return (m / 10) + (m % 10 != 0 ? "," + (m % 10) : "") + "M";
+        }
 
         /// <summary>Yapı yükseltme düğmesi: turuncu, arkasında nabız gibi atan altın parıltı; diğer düğmelerden belirgin ayrılır.</summary>
         private static bool UpgradeButton(Rect rb, string label)
@@ -452,21 +508,15 @@ namespace GameClient
         {
             var info = g.PreviewUpgrade(JobKind.Tower, p, SoldierType.Swordsman);
             if (info.Block != null && info.TargetLevel == 0) { GUI.Label(new Rect(x, y, iw, 24), info.Block); return; }
-            int branches = 1;
-            float bw = 220f, bx0 = x + iw - branches * (bw + 6f);
-            GUI.Label(new Rect(x, y, bx0 - x - 6f, 60), "<size=12>Sv " + info.TargetLevel + ": " + info.Cost + "\n" + Dur(info.Seconds) + (info.Block != null ? "\n<color=#ffb070>" + info.Block + "</color>" : "") + "</size>");
-            for (int b = 1; b <= branches; b++)
-            {
-                var rb = new Rect(bx0 + (b - 1) * (bw + 6f), y + 4, bw, 44);
-                uiRects.Add(rb);
-                GUI.enabled = info.Block == null;
-                string err;
-                int br = 0;
-                string label = type == TowerType.Wall ? "YÜKSELT\n<size=10>can +%4  zırh +%1,5</size>" : "YÜKSELT\n<size=10>hız +%2 · hasar +%3 · menzil +%1</size>";
-                if (info.Block == null ? UpgradeButton(rb, "<size=14>" + label + "</size>") : GUI.Button(rb, "<size=12>" + label + "</size>"))
-                { if (g.TryStartTowerUpgrade(p, br, out err)) Toast("Yükseltme başladı: " + GameState.BranchName(type, br)); else Toast(err); }
-                GUI.enabled = true;
-            }
+            const float bw = 240f;
+            float bx0 = x + iw - bw;
+            string gain = type == TowerType.Wall ? "can +%4 · zırh +%1,5" : "hız +%2 · hasar +%3 · menzil +%1";
+            GUI.Label(new Rect(x, y, bx0 - x - 8f, 60), "<size=12>Her yükseltme: " + gain + "\nSüre: " + Dur(info.Seconds) + (info.Block != null ? "\n<color=#ffb070>" + info.Block + "</color>" : "") + "</size>");
+            var rb = new Rect(bx0, y + 2, bw, 56);
+            uiRects.Add(rb);
+            string err;
+            if (CostButton(rb, info.TargetLevel, info.Cost, info.Block == null))
+            { if (g.TryStartTowerUpgrade(p, 0, out err)) Toast("Yükseltme başladı: " + GameState.BranchName(type, 0)); else Toast(err); }
         }
 
         /// <summary>Element / Bilim / Savunma sekmesi (approved #112): araştırılmış geliştirme kuleye uygulanır (90 sn + kaynak); kilitliyse gereken araştırma yazar.</summary>
@@ -515,12 +565,13 @@ namespace GameClient
         {
             var info = g.PreviewUpgrade(kind, p, s);
             if (info.Block != null && info.TargetLevel == 0) { GUI.Label(new Rect(x, y, iw, 24), info.Block); return y + 24; }
-            GUI.Label(new Rect(x, y, iw - 170, 60), "<size=13>Sv " + info.TargetLevel + ": " + info.Cost + "\n" + Dur(info.Seconds) + (info.Block != null ? "\n<color=#ffb070>" + info.Block + "</color>" : "") + "</size>");
-            var rb = new Rect(x + iw - 160, y + 6, 160, 50);
+            const float bw = 240f;
+            GUI.Label(new Rect(x, y, iw - bw - 10f, 60), "<size=13>Süre: " + Dur(info.Seconds) + (info.Block != null ? "\n<color=#ffb070>" + info.Block + "</color>" : "") + "</size>");
+            var rb = new Rect(x + iw - bw, y + 2, bw, 56);
             uiRects.Add(rb);
             string err;
-            if (info.Block == null && UpgradeButton(rb, "YÜKSELT")) { if (g.TryStartUpgrade(kind, p, s, out err)) { Toast("Yükseltme başladı"); } else Toast(err); }
-            if (info.Block != null) GUI.Label(rb, "<size=12>" + info.Block + "</size>", UiTheme.PillBad); // neden yükseltilemediği (ör. boşta köylü yok)
+            if (info.Block == "En üst seviye") { GUI.Label(rb, "<size=13>" + info.Block + "</size>", UiTheme.Pill); return y + 60; }
+            if (CostButton(rb, info.TargetLevel, info.Cost, info.Block == null)) { if (g.TryStartUpgrade(kind, p, s, out err)) { Toast("Yükseltme başladı"); } else Toast(err); }
             return y + 60;
         }
 
