@@ -271,6 +271,27 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void FireTower_ShootsOncePerSevenSeconds_EvenWithScienceOrUpgrades()
+        {
+            // approved #113: Ateş elementli kule 7 saniyede 1 atar (oyunda 6 adım/sn = 42 adım); bilim ve hız yükseltmesi hızlandırmaz
+            Assert.AreEqual(42, ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Fire).IntervalTicks);
+            Assert.AreEqual(42, ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Fire, TowerElement.Arrow).IntervalTicks);
+            var spec = new TowerSpec(TowerType.Archer, 1) { Element = TowerElement.Fire, BranchA = 19 }; // hız puanı var ama yavaşlamaz
+            var sim = Start(Setup(spec), SoldierType.Giant, 3);
+            var shots = new List<int>();
+            int prev = 0;
+            for (int i = 0; i < 400 && shots.Count < 3; i++)
+            {
+                int cd = sim.Structures[0].Cooldown;
+                sim.Step();
+                if (sim.Structures[0].Cooldown > cd) shots.Add(sim.Tick);
+                prev = cd;
+            }
+            Assert.AreEqual(3, shots.Count, "kule atış yapmalı");
+            Assert.AreEqual(42, shots[2] - shots[1], "atışlar arası 42 adım");
+        }
+
+        [Test]
         public void WallUpgrade_RaisesHpAndArmorTogether()
         {
             // approved #112: duvar tek yükseltme; her yükseltme can ve zırhı birlikte artırır

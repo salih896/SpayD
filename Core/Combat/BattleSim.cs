@@ -287,7 +287,7 @@ namespace GameCore.Combat
                     }
                 }
                 // aralık mili-tick; artık süre bir sonraki atışa taşınır (geliştirme dalı aralığı kısaltır)
-                int interval = Math.Max(1100, def.IntervalTicks * 1000 * t.IntervalPct / 100);
+                int interval = Math.Max(1100, def.IntervalTicks * 1000 * (t.Element == TowerElement.Fire ? 100 : t.IntervalPct) / 100); // Ateş hep 7 sn (approved #113)
                 t.Cooldown += interval - 1000;
             }
         }

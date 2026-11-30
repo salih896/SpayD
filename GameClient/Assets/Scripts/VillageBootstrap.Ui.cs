@@ -400,7 +400,7 @@ namespace GameClient
                 int hp = CombatMods.Apply(ContentCatalog.Scaled(d.Hp, t.Level) * (wall ? t.WallHpPct : 100) / 100, m.TowerHp);
                 int atk = CombatMods.Apply(ContentCatalog.Scaled(d.Attack, t.Level), m.TowerDamage) * t.DamagePct / 100;
                 string info = wall ? "Can " + hp + "   Zırh %" + t.WallArmorPct + "   (can " + t.BranchA + ", zırh " + t.BranchB + " puan)   Saldırmaz; askerleri üstüne çeker"
-                    : "Can " + hp + "   Hasar " + atk + "   " + AtkSpeed(System.Math.Max(1, d.IntervalTicks * t.IntervalPct / 100)) + "   Menzil " + (d.RangeMilli * t.RangePct / 100000f).ToString("0.0")
+                    : "Can " + hp + "   Hasar " + atk + "   " + AtkSpeed(System.Math.Max(1, d.IntervalTicks * (t.Element == TowerElement.Fire ? 100 : t.IntervalPct) / 100)) + "   Menzil " + (d.RangeMilli * t.RangePct / 100000f).ToString("0.0")
                       + "\n" + (t.Element == TowerElement.None && t.Science == TowerElement.None ? ContentCatalog.ElementEffect(TowerElement.None)
                         : (t.Science != TowerElement.None ? ContentCatalog.ElementEffect(t.Science) : "") + (t.Element != TowerElement.None && t.Science != TowerElement.None ? "  +  " : "") + (t.Element != TowerElement.None ? ContentCatalog.ElementEffect(t.Element) : ""));
                 if (g.Wears.TryGetValue(p, out var wr) && wr.PermanentDamagePct > 0)

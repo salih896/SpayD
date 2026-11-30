@@ -82,7 +82,7 @@ namespace GameCore.Combat
         };
 
         // ---------- Kule elementleri (kullanıcı kararı 25.11.2026; sayılar GEÇİCİ) ----------
-        // Denge 30.11.2026: tek hedefe saniyelik hasar elementsiz kuleye (4,0) göre: Ok 6,0 (2 ok × %50) · Balista 4,4 · Büyü 4,0 · Ateş 3,2+alan · Buz 3,0+yavaşlatma · Şimşek 3,0×3 · Zehir 2,8+zehir
+        // Denge 30.11.2026: tek hedefe saniyelik hasar elementsiz kuleye (4,0) göre: Ok 6,0 (2 ok × %50) · Balista 4,4 · Büyü 4,0 · Ateş 3,2+alan (7 sn'de 1, ağır vuruş) · Buz 3,0+yavaşlatma · Şimşek 3,0×3 · Zehir 2,8+zehir
         private static readonly TowerDef[] elementDefs = BuildElementDefs();
 
         private static TowerDef[] BuildElementDefs()
@@ -96,7 +96,7 @@ namespace GameCore.Combat
             var d = new TowerDef[8];
             d[0] = a;
             d[1] = E(TowerElement.Arrow, "Okçu Kulesi (Ok)", 50, 4); d[1].CritPct = 20; d[1].CritMultPct = 200; d[1].ExtraArrows = 1; // 2 ok               // yüksek hasar, kritik, hızlı
-            d[2] = E(TowerElement.Fire, "Okçu Kulesi (Ateş)", 400, 25); d[2].SplashMilli = 1200; d[2].BurnTicks = 30; d[2].BurnPermille = 40; // alan + yanma, çok yavaş
+            d[2] = E(TowerElement.Fire, "Okçu Kulesi (Ateş)", 670, FireIntervalTicks); d[2].SplashMilli = 1200; d[2].BurnTicks = 30; d[2].BurnPermille = 40; // alan + yanma, çok yavaş // 7 sn'de 1 atış (kullanıcı kararı 30.11.2026), hasar orantılı
             d[3] = E(TowerElement.Ice, "Okçu Kulesi (Buz)", 105, 7); d[3].SlowTicks = 25; d[3].FreezeStackPct = 15; d[3].FreezeMaxStacks = 5;  // yavaşlatma + birikerek donma
             d[4] = E(TowerElement.Poison, "Okçu Kulesi (Zehir)", 112, 8); d[4].PoisonTicks = 40; d[4].PoisonPermille = 30; d[4].WeakenPct = 30; // zayıflatma + zamanla hasar
             d[5] = E(TowerElement.Magic, "Okçu Kulesi (Büyü)", 180, 9); d[5].BonusVsAirPct = 100; d[5].ArmorPiercePct = 30;      // uçanlara büyük bonus
@@ -113,6 +113,9 @@ namespace GameCore.Combat
         public static bool IsScience(TowerElement e) => e == TowerElement.Arrow || e == TowerElement.Poison || e == TowerElement.Ballista;
 
         private static readonly TowerDef[,] comboDefs = new TowerDef[8, 8];
+
+        /// <summary>Ateşli kule 7 saniyede 1 atar (oyunda 6 adım/sn → 42 adım); bilimle birlikteyken de (approved #113).</summary>
+        public const int FireIntervalTicks = 42;
 
         /// <summary>
         /// İki geliştirmeli kule (approved #111): Bilim atış biçimini verir (Ok 2 hızlı ok, Zehir, Balista), Element etkisini ekler
@@ -135,7 +138,7 @@ namespace GameCore.Combat
             var e = elementDefs[(int)element];
             switch (element)
             {
-                case TowerElement.Fire: c.Attack = c.Attack * 80 / 100; c.SplashMilli = e.SplashMilli; c.BurnTicks = e.BurnTicks; c.BurnPermille = e.BurnPermille; break;
+                case TowerElement.Fire: c.Attack = c.Attack * 80 / 100 * FireIntervalTicks / c.IntervalTicks; c.IntervalTicks = FireIntervalTicks; c.SplashMilli = e.SplashMilli; c.BurnTicks = e.BurnTicks; c.BurnPermille = e.BurnPermille; break;
                 case TowerElement.Ice: c.Attack = c.Attack * 75 / 100; c.SlowTicks = e.SlowTicks; c.FreezeStackPct = e.FreezeStackPct; c.FreezeMaxStacks = e.FreezeMaxStacks; break;
                 case TowerElement.Magic: c.BonusVsAirPct = e.BonusVsAirPct; c.ArmorPiercePct = System.Math.Max(c.ArmorPiercePct, e.ArmorPiercePct); break;
                 case TowerElement.Lightning: c.Attack = c.Attack * 75 / 100; c.ChainCount = e.ChainCount; break;
@@ -168,7 +171,7 @@ namespace GameCore.Combat
             switch (e)
             {
                 case TowerElement.Arrow: return "Her atışta 2 ok (iki askere), hızlı atış, %20 kritik (x2)";
-                case TowerElement.Fire: return "Alan hasarı + yanma; çok yavaş atış";
+                case TowerElement.Fire: return "Alan hasarı + yanma; çok yavaş: 7 saniyede 1 atış, ağır vuruş";
                 case TowerElement.Ice: return "Yavaşlatır; üst üste vurdukça donma hasarı artar";
                 case TowerElement.Poison: return "Zehirler (zamanla hasar), askerin hasarını %30 düşürür";
                 case TowerElement.Magic: return "Uçanlara +%100 hasar, zırhı kısmen deler";
