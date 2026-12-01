@@ -172,6 +172,9 @@ namespace GameClient
 
         private static GUIStyle noticeStyle;
 
+        /// <summary>Hızlı geliştirme sonrası: görünüm yenilenir, kaydedilir, sonuç yazılır.</summary>
+        private void Dev(string msg) { dirty = true; view = g.MakeDefense(); LastSave(); Toast(msg); }
+
         /// <summary>Ekranın ortasında, her şeyin üstünde bildirim; dokunmayı engellemez, 3 sn sonra söner.</summary>
         private void DrawNotice()
         {
@@ -1591,6 +1594,29 @@ namespace GameClient
                 LastSave(); Toast(n + " element araştırması açıldı (test)");
             }
             GUILayout.EndHorizontal();
+            GUILayout.Space(8);
+
+            // hızlı geliştirme: araştırma, yapı, kule, asker seviyeleri ve süren işler tek dokunuşla (kullanıcı isteği 01.12.2026)
+            UiTheme.SectionHeaderLayout("HIZLI GELİŞTİRME (test)", cw);
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Araştırmalar: hepsi (Sv" + g.Level + "'e kadar)", W, H)) { int n = g.DevFinishResearch(); Dev(n + " araştırma bitti"); }
+            if (GUILayout.Button("Araştırmalar +1 seviye", W, H)) { int n = g.DevResearchStep(); Dev(n + " araştırma bitti"); }
+            if (GUILayout.Button("Askerler en üst seviye", W, H)) { g.DevSoldiersMax(); Dev("Askerler Sv " + GameRules.MaxStructureLevel(g.Level)); }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Yapılar +1 seviye", W, H)) { int n = g.DevBuildingsUp(false); Dev(n + " yapı yükseldi"); }
+            if (GUILayout.Button("Yapılar en üst seviye", W, H)) { int n = g.DevBuildingsUp(true); Dev(n + " yapı Sv " + GameRules.MaxStructureLevel(g.Level)); }
+            if (GUILayout.Button("Kuleler +1 seviye", W, H)) { int n = g.DevTowersUp(false); Dev(n + " kule yükseldi"); }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Kuleler en üst seviye", W, H)) { int n = g.DevTowersUp(true); Dev(n + " kule Sv " + GameRules.MaxStructureLevel(g.Level)); }
+            if (GUILayout.Button("Süren işleri bitir", W, H)) { var ev = g.DevFinishAll(DayIndex); FlushLevelUps(); Dev(ev.Count > 0 ? string.Join(", ", ev) : "Süren iş yoktu"); }
+            if (GUILayout.Button("Depoları doldur", W, H)) { g.DevFillStorage(); Dev("Depolar dolu"); }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Lonca en üst seviye", W, H)) { if (g.DevGuildMax()) Dev("Lonca Sv " + Guild.MaxLevel + ", Merkez Sv " + Guild.MaxHqLevel + ", +1000 lonca parası"); else Notice("Önce bir lonca kur ya da katıl"); }
+            GUILayout.EndHorizontal();
+            GUILayout.Label("<size=12><color=#c8d4e8>Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce \"Sv 30 yap\").</color></size>", GUILayout.Width(cw));
             GUILayout.Space(8);
 
             UiTheme.SectionHeaderLayout("HESAP", cw);

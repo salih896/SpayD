@@ -313,6 +313,88 @@ namespace GameCore.Game
         /// <summary>Yol hakkı: seviyeyle + Köy Gelişimi "Yol Hakkı I-IV" (+2'şer; araştırma bitince eklenir, kayıtta saklanır).</summary>
         private void AddRoadSlots(int n) => Layout = Layout.WithLimits(Layout.RoadLimit + n, RoadRules.MaxEntrances);
 
+        // ---------- Test araçları: hızlı geliştirme (Ayarlar; kullanıcı isteği 01.12.2026) ----------
+        private int ForceResearch(Predicate<ResearchDef> which)
+        {
+            int n = 0;
+            foreach (var d in ResearchCatalog.All)
+            {
+                if (Research.IsDone(d.Id) || !which(d)) continue;
+                Research.ForceComplete(d.Id); n++;
+                if (d.Stat == ResearchStat.RoadSlot) AddRoadSlots(d.Permille); // araştırma bitince eklenen yol hakkı
+            }
+            RecomputeCapacity();
+            return n;
+        }
+
+        /// <summary>Oyuncu seviyesine kadar tüm araştırmalar biter (Akademi seviyesi şartı aranmaz).</summary>
+        public int DevFinishResearch() => ForceResearch(d => d.Level <= Level);
+
+        /// <summary>Her ağaçta yapılmamış en düşük araştırma seviyesi biter (araştırma +1 seviye).</summary>
+        public int DevResearchStep()
+        {
+            var next = new Dictionary<ResearchTree, int>();
+            foreach (var d in ResearchCatalog.All)
+                if (!Research.IsDone(d.Id) && d.Level <= Level && (!next.TryGetValue(d.Tree, out var l) || d.Level < l)) next[d.Tree] = d.Level;
+            return ForceResearch(d => next.TryGetValue(d.Tree, out var l) && d.Level == l);
+        }
+
+        /// <summary>Tüm yapılar +1 seviye (ya da en üste: oyuncu seviyesi).</summary>
+        public int DevBuildingsUp(bool max)
+        {
+            int cap = GameRules.MaxStructureLevel(Level), n = 0;
+            foreach (var b in Buildings.Values) { int to = max ? cap : Math.Min(cap, b.Level + 1); if (to > b.Level) { b.Level = to; n++; } }
+            RecomputeCapacity();
+            return n;
+        }
+
+        /// <summary>Tüm kuleler/duvarlar +1 seviye (ya da en üste); yükseltme puanları seviyeyle birlikte (tek yükseltme kuralı).</summary>
+        public int DevTowersUp(bool max)
+        {
+            int cap = GameRules.MaxStructureLevel(Level), n = 0;
+            foreach (var t in Towers.Values)
+            {
+                int to = max ? cap : Math.Min(cap, t.Level + 1);
+                if (to <= t.Level) continue;
+                int add = to - t.Level;
+                t.Level = to; t.BranchA += add; t.BranchB += add; if (t.Type != TowerType.Wall) t.BranchC += add;
+                n++;
+            }
+            return n;
+        }
+
+        /// <summary>Tüm asker türleri en üst seviyeye (oyuncu seviyesi).</summary>
+        public void DevSoldiersMax()
+        {
+            int cap = GameRules.MaxStructureLevel(Level);
+            for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) SoldierLevels[(SoldierType)i] = cap;
+        }
+
+        /// <summary>Süren tüm yükseltmeler, araştırmalar ve eğitim hemen biter; olaylar döner.</summary>
+        public List<string> DevFinishAll(int dayIndex)
+        {
+            foreach (var j in Jobs) j.RemainingSeconds = 1;
+            foreach (var a in Research.Active) a.RemainingSeconds = 1;
+            foreach (var q in Queue.Items) q.RemainingSeconds = 1;
+            return Advance(Jobs.Count + Queue.Items.Count + 3, dayIndex);
+        }
+
+        public void DevFillStorage()
+        {
+            foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
+                if (ResourceRules.IsUnlocked(Config, t, Level)) Wallet.SetAmount(t, CapacityOf(t));
+        }
+
+        /// <summary>Lonca en üst seviye, Merkez Sv10, 1000 lonca parası.</summary>
+        public bool DevGuildMax()
+        {
+            if (MyGuild == null) return false;
+            MyGuild.AddPlayerXp(Math.Max(0, Guild.LevelXp[Guild.MaxLevel] - MyGuild.Xp));
+            MyGuild.TowerLevel = MyGuild.ChampLevel = Guild.MaxHqLevel;
+            MyGuild.Coins += 1000;
+            return true;
+        }
+
         /// <summary>Sınırı araştırmayla artan yapılar için ipucu: gereken araştırmanın adı ve yeri (kullanıcı isteği 30.11.2026).</summary>
         public string LimitHint(BuildingType t)
         {

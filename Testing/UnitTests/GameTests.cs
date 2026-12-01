@@ -109,6 +109,33 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void DevTools_RaiseLevels_AndFinishWork()
+        {
+            // Ayarlar > Hızlı geliştirme (01.12.2026): araştırma, yapı, kule, asker seviyeleri, süren işler
+            var g = GameState.NewGame();
+            g.AddXp(200000);
+            int roads = g.Layout.RoadLimit;
+            Assert.Greater(g.DevFinishResearch(), 100);
+            Assert.Greater(g.Layout.RoadLimit, roads, "yol hakkı araştırmaları eklenir");
+            Assert.AreEqual(0, g.DevResearchStep(), "hepsi bitti");
+            g.DevBuildingsUp(true);
+            foreach (var b in g.Buildings.Values) Assert.AreEqual(GameRules.MaxStructureLevel(g.Level), b.Level);
+            g.AddTowerDirect(new GameCore.Grid.GridPos(6, 5), TowerType.Archer, 1);
+            g.DevTowersUp(false);
+            var t = g.Towers[new GameCore.Grid.GridPos(6, 5)];
+            Assert.AreEqual(2, t.Level); Assert.AreEqual(1, t.BranchA); Assert.AreEqual(1, t.BranchC);
+            g.DevSoldiersMax();
+            Assert.AreEqual(GameRules.MaxStructureLevel(g.Level), g.SoldierLevel(SoldierType.Archer));
+            g.DevFillStorage();
+            Assert.AreEqual(g.CapacityOf(ResourceType.Wood), g.Wallet.Get(ResourceType.Wood));
+            string err;
+            Assert.IsTrue(g.TryStartTowerUpgrade(new GameCore.Grid.GridPos(6, 5), 0, out err), err);
+            g.DevFinishAll(0);
+            Assert.AreEqual(0, g.Jobs.Count, "süren iş kalmaz");
+            Assert.AreEqual(3, t.Level);
+        }
+
+        [Test]
         public void CostProblem_SaysStorageTooSmall_OrMissingResource()
         {
             // 01.12.2026: Akademi Sv5 4050 odun istiyordu, depo 4000 alıyordu ve hiçbir açıklama yoktu
