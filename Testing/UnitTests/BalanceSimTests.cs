@@ -538,22 +538,22 @@ namespace GameCore.Tests
         }
 
         /// <summary>
-        /// Kule geliştirme taraması: Normal köyün tüm Okçu Kuleleri aynı (Element, Bilim) ile; tipik karışık ordu saldırır.
+        /// Kule geliştirme taraması: Normal köyün tüm Okçu Kuleleri aynı tek geliştirmeyle (Element ya da Bilim, approved #121); tipik karışık ordu saldırır.
         /// Hücre = saldıranın zafer% / ort.hasar% (düşük = kule güçlü). Sv10/20/30, 40 savaş.
         /// </summary>
         [Test, Explicit("Denge taraması; elle çalıştırılır")]
-        public void TowerSweep_ElementScienceCombos()
+        public void TowerSweep_PerUpgrade()
         {
             var cfg = ResourceConfig.CreateDefault();
             int[] lvls = { 10, 20, 30 };
-            var els = new[] { TowerElement.None, TowerElement.Fire, TowerElement.Ice, TowerElement.Magic, TowerElement.Lightning };
-            var scs = new[] { TowerElement.None, TowerElement.Arrow, TowerElement.Poison, TowerElement.Ballista };
-            var sb = new StringBuilder("KULE TARAMASI — tüm okçu kuleleri aynı Element+Bilim, Normal köy, tipik karışık ordu, 40 savaş. hücre = saldıran zafer% / hasar% (düşük = kule güçlü)\nElement + Bilim");
+            var ups = new[] { TowerElement.None, TowerElement.Fire, TowerElement.Ice, TowerElement.Magic, TowerElement.Lightning, TowerElement.Arrow, TowerElement.Poison, TowerElement.Ballista };
+            var sb = new StringBuilder("KULE TARAMASI — tüm okçu kuleleri aynı tek geliştirme, Normal köy, tipik karışık ordu, 40 savaş. hücre = saldıran zafer% / hasar% (düşük = kule güçlü)\nGeliştirme");
             foreach (var l in lvls) sb.Append(" | Sv").Append(l);
             sb.Append("\n");
-            foreach (var e in els) foreach (var sc in scs)
+            foreach (var u in ups)
             {
-                sb.Append((ContentCatalog.ElementName(e) + " + " + ContentCatalog.ElementName(sc)).PadRight(18));
+                var e = ContentCatalog.IsScience(u) ? TowerElement.None : u; var sc = ContentCatalog.IsScience(u) ? u : TowerElement.None;
+                sb.Append(ContentCatalog.ElementName(u).PadRight(18));
                 foreach (var lvl in lvls)
                 {
                     var types = new List<SoldierType>();
