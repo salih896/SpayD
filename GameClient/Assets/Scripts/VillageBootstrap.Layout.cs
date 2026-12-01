@@ -362,8 +362,8 @@ namespace GameClient
                     kind = DraftKind.Trap; type = (int)tp;
                     bool locked = g.Level < d.UnlockLevel;
                     title = d.Name;
-                    sub = locked ? "Sv " + d.UnlockLevel + "'de açılır" : draft.TrapCount >= g.MaxTraps ? "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + " dolu — " + g.SlotResearchHint(GameCore.Progression.ResearchStat.TrapSlot)
-                        : "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + "\n" + GameRules.Scale(d.Cost, g.Config, g.Level, 100);
+                    sub = d.Desc + "\n" + (locked ? "Sv " + d.UnlockLevel + "'de açılır" : draft.TrapCount >= g.MaxTraps ? "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + " dolu — " + g.SlotResearchHint(GameCore.Progression.ResearchStat.TrapSlot)
+                        : "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + "  " + GameRules.Scale(d.Cost, g.Config, g.Level, 100));
                     enabled = !locked && draft.TrapCount < g.MaxTraps;
                     col = TrapColor(tp);
                 }

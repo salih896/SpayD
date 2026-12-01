@@ -457,8 +457,10 @@ namespace GameClient
                 var rt = layout.GetRoadTier(p);
                 string tierName = RoadRules.Name(rt) + "   <size=12>yavaşlatma %" + RoadRules.SlowPct(rt) + ", tuzak hasarı %" + RoadRules.TrapBonusPct(rt) + "</size>";
                 GUI.Label(new Rect(x, y, iw, 26), "Yol  <size=14>" + tierName + "</size>", UiTheme.Header); y += 30;
-                GUI.Label(new Rect(x, y, iw - 170, 24), (layout.IsEntrance(p) ? "GİRİŞ   " : "") + (g.Traps.TryGetValue(p, out var tr) ? TrapName(tr) + " tuzak" : ""));
+                bool hasTrap = g.Traps.TryGetValue(p, out var tr);
+                GUI.Label(new Rect(x, y, iw, 24), (layout.IsEntrance(p) ? "GİRİŞ   " : "") + (hasTrap ? "<color=#ffd560>" + TrapName(tr) + " tuzak</color>: <size=12>" + TrapCatalog.Get(tr).Desc + "</size>" : ""));
                 y += 24;
+                if (hasTrap) DrawTrapSwap(x, r.yMax - 40, iw, p, tr);
                 string info;
                 if (RoadRules.IsMax(rt)) info = "En üst basamak (Kristal)";
                 else if (!g.RoadTierResearched(RoadRules.Next(rt))) info = "Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme " + RoadRules.Rank(RoadRules.Next(rt)) + " (" + RoadRules.Name(RoadRules.Next(rt)) + ") araştırması gerekli";
@@ -474,6 +476,25 @@ namespace GameClient
         }
 
         private int towerTab; // 0 yükseltme görünümü, 1 Element (Duvar: Savunma), 2 Bilim
+
+        /// <summary>Yoldaki tuzağı başka tuzakla değiştir (approved #120): yeni tuzağın bedeli ödenir, tuzak hakkı değişmez.</summary>
+        private void DrawTrapSwap(float x, float y, float iw, GridPos p, TrapType cur)
+        {
+            var list = new List<TrapType>();
+            for (int k = 1; k <= TrapCatalog.Count; k++) if ((TrapType)k != cur) list.Add((TrapType)k);
+            GUI.Label(new Rect(x, y - 18, iw, 18), "<size=11><color=#c8d4e8>Tuzağı değiştir:</color></size>");
+            float bw = (iw - (list.Count - 1) * 4f) / list.Count;
+            for (int i = 0; i < list.Count; i++)
+            {
+                var t = list[i]; var d = TrapCatalog.Get(t);
+                bool open = g.Level >= d.UnlockLevel;
+                var b = new Rect(x + i * (bw + 4f), y, bw, 32);
+                uiRects.Add(b);
+                if (!GUI.Button(b, "<size=11>" + (open ? d.Name : d.Name + "\nSv" + d.UnlockLevel) + "</size>", open ? UiTheme.BtnGreen : GUI.skin.button)) continue;
+                if (!open) { Notice(d.Name + " tuzağı Sv " + d.UnlockLevel + "'te açılır: " + d.Desc); continue; }
+                if (g.TryToggleTrap(p, t, out var err)) { Toast(d.Name + " tuzağı kondu: " + d.Desc); dirty = true; } else Notice(err);
+            }
+        }
 
         private static GUIStyle costTitle, costNum;
 
@@ -1621,6 +1642,8 @@ namespace GameClient
             if (GUILayout.Button("Depoları doldur", W, H)) { g.DevFillStorage(); Dev("Depolar dolu"); }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Yollar +1 basamak", W, H)) { int n = g.DevRoadsUp(false); Dev(n > 0 ? n + " yol geliştirildi" : "Geliştirilecek yol yok (seviye sınırı)"); }
+            if (GUILayout.Button("Yollar en üst basamak", W, H)) { int n = g.DevRoadsUp(true); Dev(n > 0 ? n + " yol en üst basamakta" : "Geliştirilecek yol yok (seviye sınırı)"); }
             if (GUILayout.Button("Lonca en üst seviye", W, H)) { if (g.DevGuildMax()) Dev("Lonca Sv " + Guild.MaxLevel + ", Merkez Sv " + Guild.MaxHqLevel + ", +1000 lonca parası"); else Notice("Önce bir lonca kur ya da katıl"); }
             GUILayout.EndHorizontal();
             GUILayout.Label("<size=12><color=#c8d4e8>Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce \"Sv 30 yap\").</color></size>", GUILayout.Width(cw));

@@ -168,9 +168,10 @@ namespace GameCore.Tests
         }
 
         [Test]
-        public void StructureUpgrades_TakeFiveTimesLonger_SoldiersUnchanged()
+        public void StructureUpgrades_TakeTenTimesLonger_SoldiersUnchanged()
         {
-            // approved #117: bina/kule/duvar yükseltmesi 5 kat uzun; asker yükseltmesi aynı
+            // approved #117 → #120: bina/kule/duvar yükseltmesi 10 kat uzun; asker yükseltmesi aynı
+            Assert.AreEqual(10, GameRules.StructureTimeMultiplier);
             var g = GameState.NewGame();
             GameCore.Grid.GridPos bp = default;
             foreach (var kv in g.Buildings) { bp = kv.Key; break; }
@@ -178,6 +179,31 @@ namespace GameCore.Tests
             Assert.AreEqual(baseSec * GameRules.StructureTimeMultiplier, g.PreviewUpgrade(JobKind.Building, bp, SoldierType.Swordsman).Seconds);
             var soldier = g.PreviewUpgrade(JobKind.Soldier, bp, SoldierType.Swordsman).Seconds;
             Assert.Less(soldier, baseSec * GameRules.StructureTimeMultiplier);
+        }
+
+        [Test]
+        public void DevRoadsUp_RaisesTiers_WithinLevelLimit_AndTrapSwapKeepsSlot()
+        {
+            // approved #120: Ayarlar > yolları geliştir; tuzak değiştirme hakkı tüketmez
+            var g = GameState.NewGame();
+            g.AddXp(5000000);
+            var road = new System.Collections.Generic.List<GameCore.Grid.GridPos>(g.Layout.CellsOf(GameCore.Village.CellKind.Road));
+            Assert.Greater(road.Count, 0);
+            Assert.Greater(g.DevRoadsUp(false), 0);
+            Assert.Greater(g.DevRoadsUp(true), 0);
+            foreach (var p in road) Assert.IsTrue(GameCore.Village.RoadRules.IsMax(g.Layout.GetRoadTier(p)));
+            Assert.AreEqual(0, g.DevRoadsUp(true));
+
+            GameCore.Grid.GridPos tp = default; bool found = false;
+            foreach (var p in road) if (!g.Layout.IsEntrance(p)) { tp = p; found = true; break; }
+            Assert.IsTrue(found);
+            g.DevFillStorage();
+            Assert.IsTrue(g.TryToggleTrap(tp, TrapType.Spikes, out var e1), e1);
+            int count = g.Traps.Count;
+            Assert.IsTrue(g.TryToggleTrap(tp, TrapType.Shock, out var e2), e2);
+            Assert.AreEqual(TrapType.Shock, g.Traps[tp]);
+            Assert.AreEqual(count, g.Traps.Count);
+            for (int k = 1; k <= TrapCatalog.Count; k++) Assert.IsFalse(string.IsNullOrEmpty(TrapCatalog.Get((TrapType)k).Desc));
         }
 
         [Test]
