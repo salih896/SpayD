@@ -581,6 +581,21 @@ namespace GameCore.Tests
             Assert.Pass(sb.ToString());
         }
 
+        [Test, Explicit("Tanı: editör kaydındaki yapıların yükseltme engelleri")]
+        public void Probe_SaveUpgradeBlocks()
+        {
+            string path = System.Environment.GetEnvironmentVariable("USERPROFILE") + "\\AppData\\LocalLow\\DefaultCompany\\GameClient\\save.txt";
+            var g = GameSave.Load(File.ReadAllText(path), ResourceConfig.CreateDefault(), out _);
+            var sb = new StringBuilder("Sv " + g.Level + "  kaynak: " + g.Wallet.Get(ResourceType.Wood) + "/" + g.CapacityOf(ResourceType.Wood) + " odun, " + g.Wallet.Get(ResourceType.Stone) + "/" + g.CapacityOf(ResourceType.Stone) + " taş, " + g.Wallet.Get(ResourceType.Gold) + "/" + g.CapacityOf(ResourceType.Gold) + " altın, " + g.Wallet.Get(ResourceType.Iron) + "/" + g.CapacityOf(ResourceType.Iron) + " demir  işçi " + g.FreeBuilders + "/" + g.Builders + "\n");
+            foreach (var kv in g.Buildings)
+            {
+                var info = g.PreviewUpgrade(JobKind.Building, kv.Key, SoldierType.Swordsman);
+                g.Wallet.CanAfford(info.Cost, g.Level, SpendArea.Upgrade, out var err);
+                sb.Append(ContentCatalog.Building(kv.Value.Type).Name + " Sv" + kv.Value.Level + " → " + info.TargetLevel + ": " + info.Cost + " | engel: " + (info.Block ?? "-") + " | para: " + (err ?? "yeter") + "\n");
+            }
+            Assert.Pass(sb.ToString());
+        }
+
         [Test]
         public void BattleMatrix_RandomTenTrialsPerLevel()
         {

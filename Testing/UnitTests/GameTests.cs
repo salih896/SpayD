@@ -109,6 +109,21 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void CostProblem_SaysStorageTooSmall_OrMissingResource()
+        {
+            // 01.12.2026: Akademi Sv5 4050 odun istiyordu, depo 4000 alıyordu ve hiçbir açıklama yoktu
+            var g = GameState.NewGame();
+            int cap = g.CapacityOf(ResourceType.Wood);
+            g.Wallet.SetAmount(ResourceType.Wood, cap);
+            StringAssert.Contains("Depo yetersiz", g.CostProblem(new ResourceCost(cap + 50)));
+            StringAssert.Contains("Kereste Deposu", g.CostProblem(new ResourceCost(cap + 50)));
+            g.Wallet.SetAmount(ResourceType.Wood, 10);
+            StringAssert.Contains("Yetersiz Odun: 10 / " + (cap - 1), g.CostProblem(new ResourceCost(cap - 1)));
+            g.Wallet.SetAmount(ResourceType.Wood, cap);
+            Assert.IsNull(g.CostProblem(new ResourceCost(cap - 1)));
+        }
+
+        [Test]
         public void OldV2Save_ResearchMovesToNewPlaces()
         {
             // 30.11.2026 ağaç düzeni: eski kimlikler ada göre yeni yerlerine taşınır; eski bölge araştırması hem üretim yeri hem depo hakkı verir

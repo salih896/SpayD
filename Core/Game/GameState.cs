@@ -500,6 +500,31 @@ namespace GameCore.Game
             return ups;
         }
 
+        private static readonly string[] DepotNames = { "Kereste Deposu", "Taş Deposu", "Banka", "Demir Deposu" };
+
+        /// <summary>
+        /// Bedel ödenemiyorsa nedeni (yoksa null): önce depo sınırı (bedel depodan büyükse beklemek işe yaramaz: depoyu yükselt),
+        /// sonra eksik kaynak ("Yetersiz Odun: 3200 / 4050").
+        /// </summary>
+        public string CostProblem(ResourceCost c)
+        {
+            int[] need = { c.Wood, c.Stone, c.Gold, c.Iron };
+            for (int i = 0; i < 4; i++)
+            {
+                var t = (ResourceType)i;
+                if (need[i] <= 0) continue;
+                if (!ResourceRules.IsUnlocked(Config, t, Level)) return ResName(t) + " henüz açılmadı";
+                if (need[i] > Wallet.Get(t) && need[i] > CapacityOf(t))
+                    return "Depo yetersiz: " + need[i] + " " + ResName(t).ToLowerInvariant() + " gerekli ama depon en çok " + CapacityOf(t) + " alır. Önce " + DepotNames[i] + " yükselt.";
+            }
+            for (int i = 0; i < 4; i++)
+            {
+                var t = (ResourceType)i;
+                if (need[i] > 0 && need[i] > Wallet.Get(t)) return "Yetersiz " + ResName(t) + ": " + Wallet.Get(t) + " / " + need[i];
+            }
+            return null;
+        }
+
         public static string ResName(ResourceType t)
         {
             switch (t) { case ResourceType.Wood: return "Odun"; case ResourceType.Stone: return "Taş"; case ResourceType.Gold: return "Altın"; default: return "Demir"; }
@@ -792,6 +817,7 @@ namespace GameCore.Game
             else if (IsUpgrading(kind, pos, soldier)) info.Block = "Yükseltme sürüyor";
             else if (kind == JobKind.Tower && IsUpgrading(JobKind.TowerElement, pos, soldier)) info.Block = "Element uygulanıyor";
             else if (FreeBuilders <= 0) info.Block = "Boşta köylü yok (hepsi çalışıyor)";
+            else info.Block = CostProblem(info.Cost); // eksik kaynak ya da yetmeyen depo (kullanıcı isteği 01.12.2026)
             return info;
         }
 
@@ -986,6 +1012,11 @@ namespace GameCore.Game
             var d = ResearchCatalog.Get(id);
             if (d == null) { error = "Araştırma yok"; return false; }
             Research.BonusSlots = Math.Max(0, CountBuildings(BuildingType.University) - 1); // 2. Akademi +1 yuva
+            if (Research.LockReason(d, Level, UniversityLevel) == null && Research.Active.Count < Research.Slots)
+            {
+                var cp = CostProblem(Research.CostFor(d, Config, Level));
+                if (cp != null) { error = cp; return false; } // depo/kaynak nedeni açık yazılsın
+            }
             bool ok = Research.TryStart(d, Wallet, Config, Level, UniversityLevel, out error);
             return ok;
         }

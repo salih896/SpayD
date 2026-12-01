@@ -445,5 +445,10 @@ namespace GameClient
 
         private static string ResName(ResourceType t) => GameState.ResName(t);
         private void Toast(string m) { toast = m; toastUntil = Time.time + 3f; }
+
+        // Ekranın ortasında bildirim (kullanıcı isteği 01.12.2026): yapılamayan işin nedeni ("Yetersiz Odun", "Akademi Sv 5 gerekli"...)
+        private string noticeText = "";
+        private float noticeUntil;
+        private void Notice(string m) { if (string.IsNullOrEmpty(m)) return; noticeText = m; noticeUntil = Time.unscaledTime + 3.2f; }
     }
 }
