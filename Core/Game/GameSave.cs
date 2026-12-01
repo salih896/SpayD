@@ -44,7 +44,8 @@ namespace GameCore.Game
             sb.AppendLine("layout " + g.Layout.Size + " " + g.Layout.RoadLimit + " " + g.Layout.EntranceLimit);
             foreach (var p in g.Layout.CellsOf(CellKind.Road).Concat(g.Layout.WallCells())) sb.AppendLine("road " + p.X + " " + p.Y + " " + (int)g.Layout.GetRoadTier(p));
             foreach (var p in g.Layout.EntrancePositions()) sb.AppendLine("ent " + p.X + " " + p.Y);
-            foreach (var kv in g.Towers) sb.AppendLine("tower " + kv.Key.X + " " + kv.Key.Y + " " + (int)kv.Value.Type + " " + kv.Value.Level + " " + (int)kv.Value.Element + " " + kv.Value.BranchA + " " + kv.Value.BranchB + " " + (int)kv.Value.DefElement + " " + kv.Value.BranchC + " " + (int)kv.Value.Science);
+            foreach (var kv in g.Towers) sb.AppendLine("tower " + kv.Key.X + " " + kv.Key.Y + " " + (int)kv.Value.Type + " " + kv.Value.Level + " " + (int)kv.Value.Element + " " + kv.Value.BranchA + " " + kv.Value.BranchB + " " + (int)kv.Value.DefElement + " " + kv.Value.BranchC + " " + (int)kv.Value.Science
+                + " " + kv.Value.AltLevel + " " + kv.Value.AltA + " " + kv.Value.AltB + " " + kv.Value.AltC + " " + (int)kv.Value.AltElement + " " + (int)kv.Value.AltScience + " " + (int)kv.Value.AltDef);
             foreach (var kv in g.SoldierElements) sb.AppendLine("sel " + (int)kv.Key + " " + (int)kv.Value.atk + " " + (int)kv.Value.def);
             foreach (var kv in g.Buildings) sb.AppendLine("build " + kv.Key.X + " " + kv.Key.Y + " " + (int)kv.Value.Type + " " + kv.Value.Level);
             foreach (var kv in g.Traps) sb.AppendLine("trap " + kv.Key.X + " " + kv.Key.Y + " " + (int)kv.Value);
@@ -131,7 +132,9 @@ namespace GameCore.Game
                         case "layout": layout = new VillageLayout(int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3])); break;
                         case "road": roadRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]) }); break;
                         case "ent": entRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]) }); break;
-                        case "tower": towerRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]), int.Parse(p[4]), p.Length > 5 ? int.Parse(p[5]) : 0, p.Length > 6 ? int.Parse(p[6]) : 0, p.Length > 7 ? int.Parse(p[7]) : 0, p.Length > 8 ? int.Parse(p[8]) : 0, p.Length > 9 ? int.Parse(p[9]) : 0, p.Length > 10 ? int.Parse(p[10]) : 0 }); break;
+                        case "tower": towerRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]), int.Parse(p[4]), p.Length > 5 ? int.Parse(p[5]) : 0, p.Length > 6 ? int.Parse(p[6]) : 0, p.Length > 7 ? int.Parse(p[7]) : 0, p.Length > 8 ? int.Parse(p[8]) : 0, p.Length > 9 ? int.Parse(p[9]) : 0, p.Length > 10 ? int.Parse(p[10]) : 0,
+                            p.Length > 11 ? int.Parse(p[11]) : 1, p.Length > 12 ? int.Parse(p[12]) : 0, p.Length > 13 ? int.Parse(p[13]) : 0, p.Length > 14 ? int.Parse(p[14]) : 0,
+                            p.Length > 15 ? int.Parse(p[15]) : 0, p.Length > 16 ? int.Parse(p[16]) : 0, p.Length > 17 ? int.Parse(p[17]) : 0 }); break;
                         case "sel": g.SoldierElements[(SoldierType)int.Parse(p[1])] = ((TowerElement)int.Parse(p[2]), (TowerElement)int.Parse(p[3])); break;
                         case "build": buildRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]), int.Parse(p[4]) }); break;
                         case "trap": g.Traps[new GridPos(int.Parse(p[1]), int.Parse(p[2]))] = (TrapType)int.Parse(p[3]); break;
@@ -197,7 +200,8 @@ namespace GameCore.Game
                     if (type != TowerType.Archer && type != TowerType.Wall) { elem = ContentCatalog.LegacyElement(type); type = TowerType.Archer; }
                     var sci = (TowerElement)r[9];
                     if (ContentCatalog.IsScience(elem)) { sci = elem; elem = TowerElement.None; } // 30.11.2026: Ok/Zehir/Balista artık Bilim yuvasında
-                    g.Towers[pos] = new TowerSpec(type, r[3], 0) { Element = elem, Science = type == TowerType.Archer ? sci : TowerElement.None, BranchA = r[5], BranchB = r[6], BranchC = type == TowerType.Wall ? 0 : r[8], DefElement = type == TowerType.Wall ? (TowerElement)r[7] : TowerElement.None }; // savunma elementi yalnızca Duvarda (27.11.2026)
+                    g.Towers[pos] = new TowerSpec(type, r[3], 0) { AltLevel = Math.Max(1, r[10]), AltA = r[11], AltB = r[12], AltC = r[13], AltElement = (TowerElement)r[14], AltScience = (TowerElement)r[15], AltDef = (TowerElement)r[16],
+                        Element = elem, Science = type == TowerType.Archer ? sci : TowerElement.None, BranchA = r[5], BranchB = r[6], BranchC = type == TowerType.Wall ? 0 : r[8], DefElement = type == TowerType.Wall ? (TowerElement)r[7] : TowerElement.None }; // savunma elementi yalnızca Duvarda (27.11.2026)
                 }
                 foreach (var r in buildRows) { var pos = new GridPos(r[0], r[1]); if (layout.TryPlace(pos, CellKind.Building, out e)) g.Buildings[pos] = new BuildingSpec((BuildingType)r[2], r[3]); }
                 g.Layout = layout;

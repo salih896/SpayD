@@ -445,6 +445,12 @@ namespace GameClient
                 }
                 GUI.Label(new Rect(x, y, iw, 56), "<size=12>" + info + "</size>"); y += 56;
                 DrawTowerUpgrade(x, y, iw, p, t.Type);
+                // kule ↔ duvar (approved #119): öteki halin kendi seviyesi saklıdır
+                {
+                    var cvb = new Rect(x + 104, r.yMax - 36, 200, 28);
+                    uiRects.Add(cvb);
+                    if (GUI.Button(cvb, "<size=12>" + (wall ? "Kuleye çevir (Sv " + t.AltLevel + ")" : "Duvara çevir (Sv " + t.AltLevel + ")") + "</size>")) ConvertFromVillage(p);
+                }
             }
             else if (layout.Get(p) == CellKind.Road)
             {

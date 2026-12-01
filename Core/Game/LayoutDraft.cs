@@ -25,6 +25,8 @@ namespace GameCore.Game
         public GridPos Origin;
         /// <summary>Geliştirilmekte olan yol: taşınamaz.</summary>
         public bool Locked;
+        /// <summary>Kule ↔ duvar çevrildi (onayda öteki hale geçer, kendi seviyesiyle; approved #119).</summary>
+        public bool Converted;
         /// <summary>Yeni satın alma (yol hakkı ücretsizdir, satın alma sayılmaz).</summary>
         public bool IsNew => !HasOrigin && Kind != DraftKind.Road;
     }
@@ -253,6 +255,24 @@ namespace GameCore.Game
             return false;
         }
 
+        /// <summary>
+        /// Envanterdeki kuleyi duvara / duvarı kuleye çevirir (approved #119). İki halin seviyesi ayrıdır; onaylanınca öteki hal kendi
+        /// seviyesiyle gelir. Yerleştirme kuralı aynı: duvar yolun üstüne, kule yolun yanına.
+        /// </summary>
+        public bool TryConvert(DraftItem it, out string error)
+        {
+            error = null;
+            if (it == null || !Inventory.Contains(it)) { error = "Önce yapıyı envantere al"; return false; }
+            if (it.Kind != DraftKind.Tower) { error = "Yalnızca kule ve duvar çevrilebilir"; return false; }
+            var to = it.Tower == TowerType.Wall ? TowerType.Archer : TowerType.Wall;
+            var d = ContentCatalog.Tower(to);
+            if (g.Level < d.UnlockLevel) { error = d.Name + " Sv " + d.UnlockLevel + "'te açılır"; return false; }
+            if (it.HasOrigin && (g.IsUpgrading(JobKind.Tower, it.Origin, SoldierType.Swordsman) || g.IsUpgrading(JobKind.TowerElement, it.Origin, SoldierType.Swordsman)))
+            { error = "Bu yapıda iş sürüyor: bitince çevirebilirsin"; return false; }
+            it.Tower = to; it.Converted = !it.Converted;
+            return true;
+        }
+
         /// <summary>Alt kenardaki yolu giriş yap / girişi kaldır.</summary>
         public bool ToggleEntrance(GridPos p, out string error)
         {
@@ -344,7 +364,7 @@ namespace GameCore.Game
         {
             if (!it.HasOrigin) return 1;
             if (it.Kind == DraftKind.Building && g.Buildings.TryGetValue(it.Origin, out var b)) return b.Level;
-            if (it.Kind == DraftKind.Tower && g.Towers.TryGetValue(it.Origin, out var t)) return t.Level;
+            if (it.Kind == DraftKind.Tower && g.Towers.TryGetValue(it.Origin, out var t)) return it.Converted ? Math.Max(1, t.AltLevel) : t.Level;
             return 1;
         }
     }

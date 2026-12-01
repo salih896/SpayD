@@ -847,6 +847,7 @@ namespace GameCore.Game
                 {
                     if (it.HasOrigin && Towers.TryGetValue(it.Origin, out var t))
                     {
+                        if (it.Converted && t.Type == (it.Tower == TowerType.Wall ? TowerType.Archer : TowerType.Wall)) t.Convert(); // kule ↔ duvar (approved #119)
                         nt[kv.Key] = t; move[it.Origin] = kv.Key;
                         nw[kv.Key] = Wears.TryGetValue(it.Origin, out var w) ? w : new TowerWear();
                     }

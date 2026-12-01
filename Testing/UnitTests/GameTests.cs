@@ -109,6 +109,45 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void TowerAndWall_Convert_KeepSeparateLevels()
+        {
+            // approved #119: kule ↔ duvar; iki halin seviyesi ayrı, çevirince kendi seviyesiyle gelir
+            var g = GameState.NewGame();
+            g.AddXp(5000000);
+            foreach (ResourceType rt in System.Enum.GetValues(typeof(ResourceType))) g.Wallet.SetAmount(rt, 1000000);
+            g.Layout = g.Layout.WithLimits(g.Layout.RoadCount, g.Layout.EntranceLimit); // Sv30 yol hakkı: taslak tüm yolları ister
+            string err;
+            var tp = P(4, 5); var road = P(5, 3);
+            Assert.IsTrue(g.TryPlaceTower(tp, TowerType.Archer, out err), err);
+            g.Towers[tp].Level = 5;
+            // kule → duvar (yolun üstüne)
+            var d = new LayoutDraft(g);
+            var it = d.PickUp(tp, out err);
+            Assert.IsTrue(d.TryConvert(it, out err), err);
+            Assert.AreEqual(TowerType.Wall, it.Tower);
+            Assert.AreEqual(1, d.LevelOf(it), "duvarın kendi seviyesi");
+            Assert.IsTrue(d.Place(it, road, out err), err);
+            Assert.IsTrue(g.TryApplyLayout(d, out err), err);
+            Assert.AreEqual(TowerType.Wall, g.Towers[road].Type);
+            Assert.AreEqual(1, g.Towers[road].Level);
+            Assert.AreEqual(5, g.Towers[road].AltLevel, "kule seviyesi saklı");
+            g.Towers[road].Level = 3;
+            // duvar → kule (yolun yanına)
+            d = new LayoutDraft(g);
+            it = d.PickUp(road, out err);
+            Assert.IsTrue(d.TryConvert(it, out err), err);
+            Assert.AreEqual(5, d.LevelOf(it));
+            Assert.IsTrue(d.Place(it, tp, out err), err);
+            Assert.IsTrue(g.TryApplyLayout(d, out err), err);
+            Assert.AreEqual(TowerType.Archer, g.Towers[tp].Type);
+            Assert.AreEqual(5, g.Towers[tp].Level);
+            Assert.AreEqual(3, g.Towers[tp].AltLevel, "duvar seviyesi saklı");
+            var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual(5, h.Towers[tp].Level);
+            Assert.AreEqual(3, h.Towers[tp].AltLevel);
+        }
+
+        [Test]
         public void VillageArea_GrowsFrom11To17_ByResearch_AndSaves()
         {
             // approved #118: Köy Alanı I-VI (Sv3, 7, 12, 17, 22, 27) her biri +1 kare: 11x11 → 17x17

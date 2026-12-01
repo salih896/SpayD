@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using GameCore.Grid;
 using GameCore.Village;
@@ -15,7 +16,28 @@ namespace GameCore.Combat
         /// <summary>Geliştirme puanları: saldıran kule tek yükseltme (approved #107) = seviye +1 ve A (hız), B (hasar), C (menzil) birlikte +1; Duvar A = can, B = zırh (dal seçilir).</summary>
         public int BranchA, BranchB, BranchC; // C = menzil (yalnızca saldıran kule; approved #103)
         public TowerSpec(TowerType type, int level = 1, int permanentDamagePct = 0) { Type = type; Level = level; PermanentDamagePct = permanentDamagePct; }
-        public TowerSpec With(int permanentDamagePct) => new TowerSpec(Type, Level, permanentDamagePct) { Element = Element, Science = Science, DefElement = DefElement, BranchA = BranchA, BranchB = BranchB, BranchC = BranchC };
+        public TowerSpec With(int permanentDamagePct) => new TowerSpec(Type, Level, permanentDamagePct)
+        {
+            Element = Element, Science = Science, DefElement = DefElement, BranchA = BranchA, BranchB = BranchB, BranchC = BranchC,
+            AltLevel = AltLevel, AltA = AltA, AltB = AltB, AltC = AltC, AltElement = AltElement, AltScience = AltScience, AltDef = AltDef
+        };
+
+        /// <summary>Öteki hal (kule ↔ duvar; approved #119): kendi seviyesi, yükseltme puanları ve elementleri saklanır.</summary>
+        public int AltLevel = 1, AltA, AltB, AltC;
+        public TowerElement AltElement, AltScience, AltDef;
+
+        /// <summary>Kule ↔ duvar: tür değişir, iki halin seviye/puan/elementleri yer değiştirir (seviyeler ayrı kalır).</summary>
+        public void Convert()
+        {
+            Type = Type == TowerType.Wall ? TowerType.Archer : TowerType.Wall;
+            int l = Level; Level = Math.Max(1, AltLevel); AltLevel = l;
+            int a = BranchA; BranchA = AltA; AltA = a;
+            int b = BranchB; BranchB = AltB; AltB = b;
+            int c = BranchC; BranchC = AltC; AltC = c;
+            var e = Element; Element = AltElement; AltElement = e;
+            var s = Science; Science = AltScience; AltScience = s;
+            var d = DefElement; DefElement = AltDef; AltDef = d;
+        }
 
         // Etkiler (GEÇİCİ, approved #107): her yükseltme saldırı hızı +%2 (en az %55 aralık), hasar +%3, menzil +%1 (en çok +%30); Duvar can +%5/puan, zırh %2/puan (en çok %60).
         public int IntervalPct => System.Math.Max(55, 100 - 2 * BranchA);

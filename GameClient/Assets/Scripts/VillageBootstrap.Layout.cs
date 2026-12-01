@@ -81,6 +81,18 @@ namespace GameClient
             dirty = true;
         }
 
+        /// <summary>Köyde seçili kuleyi/duvarı çevir: Köy Düzeni açılır, yapı envantere alınıp çevrilir; yeni yerine sürüklenir (approved #119).</summary>
+        private void ConvertFromVillage(GridPos p)
+        {
+            if (g.IsUpgrading(JobKind.Tower, p, SoldierType.Swordsman) || g.IsUpgrading(JobKind.TowerElement, p, SoldierType.Swordsman)) { Notice("Bu yapıda iş sürüyor: bitince çevirebilirsin"); return; }
+            EnterLayout();
+            var it = draft.PickUp(p, out var e);
+            if (it == null) { ExitLayout(); Notice(e); return; }
+            if (!draft.TryConvert(it, out e)) { draft.Place(it, p, out _); Notice(e); return; }
+            invTab = 0; invScroll = 0f;
+            Notice(it.Tower == TowerType.Wall ? "Duvar (Sv " + draft.LevelOf(it) + ") envanterde: yolun ÜSTÜNE sürükle, sonra ONAYLA" : "Kule (Sv " + draft.LevelOf(it) + ") envanterde: yolun YANINA sürükle, sonra ONAYLA");
+        }
+
         private void ExitLayout()
         {
             draft = null;
@@ -312,6 +324,14 @@ namespace GameClient
                     var gr = groups[i]; invItem = gr.First;
                     title = LayoutDraft.NameOf(gr.First) + (gr.Count > 1 ? "  x" + gr.Count : "");
                     sub = gr.First.Kind == DraftKind.Road ? "Yol hakkı" : (gr.First.HasOrigin ? "Sv " + draft.LevelOf(gr.First) : "Yeni: " + draft.CostOf(gr.First));
+                    if (gr.First.Kind == DraftKind.Tower) // kule ↔ duvar çevir (approved #119)
+                    {
+                        var cvb = new Rect(i * (cw + 6f) - invScroll + cw - 50f, 2f, 48f, 20f);
+                        if (GUI.Button(cvb, "<size=10>Çevir</size>"))
+                        {
+                            if (draft.TryConvert(gr.First, out var ce)) { Toast((gr.First.Tower == TowerType.Wall ? "Duvar" : "Kule") + " (Sv " + draft.LevelOf(gr.First) + ")"); dirty = true; } else Notice(ce);
+                        }
+                    }
                     col = ItemColor(gr.First);
                 }
                 else if (invTab == 1)
