@@ -109,6 +109,19 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void StructureUpgrades_TakeFiveTimesLonger_SoldiersUnchanged()
+        {
+            // approved #117: bina/kule/duvar yükseltmesi 5 kat uzun; asker yükseltmesi aynı
+            var g = GameState.NewGame();
+            GameCore.Grid.GridPos bp = default;
+            foreach (var kv in g.Buildings) { bp = kv.Key; break; }
+            int baseSec = g.WithBuildSpeed(GameRules.UpgradeSeconds(2, g.Research.Total(GameCore.Progression.ResearchStat.BuildTime)));
+            Assert.AreEqual(baseSec * GameRules.StructureTimeMultiplier, g.PreviewUpgrade(JobKind.Building, bp, SoldierType.Swordsman).Seconds);
+            var soldier = g.PreviewUpgrade(JobKind.Soldier, bp, SoldierType.Swordsman).Seconds;
+            Assert.Less(soldier, baseSec * GameRules.StructureTimeMultiplier);
+        }
+
+        [Test]
         public void DevTools_RaiseLevels_AndFinishWork()
         {
             // Ayarlar > Hızlı geliştirme (01.12.2026): araştırma, yapı, kule, asker seviyeleri, süren işler

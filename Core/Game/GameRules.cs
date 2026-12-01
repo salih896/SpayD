@@ -114,6 +114,9 @@ namespace GameCore.Game
             return Scale(baseCost, cfg, playerLevel, pct);
         }
 
+        /// <summary>Yapı (bina, kule, duvar) yükseltme süresi çarpanı (kullanıcı kararı 01.12.2026, approved #117: 5 kat). Asker yükseltmesi ve araştırma etkilenmez.</summary>
+        public const int StructureTimeMultiplier = 5;
+
         /// <summary>Yükseltme süresi (sn); Köy Gelişimi araştırması kısaltır.</summary>
         public static int UpgradeSeconds(int targetLevel, int buildTimeReductionPermille)
         {

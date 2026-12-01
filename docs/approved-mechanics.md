@@ -149,3 +149,4 @@
     - Lonca savaşı: 24 saat; oyuncunun 3 savaş saldırısı (rakip kale: tipik köy + rakibin Lonca Kulesi gücü); yıldızlar loncanın puanı, yapay üyeler ve rakip saatte üye başına ~0,15-0,17 yıldız. Kazanan +250 lonca parası ve +150 lonca XP, kaybeden +60 lonca parası.
     - Mağaza (lonca parası): Kaynak Sandığı 150 (odun+taş deponun %25'i), Altın Kesesi 200, Eğitim Hızlandırma 120 (30 dk), İnşaat Hızlandırma 180 (tüm yükseltmeler 30 dk).
     - Sunucu yokken liste, üyeler ve rakipler yapaydır. Değerler GEÇİCİ.
+117. **Yapı yükseltme süreleri 5 kat (kullanıcı kararı 01.12.2026: "yapıların gelişim süresini uzat" + "5 kat"):** Bina, kule ve duvar yükseltme süresi 5 katına çıktı (örnek: Sv5 ~21 dk, Sv10 ~1 sa 7 dk, Sv20 ~3 sa 53 dk, Sv30 ~8 sa 20 dk; Hızlı İnşaat araştırması ve köylü evi hızı yine kısaltır). Asker yükseltmeleri, araştırmalar, yol geliştirme ve element uygulama aynı kaldı. Değerler GEÇİCİ.

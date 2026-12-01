@@ -893,6 +893,7 @@ namespace GameCore.Game
             info.Seconds = WithBuildSpeed(GameRules.UpgradeSeconds(info.TargetLevel, Research.Total(ResearchStat.BuildTime)));
             // asker türüne göre süre: uzun eğitilen asker daha uzun geliştirilir (eğitim 3 dk = 1x; 2 dk 0,67x … 10 dk 3,3x)
             if (kind == JobKind.Soldier) info.Seconds = (int)Math.Max(5, (long)info.Seconds * Math.Max(120, ContentCatalog.Soldier(soldier).TrainSeconds) / 180);
+            else info.Seconds = (int)Math.Min(int.MaxValue / 2, (long)info.Seconds * GameRules.StructureTimeMultiplier); // yapılar 5 kat uzun (approved #117)
             if (info.TargetLevel > GameRules.MaxStructureLevel(lvl)) info.Block = info.TargetLevel > GameRules.MaxLevel ? "En üst seviye" : "Oyuncu seviyesi " + info.TargetLevel + " gerekli";
             else if (kind == JobKind.Soldier && BarracksMaxLevel() < info.TargetLevel) info.Block = "Kışla Sv " + info.TargetLevel + " gerekli";
             else if (kind == JobKind.Soldier && !SoldierUnlocked(soldier)) info.Block = SoldierLockReason(soldier);
