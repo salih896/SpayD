@@ -19,6 +19,7 @@ namespace GameCore.Village
     public sealed class VillageLayout
     {
         public const int DefaultSize = 11;
+        public const int MaxSize = 17; // Köy Alanı I-VI araştırmasıyla (approved #118)
         public const int DefaultRoadLimit = 10;
         public const int DefaultEntranceLimit = RoadRules.MaxEntrances; // en az 1 zorunlu, üst sınır 10
         public const int AttackZoneRows = 4; // GDD Bölüm 4: saldırı alanı 4x11

@@ -190,38 +190,38 @@ Amaç: Bina canı, yükseltme maliyeti, otomatik tamir ve işçi iş sırası.
 
 Amaç: İnşa ve eğitim süresi, köylü evi, kışla, Akademi, yol hakları ve yol geliştirme.
 
-| Seviye | Araştırma 1 | Araştırma 4 | Araştırma 5 | Araştırma 6 |
-|---|---|---|---|---|
-| 1 | Güçlü Temeller I [BuildingHp:40] | Köylü Evi I [VillagerHouseSlot:1] | — | — |
-| 2 | Hızlı Eğitim I [TrainTime:25] | — | — | — |
-| 3 | Güçlü Temeller II [BuildingHp:40] | — | — | — |
-| 4 | Hızlı Eğitim II [TrainTime:25] | — | — | — |
-| 5 | Güçlü Temeller III [BuildingHp:40] | — | Yol Hakkı I [RoadSlot:2] | Yol Geliştirme I [RoadTier:1] |
-| 6 | Hızlı Eğitim III [TrainTime:25] | — | — | — |
-| 7 | Güçlü Temeller IV [BuildingHp:40] | — | — | — |
-| 8 | Hızlı Eğitim IV [TrainTime:25] | Kışla II [BarracksSlot:1] | — | — |
-| 9 | Güçlü Temeller V [BuildingHp:40] | — | — | — |
-| 10 | Hızlı Eğitim V [TrainTime:25] | — | Yol Hakkı II [RoadSlot:2] | — |
-| 11 | Güçlü Temeller VI [BuildingHp:40] | — | — | — |
-| 12 | Hızlı Eğitim VI [TrainTime:25] | Akademi II [AcademySlot:1] | — | — |
-| 13 | Güçlü Temeller VII [BuildingHp:40] | — | — | — |
-| 14 | Hızlı Eğitim VII [TrainTime:25] | Köylü Evi II [VillagerHouseSlot:1] | — | — |
-| 15 | Güçlü Temeller VIII [BuildingHp:40] | — | — | Yol Geliştirme II [RoadTier:2] |
-| 16 | Hızlı Eğitim VIII [TrainTime:25] | — | Yol Hakkı III [RoadSlot:2] | — |
-| 17 | Güçlü Temeller IX [BuildingHp:40] | — | — | — |
-| 18 | Hızlı Eğitim IX [TrainTime:25] | Kışla III [BarracksSlot:1] | — | — |
-| 19 | Güçlü Temeller X [BuildingHp:40] | — | — | — |
-| 20 | Hızlı Eğitim X [TrainTime:25] | — | — | — |
-| 21 | Güçlü Temeller XI [BuildingHp:40] | — | — | — |
-| 22 | Hızlı Eğitim XI [TrainTime:25] | — | — | — |
-| 23 | Güçlü Temeller XII [BuildingHp:40] | — | — | — |
-| 24 | Hızlı Eğitim XII [TrainTime:25] | — | Yol Hakkı IV [RoadSlot:2] | — |
-| 25 | Güçlü Temeller XIII [BuildingHp:40] | — | — | Yol Geliştirme III [RoadTier:3] |
-| 26 | Hızlı Eğitim XIII [TrainTime:25] | — | — | — |
-| 27 | Güçlü Temeller XIV [BuildingHp:40] | — | — | — |
-| 28 | Hızlı Eğitim XIV [TrainTime:25] | — | — | Yol Geliştirme IV [RoadTier:4] |
-| 29 | Güçlü Temeller XV [BuildingHp:40] | — | — | — |
-| 30 | Hızlı Eğitim XV [TrainTime:25] | — | — | — |
+| Seviye | Araştırma 1 | Araştırma 4 | Araştırma 5 | Araştırma 6 | Araştırma 7 |
+|---|---|---|---|---|---|
+| 1 | Güçlü Temeller I [BuildingHp:40] | Köylü Evi I [VillagerHouseSlot:1] | — | — | — |
+| 2 | Hızlı Eğitim I [TrainTime:25] | — | — | — | — |
+| 3 | Güçlü Temeller II [BuildingHp:40] | — | — | — | Köy Alanı I [VillageSize:1] |
+| 4 | Hızlı Eğitim II [TrainTime:25] | — | — | — | — |
+| 5 | Güçlü Temeller III [BuildingHp:40] | — | Yol Hakkı I [RoadSlot:2] | Yol Geliştirme I [RoadTier:1] | — |
+| 6 | Hızlı Eğitim III [TrainTime:25] | — | — | — | — |
+| 7 | Güçlü Temeller IV [BuildingHp:40] | — | — | — | Köy Alanı II [VillageSize:1] |
+| 8 | Hızlı Eğitim IV [TrainTime:25] | Kışla II [BarracksSlot:1] | — | — | — |
+| 9 | Güçlü Temeller V [BuildingHp:40] | — | — | — | — |
+| 10 | Hızlı Eğitim V [TrainTime:25] | — | Yol Hakkı II [RoadSlot:2] | — | — |
+| 11 | Güçlü Temeller VI [BuildingHp:40] | — | — | — | — |
+| 12 | Hızlı Eğitim VI [TrainTime:25] | Akademi II [AcademySlot:1] | — | — | Köy Alanı III [VillageSize:1] |
+| 13 | Güçlü Temeller VII [BuildingHp:40] | — | — | — | — |
+| 14 | Hızlı Eğitim VII [TrainTime:25] | Köylü Evi II [VillagerHouseSlot:1] | — | — | — |
+| 15 | Güçlü Temeller VIII [BuildingHp:40] | — | — | Yol Geliştirme II [RoadTier:2] | — |
+| 16 | Hızlı Eğitim VIII [TrainTime:25] | — | Yol Hakkı III [RoadSlot:2] | — | — |
+| 17 | Güçlü Temeller IX [BuildingHp:40] | — | — | — | Köy Alanı IV [VillageSize:1] |
+| 18 | Hızlı Eğitim IX [TrainTime:25] | Kışla III [BarracksSlot:1] | — | — | — |
+| 19 | Güçlü Temeller X [BuildingHp:40] | — | — | — | — |
+| 20 | Hızlı Eğitim X [TrainTime:25] | — | — | — | — |
+| 21 | Güçlü Temeller XI [BuildingHp:40] | — | — | — | — |
+| 22 | Hızlı Eğitim XI [TrainTime:25] | — | — | — | Köy Alanı V [VillageSize:1] |
+| 23 | Güçlü Temeller XII [BuildingHp:40] | — | — | — | — |
+| 24 | Hızlı Eğitim XII [TrainTime:25] | — | Yol Hakkı IV [RoadSlot:2] | — | — |
+| 25 | Güçlü Temeller XIII [BuildingHp:40] | — | — | Yol Geliştirme III [RoadTier:3] | — |
+| 26 | Hızlı Eğitim XIII [TrainTime:25] | — | — | — | — |
+| 27 | Güçlü Temeller XIV [BuildingHp:40] | — | — | — | Köy Alanı VI [VillageSize:1] |
+| 28 | Hızlı Eğitim XIV [TrainTime:25] | — | — | Yol Geliştirme IV [RoadTier:4] | — |
+| 29 | Güçlü Temeller XV [BuildingHp:40] | — | — | — | — |
+| 30 | Hızlı Eğitim XV [TrainTime:25] | — | — | — | — |
 
 - Köylü evi: 1 başta + Köylü Evi I (Akademi Sv1 = oyuncu Sv5) + Köylü Evi II (Akademi Sv14) → 3 (kullanıcı kararı 30.11.2026). Kışla: 1. Sv3, + Kışla II-III → 3. Akademi: 1. Sv5, + Akademi II → 2 (2. Akademi +1 araştırma yuvası).
 - Yol Hakkı I-IV: her biri +2 yol (toplam +8).

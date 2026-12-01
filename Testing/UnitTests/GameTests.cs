@@ -19,7 +19,7 @@ namespace GameCore.Tests
         [Test]
         public void ResearchCatalog_Has474UniqueEntries()
         {
-            Assert.AreEqual(269, ResearchCatalog.All.Count); // + ayrı depo araştırmaları I-IV, Mancınık (30.11.2026) // + Balista (27.11.2026) // + Tuzak Hakkı I-II, Yol Geliştirme I-IV (27.11.2026)
+            Assert.AreEqual(275, ResearchCatalog.All.Count); // + Köy Alanı I-VI (01.12.2026) // + ayrı depo araştırmaları I-IV, Mancınık (30.11.2026) // + Balista (27.11.2026) // + Tuzak Hakkı I-II, Yol Geliştirme I-IV (27.11.2026)
             var ids = new HashSet<string>();
             foreach (var d in ResearchCatalog.All) Assert.IsTrue(ids.Add(d.Id), d.Id);
         }
@@ -106,6 +106,26 @@ namespace GameCore.Tests
             h.Advance(Guild.WarSeconds + 10, 0);
             Assert.IsFalse(h.MyGuild.WarActive);
             Assert.Greater(h.MyGuild.Coins, coins);
+        }
+
+        [Test]
+        public void VillageArea_GrowsFrom11To17_ByResearch_AndSaves()
+        {
+            // approved #118: Köy Alanı I-VI (Sv3, 7, 12, 17, 22, 27) her biri +1 kare: 11x11 → 17x17
+            var g = GameState.NewGame();
+            g.AddXp(5000000); // Sv30 (Köy Alanı VI Sv27)
+            Assert.AreEqual(11, g.Layout.Size);
+            var first = ResearchCatalog.FindSpecial(ResearchStat.VillageSize, 1);
+            Assert.AreEqual(3, first.Level);
+            g.Research.ForceActive(first.Id, 1);
+            var ev = g.Advance(2, 0);
+            Assert.AreEqual(12, g.Layout.Size);
+            Assert.IsTrue(ev.Exists(e => e.Contains("12x12")));
+            g.DevFinishResearch();
+            Assert.AreEqual(VillageLayout.MaxSize, g.Layout.Size);
+            var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual(17, h.Layout.Size);
+            Assert.IsTrue(h.Layout.InBounds(new GameCore.Grid.GridPos(16, 16)));
         }
 
         [Test]

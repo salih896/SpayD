@@ -313,6 +313,9 @@ namespace GameCore.Game
         /// <summary>Yol hakkı: seviyeyle + Köy Gelişimi "Yol Hakkı I-IV" (+2'şer; araştırma bitince eklenir, kayıtta saklanır).</summary>
         private void AddRoadSlots(int n) => Layout = Layout.WithLimits(Layout.RoadLimit + n, RoadRules.MaxEntrances);
 
+        /// <summary>Köy alanı büyür (Köy Alanı araştırması): yeni kareler üst ve sağ kenara eklenir, giriş kenarı (alt) yerinde kalır.</summary>
+        private void GrowVillage(int n) { int to = Math.Min(VillageLayout.MaxSize, Layout.Size + Math.Max(0, n)); if (to > Layout.Size) Layout = Layout.Resized(to); }
+
         // ---------- Test araçları: hızlı geliştirme (Ayarlar; kullanıcı isteği 01.12.2026) ----------
         private int ForceResearch(Predicate<ResearchDef> which)
         {
@@ -322,6 +325,7 @@ namespace GameCore.Game
                 if (Research.IsDone(d.Id) || !which(d)) continue;
                 Research.ForceComplete(d.Id); n++;
                 if (d.Stat == ResearchStat.RoadSlot) AddRoadSlots(d.Permille); // araştırma bitince eklenen yol hakkı
+                if (d.Stat == ResearchStat.VillageSize) GrowVillage(d.Permille);
             }
             RecomputeCapacity();
             return n;
@@ -649,6 +653,7 @@ namespace GameCore.Game
                 Quests.Report(QuestEvent.ResearchDone, 1, lvl);
                 events.Add("Araştırma tamamlandı: " + d.Name);
                 if (d.Stat == ResearchStat.RoadSlot) AddRoadSlots(d.Permille);
+                if (d.Stat == ResearchStat.VillageSize) { GrowVillage(d.Permille); events.Add("Köy alanı büyüdü: " + Layout.Size + "x" + Layout.Size); }
             }
             RecomputeCapacity();
 

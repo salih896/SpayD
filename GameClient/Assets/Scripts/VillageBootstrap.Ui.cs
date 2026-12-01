@@ -1069,6 +1069,7 @@ namespace GameClient
                 case ResearchStat.GoldDepotSlot: return "+1 Banka hakkı";
                 case ResearchStat.IronDepotSlot: return "+1 Demir Deposu hakkı";
                 case ResearchStat.RoadSlot: return "+" + d.Permille + " yol hakkı";
+                case ResearchStat.VillageSize: return "Köy alanı +1 kare (11x11'den 17x17'ye)";
                 case ResearchStat.RoadTier: return "Yol geliştirme: " + RoadRules.Name(RoadRules.ByRank(d.Permille)) + " (Sv" + RoadRules.MinLevel(RoadRules.ByRank(d.Permille)) + ")";
                 case ResearchStat.TrapSlot: return "+" + d.Permille + " tuzak hakkı";
                 case ResearchStat.AutoRepair: return "Kuleler savunmadan sonra kendiliğinden onarılır";
@@ -1584,7 +1585,7 @@ namespace GameClient
             if (GUILayout.Button("Kaynak +5000", W, H)) { foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType))) g.Wallet.TryAdd(t, 5000, g.Level, out _, out _); }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Sv 30 yap", W, H)) { AddLevelUpPopups(g.AddXp(200000)); dirty = true; }
+            if (GUILayout.Button("Sv 30 yap", W, H)) { AddLevelUpPopups(g.AddXp(5000000)); dirty = true; } // 200000 XP yalnızca Sv26'ya yetiyordu
             if (GUILayout.Button("Tüm elementleri aç", W, H))
             {
                 int n = 0;

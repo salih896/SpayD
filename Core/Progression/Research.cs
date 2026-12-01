@@ -16,7 +16,8 @@ namespace GameCore.Progression
         AutoRepair, JobQueue, SoldierArmor, TowerArmor,            // Mimarlık/Bilim özel: bayrak, +iş sırası, +zırh
         SoldierUnlock, TowerAttackElement, TowerDefenseElement, SoldierAttackElement, SoldierDefenseElement, // Değer = asker türü / element kimliği
         RoadTier, TrapSlot,                                         // yol geliştirme basamağı (Değer = sıra 1-4) / +tuzak hakkı (27.11.2026)
-        WoodDepotSlot, StoneDepotSlot, GoldDepotSlot, IronDepotSlot // ek depo hakkı; ...Slot artık yalnızca üretim yapısı (30.11.2026)
+        WoodDepotSlot, StoneDepotSlot, GoldDepotSlot, IronDepotSlot, // ek depo hakkı; ...Slot artık yalnızca üretim yapısı (30.11.2026)
+        VillageSize                                                  // köy alanı +1 kare (11x11 → 17x17; 01.12.2026)
     }
 
     public sealed class ResearchDef
