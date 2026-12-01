@@ -96,13 +96,13 @@ namespace GameCore.Combat
             var d = new TowerDef[8];
             d[0] = a;
             d[1] = E(TowerElement.Arrow, "Okçu Kulesi (Ok)", 50, 4); d[1].CritPct = 20; d[1].CritMultPct = 200; d[1].ExtraArrows = 1; // 2 ok               // yüksek hasar, kritik, hızlı
-            d[2] = E(TowerElement.Fire, "Okçu Kulesi (Ateş)", 450, FireIntervalTicks); d[2].SplashMilli = 1200; d[2].BurnTicks = 30; d[2].BurnPermille = 40; // alan + yanma, çok yavaş // 7 sn'de 1 atış (kullanıcı kararı 30.11.2026), hasar orantılı
+            d[2] = E(TowerElement.Fire, "Okçu Kulesi (Ateş)", 193, FireIntervalTicks); d[2].SplashMilli = 1200; d[2].BurnTicks = 30; d[2].BurnPermille = 40; // alan + yanma, çok yavaş // 3 sn'de 1 atış (approved #121), vuruş hasarı orantılı
             d[3] = E(TowerElement.Ice, "Okçu Kulesi (Buz)", 150, 7); d[3].SlowTicks = 25; d[3].FreezeStackPct = 15; d[3].FreezeMaxStacks = 5;  // yavaşlatma + birikerek donma
             d[4] = E(TowerElement.Poison, "Okçu Kulesi (Zehir)", 180, 8); d[4].PoisonTicks = 40; d[4].PoisonPermille = 30; d[4].WeakenPct = 30; // zayıflatma + zamanla hasar
             d[5] = E(TowerElement.Magic, "Okçu Kulesi (Büyü)", 230, 9); d[5].BonusVsAirPct = 100; d[5].ArmorPiercePct = 30;      // uçanlara büyük bonus
             d[6] = E(TowerElement.Lightning, "Okçu Kulesi (Şimşek)", 130, 12); d[6].ChainCount = 2;                             // 2 askere sıçrar
             // Balista (kullanıcı kararı 27.11.2026, approved #101): çok yüksek hasar ve menzil, çok yavaş atış
-            d[7] = E(TowerElement.Ballista, "Okçu Kulesi (Balista)", 660, 30); d[7].RangeMilli = a.RangeMilli * 150 / 100; d[7].ArmorPiercePct = 40;
+            d[7] = E(TowerElement.Ballista, "Okçu Kulesi (Balista)", 660, 30); d[7].RangeMilli = a.RangeMilli * 150 / 100; d[7].ArmorPiercePct = 40; d[7].OneShotKill = true; // tek atışta öldürür (approved #121)
             return d;
         }
 
@@ -112,42 +112,11 @@ namespace GameCore.Combat
         /// <summary>Bilim geliştirmesi mi (Ok / Zehir / Balista)? Diğerleri Element geliştirmesi (Ateş / Buz / Büyü / Şimşek).</summary>
         public static bool IsScience(TowerElement e) => e == TowerElement.Arrow || e == TowerElement.Poison || e == TowerElement.Ballista;
 
-        private static readonly TowerDef[,] comboDefs = new TowerDef[8, 8];
+        /// <summary>Ateşli kule 3 saniyede 1 atar (oyunda 6 adım/sn → 18 adım; approved #113 → #121).</summary>
+        public const int FireIntervalTicks = 18;
 
-        /// <summary>Ateşli kule 7 saniyede 1 atar (oyunda 6 adım/sn → 42 adım); bilimle birlikteyken de (approved #113).</summary>
-        public const int FireIntervalTicks = 42;
-
-        /// <summary>
-        /// İki geliştirmeli kule (approved #111): Bilim atış biçimini verir (Ok 2 hızlı ok, Zehir, Balista), Element etkisini ekler
-        /// (Ateş alan + yanma, Buz yavaşlatma + donma, Büyü uçana bonus + delme, Şimşek 2 askere sıçrama); eklenen etki için vuruş hasarı düşer (Büyü hariç).
-        /// Tek geliştirme varsa o geliştirmenin kendi tanımı.
-        /// </summary>
-        public static TowerDef TowerFor(TowerType t, TowerElement element, TowerElement science)
-        {
-            if (t != TowerType.Archer || science == TowerElement.None) return TowerFor(t, element);
-            if (element == TowerElement.None) return TowerFor(t, science);
-            var c = comboDefs[(int)element, (int)science];
-            if (c != null) return c;
-            var s = elementDefs[(int)science];
-            c = new TowerDef
-            {
-                Type = s.Type, Name = s.Name + " + " + ElementName(element), Hp = s.Hp, Attack = s.Attack, IntervalTicks = s.IntervalTicks, RangeMilli = s.RangeMilli,
-                CanHitAir = true, UnlockLevel = s.UnlockLevel, BuildCost = s.BuildCost, CritPct = s.CritPct, CritMultPct = s.CritMultPct, ExtraArrows = s.ExtraArrows,
-                ArmorPiercePct = s.ArmorPiercePct, PoisonTicks = s.PoisonTicks, PoisonPermille = s.PoisonPermille, WeakenPct = s.WeakenPct
-            };
-            var e = elementDefs[(int)element];
-            switch (element)
-            {
-                case TowerElement.Fire: c.Attack = c.Attack * 55 / 100 * FireIntervalTicks / c.IntervalTicks; c.IntervalTicks = FireIntervalTicks; c.SplashMilli = e.SplashMilli; c.BurnTicks = e.BurnTicks; c.BurnPermille = e.BurnPermille; break;
-                case TowerElement.Ice: c.Attack = c.Attack * 90 / 100; c.SlowTicks = e.SlowTicks; c.FreezeStackPct = e.FreezeStackPct; c.FreezeMaxStacks = e.FreezeMaxStacks; break;
-                case TowerElement.Magic: c.BonusVsAirPct = e.BonusVsAirPct; c.ArmorPiercePct = System.Math.Max(c.ArmorPiercePct, e.ArmorPiercePct); break;
-                case TowerElement.Lightning: c.Attack = c.Attack * 50 / 100; c.ChainCount = e.ChainCount; break;
-            }
-            // Balista'nın tek dev vuruşu alan/zincirle çarpılınca aşırı güçlü (tarama 30.11.2026): bu iki eşleşmede ek düşüş
-            if (science == TowerElement.Ballista && (element == TowerElement.Fire || element == TowerElement.Lightning)) c.Attack = c.Attack * 60 / 100;
-            c.Attack = System.Math.Max(1, c.Attack);
-            return comboDefs[(int)element, (int)science] = c;
-        }
+        /// <summary>Kule ya Element ya Bilim taşır (approved #121); eski kayıtta ikisi birden varsa Element geçerli.</summary>
+        public static TowerDef TowerFor(TowerType t, TowerElement element, TowerElement science) => TowerFor(t, element != TowerElement.None ? element : science);
 
         /// <summary>Element döngüsünde kulenin saldırı elementi: Ateş/Buz elementi, yoksa Zehir bilimi (diğerleri nötr).</summary>
         public static TowerElement CycleElement(TowerElement element, TowerElement science) =>
@@ -173,12 +142,12 @@ namespace GameCore.Combat
             switch (e)
             {
                 case TowerElement.Arrow: return "Her atışta 2 ok (iki askere), hızlı atış, %20 kritik (x2)";
-                case TowerElement.Fire: return "Alan hasarı + yanma; çok yavaş: 7 saniyede 1 atış, ağır vuruş";
+                case TowerElement.Fire: return "Alan hasarı + yanma; 3 saniyede 1 atış, ağır vuruş";
                 case TowerElement.Ice: return "Yavaşlatır; üst üste vurdukça donma hasarı artar";
                 case TowerElement.Poison: return "Zehirler (zamanla hasar), askerin hasarını %30 düşürür";
                 case TowerElement.Magic: return "Uçanlara +%100 hasar, zırhı kısmen deler";
                 case TowerElement.Lightning: return "Vurduğu askerin yanındaki 2 askere sıçrar";
-                case TowerElement.Ballista: return "Çok yüksek vuruş hasarı (x6,6), %50 uzun menzil, zırhı deler; çok yavaş atış";
+                case TowerElement.Ballista: return "Vurduğu her birimi tek atışta öldürür; %50 uzun menzil, çok yavaş atış";
                 default: return "Elementsiz okçu";
             }
         }

@@ -374,6 +374,7 @@ namespace GameClient
                 if (tool == Tool.Select && released && !dragging && !dragBlocked && tab == Tab.Village)
                 {
                     selCell = TryGetCell(pos, out var tapCell) ? tapCell : new GridPos(-1, -1);
+                    towerTab = 0; // kuleye dokununca önce hız/hasar/menzil görünsün (approved #121)
                     // tuzağa dokununca nasıl çalıştığını göster (yalnızca görsel önizleme)
                     if (g.Traps.TryGetValue(selCell, out var tapTrap))
                     {

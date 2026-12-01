@@ -737,9 +737,9 @@ namespace GameCore.Game
                             if (te.Type != TowerType.Wall) return "Savunma elementi yalnızca Duvarda"; // eski kayıttaki yarım iş
                             te.DefElement = (TowerElement)(j.TargetLevel - DefElementJobOffset); return "Duvar savunma elementi: " + ContentCatalog.ElementName(te.DefElement);
                         }
-                        var ne = (TowerElement)j.TargetLevel; // Bilim (Ok/Zehir/Balista) ve Element ayrı yuvalar (approved #111)
-                        if (ContentCatalog.IsScience(ne)) { te.Science = ne; return "Kule bilim geliştirmesi: " + ContentCatalog.ElementName(ne); }
-                        te.Element = ne; return "Kule elementi: " + ContentCatalog.ElementName(ne);
+                        var ne = (TowerElement)j.TargetLevel; // kule ya Bilim ya Element taşır: yenisi eskisinin yerine geçer (approved #121)
+                        if (ContentCatalog.IsScience(ne)) { te.Science = ne; te.Element = TowerElement.None; return "Kule bilim geliştirmesi: " + ContentCatalog.ElementName(ne); }
+                        te.Element = ne; te.Science = TowerElement.None; return "Kule elementi: " + ContentCatalog.ElementName(ne);
                     }
                     return "Element uygulandı";
                 case JobKind.Road:
@@ -952,7 +952,7 @@ namespace GameCore.Game
         }
 
         // ---------- Element atamaları (kullanıcı kararı 25.11.2026) ----------
-        /// <summary>Asker türü başına saldırı / savunma elementi (Ateş/Buz/Zehir; Element ağacında araştırılır). Kışladan ücretsiz seçilir.</summary>
+        /// <summary>Asker türü başına tek element (Ateş/Buz/Zehir): saldırı ve savunma aynı (approved #121). Kışladan ücretsiz seçilir.</summary>
         public Dictionary<SoldierType, (TowerElement atk, TowerElement def)> SoldierElements = new Dictionary<SoldierType, (TowerElement, TowerElement)>();
 
         public bool Unlocked(ResearchStat stat, TowerElement e)
@@ -965,14 +965,17 @@ namespace GameCore.Game
         public TowerElement SoldierAtkElement(SoldierType t) => SoldierElements.TryGetValue(t, out var v) ? v.atk : TowerElement.None;
         public TowerElement SoldierDefElement(SoldierType t) => SoldierElements.TryGetValue(t, out var v) ? v.def : TowerElement.None;
 
-        public bool TrySetSoldierElement(SoldierType t, bool attack, TowerElement e, out string error)
+        /// <summary>Asker elementi açık mı: o elementin Silahları ya da Zırhı araştırması yeter (approved #121).</summary>
+        public bool SoldierElementUnlocked(TowerElement e) => Unlocked(ResearchStat.SoldierAttackElement, e) || Unlocked(ResearchStat.SoldierDefenseElement, e);
+
+        /// <summary>Askerin tek elementi: saldırı ve savunma aynı element olur (approved #121).</summary>
+        public bool TrySetSoldierElement(SoldierType t, TowerElement e, out string error)
         {
             error = null;
             if (e != TowerElement.None && !CombatMath.IsCore(e)) { error = "Askerler yalnızca Ateş, Buz veya Zehir alır"; return false; }
-            if (!Unlocked(attack ? ResearchStat.SoldierAttackElement : ResearchStat.SoldierDefenseElement, e))
-            { error = "Akademi > Element ağacında " + ContentCatalog.ElementName(e) + (attack ? " Silahları" : " Zırhı") + " gerekli"; return false; }
-            var cur = (SoldierAtkElement(t), SoldierDefElement(t));
-            SoldierElements[t] = attack ? (e, cur.Item2) : (cur.Item1, e);
+            if (!SoldierElementUnlocked(e))
+            { error = "Akademi > Element ağacında " + ContentCatalog.ElementName(e) + " Silahları ya da " + ContentCatalog.ElementName(e) + " Zırhı gerekli"; return false; }
+            SoldierElements[t] = (e, e);
             return true;
         }
 
@@ -1033,7 +1036,7 @@ namespace GameCore.Game
             if (t.Type != TowerType.Archer) return "Yalnızca Okçu Kulesi";
             cost = GameRules.ElementCost(t.Level, Config, Level);
             if (e == TowerElement.None) return "Element seç";
-            if ((ContentCatalog.IsScience(e) ? t.Science : t.Element) == e) return "Zaten " + ContentCatalog.ElementName(e);
+            if (t.Element == e || t.Science == e) return "Zaten " + ContentCatalog.ElementName(e);
             if (!ElementUnlocked(e)) { var rd = ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)e); return "Akademi: " + (rd != null ? ResearchCatalog.TreeName(rd.Tree) : "Element") + " ağacında " + ContentCatalog.ElementName(e) + " araştırması gerekli" + (rd != null ? " (Akademi Sv" + rd.Level + ")" : ""); }
             if (IsUpgrading(JobKind.Tower, pos, SoldierType.Swordsman) || IsUpgrading(JobKind.TowerElement, pos, SoldierType.Swordsman)) return "Kulede iş sürüyor";
             if (FreeBuilders <= 0) return "Boşta köylü yok (hepsi çalışıyor)";

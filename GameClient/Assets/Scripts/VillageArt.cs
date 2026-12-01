@@ -1261,6 +1261,28 @@ namespace GameClient
         }
 
         /// <summary>Kule elementinin rengi (aura, mermi, isabet).</summary>
+        private static MaterialPropertyBlock tintBlock;
+
+        /// <summary>Askeri elementinin rengine boyar (approved #121): her malzemenin rengi element rengine %40 yaklaşır.</summary>
+        public static void TintElement(Transform t, TowerElement e)
+        {
+            var ec = ElementColor(e);
+            if (tintBlock == null) tintBlock = new MaterialPropertyBlock();
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+            {
+                if (r is ParticleSystemRenderer) continue;
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null || !m.HasProperty("_BaseColor")) continue;
+                    r.GetPropertyBlock(tintBlock, i);
+                    tintBlock.SetColor("_BaseColor", Color.Lerp(m.GetColor("_BaseColor"), ec, 0.4f));
+                    r.SetPropertyBlock(tintBlock, i);
+                }
+            }
+        }
+
         public static Color ElementColor(TowerElement e)
         {
             switch (e)

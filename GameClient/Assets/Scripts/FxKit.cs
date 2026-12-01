@@ -236,6 +236,14 @@ namespace GameClient
             Up(up, 0.3f, 0.6f); ColorLife(up, Grad(c.Core, c.Mid, c.Outer, 0.2f)); Go(up);
         }
 
+        /// <summary>Elementli asker (approved #121): ayağının altında dönen halka askerle gider, yükselen kıvılcımlar arkasında iz bırakır.</summary>
+        public static void SoldierAura(Transform soldier, TowerElement e, float radius)
+        {
+            DefenseAura(soldier, e, soldier.position, radius);
+            foreach (var ps in soldier.GetComponentsInChildren<ParticleSystem>(true))
+                if (ps.name == "fx_defring") { var m = ps.main; m.simulationSpace = ParticleSystemSimulationSpace.Local; }
+        }
+
         /// <summary>Gece: binanın penceresinde titrek sıcak ışık.</summary>
         public static void NightGlow(Transform parent, Vector3 p, float size = 0.55f)
         {

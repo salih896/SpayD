@@ -204,8 +204,9 @@ namespace GameCore.Game
             if (playerLevel >= 12) scs.Add(TowerElement.Poison);
             if (playerLevel >= 22) scs.Add(TowerElement.Ballista);
             if (playerLevel >= 20) scs.Remove(TowerElement.None);
-            spec.Element = els[index % els.Count];
-            spec.Science = scs[(index + 1) % scs.Count];
+            // ya element ya bilim (approved #121): sırayla, seçilen boşsa öteki
+            var el = els[index % els.Count]; var sc = scs[(index + 1) % scs.Count];
+            if (el == TowerElement.None || (index % 2 == 1 && sc != TowerElement.None)) spec.Science = sc; else spec.Element = el;
             return spec;
         }
 

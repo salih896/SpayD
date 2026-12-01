@@ -283,6 +283,7 @@ namespace GameCore.Combat
                         dmg = dmg * (100 + def.FreezeStackPct * (tgt.FreezeStacks - 1)) / 100;
                     }
                     dmg = Math.Max(1, dmg);
+                    if (def.OneShotKill) dmg = Math.Max(dmg, tgt.Hp * 4); // Balista: hasar azaltıcılardan sonra da öldürsün (approved #121)
                     Hit(tgt, dmg);
                     ApplyOnHit(tgt, def, dmg);
                     if (def.ChainCount > 0) Chain(tgt, def, dmg * 70 / 100);

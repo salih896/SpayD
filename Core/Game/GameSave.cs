@@ -135,7 +135,7 @@ namespace GameCore.Game
                         case "tower": towerRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]), int.Parse(p[4]), p.Length > 5 ? int.Parse(p[5]) : 0, p.Length > 6 ? int.Parse(p[6]) : 0, p.Length > 7 ? int.Parse(p[7]) : 0, p.Length > 8 ? int.Parse(p[8]) : 0, p.Length > 9 ? int.Parse(p[9]) : 0, p.Length > 10 ? int.Parse(p[10]) : 0,
                             p.Length > 11 ? int.Parse(p[11]) : 1, p.Length > 12 ? int.Parse(p[12]) : 0, p.Length > 13 ? int.Parse(p[13]) : 0, p.Length > 14 ? int.Parse(p[14]) : 0,
                             p.Length > 15 ? int.Parse(p[15]) : 0, p.Length > 16 ? int.Parse(p[16]) : 0, p.Length > 17 ? int.Parse(p[17]) : 0 }); break;
-                        case "sel": g.SoldierElements[(SoldierType)int.Parse(p[1])] = ((TowerElement)int.Parse(p[2]), (TowerElement)int.Parse(p[3])); break;
+                        case "sel": { var se = (TowerElement)int.Parse(p[2]); if (se == TowerElement.None) se = (TowerElement)int.Parse(p[3]); g.SoldierElements[(SoldierType)int.Parse(p[1])] = (se, se); break; } // tek element (approved #121)
                         case "build": buildRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]), int.Parse(p[4]) }); break;
                         case "trap": g.Traps[new GridPos(int.Parse(p[1]), int.Parse(p[2]))] = (TrapType)int.Parse(p[3]); break;
                         case "wear": g.Wears[new GridPos(int.Parse(p[1]), int.Parse(p[2]))] = new TowerWear(int.Parse(p[3]), int.Parse(p[4])); break;
@@ -200,8 +200,8 @@ namespace GameCore.Game
                     if (type != TowerType.Archer && type != TowerType.Wall) { elem = ContentCatalog.LegacyElement(type); type = TowerType.Archer; }
                     var sci = (TowerElement)r[9];
                     if (ContentCatalog.IsScience(elem)) { sci = elem; elem = TowerElement.None; } // 30.11.2026: Ok/Zehir/Balista artık Bilim yuvasında
-                    g.Towers[pos] = new TowerSpec(type, r[3], 0) { AltLevel = Math.Max(1, r[10]), AltA = r[11], AltB = r[12], AltC = r[13], AltElement = (TowerElement)r[14], AltScience = (TowerElement)r[15], AltDef = (TowerElement)r[16],
-                        Element = elem, Science = type == TowerType.Archer ? sci : TowerElement.None, BranchA = r[5], BranchB = r[6], BranchC = type == TowerType.Wall ? 0 : r[8], DefElement = type == TowerType.Wall ? (TowerElement)r[7] : TowerElement.None }; // savunma elementi yalnızca Duvarda (27.11.2026)
+                    g.Towers[pos] = new TowerSpec(type, r[3], 0) { AltLevel = Math.Max(1, r[10]), AltA = r[11], AltB = r[12], AltC = r[13], AltElement = (TowerElement)r[14], AltScience = r[14] != 0 ? TowerElement.None : (TowerElement)r[15], AltDef = (TowerElement)r[16],
+                        Element = elem, Science = type == TowerType.Archer && elem == TowerElement.None ? sci : TowerElement.None, /* ya element ya bilim (approved #121) */ BranchA = r[5], BranchB = r[6], BranchC = type == TowerType.Wall ? 0 : r[8], DefElement = type == TowerType.Wall ? (TowerElement)r[7] : TowerElement.None }; // savunma elementi yalnızca Duvarda (27.11.2026)
                 }
                 foreach (var r in buildRows) { var pos = new GridPos(r[0], r[1]); if (layout.TryPlace(pos, CellKind.Building, out e)) g.Buildings[pos] = new BuildingSpec((BuildingType)r[2], r[3]); }
                 g.Layout = layout;

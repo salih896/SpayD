@@ -430,11 +430,10 @@ namespace GameClient
                 int hp = CombatMods.Apply(ContentCatalog.Scaled(d.Hp, t.Level) * (wall ? t.WallHpPct : 100) / 100, m.TowerHp);
                 int atk = CombatMods.Apply(ContentCatalog.Scaled(d.Attack, t.Level), m.TowerDamage) * t.DamagePct / 100;
                 string slots = wall ? "<color=#ffd560>Savunma:</color> " + ContentCatalog.ElementName(t.DefElement) + "\n"
-                    : "<color=#ffd560>Element:</color> " + ContentCatalog.ElementName(t.Element) + "   <color=#ffd560>Bilim:</color> " + ContentCatalog.ElementName(t.Science) + "\n";
+                    : "<color=#ffd560>Geliştirme:</color> " + (t.Element != TowerElement.None ? "Element " + ContentCatalog.ElementName(t.Element) : t.Science != TowerElement.None ? "Bilim " + ContentCatalog.ElementName(t.Science) : "Yok") + "\n";
                 string info = slots + (wall ? "Can " + hp + "   Zırh %" + t.WallArmorPct + "   (can " + t.BranchA + ", zırh " + t.BranchB + " puan)   Saldırmaz; askerleri üstüne çeker"
-                    : "Can " + hp + "   Hasar " + atk + "   " + AtkSpeed(System.Math.Max(1, d.IntervalTicks * (t.Element == TowerElement.Fire ? 100 : t.IntervalPct) / 100)) + "   Menzil " + (d.RangeMilli * t.RangePct / 100000f).ToString("0.0")
-                      + "\n" + (t.Element == TowerElement.None && t.Science == TowerElement.None ? ContentCatalog.ElementEffect(TowerElement.None)
-                        : (t.Science != TowerElement.None ? ContentCatalog.ElementEffect(t.Science) : "") + (t.Element != TowerElement.None && t.Science != TowerElement.None ? "  +  " : "") + (t.Element != TowerElement.None ? ContentCatalog.ElementEffect(t.Element) : "")));
+                    : "<b><color=#9fe0ff>" + AtkSpeed(System.Math.Max(1, d.IntervalTicks * (t.Element == TowerElement.Fire ? 100 : t.IntervalPct) / 100)) + "   Hasar " + (d.OneShotKill ? "tek atış" : atk.ToString()) + "   Menzil " + (d.RangeMilli * t.RangePct / 100000f).ToString("0.0") + "</color></b>   Can " + hp
+                      + "\n" + ContentCatalog.ElementEffect(t.Element != TowerElement.None ? t.Element : t.Science));
                 if (g.Wears.TryGetValue(p, out var wr) && wr.PermanentDamagePct > 0)
                 {
                     info += "   <color=#ffb070>Hasar %" + wr.PermanentDamagePct + (wr.IsDisabled ? " (DEVRE DIŞI)" : "") + "</color>";
@@ -589,7 +588,7 @@ namespace GameClient
             var stat = wall ? ResearchStat.TowerDefenseElement : ResearchStat.TowerAttackElement;
             ResourceCost cost;
             if (wall) g.DefElementBlock(p, list[0], out cost); else g.ElementBlock(p, list[0], out cost);
-            string what = wall ? "Duvara saldıran o elementteki askerler %35 az hasar verir" : science ? "Bilim atış biçimini verir; Element ile birlikte uygulanabilir" : "Element etki ekler; Bilim ile birlikte uygulanabilir";
+            string what = wall ? "Duvara saldıran o elementteki askerler %35 az hasar verir" : "Kule ya Element ya Bilim taşır: uygulanan öncekinin yerine geçer";
             GUI.Label(new Rect(x, y, iw, 20), "<size=12>Uygulama: " + cost + "  " + Dur(GameRules.ElementApplySeconds) + "   " + what + "</size>");
             y += 24;
             float bw = (iw - (list.Length - 1) * 5f) / list.Length;
@@ -617,7 +616,7 @@ namespace GameClient
             switch (e)
             {
                 case TowerElement.Arrow: return "2 ok, kritik"; case TowerElement.Fire: return "Alan + yanma"; case TowerElement.Ice: return "Yavaşlatır";
-                case TowerElement.Poison: return "Zehir, zayıflatır"; case TowerElement.Magic: return "Uçana +%100"; case TowerElement.Ballista: return "Uzun menzil, delici";
+                case TowerElement.Poison: return "Zehir, zayıflatır"; case TowerElement.Magic: return "Uçana +%100"; case TowerElement.Ballista: return "Tek atışta öldürür";
                 default: return "2 askere sıçrar";
             }
         }
@@ -671,20 +670,19 @@ namespace GameClient
             if (scAbility == null) scAbility = new GUIStyle(UiTheme.Skin.label) { fontSize = 12, wordWrap = true, richText = true };
             var t = (SoldierType)i;
             float ab = scAbility.CalcHeight(new GUIContent(AbilityText(t, g.SoldierLevel(t))), w - 16f);
-            return 252f + ab + (g.SoldierUnlocked(t) ? 76f : 10f);
+            return 252f + ab + (g.SoldierUnlocked(t) ? 44f : 10f);
         }
 
-        /// <summary>Element sırası: kilidi açık bir sonraki elemente geç (Yok → Ateş → Buz → Zehir).</summary>
-        private void CycleElement(SoldierType t, bool atk)
+        /// <summary>Element sırası: kilidi açık bir sonraki elemente geç (Yok → Ateş → Buz → Zehir); saldırı ve savunma aynı (approved #121).</summary>
+        private void CycleElement(SoldierType t)
         {
             var opts = new[] { TowerElement.None, TowerElement.Fire, TowerElement.Ice, TowerElement.Poison };
-            var cur = atk ? g.SoldierAtkElement(t) : g.SoldierDefElement(t);
-            int idx = System.Array.IndexOf(opts, cur);
+            int idx = System.Array.IndexOf(opts, g.SoldierAtkElement(t));
             for (int k = 1; k <= opts.Length; k++)
             {
                 var e = opts[(idx + k) % opts.Length];
-                if (!g.Unlocked(atk ? ResearchStat.SoldierAttackElement : ResearchStat.SoldierDefenseElement, e)) continue;
-                if (g.TrySetSoldierElement(t, atk, e, out var err)) LastSave(); else Notice(err);
+                if (!g.SoldierElementUnlocked(e)) continue;
+                if (g.TrySetSoldierElement(t, e, out var err)) LastSave(); else Notice(err);
                 return;
             }
         }
@@ -717,7 +715,8 @@ namespace GameClient
             var pv = PreviewIcons.LiveTexture(t) ?? PreviewIcons.Soldier(t, lvl); // dokununca canlı oynayan portre
             var oldC = GUI.color;
             GUI.BeginGroup(pa); // portre çerçeveden taşmasın
-            GUI.color = locked ? new Color(1f, 1f, 1f, 0.5f) : Color.white;
+            var pe = g.SoldierAtkElement(t);
+            GUI.color = locked ? new Color(1f, 1f, 1f, 0.5f) : pe != TowerElement.None ? Color.Lerp(Color.white, VillageArt.ElementColor(pe), 0.45f) : Color.white; // elemente göre renk (approved #121)
             var irl = new Rect(ir.x - pa.x, ir.y - pa.y, ir.width, ir.height);
             if (pv != null) GUI.DrawTexture(irl, pv, ScaleMode.ScaleToFit, true);
             else UiTheme.Dot(new Rect(irl.center.x - 28f, irl.center.y - 28f, 56f, 56f), new Color(0.4f, 0.45f, 0.55f));
@@ -767,18 +766,12 @@ namespace GameClient
             // element seçimi: dokundukça kilidi açık bir sonraki elemente geçer
             if (!locked)
             {
-                for (int pass = 0; pass < 2; pass++)
-                {
-                    bool atk = pass == 0;
-                    var cur = atk ? g.SoldierAtkElement(t) : g.SoldierDefElement(t);
-                    bool anyOpen = g.Unlocked(atk ? ResearchStat.SoldierAttackElement : ResearchStat.SoldierDefenseElement, TowerElement.Fire)
-                        || g.Unlocked(atk ? ResearchStat.SoldierAttackElement : ResearchStat.SoldierDefenseElement, TowerElement.Ice)
-                        || g.Unlocked(atk ? ResearchStat.SoldierAttackElement : ResearchStat.SoldierDefenseElement, TowerElement.Poison);
-                    GUI.enabled = anyOpen;
-                    string lab = (atk ? "Saldırı: " : "Savunma: ") + (cur == TowerElement.None ? (anyOpen ? "Yok" : "kilitli") : ContentCatalog.ElementName(cur));
-                    if (GUI.Button(new Rect(cr.x + 8, y + pass * 32, cr.width - 16, 28), "<size=12>" + lab + "</size>", cur != TowerElement.None ? UiTheme.BtnOn : GUI.skin.button)) CycleElement(t, atk);
-                    GUI.enabled = true;
-                }
+                var cur = g.SoldierAtkElement(t);
+                bool anyOpen = g.SoldierElementUnlocked(TowerElement.Fire) || g.SoldierElementUnlocked(TowerElement.Ice) || g.SoldierElementUnlocked(TowerElement.Poison);
+                GUI.enabled = anyOpen;
+                string lab = "Element (saldırı + savunma): " + (cur == TowerElement.None ? (anyOpen ? "Yok" : "kilitli") : ContentCatalog.ElementName(cur));
+                if (GUI.Button(new Rect(cr.x + 8, y, cr.width - 16, 30), "<size=12>" + lab + "</size>", cur != TowerElement.None ? UiTheme.BtnOn : GUI.skin.button)) CycleElement(t);
+                GUI.enabled = true;
             }
 
             // konuşma baloncuğu: portrenin üstünde, 2,8 sn; son 0,4 sn'de söner

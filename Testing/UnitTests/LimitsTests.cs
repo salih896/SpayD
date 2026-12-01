@@ -182,14 +182,14 @@ namespace GameCore.Tests
             Assert.AreEqual(3, GameRules.Housing(SoldierType.Cavalry));
             Assert.AreEqual(5, GameRules.Housing(SoldierType.Giant));
             Assert.AreEqual(6, GameRules.Housing(SoldierType.Catapult));
-            Assert.AreEqual(10, GameRules.Housing(SoldierType.DragonRider));
+            Assert.AreEqual(20, GameRules.Housing(SoldierType.DragonRider));
             var g = Rich(30);
             g.AddBuildingDirect(P(6, 1), BuildingType.Barracks, 1); // kapasite 24
             string err;
             Assert.AreEqual(24, g.ArmyCapacity);
             Assert.IsTrue(g.TryTrain(SoldierType.DragonRider, out err), err);
-            Assert.IsTrue(g.TryTrain(SoldierType.DragonRider, out err), err);
-            Assert.AreEqual(20, g.ArmySize, "2 ejderha = 20 yer");
+            Assert.AreEqual(20, g.ArmySize, "1 ejderha = 20 yer (approved #121)");
+            Assert.IsFalse(g.TryTrain(SoldierType.DragonRider, out err), "ikinci ejderha sığmaz");
             Assert.IsFalse(g.TryTrain(SoldierType.Giant, out err), "5 yer kalmadı (4 boş)");
             Assert.IsTrue(g.TryTrain(SoldierType.Spearman, out err), err);
             Assert.IsTrue(g.TryTrain(SoldierType.Spearman, out err), err);

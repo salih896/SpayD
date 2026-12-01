@@ -38,14 +38,11 @@ namespace GameCore.Tests
         private static TowerSpec Archer(TowerElement e) => new TowerSpec(TowerType.Archer) { Element = e };
 
         [Test]
-        public void Tower_HasElementAndScienceSlots_CombinedAndSaved()
+        public void Tower_HasElementOrScience_NotBoth_AndSaved()
         {
-            // approved #111: Element (Ateş/Buz/Büyü/Şimşek) + Bilim (Ok/Zehir/Balista) birlikte; Ok araştırması Bilim ağacında
+            // approved #121: kule ya Element (Ateş/Buz/Büyü/Şimşek) ya Bilim (Ok/Zehir/Balista) taşır; yenisi eskisinin yerine geçer
             Assert.AreEqual(ResearchTree.Science, ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Arrow).Tree);
-            var combo = ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Fire, TowerElement.Arrow);
-            Assert.AreEqual(1, combo.ExtraArrows, "bilim atış biçimi: 2 ok");
-            Assert.Greater(combo.SplashMilli, 0, "element etkisi: alan");
-            Assert.Greater(combo.BurnTicks, 0);
+            Assert.AreSame(ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Fire), ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Fire, TowerElement.Arrow), "eski kayıtta ikisi varsa Element geçerli");
             var g = Rich(30);
             string err;
             Assert.IsTrue(g.TryPlaceTower(P(4, 1), TowerType.Archer, out err), err);
@@ -54,11 +51,16 @@ namespace GameCore.Tests
             g.Advance(GameRules.ElementApplySeconds + 1, 0);
             Assert.IsTrue(g.TryApplyElement(P(4, 1), TowerElement.Arrow, out err), err);
             g.Advance(GameRules.ElementApplySeconds + 1, 0);
-            Assert.AreEqual(TowerElement.Fire, g.Towers[P(4, 1)].Element, "element yerinde kalır");
+            Assert.AreEqual(TowerElement.None, g.Towers[P(4, 1)].Element, "bilim elementin yerine geçti");
             Assert.AreEqual(TowerElement.Arrow, g.Towers[P(4, 1)].Science);
             var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
-            Assert.AreEqual(TowerElement.Fire, h.Towers[P(4, 1)].Element);
+            Assert.AreEqual(TowerElement.None, h.Towers[P(4, 1)].Element);
             Assert.AreEqual(TowerElement.Arrow, h.Towers[P(4, 1)].Science);
+            // eski kayıt: ikisi birden → Element kalır
+            g.Towers[P(4, 1)].Element = TowerElement.Ice;
+            var both = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual(TowerElement.Ice, both.Towers[P(4, 1)].Element);
+            Assert.AreEqual(TowerElement.None, both.Towers[P(4, 1)].Science);
             // eski kayıt: Balista element yuvasındaydı → Bilim yuvasına taşınır
             g.Towers[P(4, 1)].Element = TowerElement.Ballista; g.Towers[P(4, 1)].Science = TowerElement.None;
             var old = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
@@ -222,11 +224,12 @@ namespace GameCore.Tests
         {
             var g = Rich(30);
             string err;
-            Assert.IsFalse(g.TrySetSoldierElement(SoldierType.Giant, false, TowerElement.Ice, out err));
+            Assert.IsFalse(g.TrySetSoldierElement(SoldierType.Giant, TowerElement.Ice, out err));
             g.Research.ForceComplete(ResearchCatalog.FindSpecial(ResearchStat.SoldierDefenseElement, (int)TowerElement.Ice).Id);
-            Assert.IsTrue(g.TrySetSoldierElement(SoldierType.Giant, false, TowerElement.Ice, out err), err);
+            Assert.IsTrue(g.TrySetSoldierElement(SoldierType.Giant, TowerElement.Ice, out err), err);
             var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
-            Assert.AreEqual(TowerElement.Ice, h.SoldierDefElement(SoldierType.Giant));
+            Assert.AreEqual(TowerElement.Ice, h.SoldierDefElement(SoldierType.Giant)); // tek element: saldırı = savunma (approved #121)
+            Assert.AreEqual(TowerElement.Ice, h.SoldierAtkElement(SoldierType.Giant));
         }
 
         [Test]
@@ -271,11 +274,10 @@ namespace GameCore.Tests
         }
 
         [Test]
-        public void FireTower_ShootsOncePerSevenSeconds_EvenWithScienceOrUpgrades()
+        public void FireTower_ShootsOncePerThreeSeconds_EvenWithUpgrades()
         {
-            // approved #113: Ateş elementli kule 7 saniyede 1 atar (oyunda 6 adım/sn = 42 adım); bilim ve hız yükseltmesi hızlandırmaz
-            Assert.AreEqual(42, ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Fire).IntervalTicks);
-            Assert.AreEqual(42, ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Fire, TowerElement.Arrow).IntervalTicks);
+            // approved #113 → #121: Ateş elementli kule 3 saniyede 1 atar (oyunda 6 adım/sn = 18 adım); hız yükseltmesi hızlandırmaz
+            Assert.AreEqual(18, ContentCatalog.TowerFor(TowerType.Archer, TowerElement.Fire).IntervalTicks);
             var spec = new TowerSpec(TowerType.Archer, 1) { Element = TowerElement.Fire, BranchA = 19 }; // hız puanı var ama yavaşlamaz
             var sim = Start(Setup(spec), SoldierType.Giant, 3);
             var shots = new List<int>();
@@ -288,7 +290,21 @@ namespace GameCore.Tests
                 prev = cd;
             }
             Assert.AreEqual(3, shots.Count, "kule atış yapmalı");
-            Assert.AreEqual(42, shots[2] - shots[1], "atışlar arası 42 adım");
+            Assert.AreEqual(18, shots[2] - shots[1], "atışlar arası 18 adım");
+        }
+
+        [Test]
+        public void Ballista_KillsAnyUnitInOneShot()
+        {
+            // approved #121: Balista vurduğu her birimi tek atışta öldürür (Dev, Ejderha dahil)
+            foreach (var st in new[] { SoldierType.Giant, SoldierType.DragonRider })
+            {
+                var sim = Start(Setup(new TowerSpec(TowerType.Archer, 1) { Science = TowerElement.Ballista }), st, 1);
+                var s = sim.Soldiers[0];
+                int guard = 900;
+                while (guard-- > 0 && s.Hp == s.MaxHp) sim.Step();
+                Assert.IsFalse(s.Alive, st + " ilk isabette ölmeli");
+            }
         }
 
         [Test]

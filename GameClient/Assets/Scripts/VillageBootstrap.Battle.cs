@@ -514,6 +514,7 @@ namespace GameClient
             {
                 var st = sim.Soldiers[soldierViews.Count];
                 var tr = VillageArt.BuildSoldier(root, st.Type, st.Level);
+                if (st.AtkElement != TowerElement.None) { VillageArt.TintElement(tr, st.AtkElement); FxKit.SoldierAura(tr, st.AtkElement, st.Flying ? 0.45f : 0.28f); } // approved #121
                 soldierViews.Add(tr);
                 // asker can çubuğu (kameraya bakar, küçük)
                 var sb = VillageArt.Group(root, "sbar", Vector3.zero, 45f);

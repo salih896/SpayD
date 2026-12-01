@@ -47,7 +47,7 @@ namespace GameCore.Game
                 case SoldierType.Mage: case SoldierType.Cavalry: case SoldierType.Shieldbearer: case SoldierType.Healer: case SoldierType.Crossbowman: return 3; // Arbaletli 3 yer (approved #102)
                 case SoldierType.Giant: return 5;
                 case SoldierType.Catapult: return 6;
-                case SoldierType.DragonRider: return 10;
+                case SoldierType.DragonRider: return 20; // approved #121
                 default: return 1; // Kılıçlı, Okçu, Goblin
             }
         }

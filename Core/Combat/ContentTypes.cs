@@ -41,6 +41,7 @@ namespace GameCore.Combat
         public int ExtraArrows;   // Ok: atış başına ek ok (başka askere; yoksa aynı hedefe) — kullanıcı kararı 30.11.2026
         public int TauntMilli;    // Duvar: bu mesafedeki yer askerleri hedef seçerken duvarı önceler
         public int CritPct, CritMultPct;          // Ok: kritik vuruş şansı ve çarpanı
+        public bool OneShotKill;                  // Balista: vurduğu birimi tek atışta öldürür (approved #121)
         public int BurnTicks, BurnPermille;       // Ateş: yanma süresi ve tick başına hasar (vuruşun ‰'i)
         public int FreezeStackPct, FreezeMaxStacks; // Buz: aynı askere üst üste vurdukça her yığın +% hasar
         public int PoisonTicks, PoisonPermille, WeakenPct; // Zehir: zamanla hasar + askerin saldırısını % düşürür
