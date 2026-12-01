@@ -162,3 +162,4 @@
     - Ejderha Binicisi orduda 20 yer kaplar (önceden 10).
     - Kuleye dokununca önce hız / hasar / menzil satırı (belirgin) görünür; Element/Bilim sekmesi açık kalmaz.
     - Değerler GEÇİCİ; Balista tek atışı denge taramasıyla yeniden ölçülmedi.
+122. **Balista 8 saniyede 1 atış (kullanıcı kararı 01.12.2026: "every 8 s"):** Tek atışta öldürme (#121) kalır, atış aralığı 5 sn'den 8 sn'ye çıktı (hız yükseltmesi yine kısaltır). Kule taraması (saldıran zafer%, Sv10/20/30): 5 sn'de 37/30/7 → 8 sn'de 72/65/35; öteki geliştirmeler 37-95 / 82-95 / 25-50 aralığında. Genel doğrulama %52 (14/28 seviye %45-55 bandında). Değerler GEÇİCİ.

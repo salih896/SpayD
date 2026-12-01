@@ -102,7 +102,7 @@ namespace GameCore.Combat
             d[5] = E(TowerElement.Magic, "Okçu Kulesi (Büyü)", 230, 9); d[5].BonusVsAirPct = 100; d[5].ArmorPiercePct = 30;      // uçanlara büyük bonus
             d[6] = E(TowerElement.Lightning, "Okçu Kulesi (Şimşek)", 130, 12); d[6].ChainCount = 2;                             // 2 askere sıçrar
             // Balista (kullanıcı kararı 27.11.2026, approved #101): çok yüksek hasar ve menzil, çok yavaş atış
-            d[7] = E(TowerElement.Ballista, "Okçu Kulesi (Balista)", 660, 30); d[7].RangeMilli = a.RangeMilli * 150 / 100; d[7].ArmorPiercePct = 40; d[7].OneShotKill = true; // tek atışta öldürür (approved #121)
+            d[7] = E(TowerElement.Ballista, "Okçu Kulesi (Balista)", 660, 48); /* 8 sn'de 1 atış (approved #122) */ d[7].RangeMilli = a.RangeMilli * 150 / 100; d[7].ArmorPiercePct = 40; d[7].OneShotKill = true; // tek atışta öldürür (approved #121)
             return d;
         }
 
@@ -147,7 +147,7 @@ namespace GameCore.Combat
                 case TowerElement.Poison: return "Zehirler (zamanla hasar), askerin hasarını %30 düşürür";
                 case TowerElement.Magic: return "Uçanlara +%100 hasar, zırhı kısmen deler";
                 case TowerElement.Lightning: return "Vurduğu askerin yanındaki 2 askere sıçrar";
-                case TowerElement.Ballista: return "Vurduğu her birimi tek atışta öldürür; %50 uzun menzil, çok yavaş atış";
+                case TowerElement.Ballista: return "Vurduğu her birimi tek atışta öldürür; %50 uzun menzil, 8 saniyede 1 atış";
                 default: return "Elementsiz okçu";
             }
         }
