@@ -35,6 +35,8 @@ namespace GameCore.Game
                 sb.AppendLine("guild " + gu.Xp + " " + gu.Seed + " " + gu.JoinAcc + " " + gu.HourAcc + " " + gu.Name);
                 foreach (var m in gu.Members) sb.AppendLine("gm " + (m.IsPlayer ? 1 : 0) + " " + m.Level + " " + m.Trophies + " " + m.Contribution + " " + m.Name);
                 for (int i = gu.News.Count - 1; i >= 0; i--) sb.AppendLine("gnews " + gu.News[i]);
+                sb.AppendLine("gx " + gu.Treasury + " " + gu.Coins + " " + gu.TowerLevel + " " + gu.ChampLevel + " " + (gu.IsLeader ? 1 : 0));
+                if (gu.WarActive) sb.AppendLine("gwar " + gu.WarRemaining + " " + gu.OurStarsMilli + " " + gu.RivalStarsMilli + " " + gu.WarAttacksLeft + " " + gu.RivalTowerLevel + " " + gu.RivalName);
             }
             sb.AppendLine("w " + g.Wallet.Get(ResourceType.Wood) + " " + g.Wallet.Get(ResourceType.Stone) + " " + g.Wallet.Get(ResourceType.Gold) + " " + g.Wallet.Get(ResourceType.Iron));
             sb.AppendLine("acc " + I(g.ProdAccumMilli[0]) + " " + I(g.ProdAccumMilli[1]) + " " + I(g.ProdAccumMilli[2]) + " " + I(g.ProdAccumMilli[3]));
@@ -110,6 +112,17 @@ namespace GameCore.Game
                             g.MyGuild?.Members.Add(new GuildMember { IsPlayer = p[1] == "1", Level = int.Parse(p[2]), Trophies = int.Parse(p[3]), Contribution = int.Parse(p[4]), Name = string.Join(" ", p, 5, p.Length - 5) });
                             break;
                         case "gnews": g.MyGuild?.Note(l.Substring(6)); break;
+                        case "gx":
+                            if (g.MyGuild != null) { g.MyGuild.Treasury = int.Parse(p[1]); g.MyGuild.Coins = int.Parse(p[2]); g.MyGuild.TowerLevel = int.Parse(p[3]); g.MyGuild.ChampLevel = int.Parse(p[4]); g.MyGuild.IsLeader = p[5] == "1"; }
+                            break;
+                        case "gwar":
+                            if (g.MyGuild != null)
+                            {
+                                var gw = g.MyGuild;
+                                gw.WarActive = true; gw.WarRemaining = long.Parse(p[1], CultureInfo.InvariantCulture); gw.OurStarsMilli = int.Parse(p[2]); gw.RivalStarsMilli = int.Parse(p[3]);
+                                gw.WarAttacksLeft = int.Parse(p[4]); gw.RivalTowerLevel = int.Parse(p[5]); gw.RivalName = string.Join(" ", p, 6, p.Length - 6);
+                            }
+                            break;
                         case "w":
                             g.Wallet.SetAmount(ResourceType.Wood, int.Parse(p[1])); g.Wallet.SetAmount(ResourceType.Stone, int.Parse(p[2]));
                             g.Wallet.SetAmount(ResourceType.Gold, int.Parse(p[3])); g.Wallet.SetAmount(ResourceType.Iron, int.Parse(p[4])); break;

@@ -37,6 +37,7 @@ namespace GameClient
             if (s == null) { Toast(err); return; }
             sim = s; curTarget = t;
             battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; tickAcc = 0f;
+            if (sim.ChampionLevel > 0) Toast("Lonca Savaşçısı (Atlı Kılıçlı Sv " + sim.ChampionLevel + ") ilk askerinle birlikte savaşa girer");
             // İlk bulunan stoklu türü seç
             for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++)
                 if (sim.StockOf((SoldierType)i) > 0) { selSoldier = (SoldierType)i; break; }
@@ -142,6 +143,19 @@ namespace GameClient
         }
 
         private bool testBattle;
+        private bool warBattle; // lonca savaşı saldırısı (approved #116)
+
+        private void StartGuildWarBattle()
+        {
+            string block = g.GuildWarBlock();
+            if (block != null) { Toast(block); return; }
+            var t = g.GuildWarTarget();
+            StartBattle(t);
+            if (sim == null) return;
+            warBattle = true;
+            g.MyGuild.WarAttacksLeft--;
+            LastSave();
+        }
         private int campaignIndex = -1; // >= 0: sefer bölümü oynanıyor
         private bool battlePan; // bu dokunuş kamerayı kaydırıyor (kırmızı alanın dışında başladı)
 
@@ -232,12 +246,17 @@ namespace GameClient
             if (testBattle) { lastOutcome = null; return; } // test: ordu/yağma/XP işlenmez
             lastOutcome = g.FinishAttack(sim, lastResult, curTarget.Level);
             AddLevelUpPopups(lastOutcome.LevelUps);
+            if (warBattle && g.MyGuild != null)
+            {
+                g.MyGuild.AddWarStars(lastResult.Stars);
+                popups.Add("Lonca savaşı\nLoncana +" + lastResult.Stars + " yıldız. Skor: " + g.MyGuild.OurStars + " - " + g.MyGuild.RivalStars + " (" + g.MyGuild.RivalName + ")\nKalan saldırı hakkın: " + g.MyGuild.WarAttacksLeft);
+            }
             LastSave();
         }
 
         private void CloseBattle()
         {
-            sim = null; battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; testBattle = false; campaignIndex = -1;
+            sim = null; battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; testBattle = false; campaignIndex = -1; warBattle = false;
             celebrate = false; floatTexts.Clear(); structPrevHp = null;
             DestroyDyn();
             dirty = true;

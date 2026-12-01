@@ -26,6 +26,7 @@ namespace GameCore.Combat
     public sealed class SimSoldier
     {
         public int Id; public SoldierType Type; public int Level;
+        public bool Champion; // Lonca Savaşçısı: stoktan gelmez, kayıp/dönüş sayımına girmez
         public int Hp, MaxHp, Attack, IntervalTicks, RangeMilli, SpeedMilli, ArmorPct, FireResistPct, SplashMilli;
         public bool Flying, Mounted, Alive = true, Idle;
         public int X, Y;                       // mili-hücre
@@ -81,6 +82,10 @@ namespace GameCore.Combat
 
         /// <summary>Saldıranın araştırma bonusları (Deploy'dan önce atanır).</summary>
         public CombatMods AttackerMods = new CombatMods();
+        /// <summary>Lonca Savaşçısı (approved #116): &gt; 0 ise ilk askerle birlikte bu seviyede bir Atlı Kılıçlı savaşa girer.</summary>
+        public int ChampionLevel;
+        public SoldierType ChampionType = SoldierType.Cavalry;
+        private bool championOut;
         /// <summary>Saldıranın asker türü başına (saldırı, savunma) elementi; Deploy'da askere yazılır.</summary>
         public Dictionary<SoldierType, (TowerElement atk, TowerElement def)> AttackerElements = new Dictionary<SoldierType, (TowerElement, TowerElement)>();
 
@@ -136,10 +141,19 @@ namespace GameCore.Combat
             if (!def.Flying && entrances.Count == 0) { error = "Savunmada giriş yok"; return false; }
 
             int lvl = levels.TryGetValue(type, out var l) ? Math.Max(1, l) : 1;
+            Spawn(type, lvl, x, row, false);
+            stock[type] = StockOf(type) - 1;
+            if (ChampionLevel > 0 && !championOut && entrances.Count > 0) { championOut = true; Spawn(ChampionType, ChampionLevel, x, row, true); }
+            return true;
+        }
+
+        private void Spawn(SoldierType type, int lvl, int x, int row, bool champion)
+        {
+            var def = ContentCatalog.Soldier(type);
             var perks = SoldierAbilities.PerksFor(type, lvl);
             var s = new SimSoldier
             {
-                Id = soldiers.Count, Type = type, Level = lvl, Perks = perks,
+                Id = soldiers.Count, Type = type, Level = lvl, Perks = perks, Champion = champion,
                 MaxHp = CombatMods.Apply(ContentCatalog.Scaled(def.Hp, lvl), AttackerMods.SoldierHp), Attack = CombatMods.Apply(ContentCatalog.Scaled(def.Attack, lvl), AttackerMods.SoldierDamage),
                 IntervalTicks = def.IntervalTicks, RangeMilli = def.RangeMilli * (100 + perks.RangePct) / 100, SpeedMilli = def.SpeedMilli * (100 + perks.SpeedPct) / 100,
                 ArmorPct = Math.Min(80, def.ArmorPct + perks.ArmorAdd + AttackerMods.SoldierArmor), FireResistPct = def.FireResistPct, SplashMilli = def.SplashMilli + perks.SplashAdd,
@@ -164,8 +178,6 @@ namespace GameCore.Combat
                 s.LastCell = s.Entrance;
             }
             soldiers.Add(s);
-            stock[type] = StockOf(type) - 1;
-            return true;
         }
 
         /// <summary>Geri çekilme: savaş hemen biter; sağlıklı gönderilmiş askerlerin %25'i tohumlu rastgele seçimle feda edilir.</summary>
@@ -732,6 +744,7 @@ namespace GameCore.Combat
             for (int i = 0; i < soldiers.Count; i++)
             {
                 var s = soldiers[i];
+                if (s.Champion) continue; // Lonca Savaşçısı ordudan sayılmaz
                 if (!s.Alive) Add(res.LostDead, s.Type, 1);
                 else if (s.Hp * 100 <= s.MaxHp * InjuredHpPct) Add(res.LostInjured, s.Type, 1);
                 else healthy.Add(s);

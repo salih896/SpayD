@@ -114,6 +114,98 @@ namespace GameCore.Game
             MyGuild = Guild.Create(name, (int)(TotalXp % 100000) + 1, Level, Trophies);
             return true;
         }
+
+        public bool TryJoinGuild(GuildListing l, out string error)
+        {
+            error = null;
+            if (MyGuild != null) { error = "Zaten bir loncadasın"; return false; }
+            if (Level < Guild.UnlockLevel) { error = "Lonca Sv " + Guild.UnlockLevel + "'te açılır"; return false; }
+            if (l.Members >= l.Capacity) { error = l.Name + " dolu"; return false; }
+            if (Trophies < l.MinTrophies) { error = "Kupa şartı " + l.MinTrophies + " (sende " + Trophies + ")"; return false; }
+            MyGuild = Guild.Join(l, Level, Trophies);
+            return true;
+        }
+
+        // ---------- Lonca bağışı, mağazası, savaşı (approved #116) ----------
+        /// <summary>Tek bağışın miktarı: deponun %5'i (en az 100).</summary>
+        public int DonationAmount(ResourceType t) => Math.Max(100, CapacityOf(t) * 5 / 100);
+
+        public bool TryDonate(ResourceType t, out string error)
+        {
+            error = null;
+            if (MyGuild == null) { error = "Önce bir loncaya katıl"; return false; }
+            if (!ResourceRules.IsUnlocked(Config, t, Level)) { error = ResName(t) + " henüz açılmadı"; return false; }
+            int amt = DonationAmount(t);
+            if (Wallet.Get(t) < amt) { error = "Yetersiz " + ResName(t) + " (" + amt + " gerekli)"; return false; }
+            var cost = new ResourceCost(t == ResourceType.Wood ? amt : 0, t == ResourceType.Stone ? amt : 0, t == ResourceType.Gold ? amt : 0, t == ResourceType.Iron ? amt : 0);
+            if (!Wallet.TrySpend(cost, Level, SpendArea.Upgrade, out error)) return false;
+            MyGuild.Donated(amt, ResName(t));
+            return true;
+        }
+
+        public static readonly string[] GuildShopNames = { "Kaynak Sandığı", "Altın Kesesi", "Eğitim Hızlandırma", "İnşaat Hızlandırma" };
+        public static readonly string[] GuildShopDescs = { "Odun ve taş: deponun %25'i", "Altın: deponun %25'i", "Eğitim sırası 30 dk ilerler", "Tüm yükseltmeler 30 dk ilerler" };
+        public static readonly int[] GuildShopCosts = { 150, 200, 120, 180 };
+
+        public bool TryBuyGuildItem(int i, out string error)
+        {
+            error = null;
+            if (MyGuild == null) { error = "Önce bir loncaya katıl"; return false; }
+            if (i < 0 || i >= GuildShopCosts.Length) { error = "Geçersiz"; return false; }
+            if (MyGuild.Coins < GuildShopCosts[i]) { error = "Lonca parası yetmiyor (" + MyGuild.Coins + "/" + GuildShopCosts[i] + ")"; return false; }
+            int lvl = Level;
+            switch (i)
+            {
+                case 0:
+                    Wallet.TryAdd(ResourceType.Wood, CapacityOf(ResourceType.Wood) / 4, lvl, out _, out _);
+                    if (ResourceRules.IsUnlocked(Config, ResourceType.Stone, lvl)) Wallet.TryAdd(ResourceType.Stone, CapacityOf(ResourceType.Stone) / 4, lvl, out _, out _);
+                    break;
+                case 1:
+                    if (!ResourceRules.IsUnlocked(Config, ResourceType.Gold, lvl)) { error = "Altın henüz açılmadı"; return false; }
+                    Wallet.TryAdd(ResourceType.Gold, CapacityOf(ResourceType.Gold) / 4, lvl, out _, out _);
+                    break;
+                case 2:
+                    if (Queue.Items.Count == 0) { error = "Eğitim sırası boş"; return false; }
+                    int trained = Queue.Advance(1800, Inventory);
+                    if (trained > 0) Quests.Report(QuestEvent.SoldiersTrained, trained, lvl);
+                    break;
+                case 3:
+                    if (Jobs.Count == 0) { error = "Süren yükseltme yok"; return false; }
+                    foreach (var j in Jobs) j.RemainingSeconds = Math.Max(1, j.RemainingSeconds - 1800);
+                    break;
+            }
+            MyGuild.Coins -= GuildShopCosts[i];
+            MyGuild.Note("Mağazadan alındı: " + GuildShopNames[i]);
+            return true;
+        }
+
+        public bool TryStartGuildWar(out string error)
+        {
+            error = null;
+            if (MyGuild == null) { error = "Önce bir loncaya katıl"; return false; }
+            return MyGuild.TryStartWar(out error);
+        }
+
+        public string GuildWarBlock()
+        {
+            if (MyGuild == null) return "Önce bir loncaya katıl";
+            if (!MyGuild.WarActive) return "Şu an lonca savaşı yok";
+            if (MyGuild.WarAttacksLeft <= 0) return "Bu savaştaki saldırı hakkın bitti";
+            if (ReadySoldiers <= 0) return "Saldırmak için asker eğit";
+            return null;
+        }
+
+        /// <summary>Rakip loncanın kalesi: tipik köy + rakibin Lonca Kulesi gücü (kulelere +%2 hasar/can / seviye).</summary>
+        public TargetInfo GuildWarTarget()
+        {
+            var gu = MyGuild;
+            var t = TargetGenerator.Generate(Level, 1, gu.Seed * 7 + gu.WarAttacksLeft * 101 + (int)(gu.WarRemaining / 3600));
+            t.Defense.Mods.TowerDamage += gu.RivalTowerLevel * 20;
+            t.Defense.Mods.TowerHp += gu.RivalTowerLevel * 20;
+            t.Name = gu.RivalName + " kalesi";
+            t.PlayerName = gu.RivalName;
+            return t;
+        }
         public long LastUnixSeconds;
         /// <summary>Yol geliştirme araştırması: tamamlandı mı, sürüyorsa kalan saniye (-1 = başlamadı).</summary>
         /// <summary>Yol bir sonraki basamağa geliştirilebilir mi: Köy Gelişimi'nde o basamağın Yol Geliştirme araştırması (27.11.2026).</summary>
@@ -365,6 +457,7 @@ namespace GameCore.Game
         public DefenseSetup MakeDefense()
         {
             var d = new DefenseSetup(Layout) { Mods = Research.Mods() };
+            if (MyGuild != null) { d.Mods.TowerDamage += MyGuild.TowerBonusPermille; d.Mods.TowerHp += MyGuild.TowerBonusPermille; } // Lonca Kulesi (approved #116)
             foreach (var kv in Towers)
             {
                 int perm = Wears.TryGetValue(kv.Key, out var w) ? w.PermanentDamagePct : 0;
@@ -904,7 +997,7 @@ namespace GameCore.Game
             if (ReadySoldiers <= 0) { error = "Saldırmak için asker eğit"; return null; }
             var stock = Inventory.ToStock();
             foreach (var k in new List<SoldierType>(stock.Keys)) Inventory.TryRemove(k, stock[k]);
-            return new BattleSim(target, stock, new Dictionary<SoldierType, int>(SoldierLevels), seed) { AttackerMods = Research.Mods(), AttackerElements = new Dictionary<SoldierType, (TowerElement, TowerElement)>(SoldierElements) };
+            return new BattleSim(target, stock, new Dictionary<SoldierType, int>(SoldierLevels), seed) { AttackerMods = Research.Mods(), AttackerElements = new Dictionary<SoldierType, (TowerElement, TowerElement)>(SoldierElements), ChampionLevel = MyGuild != null ? MyGuild.ChampionSoldierLevel : 0 };
         }
 
         /// <summary>Savaş sonucunu oyuncuya işler: dönen askerler, yağma, XP (hedef seviyesiyle büyür), görev ilerlemesi.</summary>

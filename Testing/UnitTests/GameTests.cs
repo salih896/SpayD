@@ -52,6 +52,63 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void Guild_ListJoin_Donate_Hq_War_Shop_Champion_AndSaves()
+        {
+            // approved #116: lonca listesi + katılma, bağış → hazine/para, Merkez (kule + savaşçı), savaş, mağaza, kayıt
+            var g = GameState.NewGame();
+            g.AddXp(200000);
+            string err;
+            var list = Guild.Browse(100, g.Level, g.Trophies);
+            Assert.AreEqual(8, list.Count);
+            var open = list.Find(l => l.Members < l.Capacity && l.MinTrophies <= g.Trophies);
+            Assert.IsNotNull(open, "katılınabilir lonca olmalı");
+            Assert.IsTrue(g.TryJoinGuild(open, out err), err);
+            Assert.IsFalse(g.MyGuild.IsLeader);
+            Assert.AreEqual(open.Members + 1, g.MyGuild.Members.Count);
+            // bağış
+            g.Wallet.SetAmount(ResourceType.Wood, g.CapacityOf(ResourceType.Wood));
+            int t0 = g.MyGuild.Treasury, c0 = g.MyGuild.Coins;
+            Assert.IsTrue(g.TryDonate(ResourceType.Wood, out err), err);
+            Assert.Greater(g.MyGuild.Treasury, t0); Assert.Greater(g.MyGuild.Coins, c0);
+            // Merkez: kule köy kulelerine güç verir
+            int before = g.MakeDefense().Mods.TowerDamage, tl = g.MyGuild.TowerLevel;
+            g.MyGuild.Treasury = 100000;
+            Assert.IsTrue(g.MyGuild.TryUpgradeHq(true, out err), err);
+            Assert.AreEqual(tl + 1, g.MyGuild.TowerLevel);
+            Assert.AreEqual(before + 20, g.MakeDefense().Mods.TowerDamage);
+            Assert.IsTrue(g.MyGuild.TryUpgradeHq(false, out err), err);
+            // savaşçı ilk askerle savaşa girer ve ordudan sayılmaz
+            g.Inventory.Add(SoldierType.Swordsman, 3);
+            var sim = g.StartAttack(TargetGenerator.Generate(g.Level, 0, 5).Defense, 1, out err);
+            Assert.AreEqual(g.MyGuild.ChampionSoldierLevel, sim.ChampionLevel);
+            Assert.IsTrue(sim.Deploy(SoldierType.Swordsman, 5, 1, out err), err);
+            Assert.AreEqual(2, sim.Soldiers.Count, "asker + Lonca Savaşçısı");
+            Assert.IsTrue(sim.Soldiers[1].Champion);
+            // savaş
+            Assert.IsTrue(g.TryStartGuildWar(out err), err);
+            Assert.AreEqual(Guild.WarAttacks, g.MyGuild.WarAttacksLeft);
+            g.MyGuild.AddWarStars(3);
+            Assert.AreEqual(3, g.MyGuild.OurStars);
+            // mağaza
+            g.MyGuild.Coins = 1000;
+            g.Wallet.SetAmount(ResourceType.Wood, 0);
+            Assert.IsTrue(g.TryBuyGuildItem(0, out err), err);
+            Assert.Greater(g.Wallet.Get(ResourceType.Wood), 0);
+            // kayıt (savaş sürerken)
+            var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual(g.MyGuild.Treasury, h.MyGuild.Treasury);
+            Assert.AreEqual(g.MyGuild.TowerLevel, h.MyGuild.TowerLevel);
+            Assert.IsTrue(h.MyGuild.WarActive);
+            Assert.AreEqual(g.MyGuild.RivalName, h.MyGuild.RivalName);
+            Assert.AreEqual(GameSave.Save(g, 1), GameSave.Save(h, 1), "kayıt birebir");
+            // savaş süresi bitince sonuç ve para
+            int coins = h.MyGuild.Coins;
+            h.Advance(Guild.WarSeconds + 10, 0);
+            Assert.IsFalse(h.MyGuild.WarActive);
+            Assert.Greater(h.MyGuild.Coins, coins);
+        }
+
+        [Test]
         public void OldV2Save_ResearchMovesToNewPlaces()
         {
             // 30.11.2026 ağaç düzeni: eski kimlikler ada göre yeni yerlerine taşınır; eski bölge araştırması hem üretim yeri hem depo hakkı verir
