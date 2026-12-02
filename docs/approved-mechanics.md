@@ -169,3 +169,4 @@
     - Alınan parşömen Çantam'a gelir, istenince kullanılır.
     - Elmasın kazanılma yolu HENÜZ KARARLAŞTIRILMADI; şimdilik yalnızca Ayarlar > "Elmas +1000" (test). Gerçek parayla satış yok. Fiyatlar GEÇİCİ.
 124. **Elmas gerçek parayla alınır (kullanıcı kararı 02.12.2026: "elması gerçek parayla alınılacak"):** #123 içindeki "Gerçek parayla satış yok" satırının yerine geçer. Ödeme HENÜZ KURULMADI: mağaza hesabı, fiyatlar ve sunucuda makbuz doğrulama gerekir (Aşama 7 onayı). Ayarlar > "Elmas +1000" yalnızca test içindir, yayın sürümünden çıkarılacak.
+    - Vitrin (kullanıcı onayı 02.12.2026, "Evet, hazırla"): Mağaza > "Elmas al" sekmesinde 100 / 500 / 1200 / 2500 / 6500 / 14000 elmaslık paketler, fiyatsız, düğmeler "Yakında"; elmas vermez. Miktarlar GEÇİCİ.

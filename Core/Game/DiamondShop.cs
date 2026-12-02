@@ -15,6 +15,8 @@ namespace GameCore.Game
         public static readonly int[] BoostPct = { 10, 25, 50, 100 };
         private static readonly int[] BoostCostPerHour = { 4, 9, 16, 30 };
         private static readonly int[] BoostHourDiscountPct = { 100, 95, 92, 88, 82, 75 };
+        /// <summary>Gerçek parayla satılacak elmas paketleri (approved #124). Miktarlar GEÇİCİ, fiyat yok; ödeme ve sunucu doğrulaması kurulana kadar satılmaz.</summary>
+        public static readonly int[] PackDiamonds = { 100, 500, 1200, 2500, 6500, 14000 };
         public const int MaxCount = 9999, MaxBoostSeconds = 30 * 86400;
 
         public int Diamonds;

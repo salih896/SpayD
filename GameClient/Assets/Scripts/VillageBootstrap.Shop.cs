@@ -33,9 +33,9 @@ namespace GameClient
             float x = r.x + 20, y = r.y + 34, iw = r.width - 40;
             GUI.Label(new Rect(x, y, iw, 28), "<size=17>Elmas: <color=#7fdcff><b>" + g.Shop.Diamonds + "</b></color></size>");
             y += 30;
-            string[] tabs = { "Süre kısaltma", "Üretim hızlandırma", "Çantam" };
-            float tw = (iw - 12f) / 3f;
-            for (int i = 0; i < 3; i++)
+            string[] tabs = { "Süre kısaltma", "Üretim hızlandırma", "Çantam", "Elmas al" };
+            float tw = (iw - 18f) / 4f;
+            for (int i = 0; i < tabs.Length; i++)
             {
                 var tr = new Rect(x + i * (tw + 6f), y, tw, 38);
                 uiRects.Add(tr);
@@ -43,7 +43,24 @@ namespace GameClient
             }
             y += 46;
             var area = new Rect(x, y, iw, r.yMax - y - 14);
-            if (shopTab == 0) DrawShopSpeed(area); else if (shopTab == 1) DrawShopBoost(area); else DrawBag(area);
+            if (shopTab == 0) DrawShopSpeed(area); else if (shopTab == 1) DrawShopBoost(area); else if (shopTab == 2) DrawBag(area); else DrawPacks(area);
+        }
+
+        /// <summary>Elmas paketleri (approved #124): ödeme kurulana kadar yalnızca vitrin, elmas vermez.</summary>
+        private void DrawPacks(Rect area)
+        {
+            GUI.Label(new Rect(area.x, area.y, area.width, 22), "<size=13><color=#c8d4e8>Elmas paketleri yakında satışa açılacak. Şu an ödeme alınmıyor.</color></size>");
+            float cw = (area.width - 24f) / 3f, ch = Mathf.Min(170f, (area.height - 40f) / 2f);
+            for (int i = 0; i < DiamondShop.PackDiamonds.Length; i++)
+            {
+                var c = new Rect(area.x + (i % 3) * (cw + 12f), area.y + 28f + (i / 3) * (ch + 10f), cw, ch);
+                RD(c, new Color(0.12f, 0.16f, 0.26f, 0.92f), 0f, 12f);
+                UiTheme.Dot(new Rect(c.center.x - 17, c.y + 14, 34, 34), new Color(0.35f, 0.85f, 1f));
+                GUI.Label(new Rect(c.x + 6, c.y + 54, c.width - 12, 30), "<size=19><b>" + DiamondShop.PackDiamonds[i] + " elmas</b></size>", UiTheme.Center);
+                var b = new Rect(c.x + 10, c.yMax - 50, c.width - 20, 42);
+                uiRects.Add(b);
+                if (GUI.Button(b, "<size=14>Yakında</size>")) Notice("Elmas satışı henüz açılmadı");
+            }
         }
 
         private void DrawShopSpeed(Rect area)
