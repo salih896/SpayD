@@ -19,6 +19,7 @@ namespace GameCore.Game
     public static class GameSave
     {
         public const int Version = 1;
+        private static int Clamp(int v, int max) => Math.Max(0, Math.Min(max, v));
         private static string I(long v) => v.ToString(CultureInfo.InvariantCulture);
 
         public static string Save(GameState g, long unixSeconds)
@@ -40,6 +41,10 @@ namespace GameCore.Game
             }
             sb.AppendLine("w " + g.Wallet.Get(ResourceType.Wood) + " " + g.Wallet.Get(ResourceType.Stone) + " " + g.Wallet.Get(ResourceType.Gold) + " " + g.Wallet.Get(ResourceType.Iron));
             sb.AppendLine("acc " + I(g.ProdAccumMilli[0]) + " " + I(g.ProdAccumMilli[1]) + " " + I(g.ProdAccumMilli[2]) + " " + I(g.ProdAccumMilli[3]));
+            sb.AppendLine("dia " + g.Shop.Diamonds);
+            for (int i = 0; i < DiamondShop.SpeedSeconds.Length; i++) if (g.Shop.Speed[i] > 0) sb.AppendLine("dspeed " + DiamondShop.SpeedSeconds[i] + " " + g.Shop.Speed[i]);
+            for (int i = 0; i < g.Shop.Boost.Length; i++) if (g.Shop.Boost[i] > 0) sb.AppendLine("dboost " + DiamondShop.BoostHours[i / DiamondShop.BoostPct.Length] + " " + DiamondShop.BoostPct[i % DiamondShop.BoostPct.Length] + " " + g.Shop.Boost[i]);
+            for (int i = 0; i < DiamondShop.BoostPct.Length; i++) if (g.Shop.BoostLeft[i] > 0) sb.AppendLine("dleft " + DiamondShop.BoostPct[i] + " " + g.Shop.BoostLeft[i]);
             sb.AppendLine("stats " + g.BattlesFought + " " + g.BattlesWon + " " + g.TotalStars + " " + g.LastRaidDay);
             sb.AppendLine("layout " + g.Layout.Size + " " + g.Layout.RoadLimit + " " + g.Layout.EntranceLimit);
             foreach (var p in g.Layout.CellsOf(CellKind.Road).Concat(g.Layout.WallCells())) sb.AppendLine("road " + p.X + " " + p.Y + " " + (int)g.Layout.GetRoadTier(p));
@@ -129,6 +134,10 @@ namespace GameCore.Game
                             g.Wallet.SetAmount(ResourceType.Gold, int.Parse(p[3])); g.Wallet.SetAmount(ResourceType.Iron, int.Parse(p[4])); break;
                         case "acc": for (int i = 0; i < 4; i++) g.ProdAccumMilli[i] = long.Parse(p[i + 1], CultureInfo.InvariantCulture); break;
                         case "stats": g.BattlesFought = int.Parse(p[1]); g.BattlesWon = int.Parse(p[2]); g.TotalStars = int.Parse(p[3]); g.LastRaidDay = int.Parse(p[4]); break;
+                        case "dia": g.Shop.Diamonds = Math.Max(0, int.Parse(p[1])); break;
+                        case "dspeed": { int si = Array.IndexOf(DiamondShop.SpeedSeconds, int.Parse(p[1])); if (si >= 0) g.Shop.Speed[si] = Clamp(int.Parse(p[2]), DiamondShop.MaxCount); break; }
+                        case "dboost": { int hi = Array.IndexOf(DiamondShop.BoostHours, int.Parse(p[1])), bi = Array.IndexOf(DiamondShop.BoostPct, int.Parse(p[2])); if (hi >= 0 && bi >= 0) g.Shop.Boost[hi * DiamondShop.BoostPct.Length + bi] = Clamp(int.Parse(p[3]), DiamondShop.MaxCount); break; }
+                        case "dleft": { int bi = Array.IndexOf(DiamondShop.BoostPct, int.Parse(p[1])); if (bi >= 0) g.Shop.BoostLeft[bi] = Clamp(int.Parse(p[2]), DiamondShop.MaxBoostSeconds); break; }
                         case "layout": layout = new VillageLayout(int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3])); break;
                         case "road": roadRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3]) }); break;
                         case "ent": entRows.Add(new[] { int.Parse(p[1]), int.Parse(p[2]) }); break;

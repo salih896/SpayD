@@ -226,6 +226,7 @@ namespace GameClient
                 case Tab.Research: DrawResearch(w, h); break;
                 case Tab.Quests: DrawQuests(w, h); break;
                 case Tab.Guild: DrawGuild(w, h); break;
+                case Tab.Shop: DrawShop(w, h); break;
                 case Tab.Attack: DrawAttack(w, h); break;
                 case Tab.TestArmy: DrawTestArmy(w, h); break;
                 default: DrawMenu(w, h); break;
@@ -260,6 +261,7 @@ namespace GameClient
             GUI.Label(new Rect(72, 10, 150, 20), max ? "Seviye MAKS" : "XP " + g.XpIntoLevel + " / " + (int)need, UiTheme.Small);
             UiTheme.Bar(new Rect(72, 32, 140, 16), max ? 1f : g.XpIntoLevel / need, new Color(0.45f, 0.8f, 1f));
             if (battle) return;
+            if (tab == Tab.Village && !LayoutMode && popups.Count == 0) DrawDiamondChip(w); // pencerelerin kapat düğmesini örtmesin
 
             // işçi + ordu (seviyenin altında, küçük)
             var br = new Rect(8, 64, 104, 28);
@@ -320,6 +322,7 @@ namespace GameClient
             if (RoundBtn(new Rect(w - 132, h - 136, 116, 116), "KÖY DÜZENİ", new Color(0.95f, 0.62f, 0.12f), false, UiTheme.Icon.Hammer)) EnterLayout();
             if (RoundBtn(new Rect(w - 106, h - 226, 74, 74), "Görev", new Color(0.30f, 0.60f, 0.28f), HasClaimable(), UiTheme.Icon.Scroll)) { tab = Tab.Quests; scrollPos = Vector2.zero; }
             if (RoundBtn(new Rect(w - 106, h - 316, 74, 74), "Lonca", new Color(0.45f, 0.30f, 0.70f), false, UiTheme.Icon.Swords)) { tab = Tab.Guild; scrollPos = Vector2.zero; }
+            if (RoundBtn(new Rect(w - 106, h - 406, 74, 74), "Mağaza", new Color(0.15f, 0.60f, 0.80f))) OpenShop();
             if (RoundBtn(new Rect(w - 222, h - 92, 74, 74), "Ayarlar", new Color(0.36f, 0.40f, 0.50f), false, UiTheme.Icon.Gear)) tab = Tab.Menu;
 
             if (g.DamagedTowerCount() > 0)
@@ -1637,6 +1640,9 @@ namespace GameClient
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Yollar +1 basamak", W, H)) { int n = g.DevRoadsUp(false); Dev(n > 0 ? n + " yol geliştirildi" : "Geliştirilecek yol yok (seviye sınırı)"); }
             if (GUILayout.Button("Yollar en üst basamak", W, H)) { int n = g.DevRoadsUp(true); Dev(n > 0 ? n + " yol en üst basamakta" : "Geliştirilecek yol yok (seviye sınırı)"); }
+            if (GUILayout.Button("Elmas +1000", W, H)) { g.Shop.Diamonds = Mathf.Min(1000000, g.Shop.Diamonds + 1000); Dev("Elmas: " + g.Shop.Diamonds); }
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
             if (GUILayout.Button("Lonca en üst seviye", W, H)) { if (g.DevGuildMax()) Dev("Lonca Sv " + Guild.MaxLevel + ", Merkez Sv " + Guild.MaxHqLevel + ", +1000 lonca parası"); else Notice("Önce bir lonca kur ya da katıl"); }
             GUILayout.EndHorizontal();
             GUILayout.Label("<size=12><color=#c8d4e8>Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce \"Sv 30 yap\").</color></size>", GUILayout.Width(cw));

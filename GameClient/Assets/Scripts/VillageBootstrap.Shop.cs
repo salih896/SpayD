@@ -1,0 +1,157 @@
+using System.Collections.Generic;
+using GameCore.Combat;
+using GameCore.Game;
+using GameCore.Progression;
+using UnityEngine;
+
+namespace GameClient
+{
+    /// <summary>Elmas Mağazası ve parşömen çantası (approved #123).</summary>
+    public sealed partial class VillageBootstrap
+    {
+        private int shopTab;
+        private object shopWork; // çantada seçili süren iş
+
+        private void OpenShop() { tab = Tab.Shop; scrollPos = Vector2.zero; selCell = new GameCore.Grid.GridPos(-1, -1); }
+
+        /// <summary>Kaynak çubuklarının altında elmas sayısı (dokununca mağaza) ve süren üretim artışı.</summary>
+        private void DrawDiamondChip(float w)
+        {
+            var s = g.Shop;
+            var r = new Rect(w - 116f, 48f, 108f, 30f);
+            uiRects.Add(r);
+            if (GUI.Button(r, "<size=14><b>    " + Short(s.Diamonds) + "</b></size>", UiTheme.Chip)) OpenShop();
+            UiTheme.Dot(new Rect(r.x + 6, r.y + 6, 18, 18), new Color(0.35f, 0.85f, 1f));
+            int b = s.ActiveBoost;
+            if (b >= 0) GUI.Label(new Rect(w - 216f, r.yMax + 2f, 208f, 20f), "<size=12><color=#8fe07a>Üretim +%" + DiamondShop.BoostPct[b] + "   " + Dur(s.BoostLeft[b]) + "</color></size>", UiTheme.Small);
+        }
+
+        private void DrawShop(float w, float h)
+        {
+            var r = ModalRect(w, h);
+            Modal(r, "ELMAS MAĞAZASI");
+            float x = r.x + 20, y = r.y + 34, iw = r.width - 40;
+            GUI.Label(new Rect(x, y, iw, 28), "<size=17>Elmas: <color=#7fdcff><b>" + g.Shop.Diamonds + "</b></color></size>");
+            y += 30;
+            string[] tabs = { "Süre kısaltma", "Üretim hızlandırma", "Çantam" };
+            float tw = (iw - 12f) / 3f;
+            for (int i = 0; i < 3; i++)
+            {
+                var tr = new Rect(x + i * (tw + 6f), y, tw, 38);
+                uiRects.Add(tr);
+                if (SelBtn(tr, "<size=14>" + tabs[i] + "</size>", shopTab == i)) { shopTab = i; scrollPos = Vector2.zero; }
+            }
+            y += 46;
+            var area = new Rect(x, y, iw, r.yMax - y - 14);
+            if (shopTab == 0) DrawShopSpeed(area); else if (shopTab == 1) DrawShopBoost(area); else DrawBag(area);
+        }
+
+        private void DrawShopSpeed(Rect area)
+        {
+            GUI.Label(new Rect(area.x, area.y, area.width, 22), "<size=13><color=#c8d4e8>Yükseltme, araştırma ve eğitim süresini kısaltır. Alınan parşömen Çantam sekmesine gelir.</color></size>");
+            float cw = (area.width - 36f) / 4f, ch = Mathf.Min(170f, (area.height - 40f) / 2f);
+            for (int i = 0; i < DiamondShop.SpeedSeconds.Length; i++)
+            {
+                var c = new Rect(area.x + (i % 4) * (cw + 12f), area.y + 28f + (i / 4) * (ch + 10f), cw, ch);
+                string name = DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]);
+                RD(c, new Color(0.12f, 0.16f, 0.26f, 0.92f), 0f, 12f);
+                GUI.Label(new Rect(c.x + 6, c.y + 10, c.width - 12, 30), "<size=19><b>" + name + "</b></size>", UiTheme.Center);
+                GUI.Label(new Rect(c.x + 6, c.y + 42, c.width - 12, 40), "<size=12>Süre kısaltma parşömeni\nÇantada: " + g.Shop.Speed[i] + "</size>", UiTheme.Center);
+                if (!BuyButton(new Rect(c.x + 10, c.yMax - 50, c.width - 20, 42), DiamondShop.SpeedCosts[i])) continue;
+                if (g.Shop.TryBuySpeed(i, out var err)) Bought(name + " süre kısaltma"); else Notice(err);
+            }
+        }
+
+        private void DrawShopBoost(Rect area)
+        {
+            GUI.Label(new Rect(area.x, area.y, area.width, 22), "<size=13><color=#c8d4e8>Tüm kaynak üretimi artar. En yüksek artış çalışır, düşükler bekler; süre kaybolmaz.</color></size>");
+            int cols = DiamondShop.BoostPct.Length, rows = DiamondShop.BoostHours.Length;
+            float cw = (area.width - (cols - 1) * 8f) / cols, ch = (area.height - 28f - (rows - 1) * 6f) / rows;
+            for (int i = 0; i < rows * cols; i++)
+            {
+                var c = new Rect(area.x + (i % cols) * (cw + 8f), area.y + 28f + (i / cols) * (ch + 6f), cw, ch);
+                RD(c, new Color(0.12f, 0.16f, 0.26f, 0.92f), 0f, 10f);
+                GUI.Label(new Rect(c.x + 8, c.y + 2, c.width * 0.6f - 8, ch - 4), "<size=13><b>" + DiamondShop.BoostHours[i / cols] + " saat <color=#8fe07a>+%" + DiamondShop.BoostPct[i % cols] + "</color></b></size>\n<size=11>Çantada: " + g.Shop.Boost[i] + "</size>");
+                if (!BuyButton(new Rect(c.x + c.width * 0.6f, c.center.y - 19, c.width * 0.4f - 6, 38), DiamondShop.BoostCost(i))) continue;
+                if (g.Shop.TryBuyBoost(i, out var err)) Bought(DiamondShop.BoostName(i)); else Notice(err);
+            }
+        }
+
+        /// <summary>Elmas yetmese de dokunulur: nedeni ekran ortasında bildirimle yazar.</summary>
+        private bool BuyButton(Rect b, int cost)
+        {
+            uiRects.Add(b);
+            return GUI.Button(b, "<size=12>" + cost + " elmas</size>", g.Shop.Diamonds >= cost ? UiTheme.BtnGreen : GUI.skin.button);
+        }
+
+        private void Bought(string what) { Toast(what + " alındı (Çantam)"); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f); LastSave(); }
+
+        private void DrawBag(Rect area)
+        {
+            var s = g.Shop;
+            var works = new List<KeyValuePair<object, string>>();
+            for (int i = 0; i < g.Jobs.Count && i < g.Builders; i++) works.Add(new KeyValuePair<object, string>(g.Jobs[i], JobName(g.Jobs[i]) + "\n" + Dur(g.Jobs[i].RemainingSeconds)));
+            foreach (var a in g.Research.Active) { var d = ResearchCatalog.Get(a.Id); works.Add(new KeyValuePair<object, string>(a, "Araştırma: " + (d != null ? d.Name : a.Id) + "\n" + Dur(a.RemainingSeconds))); }
+            if (g.Queue.Items.Count > 0)
+            {
+                int total = 0;
+                foreach (var q in g.Queue.Items) total += q.RemainingSeconds;
+                works.Add(new KeyValuePair<object, string>(g.Queue, "Eğitim sırası (" + g.Queue.Items.Count + ")\n" + Dur(total)));
+            }
+            if (!works.Exists(k => ReferenceEquals(k.Key, shopWork))) shopWork = null; // biten işin yerine başkası kendiliğinden seçilmez
+
+            DragScroll(area, ref scrollPos);
+            GUILayout.BeginArea(area);
+            scrollPos = GUILayout.BeginScrollView(scrollPos);
+            float cw = area.width - 28f;
+            UiTheme.SectionHeaderLayout("SÜRE KISALTMA: önce işi seç, sonra parşömene dokun", cw);
+            if (works.Count == 0) GUILayout.Label("<size=13>Şu an süren yükseltme, araştırma ya da eğitim yok.</size>");
+            for (int i = 0; i < works.Count; i += 3)
+            {
+                GUILayout.BeginHorizontal();
+                for (int k = i; k < i + 3 && k < works.Count; k++)
+                    if (GUILayout.Button("<size=12>" + works[k].Value + "</size>", ReferenceEquals(works[k].Key, shopWork) ? UiTheme.BtnOn : GUI.skin.button, GUILayout.Width(cw / 3f - 6f), GUILayout.Height(44))) shopWork = works[k].Key;
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Space(6);
+            for (int row = 0; row < s.Speed.Length; row += 4)
+            {
+                GUILayout.BeginHorizontal();
+                for (int i = row; i < row + 4; i++)
+                {
+                    string name = DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]);
+                    if (!GUILayout.Button("<size=13>" + name + "  x" + s.Speed[i] + "</size>", s.Speed[i] > 0 && shopWork != null ? UiTheme.BtnGreen : GUI.skin.button, GUILayout.Width(cw / 4f - 6f), GUILayout.Height(40))) continue;
+                    if (s.TryUseSpeed(g, i, shopWork, out var err)) { Toast(name + " kısaltıldı"); dirty = true; LastSave(); } else Notice(err);
+                }
+                GUILayout.EndHorizontal();
+            }
+            GUILayout.Space(8);
+            UiTheme.SectionHeaderLayout("ÜRETİM HIZLANDIRMA", cw);
+            for (int p = s.BoostLeft.Length - 1; p >= 0; p--)
+                if (s.BoostLeft[p] > 0) GUILayout.Label("<size=13><color=#8fe07a>+%" + DiamondShop.BoostPct[p] + "  kalan " + Dur(s.BoostLeft[p]) + (s.ActiveBoost == p ? "  (çalışıyor)" : "  (sırada)") + "</color></size>");
+            bool any = false;
+            for (int i = 0; i < s.Boost.Length; i++)
+            {
+                if (s.Boost[i] <= 0) continue;
+                any = true;
+                if (!GUILayout.Button("<size=13>" + DiamondShop.BoostName(i) + "  x" + s.Boost[i] + "   KULLAN</size>", UiTheme.BtnGreen, GUILayout.Width(Mathf.Min(cw, 420f)), GUILayout.Height(40))) continue;
+                if (s.TryUseBoost(i, out var err)) { Toast(DiamondShop.BoostName(i) + " eklendi"); LastSave(); } else Notice(err);
+            }
+            if (!any) GUILayout.Label("<size=13>Çantada üretim parşömeni yok.</size>");
+            GUILayout.EndScrollView();
+            GUILayout.EndArea();
+        }
+
+        private string JobName(UpgradeJob j)
+        {
+            switch (j.Kind)
+            {
+                case JobKind.Soldier: return ContentCatalog.Soldier(j.Soldier).Name + " Sv " + j.TargetLevel;
+                case JobKind.Building: return (g.Buildings.TryGetValue(j.Pos, out var b) ? ContentCatalog.Building(b.Type).Name : "Yapı") + " Sv " + j.TargetLevel;
+                case JobKind.Road: return "Yol geliştirme";
+                case JobKind.TowerElement: return "Kule geliştirmesi";
+                default: return (g.Towers.TryGetValue(j.Pos, out var t) ? ContentCatalog.Tower(t.Type).Name : "Kule") + " Sv " + j.TargetLevel;
+            }
+        }
+    }
+}

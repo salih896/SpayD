@@ -163,3 +163,8 @@
     - Kuleye dokununca önce hız / hasar / menzil satırı (belirgin) görünür; Element/Bilim sekmesi açık kalmaz.
     - Değerler GEÇİCİ; Balista tek atışı denge taramasıyla yeniden ölçülmedi.
 122. **Balista 8 saniyede 1 atış (kullanıcı kararı 01.12.2026: "every 8 s"):** Tek atışta öldürme (#121) kalır, atış aralığı 5 sn'den 8 sn'ye çıktı (hız yükseltmesi yine kısaltır). Kule taraması (saldıran zafer%, Sv10/20/30): 5 sn'de 37/30/7 → 8 sn'de 72/65/35; öteki geliştirmeler 37-95 / 82-95 / 25-50 aralığında. Genel doğrulama %52 (14/28 seviye %45-55 bandında). Değerler GEÇİCİ.
+123. **Elmas, Elmas Mağazası ve parşömenler (kullanıcı kararı 02.12.2026: "oyuna 1-3-5-10dk, 1-2-6-12 saatlik süre kısaltması parşömeni ekle, farklı para birimi elmas, farklı mağaza; üretim hızlandırma 1-2-3-6-12-24 saat x %10-25-50-100"):** Köyde "Mağaza" düğmesi ve sağ üstte elmas sayısı.
+    - Süre kısaltma: 1/3/5/10 dk, 1/2/6/12 saat = 1/3/5/9/45/85/240/450 elmas. Süren yükseltme, araştırma veya eğitim sırasına uygulanır; sırada bekleyen işe uygulanmaz; fazlası yanar.
+    - Üretim hızlandırma: 24 çeşit (6 süre x 4 yüzde), saatlik 4/9/16/30 elmas, uzun sürede %0-25 indirim. Tüm kaynaklar artar, çevrimdışı da yalnızca kendi süresi kadar işler. Aynı yüzde süreye eklenir (en çok 30 gün); farklı yüzdelerde en yüksek çalışır, düşük bekler.
+    - Alınan parşömen Çantam'a gelir, istenince kullanılır.
+    - Elmasın kazanılma yolu HENÜZ KARARLAŞTIRILMADI; şimdilik yalnızca Ayarlar > "Elmas +1000" (test). Gerçek parayla satış yok. Fiyatlar GEÇİCİ.

@@ -205,6 +205,7 @@ namespace GameClient
             var b = list[prodPopIndex++ % list.Count];
             var res = GameCore.Game.GameRules.ProducedBy(b.Value.Type).Value;
             long perHour = (long)GameCore.Game.GameRules.BasePerHour(res) * ContentCatalog.ScalePct(b.Value.Level) / 100;
+            if (g.Shop.ActiveBoost >= 0) perHour = perHour * (100 + GameCore.Game.DiamondShop.BoostPct[g.Shop.ActiveBoost]) / 100;
             int amount = Mathf.Max(1, Mathf.RoundToInt(perHour * 6f / 3600f));
             PopText(new Vector3(b.Key.X, 1.1f, b.Key.Y), "+" + amount + " " + ResName(res), ResColor(res), 16f, 1.6f);
             Sfx.Play(Sfx.Id.Coin, 0.25f);

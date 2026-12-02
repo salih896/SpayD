@@ -66,6 +66,8 @@ namespace GameCore.Game
         public Dictionary<GridPos, TrapType> Traps = new Dictionary<GridPos, TrapType>();
         public Dictionary<GridPos, TowerWear> Wears = new Dictionary<GridPos, TowerWear>();
         public SoldierInventory Inventory = new SoldierInventory();
+        /// <summary>Elmas ve parşömenler (approved #123).</summary>
+        public readonly DiamondShop Shop = new DiamondShop();
         public Dictionary<SoldierType, int> SoldierLevels = new Dictionary<SoldierType, int>();
         public ProductionQueue Queue = new ProductionQueue();
         public ResearchState Research = new ResearchState();
@@ -645,12 +647,13 @@ namespace GameCore.Game
             if (MyGuild != null) events.AddRange(MyGuild.Advance(seconds, lvl, Trophies)); // yapay üyeler katılır, katkı verir
 
             // Üretim (kesirler kaybolmasın diye mili birim biriktirilir)
+            long prodPct = (long)seconds * 100 + Shop.ConsumeBoost(seconds); // üretim parşömeni yalnızca kendi süresi kadar ekler (approved #123)
             foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
             {
                 if (!ResourceRules.CanProduce(Config, t, lvl)) continue;
                 int ph = PerHour(t);
                 if (ph <= 0) continue;
-                ProdAccumMilli[(int)t] += (long)ph * seconds * 1000 / 3600;
+                ProdAccumMilli[(int)t] += ph * prodPct / 360;
                 int whole = (int)(ProdAccumMilli[(int)t] / 1000);
                 if (whole > 0)
                 {

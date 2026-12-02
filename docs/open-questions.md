@@ -79,3 +79,5 @@ Aşağıdakiler KULLANICI OYNAYARAK İNCELEYECEK; tamamı yer tutucu/varsayımd�
 - 2. Akademi kurulunca +1 araştırma yuvası verir (#89, benim önerim); başka bir işlevi olsun mu?
 - Kule element değerleri ve geliştirme dalı etkileri (#90) geçicidir; oynadıktan sonra ayarlanmalı.
 - Bot zafer oranı yeni askerler ve araştırma kataloğundan sonra ≈ %94 (hedef %60-80). TargetGenerator.LevelPowerPermille kalibrasyonu (CalibrateLevelPower, Explicit) yeniden çalıştırılmalı; yeni asker ve element değerleri geçici.
+
+- **Elmas nasıl kazanılır? (#123, 02.12.2026)** Şimdilik yalnızca test düğmesi var. Öneri: seviye atlama +20, günlük görev +2, kilometre taşı görevi +5.

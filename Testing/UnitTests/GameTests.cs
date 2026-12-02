@@ -207,6 +207,76 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void DiamondShop_SpeedScroll_ShortensOnlyRunningWork_AndIsSpentOnce()
+        {
+            // approved #123
+            CollectionAssert.AreEqual(new[] { 60, 180, 300, 600, 3600, 7200, 21600, 43200 }, DiamondShop.SpeedSeconds);
+            Assert.AreEqual(24, GameState.NewGame().Shop.Boost.Length, "6 süre x 4 yüzde");
+            var g = GameState.NewGame();
+            Assert.IsFalse(g.Shop.TryBuySpeed(0, out _), "elmas yok");
+            Assert.AreEqual(0, g.Shop.Speed[0]);
+            g.Shop.Diamonds = 100;
+            Assert.IsTrue(g.Shop.TryBuySpeed(2, out var err), err);
+            Assert.AreEqual(100 - DiamondShop.SpeedCosts[2], g.Shop.Diamonds);
+            GridPos bp = default; foreach (var kv in g.Buildings) { bp = kv.Key; break; }
+            var job = new UpgradeJob { Kind = JobKind.Building, Pos = bp, TargetLevel = 2, RemainingSeconds = 400 };
+            Assert.IsFalse(g.Shop.TryUseSpeed(g, 2, job, out _), "listede olmayan iş");
+            Assert.AreEqual(1, g.Shop.Speed[2], "başarısız kullanım harcamaz");
+            while (g.Jobs.Count < g.Builders) g.Jobs.Add(new UpgradeJob { Kind = JobKind.Building, Pos = bp, TargetLevel = 2, RemainingSeconds = 400 });
+            g.Jobs.Add(job);
+            Assert.IsFalse(g.Shop.TryUseSpeed(g, 2, job, out _), "sırada bekleyen iş");
+            Assert.IsTrue(g.Shop.TryUseSpeed(g, 2, g.Jobs[0], out err), err);
+            Assert.AreEqual(100, g.Jobs[0].RemainingSeconds);
+            Assert.IsFalse(g.Shop.TryUseSpeed(g, 2, g.Jobs[0], out _), "parşömen bitti");
+            g.Shop.Speed[7] = 1;
+            Assert.IsTrue(g.Shop.TryUseSpeed(g, 7, g.Jobs[0], out err), err);
+            int before = g.Jobs.Count;
+            g.Advance(1, 0);
+            Assert.AreEqual(before - 1, g.Jobs.Count, "bir sonraki saniyede biter");
+            // araştırma ve eğitim
+            g.Research.ForceActive(ResearchCatalog.All[0].Id, 1000);
+            g.Shop.Speed[3] = 2;
+            foreach (var a in g.Research.Active) { Assert.IsTrue(g.Shop.TryUseSpeed(g, 3, a, out err), err); Assert.AreEqual(400, a.RemainingSeconds); break; }
+            Assert.IsFalse(g.Shop.TryUseSpeed(g, 3, g.Queue, out _), "eğitim sırası boş");
+            g.Queue.RestoreItem(new GameCore.Military.ProductionItem { Type = SoldierType.Swordsman, RemainingSeconds = 500, Started = true });
+            int have = g.Inventory.Get(SoldierType.Swordsman);
+            Assert.IsTrue(g.Shop.TryUseSpeed(g, 3, g.Queue, out err), err);
+            Assert.AreEqual(have + 1, g.Inventory.Get(SoldierType.Swordsman));
+        }
+
+        [Test]
+        public void DiamondShop_ProductionBoost_OnlyForItsDuration_HighestFirst_AndSaves()
+        {
+            // approved #123: 2 saatte 1 saatlik +%100 → 3 saatlik üretim; düşük artış bekler
+            long Gain(System.Action<GameState> setup, int seconds)
+            {
+                var g = GameState.NewGame();
+                g.Wallet.SetAmount(ResourceType.Wood, 0);
+                setup(g);
+                g.Advance(seconds, 0);
+                return g.Wallet.Get(ResourceType.Wood) * 1000L + g.ProdAccumMilli[0];
+            }
+            long one = Gain(g => { }, 360);
+            Assert.Greater(one, 0);
+            Assert.AreEqual(one * 3, Gain(g => g.Shop.BoostLeft[3] = 360, 720), 2);
+            Assert.AreEqual(one * 13 / 4, Gain(g => { g.Shop.BoostLeft[3] = 360; g.Shop.BoostLeft[1] = 360; }, 720), 2);
+            var b = GameState.NewGame();
+            b.Shop.Diamonds = 1000;
+            Assert.IsTrue(b.Shop.TryBuyBoost(3, out var err), err); // 1 saat +%100
+            Assert.IsTrue(b.Shop.TryBuyBoost(4, out err), err);     // 2 saat +%10
+            Assert.IsTrue(b.Shop.TryBuySpeed(7, out err), err);
+            Assert.IsTrue(b.Shop.TryUseBoost(3, out err), err);
+            Assert.IsFalse(b.Shop.TryUseBoost(3, out _), "tek parşömen vardı");
+            var h = GameSave.Load(GameSave.Save(b, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual(b.Shop.Diamonds, h.Shop.Diamonds);
+            CollectionAssert.AreEqual(b.Shop.Speed, h.Shop.Speed);
+            CollectionAssert.AreEqual(b.Shop.Boost, h.Shop.Boost);
+            CollectionAssert.AreEqual(b.Shop.BoostLeft, h.Shop.BoostLeft);
+            h.Advance(3600, 0);
+            Assert.AreEqual(-1, h.Shop.ActiveBoost);
+        }
+
+        [Test]
         public void DevTools_RaiseLevels_AndFinishWork()
         {
             // Ayarlar > Hızlı geliştirme (01.12.2026): araştırma, yapı, kule, asker seviyeleri, süren işler
