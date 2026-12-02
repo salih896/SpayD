@@ -128,6 +128,26 @@ namespace GameClient
             return icons[(int)i];
         }
 
+        private static Texture2D pointer;
+
+        /// <summary>Çark ibresi: aşağı bakan kırmızı üçgen, beyaz kenar.</summary>
+        public static Texture2D WheelPointer()
+        {
+            if (pointer != null) return pointer;
+            const int n = 64;
+            pointer = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    float d = y * 0.5f - Mathf.Abs(x + 0.5f - n * 0.5f); // kenara yatay uzaklık
+                    var c = d < 5f || y > n - 6 ? Color.white : new Color(0.92f, 0.15f, 0.12f);
+                    c.a = Mathf.Clamp01(d + 0.5f);
+                    pointer.SetPixel(x, y, c);
+                }
+            pointer.Apply();
+            return pointer;
+        }
+
         private static Texture2D wheel;
 
         /// <summary>Çark: dilimler ödül seviyesinin renginde (0. dilimin ortası üstte, saat yönünde), altın çember.</summary>
@@ -145,7 +165,7 @@ namespace GameClient
                     float a = Mathf.Repeat(Mathf.Atan2(dx, dy) * Mathf.Rad2Deg + step * 0.5f, 360f);
                     int seg = Mathf.Min(n - 1, (int)(a / step));
                     float edge = Mathf.Min(a - seg * step, (seg + 1) * step - a) * Mathf.Deg2Rad * r; // dilim çizgisine piksel uzaklığı
-                    var c = r > px * 0.5f - 12f ? new Color(0.95f, 0.75f, 0.30f) : edge < 1.6f ? new Color(0.95f, 0.85f, 0.55f) : Color.Lerp(cols[tiers[seg]] * 0.72f, cols[tiers[seg]], r / (px * 0.5f));
+                    var c = r > px * 0.5f - 12f ? new Color(0.95f, 0.75f, 0.30f) : edge < 1.6f ? new Color(0.95f, 0.85f, 0.55f) : Color.Lerp(cols[tiers[seg]] * 0.88f, cols[tiers[seg]], r / (px * 0.5f));
                     c.a = Mathf.Clamp01(px * 0.5f - r);
                     wheel.SetPixel(x, y, c);
                 }

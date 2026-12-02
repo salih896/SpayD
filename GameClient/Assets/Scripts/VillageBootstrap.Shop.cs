@@ -114,7 +114,7 @@ namespace GameClient
         private bool spinShown = true;
         private const float SpinSeconds = 3.5f, SpinHold = 2f;
 
-        public static readonly Color[] TierColors = { new Color(0.42f, 0.46f, 0.54f), new Color(0.13f, 0.42f, 0.85f), new Color(0.52f, 0.22f, 0.76f), new Color(0.88f, 0.58f, 0.08f) };
+        public static readonly Color[] TierColors = { new Color(0.56f, 0.60f, 0.68f), new Color(0.20f, 0.52f, 0.98f), new Color(0.64f, 0.32f, 0.92f), new Color(0.98f, 0.70f, 0.14f) };
 
         /// <summary>Çark (approved #126, #128): dilimler ödül seviyesine göre renkli, her çevirmeden sonra yenilenir. Ödül dokunulduğu anda kaydedilir; dönüş gösteridir.</summary>
         private void DrawWheel(Rect area)
@@ -150,7 +150,7 @@ namespace GameClient
                 GUI.Label(new Rect(c.x - 50f, top, 100f, 44f), "<size=14>" + txt + "</size>", UiTheme.Center);
             }
             GUI.matrix = m0;
-            GUI.DrawTexture(new Rect(c.x - 18f, wr.y - 4f, 36f, 36f), UiTheme.GemIcon()); // ibre: ucu aşağı bakan elmas
+            GUI.DrawTexture(new Rect(c.x - 15f, wr.y - 12f, 30f, 26f), UiTheme.WheelPointer());
             UiTheme.Dot(new Rect(c.x - 22f, c.y - 22f, 44f, 44f), new Color(0.98f, 0.80f, 0.40f));
 
             if (!spinning && !spinShown) { spinShown = true; Toast(DiamondShop.PrizeName(DiamondShop.WheelBoard(spinBoard)[spinSlot]) + " kazandın"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); }
