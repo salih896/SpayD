@@ -21,7 +21,7 @@ namespace GameClient
             var r = new Rect(w - 116f, 48f, 108f, 30f);
             uiRects.Add(r);
             if (GUI.Button(r, "<size=14><b>    " + Short(s.Diamonds) + "</b></size>", UiTheme.Chip)) OpenShop();
-            UiTheme.Dot(new Rect(r.x + 6, r.y + 6, 18, 18), new Color(0.35f, 0.85f, 1f));
+            GUI.DrawTexture(new Rect(r.x + 5, r.y + 2, 26, 26), UiTheme.GemIcon());
             int b = s.ActiveBoost;
             if (b >= 0) GUI.Label(new Rect(w - 216f, r.yMax + 4f, 208f, 26f), "<size=12><color=#8fe07a>Üretim +%" + DiamondShop.BoostPct[b] + "   " + Dur(s.BoostLeft[b]) + "</color></size>", UiTheme.Pill);
         }
@@ -31,7 +31,8 @@ namespace GameClient
             var r = ModalRect(w, h);
             Modal(r, "ELMAS MAĞAZASI");
             float x = r.x + 20, y = r.y + 34, iw = r.width - 40;
-            GUI.Label(new Rect(x, y, iw, 28), "<size=17>Elmas: <color=#7fdcff><b>" + g.Shop.Diamonds + "</b></color></size>");
+            GUI.DrawTexture(new Rect(x, y - 1, 28, 28), UiTheme.GemIcon());
+            GUI.Label(new Rect(x + 34, y, iw - 34, 28), "<size=17>Elmas: <color=#7fdcff><b>" + g.Shop.Diamonds + "</b></color></size>");
             y += 30;
             string[] tabs = { "Süre kısaltma", "Üretim hızlandırma", "Çantam", "Elmas al" };
             float tw = (iw - 18f) / 4f;
@@ -55,7 +56,7 @@ namespace GameClient
             {
                 var c = new Rect(area.x + (i % 3) * (cw + 12f), area.y + 28f + (i / 3) * (ch + 10f), cw, ch);
                 RD(c, new Color(0.12f, 0.16f, 0.26f, 0.92f), 0f, 12f);
-                UiTheme.Dot(new Rect(c.center.x - 17, c.y + 14, 34, 34), new Color(0.35f, 0.85f, 1f));
+                GUI.DrawTexture(new Rect(c.center.x - 22, c.y + 8, 44, 44), UiTheme.GemIcon());
                 GUI.Label(new Rect(c.x + 6, c.y + 54, c.width - 12, 30), "<size=19><b>" + DiamondShop.PackDiamonds[i] + " elmas</b></size>", UiTheme.Center);
                 var b = new Rect(c.x + 10, c.yMax - 50, c.width - 20, 42);
                 uiRects.Add(b);
@@ -81,16 +82,17 @@ namespace GameClient
 
         private void DrawShopBoost(Rect area)
         {
-            GUI.Label(new Rect(area.x, area.y, area.width, 22), "<size=13><color=#c8d4e8>Tüm kaynak üretimi artar. En yüksek artış çalışır, düşükler bekler; süre kaybolmaz.</color></size>");
-            int cols = DiamondShop.BoostPct.Length, rows = DiamondShop.BoostHours.Length;
-            float cw = (area.width - (cols - 1) * 8f) / cols, ch = (area.height - 28f - (rows - 1) * 6f) / rows;
-            for (int i = 0; i < rows * cols; i++)
+            GUI.Label(new Rect(area.x, area.y, area.width, 22), "<size=13><color=#c8d4e8>Tüm kaynak üretimi iki katına çıkar. Daha düşük artışlar (+%10, +%25, +%50) görevlerden kazanılır.</color></size>");
+            float cw = (area.width - 24f) / 3f, ch = Mathf.Min(170f, (area.height - 40f) / 2f);
+            for (int i = 0; i < DiamondShop.BoostHours.Length; i++)
             {
-                var c = new Rect(area.x + (i % cols) * (cw + 8f), area.y + 28f + (i / cols) * (ch + 6f), cw, ch);
-                RD(c, new Color(0.12f, 0.16f, 0.26f, 0.92f), 0f, 10f);
-                GUI.Label(new Rect(c.x + 8, c.y + 2, c.width * 0.6f - 8, ch - 4), "<size=13><b>" + DiamondShop.BoostHours[i / cols] + " saat <color=#8fe07a>+%" + DiamondShop.BoostPct[i % cols] + "</color></b></size>\n<size=11>Çantada: " + g.Shop.Boost[i] + "</size>");
-                if (!BuyButton(new Rect(c.x + c.width * 0.6f, c.center.y - 19, c.width * 0.4f - 6, 38), DiamondShop.BoostCost(i))) continue;
-                if (g.Shop.TryBuyBoost(i, out var err)) Bought(DiamondShop.BoostName(i)); else Notice(err);
+                var c = new Rect(area.x + (i % 3) * (cw + 12f), area.y + 28f + (i / 3) * (ch + 10f), cw, ch);
+                int idx = DiamondShop.BoostIndex(i, DiamondShop.TopBoost);
+                RD(c, new Color(0.12f, 0.16f, 0.26f, 0.92f), 0f, 12f);
+                GUI.Label(new Rect(c.x + 6, c.y + 10, c.width - 12, 30), "<size=19><b>" + DiamondShop.BoostHours[i] + " saat  <color=#8fe07a>+%" + DiamondShop.BoostPct[DiamondShop.TopBoost] + "</color></b></size>", UiTheme.Center);
+                GUI.Label(new Rect(c.x + 6, c.y + 42, c.width - 12, 40), "<size=12>Üretim hızlandırma parşömeni\nÇantada: " + g.Shop.Boost[idx] + "</size>", UiTheme.Center);
+                if (!BuyButton(new Rect(c.x + 10, c.yMax - 50, c.width - 20, 42), DiamondShop.BoostCost(i))) continue;
+                if (g.Shop.TryBuyBoost(i, out var err)) Bought(DiamondShop.BoostName(idx)); else Notice(err);
             }
         }
 
@@ -98,7 +100,9 @@ namespace GameClient
         private bool BuyButton(Rect b, int cost)
         {
             uiRects.Add(b);
-            return GUI.Button(b, "<size=12>" + cost + " elmas</size>", g.Shop.Diamonds >= cost ? UiTheme.BtnGreen : GUI.skin.button);
+            bool hit = GUI.Button(b, "<size=14>      " + cost + "</size>", g.Shop.Diamonds >= cost ? UiTheme.BtnGreen : GUI.skin.button);
+            GUI.DrawTexture(new Rect(b.center.x - 34f, b.center.y - 12f, 24f, 24f), UiTheme.GemIcon());
+            return hit;
         }
 
         private void Bought(string what) { Toast(what + " alındı (Çantam)"); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f); LastSave(); }

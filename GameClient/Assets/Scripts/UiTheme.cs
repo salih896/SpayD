@@ -120,12 +120,56 @@ namespace GameClient
 
         // ---------- Ana ekran düğme simgeleri (kodla çizilir) ----------
         private static Texture2D[] icons;
-        public enum Icon { Swords = 0, Hammer = 1, Scroll = 2, Gear = 3 }
+        public enum Icon { Swords = 0, Hammer = 1, Scroll = 2, Gear = 3, Gem = 4 }
 
         public static Texture2D IconTex(Icon i)
         {
-            if (icons == null) icons = new[] { MakeSymbol(0), MakeSymbol(1), MakeSymbol(2), MakeSymbol(3) };
+            if (icons == null) icons = new[] { MakeSymbol(0), MakeSymbol(1), MakeSymbol(2), MakeSymbol(3), GemIcon() };
             return icons[(int)i];
+        }
+
+        private static Texture2D gem;
+
+        /// <summary>Mavi elmas (kesimli yüzeyler, koyu dış hat): para birimi simgesi.</summary>
+        public static Texture2D GemIcon()
+        {
+            if (gem != null) return gem;
+            const int n = 96, ss = 3;
+            gem = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    Color sum = Color.clear; // ss x ss örnek: kenarlar pürüzsüz
+                    for (int k = 0; k < ss * ss; k++)
+                    {
+                        var c = GemColor((x + (k % ss + 0.5f) / ss) / n - 0.5f, (y + (k / ss + 0.5f) / ss) / n);
+                        sum += new Color(c.r * c.a, c.g * c.a, c.b * c.a, c.a);
+                    }
+                    float al = sum.a;
+                    gem.SetPixel(x, y, al <= 0f ? Color.clear : new Color(sum.r / al, sum.g / al, sum.b / al, al / (ss * ss)));
+                }
+            gem.Apply();
+            return gem;
+        }
+
+        /// <summary>u: -0,5..0,5 (orta 0), v: 0 alt uç..1 üst. Taç 0,62-0,88, gövde 0,06-0,62.</summary>
+        private static Color GemColor(float u, float v)
+        {
+            float a = Mathf.Abs(u);
+            float half = v >= 0.62f ? Mathf.Lerp(0.45f, 0.27f, (v - 0.62f) / 0.26f) : 0.45f * (v - 0.06f) / 0.56f;
+            if (v < 0.06f || v > 0.88f || a > half) return Color.clear;
+            if (half - a < 0.028f || v > 0.855f) return new Color(0.04f, 0.16f, 0.45f, 1f); // dış hat
+            Color light = new Color(0.72f, 0.94f, 1f), mid = new Color(0.25f, 0.68f, 1f), blue = new Color(0.10f, 0.45f, 0.95f), deep = new Color(0.05f, 0.28f, 0.75f);
+            if (v >= 0.62f)
+            {
+                float t = (v - 0.62f) / 0.26f;
+                if (a < Mathf.Lerp(0.04f, 0.20f, t)) return light;          // üst tabla üçgeni
+                return u < 0f ? mid : blue;
+            }
+            if (v > 0.60f) return new Color(0.85f, 0.97f, 1f);              // kuşak çizgisi
+            float inner = 0.20f * (v - 0.06f) / 0.56f;                       // orta yüzey
+            if (a < inner) return u < 0f ? light : mid;
+            return u < 0f ? blue : deep;
         }
 
         /// <summary>64 px simge: beyaz dolgu + koyu dış hat (her renkli dairede okunur).</summary>

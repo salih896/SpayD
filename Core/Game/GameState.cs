@@ -1184,6 +1184,7 @@ namespace GameCore.Game
             var reward = QuestCatalog.RewardFor(q, Config, lvl);
             foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
                 if (reward.Get(t) > 0) Wallet.TryAdd(t, reward.Get(t), lvl, out _, out _);
+            Shop.AddBoost(DiamondShop.QuestBoost(q)); // düşük derece üretim parşömeni (approved #125)
             levelUps = AddXp(q.Xp);
             MyGuild?.AddPlayerXp(5); // lonca katkısı: görev
             return true;

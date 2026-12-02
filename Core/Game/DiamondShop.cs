@@ -13,7 +13,9 @@ namespace GameCore.Game
         public static readonly int[] SpeedCosts = { 1, 3, 5, 9, 45, 85, 240, 450 };
         public static readonly int[] BoostHours = { 1, 2, 3, 6, 12, 24 };
         public static readonly int[] BoostPct = { 10, 25, 50, 100 };
-        private static readonly int[] BoostCostPerHour = { 4, 9, 16, 30 };
+        /// <summary>Mağazada yalnızca en yüksek derece (+%100) satılır; düşükler görevlerden kazanılır (approved #125).</summary>
+        public const int TopBoost = 3;
+        private const int BoostCostPerHour = 30;
         private static readonly int[] BoostHourDiscountPct = { 100, 95, 92, 88, 82, 75 };
         /// <summary>Gerçek parayla satılacak elmas paketleri (approved #124). Miktarlar GEÇİCİ, fiyat yok; ödeme ve sunucu doğrulaması kurulana kadar satılmaz.</summary>
         public static readonly int[] PackDiamonds = { 100, 500, 1200, 2500, 6500, 14000 };
@@ -25,7 +27,19 @@ namespace GameCore.Game
         public readonly int[] Boost = new int[BoostHours.Length * BoostPct.Length];
         public readonly int[] BoostLeft = new int[BoostPct.Length];
 
-        public static int BoostCost(int i) => Math.Max(1, BoostCostPerHour[i % BoostPct.Length] * BoostHours[i / BoostPct.Length] * BoostHourDiscountPct[i / BoostPct.Length] / 100);
+        public static int BoostIndex(int hour, int pct) => hour * BoostPct.Length + pct;
+        /// <summary>Mağaza fiyatı: hour = BoostHours sırası (+%100).</summary>
+        public static int BoostCost(int hour) => BoostCostPerHour * BoostHours[hour] * BoostHourDiscountPct[hour] / 100;
+
+        /// <summary>Görevin parşömen ödülü (approved #125, GEÇİCİ): günlük 1 saat +%10; kilometre taşı basamak 1: +%10, 2-3: +%25, 4+: +%50; 5. basamaktan sonra 2 saat.</summary>
+        public static int QuestBoost(QuestDef q)
+        {
+            if (q.Kind == QuestKind.Daily) return BoostIndex(0, 0);
+            int tier = int.Parse(q.Id.Substring(q.Id.LastIndexOf('_') + 1));
+            return BoostIndex(tier >= 5 ? 1 : 0, tier <= 1 ? 0 : tier <= 3 ? 1 : 2);
+        }
+
+        public void AddBoost(int i) => Boost[i] = Math.Min(MaxCount, Boost[i] + 1);
         public static string TimeName(int s) => s < 3600 ? s / 60 + " dk" : s / 3600 + " saat";
         public static string BoostName(int i) => BoostHours[i / BoostPct.Length] + " saat üretim +%" + BoostPct[i % BoostPct.Length];
 
@@ -54,10 +68,10 @@ namespace GameCore.Game
             return Buy(Speed, i, SpeedCosts[i], out error);
         }
 
-        public bool TryBuyBoost(int i, out string error)
+        public bool TryBuyBoost(int hour, out string error)
         {
-            if (i < 0 || i >= Boost.Length) { error = "Geçersiz"; return false; }
-            return Buy(Boost, i, BoostCost(i), out error);
+            if (hour < 0 || hour >= BoostHours.Length) { error = "Geçersiz"; return false; }
+            return Buy(Boost, BoostIndex(hour, TopBoost), BoostCost(hour), out error);
         }
 
         private bool Buy(int[] bag, int i, int cost, out string error)

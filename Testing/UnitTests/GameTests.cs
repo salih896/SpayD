@@ -262,8 +262,8 @@ namespace GameCore.Tests
             Assert.AreEqual(one * 13 / 4, Gain(g => { g.Shop.BoostLeft[3] = 360; g.Shop.BoostLeft[1] = 360; }, 720), 2);
             var b = GameState.NewGame();
             b.Shop.Diamonds = 1000;
-            Assert.IsTrue(b.Shop.TryBuyBoost(3, out var err), err); // 1 saat +%100
-            Assert.IsTrue(b.Shop.TryBuyBoost(4, out err), err);     // 2 saat +%10
+            Assert.IsTrue(b.Shop.TryBuyBoost(0, out var err), err); // 1 saat +%100
+            b.Shop.AddBoost(4);                                     // 2 saat +%10 (mağazada satılmaz)
             Assert.IsTrue(b.Shop.TryBuySpeed(7, out err), err);
             Assert.IsTrue(b.Shop.TryUseBoost(3, out err), err);
             Assert.IsFalse(b.Shop.TryUseBoost(3, out _), "tek parşömen vardı");
@@ -274,6 +274,27 @@ namespace GameCore.Tests
             CollectionAssert.AreEqual(b.Shop.BoostLeft, h.Shop.BoostLeft);
             h.Advance(3600, 0);
             Assert.AreEqual(-1, h.Shop.ActiveBoost);
+        }
+
+        [Test]
+        public void DiamondShop_SellsOnlyTopBoost_QuestsGiveLowerOnes()
+        {
+            // approved #125
+            var g = GameState.NewGame();
+            g.Shop.Diamonds = 100000;
+            for (int h = 0; h < DiamondShop.BoostHours.Length; h++) Assert.IsTrue(g.Shop.TryBuyBoost(h, out var err), err);
+            Assert.IsFalse(g.Shop.TryBuyBoost(DiamondShop.BoostHours.Length, out _));
+            for (int i = 0; i < g.Shop.Boost.Length; i++) Assert.AreEqual(DiamondShop.BoostPct[i % 4] == 100 ? 1 : 0, g.Shop.Boost[i]);
+            foreach (var q in QuestCatalog.All) Assert.Less(DiamondShop.BoostPct[DiamondShop.QuestBoost(q) % 4], 100, q.Id);
+            Assert.AreEqual("1 saat üretim +%10", DiamondShop.BoostName(DiamondShop.QuestBoost(QuestCatalog.Get("d_win2"))));
+            Assert.AreEqual("1 saat üretim +%25", DiamondShop.BoostName(DiamondShop.QuestBoost(QuestCatalog.Get("m_BattleWon_2"))));
+            Assert.AreEqual("2 saat üretim +%50", DiamondShop.BoostName(DiamondShop.QuestBoost(QuestCatalog.Get("m_BattleWon_9"))));
+            Assert.IsFalse(g.TryClaimQuest("m_BattleWon_1", out _, out _));
+            Assert.AreEqual(0, g.Shop.Boost[0], "tamamlanmayan görev vermez");
+            g.Quests.Report(QuestEvent.BattleWon, 1, 1);
+            Assert.IsTrue(g.TryClaimQuest("m_BattleWon_1", out _, out var e2), e2);
+            Assert.IsFalse(g.TryClaimQuest("m_BattleWon_1", out _, out _), "ikinci kez alınmaz");
+            Assert.AreEqual(1, g.Shop.Boost[0]);
         }
 
         [Test]

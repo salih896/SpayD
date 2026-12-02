@@ -322,7 +322,7 @@ namespace GameClient
             if (RoundBtn(new Rect(w - 132, h - 136, 116, 116), "KÖY DÜZENİ", new Color(0.95f, 0.62f, 0.12f), false, UiTheme.Icon.Hammer)) EnterLayout();
             if (RoundBtn(new Rect(w - 106, h - 226, 74, 74), "Görev", new Color(0.30f, 0.60f, 0.28f), HasClaimable(), UiTheme.Icon.Scroll)) { tab = Tab.Quests; scrollPos = Vector2.zero; }
             if (RoundBtn(new Rect(w - 106, h - 316, 74, 74), "Lonca", new Color(0.45f, 0.30f, 0.70f), false, UiTheme.Icon.Swords)) { tab = Tab.Guild; scrollPos = Vector2.zero; }
-            if (RoundBtn(new Rect(w - 106, h - 406, 74, 74), "Mağaza", new Color(0.15f, 0.60f, 0.80f))) OpenShop();
+            if (RoundBtn(new Rect(w - 106, h - 406, 74, 74), "Mağaza", new Color(0.10f, 0.25f, 0.50f), false, UiTheme.Icon.Gem)) OpenShop();
             if (RoundBtn(new Rect(w - 222, h - 92, 74, 74), "Ayarlar", new Color(0.36f, 0.40f, 0.50f), false, UiTheme.Icon.Gear)) tab = Tab.Menu;
 
             if (g.DamagedTowerCount() > 0)
@@ -1378,7 +1378,7 @@ namespace GameClient
                     GUILayout.BeginHorizontal(done ? UiTheme.CardDone : UiTheme.Card, GUILayout.Width(rowW), GUILayout.Height(62));
                     GUILayout.BeginVertical(GUILayout.Width(rowW - 140f));
                     string status = done ? "<color=#8fe07a><b>TAMAMLANDI</b></color>  " : "";
-                    GUILayout.Label("<size=14>" + status + "<b>" + q.Name + "</b></size>   <size=12><color=#c8d4e8>Ödül: " + QuestCatalog.RewardFor(q, g.Config, g.Level) + " + " + q.Xp + " XP</color></size>");
+                    GUILayout.Label("<size=14>" + status + "<b>" + q.Name + "</b></size>   <size=12><color=#c8d4e8>Ödül: " + QuestCatalog.RewardFor(q, g.Config, g.Level) + " + " + q.Xp + " XP + " + DiamondShop.BoostName(DiamondShop.QuestBoost(q)) + "</color></size>");
                     int prog = Mathf.Min(g.Quests.ProgressOf(q.Id), q.Target);
                     var barR = GUILayoutUtility.GetRect(rowW - 220f, 14f, GUILayout.Width(rowW - 220f), GUILayout.Height(14f));
                     UiTheme.Bar(barR, q.Target > 0 ? (float)prog / q.Target : 0f, done ? new Color(0.5f, 0.9f, 0.4f) : new Color(0.95f, 0.75f, 0.25f));
@@ -1395,7 +1395,7 @@ namespace GameClient
             if (claimId != null)
             {
                 string err;
-                if (g.TryClaimQuest(claimId, out var ups, out err)) { AddLevelUpPopups(ups); AddLog("Görev ödülü alındı"); Toast("Ödül alındı"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); questSeen.Remove(claimId); dirty = true; }
+                if (g.TryClaimQuest(claimId, out var ups, out err)) { AddLevelUpPopups(ups); AddLog("Görev ödülü alındı"); Toast("Ödül alındı; parşömen Çantam sekmesinde"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); questSeen.Remove(claimId); dirty = true; }
                 else Notice(err);
             }
         }
