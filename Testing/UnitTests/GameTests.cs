@@ -323,6 +323,32 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void UpgradeJob_KeepsTotalForProgress_AfterSpeedUpAndReload()
+        {
+            // approved #127
+            var g = GameState.NewGame();
+            GridPos bp = default; foreach (var kv in g.Buildings) { bp = kv.Key; break; }
+            var j = new UpgradeJob { Kind = JobKind.Building, Pos = bp, TargetLevel = 2, RemainingSeconds = 1000 };
+            Assert.IsNull(g.JobAt(bp));
+            g.Jobs.Add(j);
+            Assert.AreSame(j, g.JobAt(bp));
+            Assert.IsTrue(g.IsRunning(j));
+            g.Shop.Speed[2] = 1;
+            Assert.IsTrue(g.Shop.TryUseSpeed(g, 2, j, out var err), err);
+            Assert.AreEqual(700, j.RemainingSeconds);
+            Assert.AreEqual(1000, j.TotalSeconds);
+            var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual(700, h.JobAt(bp).RemainingSeconds);
+            Assert.AreEqual(1000, h.JobAt(bp).TotalSeconds);
+            // eski kayıt: toplam süre yok → kalan süre toplam sayılır
+            var old = GameSave.Load(GameSave.Save(g, 1).Replace(" 700 0 1000", " 700 0"), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual(700, old.JobAt(bp).RemainingSeconds);
+            Assert.AreEqual(700, old.JobAt(bp).TotalSeconds);
+            while (g.Jobs.Count <= g.Builders) g.Jobs.Add(new UpgradeJob { Kind = JobKind.Soldier, RemainingSeconds = 5 });
+            Assert.IsFalse(g.IsRunning(g.Jobs[g.Jobs.Count - 1]), "sırada");
+        }
+
+        [Test]
         public void DevTools_RaiseLevels_AndFinishWork()
         {
             // Ayarlar > Hızlı geliştirme (01.12.2026): araştırma, yapı, kule, asker seviyeleri, süren işler

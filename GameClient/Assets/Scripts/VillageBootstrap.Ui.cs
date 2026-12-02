@@ -215,8 +215,10 @@ namespace GameClient
 
             if (popups.Count > 0) { DrawHud(w, h, false); PopIn(popupOpenTime, w, h, baseM); DrawPopup(w, h); GUI.matrix = baseM; GUI.color = Color.white; return; }
             if (sim != null) { DrawHud(w, h, true); DrawBattleGui(w, h); return; }
-            if (tab == Tab.Village) DrawJobTimers();
+            if (speedJob != null && g.JobAt(speedJob.Pos) != speedJob) speedJob = null; // iş bitti
+            if (tab == Tab.Village) DrawJobTimers(w, h);
             DrawHud(w, h, false);
+            if (speedJob != null) { DrawSpeedPicker(w, h); return; }
             if (LayoutMode && tab == Tab.Village) { DrawLayoutMode(w, h); return; }
             if (tab != Tab.Village) PopIn(tabOpenTime, w, h, baseM);
             switch (tab)
@@ -345,7 +347,7 @@ namespace GameClient
         }
 
         /// <summary>Yükseltilen yapıların üstünde kalan süre (dünya → ekran).</summary>
-        private void DrawJobTimers()
+        private void DrawJobTimers(float w, float h)
         {
             if (cam == null) return;
             foreach (var j in g.Jobs)
@@ -355,10 +357,14 @@ namespace GameClient
                 var sp = cam.WorldToScreenPoint(wp);
                 if (sp.z < 0f) continue;
                 var gp = ScreenToGui(sp);
-                string txt = "Sv " + (j.Kind == JobKind.Road ? RoadRules.Name((RoadTier)j.TargetLevel) : j.TargetLevel.ToString()) + "  " + Dur(j.RemainingSeconds);
-                var st = new GUIStyle(UiTheme.Pill) { fontSize = 12 };
-                float tw = st.CalcSize(new GUIContent(txt)).x + 24f;
-                GUI.Label(new Rect(gp.x - tw * 0.5f, gp.y - 14f, tw, 24f), txt, st);
+                var box = new Rect(gp.x - 88f, gp.y - 14f, 140f, 26f);
+                DrawJobBox(box, j, 12);
+                // Hızlandır: kutunun yanında; alttaki/sağdaki düğmelerin ve panelin üstüne gelirse çizilmez (dokunuşu çalmasın)
+                var sb = new Rect(box.xMax + 6f, box.y - 3f, 44f, 32f);
+                bool free = speedJob == null && !LayoutMode && g.IsRunning(j) && sb.y > 100f && sb.yMax < h - (selCell.X >= 0 ? 230f : 150f) && sb.xMax < w - 130f && (sb.x > 330f || sb.y > 140f);
+                if (!free) continue;
+                uiRects.Add(sb);
+                if (GUI.Button(sb, "<size=14><b>>></b></size>", UiTheme.BtnGreen)) OpenSpeed(j);
             }
         }
 
@@ -446,7 +452,7 @@ namespace GameClient
                     if (GUI.Button(rb, "Onar", UiTheme.BtnRed)) { if (g.TryRepair(p, out e)) { Toast("Onarıldı"); dirty = true; } else Notice(e); }
                 }
                 GUI.Label(new Rect(x, y, iw, 56), "<size=12>" + info + "</size>"); y += 56;
-                DrawTowerUpgrade(x, y, iw, p, t.Type);
+                { var tj = g.JobAt(p); if (tj != null) DrawJobRow(new Rect(x + 4f, y + 8f, iw - 8f, 42f), tj, 14); else DrawTowerUpgrade(x, y, iw, p, t.Type); }
                 // kule ↔ duvar (approved #119): öteki halin kendi seviyesi saklıdır
                 {
                     var cvb = new Rect(x + 104, r.yMax - 36, 200, 28);
@@ -468,6 +474,8 @@ namespace GameClient
                 else if (!g.RoadTierResearched(RoadRules.Next(rt))) info = "Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme " + RoadRules.Rank(RoadRules.Next(rt)) + " (" + RoadRules.Name(RoadRules.Next(rt)) + ") araştırması gerekli";
                 else if (g.IsUpgrading(JobKind.Road, p, SoldierType.Swordsman)) info = "Geliştiriliyor";
                 else { var nx = RoadRules.Next(rt); info = RoadRules.Name(nx) + " (Sv " + RoadRules.MinLevel(nx) + "): " + RoadRules.UpgradeCost(nx) + "  " + Dur(RoadRules.UpgradeSeconds(nx)); }
+                var rj = g.JobAt(p);
+                if (rj != null) { DrawJobRow(new Rect(x + 4f, y + 4f, iw - 8f, 42f), rj, 14); return; }
                 GUI.Label(new Rect(x, y, iw - 170, 60), "<size=13>" + info + "</size>");
                 var ub = new Rect(x + iw - 160, y, 160, 50);
                 uiRects.Add(ub);
@@ -626,6 +634,8 @@ namespace GameClient
 
         private float DrawUpgradeRow(float x, float y, float iw, JobKind kind, GridPos p, SoldierType s)
         {
+            var job = kind == JobKind.Building ? g.JobAt(p) : null;
+            if (job != null) { DrawJobRow(new Rect(x + 4f, y + 8f, iw - 8f, 42f), job, 14); return y + 60; }
             var info = g.PreviewUpgrade(kind, p, s);
             if (info.Block != null && info.TargetLevel == 0) { GUI.Label(new Rect(x, y, iw, 24), info.Block); return y + 24; }
             const float bw = 240f;
@@ -925,6 +935,8 @@ namespace GameClient
                 var info = g.PreviewUpgrade(JobKind.Building, upos, SoldierType.Swordsman);
                 var ub = new Rect(r.x + 14, hy + 24, 240, 32);
                 string ue;
+                var uj = g.JobAt(upos);
+                if (uj != null) DrawJobRow(ub, uj, 11); else
                 // kısa düğme; engel varsa nedeni ekranın ortasında (uzun yazı düğmeden taşıyordu, 01.12.2026)
                 if (Btn(ub, "<size=12>" + (info.Block == null ? "Yükselt Sv " + info.TargetLevel + " | " + Dur(info.Seconds) : "<color=#ffb070>Yükseltilemez — nedeni için dokun</color>") + "</size>"))
                 {

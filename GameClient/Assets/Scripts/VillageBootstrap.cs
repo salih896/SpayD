@@ -355,6 +355,7 @@ namespace GameClient
             if (kb != null && kb.escapeKey.wasPressedThisFrame && sim == null)
             {
                 if (popups.Count > 0) popups.RemoveAt(0);
+                else if (speedJob != null) speedJob = null;
                 else if (tab != Tab.Village) { tab = Tab.Village; selCell = new GridPos(-1, -1); dirty = true; }
                 else if (selCell.X >= 0) { selCell = new GridPos(-1, -1); dirty = true; }
             }

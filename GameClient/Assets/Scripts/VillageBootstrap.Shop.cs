@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using GameCore.Combat;
 using GameCore.Game;
 using GameCore.Progression;
+using GameCore.Village;
 using UnityEngine;
 
 namespace GameClient
@@ -45,6 +46,67 @@ namespace GameClient
             y += 46;
             var area = new Rect(x, y, iw, r.yMax - y - 14);
             if (shopTab == 0) DrawShopSpeed(area); else if (shopTab == 1) DrawShopBoost(area); else if (shopTab == 2) DrawBag(area); else if (shopTab == 3) DrawPacks(area); else DrawWheel(area);
+        }
+
+        // ---------- Süren yükseltme: geri sayım kutusu + hızlandırma (approved #127) ----------
+        private UpgradeJob speedJob; // hızlandırma penceresi açık olan iş
+
+        /// <summary>Geri sayım kutusu: geçen süre kadar yeşil dolar.</summary>
+        private void DrawJobBox(Rect r, UpgradeJob j, int font)
+        {
+            bool run = g.IsRunning(j);
+            float f = j.TotalSeconds > 0 ? 1f - j.RemainingSeconds / (float)j.TotalSeconds : 0f;
+            RD(new Rect(r.x - 2f, r.y - 2f, r.width + 4f, r.height + 4f), new Color(0.85f, 0.70f, 0.38f), 0f, 8f);
+            UiTheme.Bar(r, run ? f : 0f, new Color(0.30f, 0.75f, 0.28f));
+            string lv = j.Kind == JobKind.Road ? RoadRules.Name((RoadTier)j.TargetLevel) : j.Kind == JobKind.TowerElement ? "Element" : "Sv " + j.TargetLevel;
+            GUI.Label(r, "<size=" + font + "><b>" + lv + "   " + (run ? Dur(j.RemainingSeconds) : "sırada") + "</b></size>", UiTheme.Center);
+        }
+
+        /// <summary>Panelde yükseltme düğmesinin yerine: geri sayım kutusu + Hızlandır düğmesi.</summary>
+        private void DrawJobRow(Rect r, UpgradeJob j, int font)
+        {
+            float bw = Mathf.Min(150f, r.width * 0.42f);
+            DrawJobBox(new Rect(r.x, r.y, r.width - bw - 10f, r.height), j, font);
+            var b = new Rect(r.xMax - bw, r.y, bw, r.height);
+            uiRects.Add(b);
+            if (GUI.Button(b, "<size=" + font + "><b>Hızlandır</b></size>", UiTheme.BtnGreen)) OpenSpeed(j);
+        }
+
+        private void OpenSpeed(UpgradeJob j)
+        {
+            if (!g.IsRunning(j)) { Notice("Bu iş sırada bekliyor: başlayınca hızlandırabilirsin"); return; }
+            speedJob = j;
+        }
+
+        /// <summary>Çantadaki süre kısaltma parşömenlerinden seçtirir; dokunulan parşömen hemen kullanılır.</summary>
+        private void DrawSpeedPicker(float w, float h)
+        {
+            uiRects.Add(new Rect(0, 0, w, h));
+            GUI.DrawTexture(new Rect(0, 0, w, h), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.55f), 0f, 0f);
+            var r = new Rect(w * 0.5f - 300f, h * 0.5f - 160f, 600f, 320f);
+            Panel(r);
+            if (PressBtn(new Rect(r.xMax - 40f, r.y - 12f, 40f, 40f), "X", UiTheme.BtnRed)) { speedJob = null; return; }
+            float x = r.x + 20f, iw = r.width - 40f;
+            GUI.Label(new Rect(x, r.y + 12f, iw - 40f, 28f), JobName(speedJob), UiTheme.Header);
+            DrawJobBox(new Rect(x, r.y + 48f, iw, 34f), speedJob, 15);
+            var s = g.Shop;
+            int total = 0;
+            foreach (var n in s.Speed) total += n;
+            GUI.Label(new Rect(x, r.y + 92f, iw, 22f), total > 0 ? "<size=13>Kullanacağın parşömeni seç (fazla süre yanar):</size>" : "<size=13><color=#ffb070>Çantanda süre kısaltma parşömeni yok.</color></size>");
+            float bw = (iw - 30f) / 4f;
+            for (int i = 0; i < s.Speed.Length; i++)
+            {
+                var b = new Rect(x + (i % 4) * (bw + 10f), r.y + 120f + (i / 4) * 64f, bw, 56f);
+                GUI.enabled = s.Speed[i] > 0;
+                bool hit = GUI.Button(b, "<size=15><b>" + DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]) + "</b></size>\n<size=12>x" + s.Speed[i] + "</size>", s.Speed[i] > 0 ? UiTheme.BtnGreen : GUI.skin.button);
+                GUI.enabled = true;
+                if (!hit) continue;
+                if (!s.TryUseSpeed(g, i, speedJob, out var err)) { Notice(err); continue; }
+                Toast(DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]) + " kısaltıldı"); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f);
+                dirty = true; LastSave();
+                if (speedJob.RemainingSeconds <= 1) { speedJob = null; return; }
+            }
+            if (Btn(new Rect(r.center.x - 110f, r.yMax - 62f, 220f, 44f), "Mağazaya git")) { speedJob = null; shopTab = 0; OpenShop(); }
         }
 
         private float spinStart = -100f;

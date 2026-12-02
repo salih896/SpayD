@@ -75,7 +75,7 @@ namespace GameCore.Game
                 sb.AppendLine("raid " + rr.Day + " " + (rr.Result.Victory ? 1 : 0) + " " + rr.Result.Stars + " " + rr.Result.OverallDamagePct + " "
                     + lo.Wood + " " + lo.Stone + " " + lo.Gold + " " + lo.Iron + " " + rr.TowersDamaged);
             }
-            foreach (var j in g.Jobs) sb.AppendLine("job " + (int)j.Kind + " " + j.Pos.X + " " + j.Pos.Y + " " + (int)j.Soldier + " " + j.TargetLevel + " " + j.RemainingSeconds + " " + j.Branch);
+            foreach (var j in g.Jobs) sb.AppendLine("job " + (int)j.Kind + " " + j.Pos.X + " " + j.Pos.Y + " " + (int)j.Soldier + " " + j.TargetLevel + " " + j.RemainingSeconds + " " + j.Branch + " " + j.TotalSeconds);
             return sb.ToString();
         }
 
@@ -179,7 +179,8 @@ namespace GameCore.Game
                         case "rr": oldRoadResearch = p[1] == "1" || int.Parse(p[2]) > 0; break;   // yapılmış ya da süren (ödenmiş) eski araştırma
                         case "trr": oldTrapResearch = p[1] == "1" || int.Parse(p[2]) > 0; break;
                         case "job":
-                            g.Jobs.Add(new UpgradeJob { Kind = (JobKind)int.Parse(p[1]), Pos = new GridPos(int.Parse(p[2]), int.Parse(p[3])), Soldier = (SoldierType)int.Parse(p[4]), TargetLevel = int.Parse(p[5]), RemainingSeconds = int.Parse(p[6]), Branch = p.Length > 7 ? int.Parse(p[7]) : 0 });
+                            g.Jobs.Add(new UpgradeJob { Kind = (JobKind)int.Parse(p[1]), Pos = new GridPos(int.Parse(p[2]), int.Parse(p[3])), Soldier = (SoldierType)int.Parse(p[4]), TargetLevel = int.Parse(p[5]), RemainingSeconds = p.Length > 8 ? int.Parse(p[8]) : int.Parse(p[6]), Branch = p.Length > 7 ? int.Parse(p[7]) : 0 });
+                            g.Jobs[g.Jobs.Count - 1].RemainingSeconds = int.Parse(p[6]); // önce toplam süre, sonra kalan
                             break;
                     }
                 }

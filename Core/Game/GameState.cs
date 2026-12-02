@@ -17,7 +17,10 @@ namespace GameCore.Game
         public GridPos Pos;
         public SoldierType Soldier;
         public int TargetLevel;       // TowerElement işinde: uygulanacak element
-        public int RemainingSeconds;
+        private int remaining;
+        /// <summary>Kalan süre; ilk verilen değer işin toplam süresi olur (ilerleme kutusu, approved #127).</summary>
+        public int RemainingSeconds { get => remaining; set { remaining = value; if (value > TotalSeconds) TotalSeconds = value; } }
+        public int TotalSeconds { get; private set; }
         public int Branch;            // Kule yükseltmesi: 1 = A dalı (Okçu hız / Duvar can), 2 = B dalı (Okçu hasar / Duvar zırh)
     }
 
@@ -933,6 +936,16 @@ namespace GameCore.Game
         private int BarracksMaxLevel() => MaxBuildingLevelOf(BuildingType.Barracks);
 
         private static ResourceCost MulCost(ResourceCost c, int k) => new ResourceCost(c.Wood * k, c.Stone * k, c.Gold * k, c.Iron * k);
+
+        /// <summary>Bu karedeki yapı/kule/yol işi (asker yükseltmesi hariç), yoksa null.</summary>
+        public UpgradeJob JobAt(GridPos pos)
+        {
+            foreach (var j in Jobs) if (j.Kind != JobKind.Soldier && j.Pos.Equals(pos)) return j;
+            return null;
+        }
+
+        /// <summary>İş şu an ilerliyor mu (yoksa boş köylü sırası bekliyor).</summary>
+        public bool IsRunning(UpgradeJob j) { int i = Jobs.IndexOf(j); return i >= 0 && i < Builders; }
 
         public bool IsUpgrading(JobKind kind, GridPos pos, SoldierType soldier)
         {
