@@ -67,10 +67,11 @@ namespace GameCore.Game
             return extra;
         }
 
-        public bool TryBuySpeed(int i, out string error)
+        /// <summary>Süre parşömeni al; count ile toplu alım (approved #129): ya hepsi alınır ya hiçbiri.</summary>
+        public bool TryBuySpeed(int i, out string error, int count = 1)
         {
             if (i < 0 || i >= Speed.Length) { error = "Geçersiz"; return false; }
-            return Buy(Speed, i, SpeedCosts[i], out error);
+            return Buy(Speed, i, SpeedCosts[i], out error, count);
         }
 
         public bool TryBuyBoost(int hour, out string error)
@@ -79,12 +80,14 @@ namespace GameCore.Game
             return Buy(Boost, BoostIndex(hour, TopBoost), BoostCost(hour), out error);
         }
 
-        private bool Buy(int[] bag, int i, int cost, out string error)
+        private bool Buy(int[] bag, int i, int unitCost, out string error, int count = 1)
         {
             error = null;
-            if (bag[i] >= MaxCount) { error = "Çantada yer yok"; return false; }
+            if (count < 1) { error = "Geçersiz"; return false; }
+            if (count > MaxCount - bag[i]) { error = "Çantada yer yok"; return false; }
+            long cost = (long)unitCost * count;
             if (Diamonds < cost) { error = "Yetersiz elmas: " + Diamonds + " / " + cost; return false; }
-            Diamonds -= cost; bag[i]++;
+            Diamonds -= (int)cost; bag[i] += count;
             return true;
         }
 

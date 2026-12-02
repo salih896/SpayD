@@ -139,12 +139,47 @@ namespace GameClient
 
         private static GUIStyle ribbonStyle;
 
+        /// <summary>Menü arkasındaki yüzler (approved #129): her menünün iki askeri, savaştaki modeli ve saldırı anındaki pozuyla.</summary>
+        private static readonly Dictionary<Tab, SoldierType[]> MenuFaces = new Dictionary<Tab, SoldierType[]>
+        {
+            { Tab.Barracks, new[] { SoldierType.Swordsman, SoldierType.Giant } }, { Tab.Research, new[] { SoldierType.Mage, SoldierType.Healer } },
+            { Tab.Quests, new[] { SoldierType.Archer, SoldierType.Goblin } }, { Tab.Guild, new[] { SoldierType.Spearman, SoldierType.Shieldbearer } },
+            { Tab.Shop, new[] { SoldierType.Goblin, SoldierType.Mage } }, { Tab.Attack, new[] { SoldierType.Giant, SoldierType.Swordsman } },
+            { Tab.TestArmy, new[] { SoldierType.Assassin, SoldierType.Spearman } }, { Tab.Menu, new[] { SoldierType.Bomber, SoldierType.Crossbowman } }
+        };
+
+        private void DrawMenuFaces(Rect r, bool inside)
+        {
+            if (!MenuFaces.TryGetValue(tab, out var types)) return;
+            float side = r.x; // pencerenin yanındaki boşluk (telefonda geniş)
+            var old = GUI.color;
+            for (int k = 0; k < 2; k++)
+            {
+                var tex = PreviewIcons.BattleFace(types[k], g.SoldierLevel(types[k]), g.SoldierAtkElement(types[k]));
+                if (tex == null) continue;
+                var uv = k == 0 ? new Rect(0f, 0f, 1f, 1f) : new Rect(1f, 0f, -1f, 1f); // sağdaki aynalı: içe bakar
+                if (!inside && side >= 100f) // yanda yer var: canlı renkli büyük yüz
+                {
+                    float s = Mathf.Min(side * 1.25f, 340f);
+                    var fr = new Rect(k == 0 ? side * 0.5f - s * 0.5f : r.xMax + side * 0.5f - s * 0.5f, r.yMax - s, s, s);
+                    GUI.color = new Color(1f, 1f, 1f, old.a);
+                    GUI.DrawTextureWithTexCoords(fr, tex, uv, true);
+                }
+                float ps = Mathf.Min(r.height * 0.82f, r.width * 0.46f);
+                GUI.color = new Color(1f, 1f, 1f, old.a * 0.4f); // pencere içinde soluk: yazılar okunur kalsın
+                if (inside) GUI.DrawTextureWithTexCoords(new Rect(k == 0 ? r.x + 8f : r.xMax - ps - 8f, r.yMax - ps - 6f, ps, ps), tex, uv, true);
+            }
+            GUI.color = old;
+        }
+
         /// <summary>Ortada pencere (yeni tasarım): karartılmış arka plan, çift çerçeveli panel, üstte kurdele başlık, sağ üstte yuvarlak kapat.</summary>
         private void Modal(Rect r, string title)
         {
             uiRects.Add(new Rect(0, 0, 10000, 10000));
             GUI.DrawTexture(new Rect(0, 0, 10000, 10000), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.02f, 0.01f, 0f, 0.5f), 0f, 0f);
+            DrawMenuFaces(r, false); // yanlarda, kutunun arkasında
             GUI.Box(r, "");
+            DrawMenuFaces(r, true);  // kutunun içinde soluk
             if (ribbonStyle == null) ribbonStyle = new GUIStyle(UiTheme.RibbonText) { normal = { background = UiTheme.Ribbon, textColor = new Color(0.27f, 0.15f, 0.05f) }, border = new RectOffset(24, 24, 10, 10), padding = new RectOffset(30, 30, 0, 3), alignment = TextAnchor.MiddleCenter, fontSize = 19 };
             float tw = Mathf.Clamp(ribbonStyle.CalcSize(new GUIContent(title)).x + 40f, 260f, r.width - 140f);
             GUI.Label(new Rect(r.center.x - tw * 0.5f, r.y - 24f, tw, 46f), title, ribbonStyle);

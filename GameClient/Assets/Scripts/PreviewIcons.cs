@@ -25,6 +25,7 @@ namespace GameClient
         private Transform stageRoot;
         private string pendingKey;
         private int waitFrames;
+        private float waitUntil;
 
         public static Texture Building(BuildingType t, int level) =>
             Get("b" + (int)t + "_" + level, p => VillageArt.BuildBuilding(p, t, level, 7, Vector3.zero));
@@ -89,6 +90,21 @@ namespace GameClient
             return Get("s" + (int)t + "_" + level, p => VillageArt.BuildSoldier(p, t, level));
         }
 
+        /// <summary>Savaş yüzü: savaştaki model (seviye + element rengi), saldırı hareketinin ortasında yakın çekim. Menü arka planı için.</summary>
+        public static Texture BattleFace(SoldierType t, int level, TowerElement e)
+        {
+            string key = "f" + (int)t + "_" + level + "_" + (int)e;
+            if (inst == null) inst = new GameObject("PreviewIcons").AddComponent<PreviewIcons>();
+            inst.sizes[key] = new Vector2Int(384, 384);
+            return Get(key, p =>
+            {
+                var m = VillageArt.BuildSoldier(p, t, level);
+                if (m == null) return null;
+                if (e != TowerElement.None) VillageArt.TintElement(m, e);
+                return m;
+            });
+        }
+
         private static Texture Get(string key, System.Func<Transform, Transform> build)
         {
             if (inst == null) inst = new GameObject("PreviewIcons").AddComponent<PreviewIcons>();
@@ -128,7 +144,7 @@ namespace GameClient
             RenderLive();
             if (pendingKey != null)
             {
-                if (--waitFrames > 0) return;
+                if (--waitFrames > 0 || Time.unscaledTime < waitUntil) return;
                 Shoot(pendingKey);
                 pendingKey = null;
                 return;
@@ -142,6 +158,15 @@ namespace GameClient
             foreach (var ps in model.GetComponentsInChildren<ParticleSystem>(true)) Destroy(ps.gameObject); // önizlemede efekt yok
             SetLayer(model, Layer);
             pendingKey = key; waitFrames = 2; // animasyon pozu otursun
+            waitUntil = 0f;
+            if (key.StartsWith("f")) // savaş yüzü: önden 3/4 dön, saldırıyı başlat, hareketin ortasında çek
+            {
+                var mc = Camera.main;
+                var fw = Vector3.ProjectOnPlane((mc != null ? mc.transform.rotation : Quaternion.Euler(30f, 45f, 0f)) * Vector3.forward, Vector3.up).normalized;
+                model.rotation = Quaternion.LookRotation(-fw) * Quaternion.Euler(0f, -28f, 0f);
+                model.GetComponent<ISoldierAnim>()?.TriggerAttack(1.1f);
+                waitUntil = Time.unscaledTime + 0.3f;
+            }
         }
 
         private void Shoot(string key)
@@ -169,6 +194,17 @@ namespace GameClient
                 model.rotation = Quaternion.LookRotation(-fwd) * Quaternion.Euler(0f, 28f, 0f);
                 float hh = sh != null ? sh.Value : b.max.y - model.position.y;
                 b = new Bounds(model.position + Vector3.up * hh * 0.64f, new Vector3(hh * 0.5f, hh * 0.66f, hh * 0.5f));
+            }
+            if (key.StartsWith("f"))
+            {
+                var fwd = Vector3.ProjectOnPlane(rot * Vector3.forward, Vector3.up).normalized;
+                rot = Quaternion.LookRotation(fwd) * Quaternion.Euler(8f, 0f, 0f);
+                float hh = sh != null && sh.Value > 0.05f ? sh.Value : b.max.y - model.position.y;
+                var head = ModelLibrary.FindDeep(model, "head");
+                // boyun yüksekliği ölçü birimi: üst seviye süsleri (hale, uzun silah) kadrajı büyütmesin
+                float u = head != null ? head.position.y - model.position.y : hh * 0.55f;
+                var c = head != null ? head.position + Vector3.up * u * 0.40f : model.position + Vector3.up * hh * 0.76f;
+                b = new Bounds(c, new Vector3(u * 0.8f, u * 1.05f, u * 0.8f));
             }
             cam.transform.rotation = rot;
             cam.transform.position = b.center - rot * Vector3.forward * 20f;

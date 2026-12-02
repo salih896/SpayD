@@ -382,6 +382,28 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void DiamondShop_BulkSpeedBuy_AllOrNothing()
+        {
+            // approved #129
+            var g = GameState.NewGame();
+            g.Shop.Diamonds = 100;
+            Assert.IsTrue(g.Shop.TryBuySpeed(2, out var err, 10), err); // 10 x 5 dk
+            Assert.AreEqual(10, g.Shop.Speed[2]);
+            Assert.AreEqual(100 - 10 * DiamondShop.SpeedCosts[2], g.Shop.Diamonds);
+            int d = g.Shop.Diamonds;
+            Assert.IsFalse(g.Shop.TryBuySpeed(2, out _, 25), "elmas yetmez");
+            Assert.IsFalse(g.Shop.TryBuySpeed(2, out _, 0));
+            Assert.IsFalse(g.Shop.TryBuySpeed(2, out _, -5), "eksi adet elmas vermez");
+            Assert.AreEqual(d, g.Shop.Diamonds);
+            Assert.AreEqual(10, g.Shop.Speed[2]);
+            g.Shop.Diamonds = int.MaxValue;
+            Assert.IsFalse(g.Shop.TryBuySpeed(7, out _, int.MaxValue), "taşma yok");
+            g.Shop.Speed[0] = DiamondShop.MaxCount - 3;
+            Assert.IsFalse(g.Shop.TryBuySpeed(0, out _, 5), "çanta sınırı");
+            Assert.AreEqual(DiamondShop.MaxCount - 3, g.Shop.Speed[0]);
+        }
+
+        [Test]
         public void DevTools_RaiseLevels_AndFinishWork()
         {
             // Ayarlar > Hızlı geliştirme (01.12.2026): araştırma, yapı, kule, asker seviyeleri, süren işler
