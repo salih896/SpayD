@@ -23,7 +23,7 @@ namespace GameClient
             if (GUI.Button(r, "<size=14><b>    " + Short(s.Diamonds) + "</b></size>", UiTheme.Chip)) OpenShop();
             UiTheme.Dot(new Rect(r.x + 6, r.y + 6, 18, 18), new Color(0.35f, 0.85f, 1f));
             int b = s.ActiveBoost;
-            if (b >= 0) GUI.Label(new Rect(w - 216f, r.yMax + 2f, 208f, 20f), "<size=12><color=#8fe07a>Üretim +%" + DiamondShop.BoostPct[b] + "   " + Dur(s.BoostLeft[b]) + "</color></size>", UiTheme.Small);
+            if (b >= 0) GUI.Label(new Rect(w - 216f, r.yMax + 4f, 208f, 26f), "<size=12><color=#8fe07a>Üretim +%" + DiamondShop.BoostPct[b] + "   " + Dur(s.BoostLeft[b]) + "</color></size>", UiTheme.Pill);
         }
 
         private void DrawShop(float w, float h)

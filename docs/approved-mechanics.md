@@ -168,3 +168,4 @@
     - Üretim hızlandırma: 24 çeşit (6 süre x 4 yüzde), saatlik 4/9/16/30 elmas, uzun sürede %0-25 indirim. Tüm kaynaklar artar, çevrimdışı da yalnızca kendi süresi kadar işler. Aynı yüzde süreye eklenir (en çok 30 gün); farklı yüzdelerde en yüksek çalışır, düşük bekler.
     - Alınan parşömen Çantam'a gelir, istenince kullanılır.
     - Elmasın kazanılma yolu HENÜZ KARARLAŞTIRILMADI; şimdilik yalnızca Ayarlar > "Elmas +1000" (test). Gerçek parayla satış yok. Fiyatlar GEÇİCİ.
+124. **Elmas gerçek parayla alınır (kullanıcı kararı 02.12.2026: "elması gerçek parayla alınılacak"):** #123 içindeki "Gerçek parayla satış yok" satırının yerine geçer. Ödeme HENÜZ KURULMADI: mağaza hesabı, fiyatlar ve sunucuda makbuz doğrulama gerekir (Aşama 7 onayı). Ayarlar > "Elmas +1000" yalnızca test içindir, yayın sürümünden çıkarılacak.

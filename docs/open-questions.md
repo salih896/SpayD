@@ -80,4 +80,4 @@ Aşağıdakiler KULLANICI OYNAYARAK İNCELEYECEK; tamamı yer tutucu/varsayımd�
 - Kule element değerleri ve geliştirme dalı etkileri (#90) geçicidir; oynadıktan sonra ayarlanmalı.
 - Bot zafer oranı yeni askerler ve araştırma kataloğundan sonra ≈ %94 (hedef %60-80). TargetGenerator.LevelPowerPermille kalibrasyonu (CalibrateLevelPower, Explicit) yeniden çalıştırılmalı; yeni asker ve element değerleri geçici.
 
-- **Elmas nasıl kazanılır? (#123, 02.12.2026)** Şimdilik yalnızca test düğmesi var. Öneri: seviye atlama +20, günlük görev +2, kilometre taşı görevi +5.
+- **Elmas satın alma (#124, 02.12.2026):** elmas gerçek parayla alınacak. Açık: paketler ve fiyatlar; mağaza hesapları (Google Play, App Store); sunucu doğrulaması (Aşama 7). Oyun içinde ücretsiz elmas da olacak mı?

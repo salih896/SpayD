@@ -772,7 +772,7 @@ namespace GameClient
                 var cur = g.SoldierAtkElement(t);
                 bool anyOpen = g.SoldierElementUnlocked(TowerElement.Fire) || g.SoldierElementUnlocked(TowerElement.Ice) || g.SoldierElementUnlocked(TowerElement.Poison);
                 GUI.enabled = anyOpen;
-                string lab = "Element (saldırı + savunma): " + (cur == TowerElement.None ? (anyOpen ? "Yok" : "kilitli") : ContentCatalog.ElementName(cur));
+                string lab = "Element: " + (cur == TowerElement.None ? (anyOpen ? "Yok" : "kilitli") : ContentCatalog.ElementName(cur));
                 if (GUI.Button(new Rect(cr.x + 8, y, cr.width - 16, 30), "<size=12>" + lab + "</size>", cur != TowerElement.None ? UiTheme.BtnOn : GUI.skin.button)) CycleElement(t);
                 GUI.enabled = true;
             }
@@ -1538,7 +1538,7 @@ namespace GameClient
                 GUI.Label(new Rect(bx + 96, y + 4, 50, 26), n.ToString(), UiTheme.Center);
                 int room = TestArmyMaxSoldiers - cnt;
                 if (Btn(new Rect(bx + 150, y, 40, 32), "+") && room > 0) n += 1;
-                if (Btn(new Rect(bx + 194, y, 48, 32), "+10") && room > 0) n += Mathf.Min(10, room);
+                if (Btn(new Rect(bx + 194, y, 48, 32), "<size=12>+10</size>") && room > 0) n += Mathf.Min(10, room);
                 testArmy[t] = n;
                 cnt = TestArmyCount();
                 y += 38;
@@ -1711,8 +1711,10 @@ namespace GameClient
             {
                 var t = shown[i];
                 if (sim.StockOf(t) <= 0 && t != selSoldier) GUI.color = new Color(1f, 1f, 1f, 0.45f);
-                var br = new Rect(4 + i * (bw + 3), 50, bw, 52);
-                if (SelBtn(br, ContentCatalog.Soldier(t).Name + "\n" + sim.StockOf(t), t == selSoldier)) selSoldier = t;
+                var br = new Rect(4 + i * (bw + 3), 64, bw, 52);
+                string nm = ContentCatalog.Soldier(t).Name;
+                if (bw < 110f) nm = nm.Split(' ')[0]; // dar kartta ad sığmıyor
+                if (SelBtn(br, "<size=15>      " + sim.StockOf(t) + "</size>\n<size=10>" + nm + "</size>", t == selSoldier)) selSoldier = t;
                 var sp = PreviewIcons.Soldier(t, g.SoldierLevel(t)); // askerin küçük 3B görseli
                 if (sp != null) GUI.DrawTexture(new Rect(br.x + 2, br.y + 2, 26, 26), sp, ScaleMode.ScaleToFit, true);
                 else UiTheme.Dot(new Rect(br.x + 4, br.y + 4, 12, 12), VillageArt.TunicOf(t));
@@ -1720,12 +1722,12 @@ namespace GameClient
             }
             if (!battleOver)
             {
-                uiRects.Add(new Rect(4, 108, 120, 36));
-                if (GUI.Button(new Rect(4, 108, 120, 36), "Geri Çek", UiTheme.BtnRed) && !sim.Finished) sim.Retreat();
-                if (Btn(new Rect(128, 108, 100, 36), "Hız " + speed + "x")) speed = speed == 1 ? 3 : (speed == 3 ? 6 : 1);
+                uiRects.Add(new Rect(4, 122, 120, 36));
+                if (GUI.Button(new Rect(4, 122, 120, 36), "Geri Çek", UiTheme.BtnRed) && !sim.Finished) sim.Retreat();
+                if (Btn(new Rect(128, 122, 100, 36), "Hız " + speed + "x")) speed = speed == 1 ? 3 : (speed == 3 ? 6 : 1);
                 bool anyStock = false;
                 for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) if (sim.StockOf((SoldierType)i) > 0) { anyStock = true; break; }
-                if (anyStock) { var da = new Rect(232, 108, 150, 36); uiRects.Add(da); if (GUI.Button(Pressed(da), "Hepsini Gönder", UiTheme.BtnGreen) && !sim.Finished) DeployAll(); }
+                if (anyStock) { var da = new Rect(232, 122, 150, 36); uiRects.Add(da); if (GUI.Button(Pressed(da), "Hepsini Gönder", UiTheme.BtnGreen) && !sim.Finished) DeployAll(); }
             }
             int aliveSoldiers = 0;
             foreach (var s in sim.Soldiers) if (s.Alive) aliveSoldiers++;
