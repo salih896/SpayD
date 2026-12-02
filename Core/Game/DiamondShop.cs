@@ -93,6 +93,36 @@ namespace GameCore.Game
             return true;
         }
 
+        // ---------- Günlük çark (approved #126; ağırlıklar GEÇİCİ) ----------
+        /// <summary>Dilimler: 0 ve üstü = üretim parşömeni sırası (Boost), negatif = -(süre parşömeni sırası + 1) (Speed).</summary>
+        public static readonly int[] WheelPrizes = { -1, BoostIndex(0, 0), -2, BoostIndex(0, 1), -3, BoostIndex(1, 0), -4, BoostIndex(0, 2) };
+        public static readonly int[] WheelWeights = { 22, 18, 18, 10, 12, 8, 8, 4 };
+        public int LastSpinDay = -1;
+
+        public static string PrizeName(int slot)
+        {
+            int p = WheelPrizes[slot];
+            return p < 0 ? TimeName(SpeedSeconds[-p - 1]) + " süre kısaltma" : BoostName(p);
+        }
+
+        /// <summary>Gün yalnızca ileri gider: saat geri alınınca ikinci çevirme olmaz.</summary>
+        public bool CanSpin(int dayIndex) => dayIndex > LastSpinDay;
+
+        /// <summary>Günde bir ücretsiz çevirme. Sonuç güne bağlıdır: kaydı yeniden yüklemek ödülü değiştirmez.</summary>
+        public bool TrySpin(int dayIndex, out int slot, out string error)
+        {
+            slot = -1; error = null;
+            if (!CanSpin(dayIndex)) { error = "Bugünkü çark hakkını kullandın, yarın tekrar gel"; return false; }
+            int total = 0;
+            foreach (var w in WheelWeights) total += w;
+            int roll = new GameCore.Combat.DeterministicRng(104729 + dayIndex * 37).Next(total);
+            for (slot = 0; roll >= WheelWeights[slot]; slot++) roll -= WheelWeights[slot];
+            int p = WheelPrizes[slot];
+            if (p < 0) Speed[-p - 1] = Math.Min(MaxCount, Speed[-p - 1] + 1); else AddBoost(p);
+            LastSpinDay = dayIndex;
+            return true;
+        }
+
         /// <summary>Süre parşömenini seçilen süren işe uygular: UpgradeJob, ActiveResearch ya da eğitim sırası (GameState.Queue).</summary>
         public bool TryUseSpeed(GameState g, int i, object work, out string error)
         {

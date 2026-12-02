@@ -128,6 +128,31 @@ namespace GameClient
             return icons[(int)i];
         }
 
+        private static Texture2D wheel;
+
+        /// <summary>Çark: n renkli dilim (0. dilimin ortası üstte, saat yönünde), altın çember.</summary>
+        public static Texture2D Wheel(int n)
+        {
+            if (wheel != null) return wheel;
+            const int px = 384;
+            wheel = new Texture2D(px, px, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            Color[] cols = { new Color(0.16f, 0.42f, 0.78f), new Color(0.20f, 0.58f, 0.30f), new Color(0.48f, 0.28f, 0.70f), new Color(0.80f, 0.45f, 0.12f) };
+            float step = 360f / n;
+            for (int y = 0; y < px; y++)
+                for (int x = 0; x < px; x++)
+                {
+                    float dx = x + 0.5f - px * 0.5f, dy = y + 0.5f - px * 0.5f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                    float a = Mathf.Repeat(Mathf.Atan2(dx, dy) * Mathf.Rad2Deg + step * 0.5f, 360f);
+                    int seg = Mathf.Min(n - 1, (int)(a / step));
+                    float edge = Mathf.Min(a - seg * step, (seg + 1) * step - a) * Mathf.Deg2Rad * r; // dilim çizgisine piksel uzaklığı
+                    var c = r > px * 0.5f - 12f ? new Color(0.95f, 0.75f, 0.30f) : edge < 1.6f ? new Color(0.95f, 0.85f, 0.55f) : cols[seg % cols.Length];
+                    c.a = Mathf.Clamp01(px * 0.5f - r);
+                    wheel.SetPixel(x, y, c);
+                }
+            wheel.Apply();
+            return wheel;
+        }
+
         private static Texture2D gem;
 
         /// <summary>Mavi elmas (kesimli yüzeyler, koyu dış hat): para birimi simgesi.</summary>

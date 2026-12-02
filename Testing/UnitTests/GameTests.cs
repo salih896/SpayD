@@ -298,6 +298,31 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void Wheel_OncePerDay_SameResultAfterReload_NoTopBoost()
+        {
+            // approved #126
+            Assert.AreEqual(DiamondShop.WheelPrizes.Length, DiamondShop.WheelWeights.Length);
+            foreach (var p in DiamondShop.WheelPrizes) if (p >= 0) Assert.Less(DiamondShop.BoostPct[p % 4], 100); else Assert.LessOrEqual(DiamondShop.SpeedSeconds[-p - 1], 600);
+            var g = GameState.NewGame();
+            string save = GameSave.Save(g, 1);
+            Assert.IsTrue(g.Shop.TrySpin(100, out int a, out var err), err);
+            int items = 0; foreach (var v in g.Shop.Speed) items += v; foreach (var v in g.Shop.Boost) items += v;
+            Assert.AreEqual(1, items, "tek ödül");
+            Assert.AreEqual(0, g.Shop.Diamonds, "elmas harcamaz ve vermez");
+            Assert.IsFalse(g.Shop.TrySpin(100, out _, out _), "aynı gün ikinci kez");
+            Assert.IsFalse(g.Shop.TrySpin(99, out _, out _), "saat geri alınınca");
+            var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.IsFalse(h.Shop.CanSpin(100), "kayıttan sonra da kullanılmış");
+            Assert.IsTrue(h.Shop.CanSpin(101));
+            var again = GameSave.Load(save, ResourceConfig.CreateDefault(), out _);
+            Assert.IsTrue(again.Shop.TrySpin(100, out int b, out err), err);
+            Assert.AreEqual(a, b, "yeniden yüklemek ödülü değiştirmez");
+            var seen = new int[DiamondShop.WheelPrizes.Length];
+            for (int day = 20000; day < 22000; day++) { new DiamondShop().TrySpin(day, out int s, out _); seen[s]++; }
+            for (int i = 0; i < seen.Length; i++) Assert.AreEqual(DiamondShop.WheelWeights[i] * 20, seen[i], 60, "dilim " + i);
+        }
+
+        [Test]
         public void DevTools_RaiseLevels_AndFinishWork()
         {
             // Ayarlar > Hızlı geliştirme (01.12.2026): araştırma, yapı, kule, asker seviyeleri, süren işler

@@ -34,8 +34,8 @@ namespace GameClient
             GUI.DrawTexture(new Rect(x, y - 1, 28, 28), UiTheme.GemIcon());
             GUI.Label(new Rect(x + 34, y, iw - 34, 28), "<size=17>Elmas: <color=#7fdcff><b>" + g.Shop.Diamonds + "</b></color></size>");
             y += 30;
-            string[] tabs = { "Süre kısaltma", "Üretim hızlandırma", "Çantam", "Elmas al" };
-            float tw = (iw - 18f) / 4f;
+            string[] tabs = { "Süre kısaltma", "Üretim hızlandırma", "Çantam", "Elmas al", g.Shop.CanSpin(DayIndex) ? "Çark !" : "Çark" };
+            float tw = (iw - 24f) / 5f;
             for (int i = 0; i < tabs.Length; i++)
             {
                 var tr = new Rect(x + i * (tw + 6f), y, tw, 38);
@@ -44,7 +44,53 @@ namespace GameClient
             }
             y += 46;
             var area = new Rect(x, y, iw, r.yMax - y - 14);
-            if (shopTab == 0) DrawShopSpeed(area); else if (shopTab == 1) DrawShopBoost(area); else if (shopTab == 2) DrawBag(area); else DrawPacks(area);
+            if (shopTab == 0) DrawShopSpeed(area); else if (shopTab == 1) DrawShopBoost(area); else if (shopTab == 2) DrawBag(area); else if (shopTab == 3) DrawPacks(area); else DrawWheel(area);
+        }
+
+        private float spinStart = -100f;
+        private int spinSlot = -1;
+        private bool spinShown = true;
+        private const float SpinSeconds = 3.5f;
+
+        /// <summary>Günlük ücretsiz çark (approved #126). Ödül dokunulduğu anda kaydedilir; dönüş yalnızca gösteridir.</summary>
+        private void DrawWheel(Rect area)
+        {
+            var s = g.Shop;
+            int n = DiamondShop.WheelPrizes.Length;
+            float step = 360f / n, d = Mathf.Min(area.height - 10f, 380f);
+            var wr = new Rect(area.x + 20f, area.y + (area.height - d) * 0.5f, d, d);
+            float t = Mathf.Clamp01((Time.unscaledTime - spinStart) / SpinSeconds);
+            float ease = 1f - Mathf.Pow(1f - t, 3f);
+            float ang = spinSlot < 0 ? 0f : (360f * 5f - spinSlot * step) * ease;
+            var m0 = GUI.matrix;
+            Vector3 c = wr.center;
+            GUI.matrix = m0 * Matrix4x4.TRS(c, Quaternion.Euler(0f, 0f, ang), Vector3.one) * Matrix4x4.TRS(-c, Quaternion.identity, Vector3.one);
+            GUI.DrawTexture(wr, UiTheme.Wheel(n));
+            var m1 = GUI.matrix;
+            for (int i = 0; i < n; i++)
+            {
+                GUI.matrix = m1 * Matrix4x4.TRS(c, Quaternion.Euler(0f, 0f, i * step), Vector3.one) * Matrix4x4.TRS(-c, Quaternion.identity, Vector3.one);
+                int p = DiamondShop.WheelPrizes[i];
+                string txt = p < 0 ? "<b>" + DiamondShop.TimeName(DiamondShop.SpeedSeconds[-p - 1]) + "</b>\nsüre" : "<b>+%" + DiamondShop.BoostPct[p % DiamondShop.BoostPct.Length] + "</b>\n" + DiamondShop.BoostHours[p / DiamondShop.BoostPct.Length] + " saat";
+                GUI.Label(new Rect(c.x - 50f, wr.y + d * 0.07f, 100f, 44f), "<size=14>" + txt + "</size>", UiTheme.Center);
+            }
+            GUI.matrix = m0;
+            GUI.DrawTexture(new Rect(c.x - 18f, wr.y - 4f, 36f, 36f), UiTheme.GemIcon()); // ibre: ucu aşağı bakan elmas
+            UiTheme.Dot(new Rect(c.x - 22f, c.y - 22f, 44f, 44f), new Color(0.98f, 0.80f, 0.40f));
+
+            bool spinning = t < 1f && spinSlot >= 0;
+            if (!spinning && !spinShown) { spinShown = true; Toast(DiamondShop.PrizeName(spinSlot) + " kazandın (Çantam)"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); }
+            float x = wr.xMax + 30f, w = area.xMax - x;
+            GUI.Label(new Rect(x, area.y + 20f, w, 34f), "<size=22><b>Günlük Çark</b></size>");
+            GUI.Label(new Rect(x, area.y + 58f, w, 70f), "<size=14><color=#c8d4e8>Her gün 1 kez ücretsiz çevir. Üretim ve süre kısaltma parşömeni kazan.</color></size>");
+            if (spinShown && spinSlot >= 0) GUI.Label(new Rect(x, area.y + 136f, w, 54f), "<size=16>Kazandın:\n<color=#ffd560><b>" + DiamondShop.PrizeName(spinSlot) + "</b></color></size>");
+            var b = new Rect(x, area.y + 200f, Mathf.Min(w - 10f, 260f), 58f);
+            uiRects.Add(b);
+            bool can = s.CanSpin(DayIndex) && !spinning;
+            if (GUI.Button(b, "<size=18>" + (spinning ? "Dönüyor..." : can ? "ÇEVİR" : "Yarın tekrar gel") + "</size>", can ? UiTheme.BtnGreen : GUI.skin.button) && !spinning)
+            {
+                if (s.TrySpin(DayIndex, out int slot, out var err)) { spinSlot = slot; spinStart = Time.unscaledTime; spinShown = false; LastSave(); } else Notice(err);
+            }
         }
 
         /// <summary>Elmas paketleri (approved #124): ödeme kurulana kadar yalnızca vitrin, elmas vermez.</summary>
@@ -82,7 +128,7 @@ namespace GameClient
 
         private void DrawShopBoost(Rect area)
         {
-            GUI.Label(new Rect(area.x, area.y, area.width, 22), "<size=13><color=#c8d4e8>Tüm kaynak üretimi iki katına çıkar. Daha düşük artışlar (+%10, +%25, +%50) görevlerden kazanılır.</color></size>");
+            GUI.Label(new Rect(area.x, area.y, area.width, 22), "<size=13><color=#c8d4e8>Tüm kaynak üretimi iki katına çıkar. Daha düşük artışlar (+%10, +%25, +%50) görevlerden ve çarktan kazanılır.</color></size>");
             float cw = (area.width - 24f) / 3f, ch = Mathf.Min(170f, (area.height - 40f) / 2f);
             for (int i = 0; i < DiamondShop.BoostHours.Length; i++)
             {
