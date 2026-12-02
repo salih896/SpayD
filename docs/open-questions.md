@@ -82,3 +82,4 @@ Aşağıdakiler KULLANICI OYNAYARAK İNCELEYECEK; tamamı yer tutucu/varsayımd�
 
 - **Elmas satın alma (#124, 02.12.2026):** elmas gerçek parayla alınacak. Açık: paketler ve fiyatlar; mağaza hesapları (Google Play, App Store); sunucu doğrulaması (Aşama 7). Oyun içinde ücretsiz elmas da olacak mı?
 - **Eventler (#125, 02.12.2026):** düşük dereceli parşömenler buradan da gelecek. Türü, süresi ve ödülü kararlaştırılmadı. (Çark #126 ile yapıldı.)
+- **Paralı çark ve yasal kurallar (#128, 02.12.2026):** elmas gerçek parayla satılınca paralı çark "ganimet kutusu" sayılabilir; bazı ülkelerde kısıtlı. Yayından önce ülke ve yaş kuralları kontrol edilmeli.

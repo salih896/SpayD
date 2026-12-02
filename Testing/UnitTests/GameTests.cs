@@ -298,28 +298,61 @@ namespace GameCore.Tests
         }
 
         [Test]
-        public void Wheel_OncePerDay_SameResultAfterReload_NoTopBoost()
+        public void Wheel_FreeDaily_ThenCostsDiamonds_RenewsEachSpin_ReloadSafe()
         {
-            // approved #126
-            Assert.AreEqual(DiamondShop.WheelPrizes.Length, DiamondShop.WheelWeights.Length);
-            foreach (var p in DiamondShop.WheelPrizes) if (p >= 0) Assert.Less(DiamondShop.BoostPct[p % 4], 100); else Assert.LessOrEqual(DiamondShop.SpeedSeconds[-p - 1], 600);
+            // approved #126, #128
+            int total = 0; foreach (int t in DiamondShop.WheelTiers) total += DiamondShop.TierWeights[t];
+            Assert.AreEqual(100, total, "ekrandaki şanslar yüzde");
             var g = GameState.NewGame();
             string save = GameSave.Save(g, 1);
             Assert.IsTrue(g.Shop.TrySpin(100, out int a, out var err), err);
-            int items = 0; foreach (var v in g.Shop.Speed) items += v; foreach (var v in g.Shop.Boost) items += v;
-            Assert.AreEqual(1, items, "tek ödül");
-            Assert.AreEqual(0, g.Shop.Diamonds, "elmas harcamaz ve vermez");
-            Assert.IsFalse(g.Shop.TrySpin(100, out _, out _), "aynı gün ikinci kez");
-            Assert.IsFalse(g.Shop.TrySpin(99, out _, out _), "saat geri alınınca");
+            Assert.AreEqual(1, g.Shop.SpinCount);
+            var prize = DiamondShop.WheelBoard(0)[a];
+            Assert.AreEqual(prize.Kind == WheelKind.Diamonds ? prize.Value : 0, g.Shop.Diamonds, "ilk çevirme ücretsiz");
+            g.Shop.Diamonds = DiamondShop.SpinCost - 1;
+            Assert.IsFalse(g.Shop.TrySpin(100, out _, out _), "elmas yetmez");
+            Assert.IsFalse(g.Shop.TrySpin(99, out _, out _), "saat geri alınınca ücretsiz hak yok");
+            Assert.AreEqual(1, g.Shop.SpinCount, "başarısız çevirme çarkı değiştirmez");
+            Assert.AreEqual(DiamondShop.SpinCost - 1, g.Shop.Diamonds);
+            g.Shop.Diamonds = 1000;
+            Assert.IsTrue(g.Shop.TrySpin(100, out int b, out err), err);
+            prize = DiamondShop.WheelBoard(1)[b];
+            Assert.AreEqual(1000 - DiamondShop.SpinCost + (prize.Kind == WheelKind.Diamonds ? prize.Value : 0), g.Shop.Diamonds);
             var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
-            Assert.IsFalse(h.Shop.CanSpin(100), "kayıttan sonra da kullanılmış");
-            Assert.IsTrue(h.Shop.CanSpin(101));
+            Assert.AreEqual(2, h.Shop.SpinCount);
+            Assert.IsFalse(h.Shop.FreeSpin(100));
+            Assert.IsTrue(h.Shop.FreeSpin(101));
             var again = GameSave.Load(save, ResourceConfig.CreateDefault(), out _);
-            Assert.IsTrue(again.Shop.TrySpin(100, out int b, out err), err);
-            Assert.AreEqual(a, b, "yeniden yüklemek ödülü değiştirmez");
-            var seen = new int[DiamondShop.WheelPrizes.Length];
-            for (int day = 20000; day < 22000; day++) { new DiamondShop().TrySpin(day, out int s, out _); seen[s]++; }
-            for (int i = 0; i < seen.Length; i++) Assert.AreEqual(DiamondShop.WheelWeights[i] * 20, seen[i], 60, "dilim " + i);
+            Assert.IsTrue(again.Shop.TrySpin(100, out int a2, out err), err);
+            Assert.AreEqual(a, a2, "yeniden yüklemek ödülü değiştirmez");
+        }
+
+        [Test]
+        public void Wheel_BoardsDiffer_NoDuplicates_NoTopBoost_OddsMatch_DiamondsBelowCost()
+        {
+            int changed = 0;
+            var seen = new int[DiamondShop.WheelTiers.Length];
+            long won = 0;
+            var shop = new DiamondShop { Diamonds = 1000000 };
+            for (int k = 0; k < 4000; k++)
+            {
+                var board = DiamondShop.WheelBoard(k); var next = DiamondShop.WheelBoard(k + 1);
+                bool diff = false; var names = new HashSet<string>();
+                for (int i = 0; i < board.Length; i++)
+                {
+                    Assert.IsTrue(names.Add(DiamondShop.PrizeName(board[i])), "aynı ödül iki dilimde");
+                    if (board[i].Kind == WheelKind.Boost) Assert.Less(DiamondShop.BoostPct[board[i].Value % 4], 100);
+                    if (DiamondShop.PrizeName(board[i]) != DiamondShop.PrizeName(next[i])) diff = true;
+                }
+                if (diff) changed++;
+                shop.LastSpinDay = 5;
+                Assert.IsTrue(shop.TrySpin(5, out int s, out var err), err);
+                seen[s]++;
+                if (board[s].Kind == WheelKind.Diamonds) won += board[s].Value;
+            }
+            Assert.GreaterOrEqual(changed, 3990, "her çevirmede yenilenir");
+            for (int i = 0; i < seen.Length; i++) Assert.AreEqual(DiamondShop.TierWeights[DiamondShop.WheelTiers[i]] * 40, seen[i], 110, "dilim " + i);
+            Assert.Less(won, 4000L * DiamondShop.SpinCost / 2, "çark elmas basmaz");
         }
 
         [Test]

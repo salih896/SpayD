@@ -3,6 +3,11 @@ using GameCore.Progression;
 
 namespace GameCore.Game
 {
+    public enum WheelKind { Speed, Boost, Diamonds }
+
+    /// <summary>Çark ödülü. Value: süre parşömeni sırası, üretim parşömeni sırası ya da elmas sayısı.</summary>
+    public struct WheelPrize { public WheelKind Kind; public int Value; }
+
     /// <summary>
     /// Elmas, Elmas Mağazası ve parşömen çantası (approved #123). Fiyatlar GEÇİCİ. Gerçek parayla satış yok.
     /// Üretim parşömenleri yüzdeye göre ayrı sayaç tutar: en yüksek yüzde çalışır, düşükler bekler (satın alınan süre kaybolmaz).
@@ -93,33 +98,67 @@ namespace GameCore.Game
             return true;
         }
 
-        // ---------- Günlük çark (approved #126; ağırlıklar GEÇİCİ) ----------
-        /// <summary>Dilimler: 0 ve üstü = üretim parşömeni sırası (Boost), negatif = -(süre parşömeni sırası + 1) (Speed).</summary>
-        public static readonly int[] WheelPrizes = { -1, BoostIndex(0, 0), -2, BoostIndex(0, 1), -3, BoostIndex(1, 0), -4, BoostIndex(0, 2) };
-        public static readonly int[] WheelWeights = { 22, 18, 18, 10, 12, 8, 8, 4 };
-        public int LastSpinDay = -1;
+        // ---------- Çark (approved #126, #128; ödül, ağırlık ve bedel GEÇİCİ) ----------
+        public const int SpinCost = 20;
+        public static readonly string[] TierNames = { "Sıradan", "Nadir", "Destansı", "Efsane" };
+        /// <summary>Dilimlerin ödül seviyesi (renk) ve dilim başına şansı (%); toplam 100.</summary>
+        public static readonly int[] WheelTiers = { 0, 1, 0, 2, 0, 1, 0, 3 };
+        public static readonly int[] TierWeights = { 16, 12, 9, 3 };
 
-        public static string PrizeName(int slot)
+        /// <summary>Ödül havuzu, seviyeye göre. +%100 üretim yalnızca mağazada (approved #125). En çok elmas çıksa bile ortalama bedelin altında kalır.</summary>
+        private static readonly WheelPrize[][] WheelPool =
         {
-            int p = WheelPrizes[slot];
-            return p < 0 ? TimeName(SpeedSeconds[-p - 1]) + " süre kısaltma" : BoostName(p);
+            new[] { S(0), S(1), S(2), P(0, 0), P(1, 0), D(2), D(3) },
+            new[] { S(3), P(0, 1), P(1, 1), P(2, 0), D(10) },
+            new[] { S(4), P(0, 2), P(1, 2), P(2, 1), D(25) },
+            new[] { S(5), P(3, 2), P(4, 1), D(100) },
+        };
+        private static WheelPrize S(int i) => new WheelPrize { Kind = WheelKind.Speed, Value = i };
+        private static WheelPrize P(int hour, int pct) => new WheelPrize { Kind = WheelKind.Boost, Value = BoostIndex(hour, pct) };
+        private static WheelPrize D(int n) => new WheelPrize { Kind = WheelKind.Diamonds, Value = n };
+
+        public int LastSpinDay = -1;
+        /// <summary>Toplam çevirme; çarkın içeriğini ve sonucu belirler (kaydı yeniden yüklemek değiştirmez).</summary>
+        public int SpinCount;
+
+        public static string PrizeName(WheelPrize p) =>
+            p.Kind == WheelKind.Diamonds ? p.Value + " elmas" : p.Kind == WheelKind.Speed ? TimeName(SpeedSeconds[p.Value]) + " süre kısaltma" : BoostName(p.Value);
+
+        /// <summary>Çarkın o anki 8 dilimi: her çevirmeden sonra yenilenir, aynı ödül iki dilimde olmaz.</summary>
+        public static WheelPrize[] WheelBoard(int spinCount)
+        {
+            var rng = new GameCore.Combat.DeterministicRng(15485863 + spinCount * 101);
+            var left = new System.Collections.Generic.List<WheelPrize>[WheelPool.Length];
+            for (int t = 0; t < left.Length; t++) left[t] = new System.Collections.Generic.List<WheelPrize>(WheelPool[t]);
+            var board = new WheelPrize[WheelTiers.Length];
+            for (int i = 0; i < board.Length; i++)
+            {
+                var pool = left[WheelTiers[i]];
+                int k = rng.Next(pool.Count);
+                board[i] = pool[k]; pool.RemoveAt(k);
+            }
+            return board;
         }
 
-        /// <summary>Gün yalnızca ileri gider: saat geri alınınca ikinci çevirme olmaz.</summary>
-        public bool CanSpin(int dayIndex) => dayIndex > LastSpinDay;
+        /// <summary>Bugünün ücretsiz hakkı duruyor mu. Gün yalnızca ileri gider: saat geri alınınca ikinci hak olmaz.</summary>
+        public bool FreeSpin(int dayIndex) => dayIndex > LastSpinDay;
 
-        /// <summary>Günde bir ücretsiz çevirme. Sonuç güne bağlıdır: kaydı yeniden yüklemek ödülü değiştirmez.</summary>
+        /// <summary>Günün ilk çevirmesi ücretsiz, sonrakiler SpinCost elmas. Ödül hemen verilir, çark yenilenir.</summary>
         public bool TrySpin(int dayIndex, out int slot, out string error)
         {
             slot = -1; error = null;
-            if (!CanSpin(dayIndex)) { error = "Bugünkü çark hakkını kullandın, yarın tekrar gel"; return false; }
+            bool free = FreeSpin(dayIndex);
+            if (!free && Diamonds < SpinCost) { error = "Yetersiz elmas: " + Diamonds + " / " + SpinCost + " (ücretsiz hak yarın yenilenir)"; return false; }
             int total = 0;
-            foreach (var w in WheelWeights) total += w;
-            int roll = new GameCore.Combat.DeterministicRng(104729 + dayIndex * 37).Next(total);
-            for (slot = 0; roll >= WheelWeights[slot]; slot++) roll -= WheelWeights[slot];
-            int p = WheelPrizes[slot];
-            if (p < 0) Speed[-p - 1] = Math.Min(MaxCount, Speed[-p - 1] + 1); else AddBoost(p);
-            LastSpinDay = dayIndex;
+            foreach (int t in WheelTiers) total += TierWeights[t];
+            int roll = new GameCore.Combat.DeterministicRng(104729 + SpinCount * 37).Next(total);
+            for (slot = 0; roll >= TierWeights[WheelTiers[slot]]; slot++) roll -= TierWeights[WheelTiers[slot]];
+            var p = WheelBoard(SpinCount)[slot];
+            if (free) LastSpinDay = dayIndex; else Diamonds -= SpinCost;
+            SpinCount++;
+            if (p.Kind == WheelKind.Diamonds) Diamonds += p.Value;
+            else if (p.Kind == WheelKind.Speed) Speed[p.Value] = Math.Min(MaxCount, Speed[p.Value] + 1);
+            else AddBoost(p.Value);
             return true;
         }
 
