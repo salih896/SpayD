@@ -1,0 +1,953 @@
+# türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~(\d+) sa (\d+) dk::{1}小时{2}分
+~(\d+) dk (\d+) sn::{1}分{2}秒
+~Hasar (\d+)$::伤害 {1}
+~^Savaş( !)?$::战争{1}
+~\(senin için Sv (\d+)'de açılır; testte serbest\)::(你在 {1} 级解锁;测试中可用)
+~Baskınlar Sv ?(\d+)'te başlar::{1} 级开始遭遇突袭
+~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::{1} 级解锁
+~'[dt][ea] (?:açılır|inşa edilir)::解锁
+~(\d+) saat üretim \+%(\d+)::{1}小时产量 +{2}%
+~(\d+) (dk|saat) süre kısaltma::{1}{2}加速
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::仓库不足:需要 {1} {2},但上限只有 {3}。请先升级{4}。
+~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::需要研究:学院 > 村庄发展:道路升级 {1} ({2})
+~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::需要研究:学院 > 村庄发展:道路升级 {1} ({2})
+~Akademi\: (.+) ağacında (\S+) araştırması gerekli::学院:需在{1}树中研究 {2}
+~Akademi > Element ağacında (\S+) Silahları ya da (\S+) Zırhı gerekli::需要{1}武器或{2}护甲 (学院 > 元素树)
+~Akademi\: Element ağacında (\S+) Kalkanı gerekli::需要{1}护盾 (学院 > 元素树)
+~Akademi > (.+)\: (.+) araştırması gerekli::需要研究:学院 > {1}:{2}
+~Bugün (\d+) savaş kazan::今天赢得 {1} 场战斗
+~Bugün (\d+) savaşa katıl::今天参加 {1} 场战斗
+~Bugün (\d+) yıldız topla::今天收集 {1} 颗星
+~Bugün (\d+) asker eğit::今天训练 {1} 名士兵
+~Bugün (\d+) yapı yükselt::今天升级 {1} 座建筑
+~Bugün (\d+) kule yık::今天摧毁 {1} 座塔
+~Bugün (\d+) kaynak yağmala::今天掠夺 {1} 资源
+~Bugün (\d+) araştırma tamamla::今天完成 {1} 项研究
+~(\d+) savaş kazan::赢得 {1} 场战斗
+~(\d+) savaşa katıl::参加 {1} 场战斗
+~(\d+) yıldız topla::收集 {1} 颗星
+~(\d+) asker eğit(?!\w)::训练 {1} 名士兵
+~(\d+) yapı yükselt(?!\w)::升级 {1} 座建筑
+~(\d+) kule kur(?!\w)::建造 {1} 座塔
+~(\d+) araştırma tamamla(?!\w)::完成 {1} 项研究
+~(\d+) kaynak yağmala::掠夺 {1} 资源
+~(\d+) kule yık(?!\w)::摧毁 {1} 座塔
+~Ad (\d+)-(\d+) karakter olmalı::名字须为 {1}-{2} 个字符
+~Hoş geldin! (.+) yoktun\.::欢迎回来!离开了 {1}
+~Yollar birbirine bağlı değil\: (\d+) yol parçası girişe ulaşmıyor::道路未连通:{1} 段道路到不了入口
+~(.+) yola bağlı değil::{1}未与道路相邻
+~Giriş (.+) kaynak binasına ulaşamıyor::入口 {1} 无法到达资源建筑
+~Tüm yol haklarını kullanmalısın \((\S+)\)::必须用完所有道路 ({1})
+~Fazla yol var \((\S+)\)\: (\d+) yol kaldır::道路过多 ({1}):移除 {2} 段
+~Envanterde yerleştirilmemiş (\d+) yapı \((.+)\) var::背包中有 {1} 座未放置的建筑 ({2})
+~Envanterde yerleştirilmemiş (.+) var::背包中有未放置的:{1}
+~Envanterde (\d+) yol var\: tüm yol haklarını kullanmalısın::背包中有 {1} 段道路:必须全部使用
+~Ordu kapasitesi dolu \((\S+); (.+) (\d+) yer kaplar\)::军队已满 ({1};{2}占 {3} 格)
+~Araştırma Sv (\d+)'e kadar::研究最高 {1} 级
+~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::研究:全部 (最高 {1} 级)
+~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::每天首次免费,之后每次 {1} 钻石。
+~(\d+) adet =::{1} 个 =
+~(.+) kazandın$::获得 {1}
+~(.+) alındı \(Çantam\)::已购买 {1} (我的背包)
+~(.+) kısaltıldı::缩短了 {1}
+~(.+) tuzağı kondu::已放置{1}陷阱
+~(.+) eğitimi sıraya alındı::{1}已加入训练
+~(.+) loncasına katıldın!::你加入了{1}!
+~(.+) loncasına savaş açıldı(?:!| \(24 saat\))::已向{1}宣战
+~(.+) loncaya katıldı::{1}加入了公会
+~Loncaya (\d+) yeni üye katıldı::{1} 名新成员加入公会
+~(\d+) kışla; 2\. ve 3\. Akademi araştırmasıyla::{1} 座兵营;第 2、3 座需学院研究
+~Saldıran askerlere \+(\S+) zırh::进攻士兵护甲 +{1}
+~Kuleler %(\S+) daha az hasar alır::塔受到的伤害 -{1}%
+~Her saldırına ilk askerinle katılır\: Atlı Kılıçlı Sv (\d+)::每次进攻随首名士兵出战:骑兵 {1} 级
+~Lonca Savaşçısı \(Atlı Kılıçlı Sv (\d+)\) ilk askerinle birlikte savaşa girer::公会勇士 (骑兵 {1} 级) 随首名士兵出战
+~Köyündeki tüm kulelere \+%(\S+) hasar ve can::村中所有塔伤害和生命 +{1}%
+~Kendi köyüne saldırı testi\: istediğin askeri seç \(en çok (\d+) asker\)\. Seviyeler senin asker seviyelerin; ordun harcanmaz, ödül yok\.::进攻自己村庄的测试:任选士兵 (最多 {1} 名)。使用你的士兵等级;不消耗军队,无奖励。
+~Canı yarının altındayken hasar \+%(\d+)::生命低于一半时伤害 +{1}%
+~Duvar (.+) envanterde\: yolun ÜSTÜNE sürükle, sonra ONAYLA::墙{1}在背包中:拖到道路上,然后确认
+~Kule (.+) envanterde\: yolun YANINA sürükle, sonra ONAYLA::塔{1}在背包中:拖到道路旁,然后确认
+~(\d+) işçi::{1} 名工人
+~, zırh (\d+) puan\)   Saldırmaz; askerleri üstüne çeker::,护甲 {1})   不攻击;吸引士兵
+~Lonca Merkezi\: hazineyle geliştirilir \(en çok Sv (\d+)\)\.::公会总部:用金库升级 (最高 {1} 级)。
+~Yeni seviye::新等级
+Savaş bitti::战斗结束
+Gönderim alanı dışı::不在投放区内
+Bu türden asker kalmadı::该兵种已用完
+Savunmada giriş yok::防守方没有入口
+Uzun Kılıç::剑士
+Okçu::弓箭手
+Uzun::剑士
+Büyücü::法师
+Atlı Kılıçlı::骑兵
+Atlı::骑兵
+Mızraklı::长矛兵
+Peri::仙女
+Dev::巨人
+Mancınık::投石车
+Ejderha Binicisi::龙骑士
+Ejderha::龙
+Kalkanlı::盾兵
+Suikastçı::刺客
+Şifacı::治疗师
+Arbaletli::弩手
+Bombacı::炸弹兵
+Okçu Kulesi::箭塔
+Büyücü Kulesi::法师塔
+Duvar::墙
+Elf Kulesi::精灵塔
+Top Kulesi::炮塔
+Buz Kulesi::冰塔
+Şimşek Kulesi::闪电塔
+Orman::森林
+Kereste Deposu::木材仓库
+Taş Ocağı::采石场
+Taş Deposu::石材仓库
+Altın Madeni::金矿
+Banka::银行
+Demir Madeni::铁矿
+Demir Deposu::铁仓库
+Kışla::兵营
+Akademi::学院
+Köylü Evi::村民屋
+Ok::箭
+Ateş::火
+Buz::冰
+Zehir::毒
+Büyü::魔法
+Şimşek::闪电
+Balista::弩炮
+Yok::无
+yok::无
+Her atışta 2 ok (iki askere), hızlı atış, %20 kritik (x2)::每次射 2 箭 (两名士兵),射速快,%20 暴击 (x2)
+Alan hasarı + yanma; 3 saniyede 1 atış, ağır vuruş::范围伤害+燃烧;每 3 秒 1 发,重击
+Yavaşlatır; üst üste vurdukça donma hasarı artar::减速;连续命中冻伤加深
+Zehirler (zamanla hasar), askerin hasarını %30 düşürür::中毒 (持续伤害),士兵伤害降低 %30
+Uçanlara +%100 hasar, zırhı kısmen deler::对飞行单位伤害 +%100,部分穿透护甲
+Vurduğu askerin yanındaki 2 askere sıçrar::跳到目标旁的 2 名士兵
+Vurduğu her birimi tek atışta öldürür; %50 uzun menzil, 8 saniyede 1 atış::一击必杀任何单位;射程 +%50,每 8 秒 1 发
+Elementsiz okçu::无元素箭塔
+Kalkan::盾牌
+Gelen hasar::受到伤害
+Öfke::狂怒
+Girdap::旋风
+Saldırıları çevreye de vurur::攻击波及周围
+Kartal Gözü::鹰眼
+Menzil::射程
+menzil::射程
+Çift Ok::双箭
+Her 3. atış 2 kat::每第 3 击 2 倍
+Kule Avcısı::拆塔者
+Kulelere hasar::对塔伤害
+Kulelere::对塔
+kulelere::对塔
+Geniş Alan::大范围
+Alan hasarı genişler::伤害范围扩大
+Taş Eritme::熔石
+Her 5. büyü 3 kat::每第 5 次施法 3 倍
+Çevik::敏捷
+Hız::速度
+hız::速度
+Yağmacı::掠夺者
+Yağmacı Goblinler::掠夺哥布林
+Kaynak binalarına hasar::对资源建筑伤害
+Kaçak::逃脱
+Hücum::冲锋
+İlk saldırı 3 kat::首次攻击 3 倍
+Ağır Zırh::重甲
+Zırh::护甲
+zırh::护甲
+Ezici::粉碎
+Falanks::方阵
+Delici::穿透
+Sarsılmaz::不动如山
+Yavaşlama ve kapanlar etkilemez::免疫减速和夹子
+Hızlı Kanat::疾翼
+Şifa::治疗
+2 sn'de bir yakındaki dostları iyileştirir::每 2 秒治疗附近友军
+Büyü Kalkanı::魔法盾
+Taş Deri::石肤
+Sarsıntı::震击
+Yenilenme::再生
+Saniyede canının %1'ini yeniler::每秒恢复 %1 生命
+Uzun Kol::长臂
+Ateş Güllesi::火石弹
+Hasar::伤害
+hasar::伤害
+Çifte Atış::双发
+Her 2. atış 2 kat::每第 2 击 2 倍
+Ateş Nefesi::火焰吐息
+Pul Zırh::鳞甲
+Ejder Öfkesi::龙怒
+Kalkan Duvarı::盾墙
+Yavaşlama ve kapan işlemez::免疫减速和夹子
+Kale::堡垒
+Gölge Adım::暗影步
+Sinsi Darbe::偷袭
+İlk vuruş 3 kat::首击 3 倍
+Şifalı Eller::治愈之手
+İyileştirme::治疗
+Kutsal Kalkan::圣盾
+Toplu Şifa::群体治疗
+Delici Ok::穿透箭
+Uzun Menzil::远射程
+Çift Atış::双发
+Büyük Fitil::大引信
+Patlama alanı büyür::爆炸范围扩大
+Hızlı Koşu::快跑
+Yıkım::破坏
+Çivili::尖刺
+Üstünden geçen askere hasar verir::对经过的士兵造成伤害
+Kaygan::湿滑
+Askeri 3 sn yavaşlatır::使士兵减速 3 秒
+Ateşli::火焰
+Askeri 3 sn yakar: zamanla ateş hasarı::使士兵燃烧 3 秒:持续火焰伤害
+Zehirli::毒素
+Askeri 6 sn zehirler: zamanla hasar::使士兵中毒 6 秒:持续伤害
+1,5 sn yerinde dondurur, sonra 3 sn yavaşlatır::冻结 1.5 秒,然后减速 3 秒
+Patlayıcı::爆炸
+Bir kez patlar: çevresindeki askerlere büyük hasar::爆炸一次:对周围造成大量伤害
+Kapan::夹子
+Askeri 3 sn yerinde tutar ve hasar verir::困住士兵 3 秒并造成伤害
+Hasar verir, yakındaki 2 askere sıçrar::造成伤害,跳到附近 2 名士兵
+odun::木材
+taş::石头
+altın::黄金
+demir::铁
+ücretsiz::免费
+Negatif miktar eklenemez::不能添加负数
+henüz açılmadı::尚未解锁
+Geçersiz maliyet::费用无效
+burada harcanamaz::不能在此使用
+Yetersiz::不足
+gerekli::需要
+var::现有
+Odun::木材
+Taş::石头
+Altın::黄金
+Demir::铁
+İlk Adım::第一步
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız.::点按 (或长按) 红色区域派兵。摧毁 %75 的建筑即胜利;摧毁 %100 得 3 星。
+Okçu Desteği::弓箭手支援
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal.::弓箭手射程远但生命低。先派剑士,趁塔忙于攻击他们时从后方派弓箭手。
+Goblinler çok hızlıdır, önce kaynak depolarına koşar ve tuzaklardan etkilenmez. Yağma için ideal!::哥布林速度极快,先冲向资源仓库且不受陷阱影响。最适合掠夺!
+Duvarları Aş::越过城墙
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun.::墙会吸引地面士兵。长矛兵很耐打;让他们拖住墙,弓箭手从后方打塔。
+Dev Kalkan::巨人之盾
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder.::巨人生命很高,塔会优先攻击它。让巨人在前,弓箭手跟在后面。
+Atlı Akın::骑兵突袭
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç.::骑兵速度快且先攻击塔。快速拆塔,为其他士兵开路。
+Büyü ve Kanat::魔法与翅膀
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder.::仙女会飞,无视墙和陷阱。法师造成范围伤害;派去攻击密集建筑。
+Gizli Tuzaklar::隐藏陷阱
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları.::侦察时看不到陷阱!刺客踩到陷阱会将其拆除。先派刺客,再派盾兵和弓箭手。
+Kuşatma::攻城
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin.::投石车从远处轰击建筑。让盾兵在前承伤,治疗师为他们治疗。
+Büyük Savaş::大决战
+Son sınav: her şeyi birleştir. Devler önde, atlılar kulelere, ejderhalar gökten, okçu ve büyücüler arkadan!::最终考验:综合运用一切。巨人在前,骑兵打塔,龙从天降,弓箭手和法师在后!
+dk::分
+saat::小时
+sn::秒
+sa::小时
+Geçersiz::无效
+Çantada yer yok::背包已满
+Yetersiz elmas::钻石不足
+Bu parşömenden yok::没有此卷轴
+Bu artış en çok 30 gün biriktirilir::此加成最多累积 30 天
+Sıradan::普通
+Nadir::稀有
+Destansı::史诗
+Efsane::传说
+elmas::钻石
+süre kısaltma::加速
+(ücretsiz hak yarın yenilenir)::(明天恢复免费次数)
+Bu iş bitti::此任务已完成
+Bu iş sırada bekliyor: başlayınca hızlandırabilirsin::此任务排队中:开始后可加速
+Bu iş zaten bitiyor::此任务即将完成
+Bu araştırma bitti::此研究已完成
+Bu araştırma zaten bitiyor::此研究即将完成
+Eğitim sırası boş::训练队列为空
+Önce hızlandırılacak işi seç::请先选择要加速的任务
+Köy Reisi::村长
+Adda yalnızca harf, rakam ve tek boşluk olabilir::名字只能包含字母、数字和单个空格
+Zaten bir loncadasın::你已在公会中
+Lonca::公会
+Sv::等级
+Lonca adı 3-20 harf olmalı::公会名须为 3-20 个字母
+dolu::已满
+Kupa şartı::奖杯要求
+sende::你有
+Önce bir loncaya katıl::请先加入公会
+Kaynak Sandığı::资源箱
+Altın Kesesi::金袋
+Eğitim Hızlandırma::训练加速
+İnşaat Hızlandırma::建造加速
+Odun ve taş: deponun %25'i::木材和石头:仓库的 %25
+Altın: deponun %25'i::黄金:仓库的 %25
+Eğitim sırası 30 dk ilerler::训练队列推进 30 分钟
+Tüm yükseltmeler 30 dk ilerler::所有升级推进 30 分钟
+Lonca parası yetmiyor::公会币不足
+Altın henüz açılmadı::黄金尚未解锁
+Süren yükseltme yok::没有进行中的升级
+Mağazadan alındı::已从商店购买
+Şu an lonca savaşı yok::现在没有公会战
+Bu savaştaki saldırı hakkın bitti::本次战争的进攻次数已用完
+Saldırmak için asker eğit::训练士兵才能进攻
+kalesi::的要塞
+araştırması gerekli::需要研究
+en çok sayıya ulaşıldı::已达最大数量
+Geliştirmek için bir yola dokun::点击道路进行升级
+Bu yol zaten en üst seviyede::此道路已是最高级
+Kristal::水晶
+Bu yol zaten geliştiriliyor::此道路正在升级
+yol::道路
+Yol::道路
+Boşta köylü yok (hepsi çalışıyor)::没有空闲村民 (都在工作)
+Yol hakkı::道路数
+Yol hakkı doldu::道路数已用完
+Kaynak::资源
+Asker::士兵
+Kule::塔
+kule::塔
+Bina::建筑
+Araştırma ağaçları::研究树
+asker eğitildi::名士兵已训练
+Araştırma tamamlandı::研究完成
+Köy alanı büyüdü::村庄面积扩大
+Yeni günlük görevler::新的每日任务
+Köyüne saldırıldı!::你的村庄遭到攻击!
+(saldırgan kazandı)::(进攻方获胜)
+(savundun)::(防守成功)
+Otomatik tamir: kuleler onarıldı::自动修理:塔已修复
+Yapı yükseltildi::建筑已升级
+Kule yükseltildi::塔已升级
+Savunma elementi yalnızca Duvarda::防御元素仅用于墙
+Duvar savunma elementi::墙防御元素
+Kule bilim geliştirmesi::塔科技升级
+Kule elementi::塔元素
+Element uygulandı::元素已应用
+sınırı::上限
+Hücre dolu::格子已占用
+Bina yola bağlı olmalı::建筑必须与道路相邻
+Kule yola bağlı olmalı::塔必须与道路相邻
+Kule sınırı::塔上限
+Bu yolda tuzak var::此道路上有陷阱
+Tuzak yalnızca yola konur::陷阱只能放在道路上
+Girişe tuzak konmaz::入口不能放陷阱
+Geçersiz tuzak::陷阱无效
+Tuzak hakkı::陷阱数
+Yapı yok::没有建筑
+Kule yok::没有塔
+En üst seviye::最高等级
+Oyuncu seviyesi::玩家等级
+Yükseltme sürüyor::升级进行中
+Element uygulanıyor::正在应用元素
+Askerler yalnızca Ateş, Buz veya Zehir alır::士兵只能使用火、冰或毒
+Savunma elementi yalnızca Duvara uygulanır::防御元素仅用于墙
+Savunma elementi: Ateş, Buz veya Zehir::防御元素:火、冰或毒
+Zaten::已经是
+savunması::防御
+Kulede iş sürüyor::塔正忙
+Can::生命
+can::生命
+Can + zırh::生命+护甲
+Saldırı hızı::攻击速度
+Saldırı hasarı::攻击伤害
+Hız + hasar + menzil::速度+伤害+射程
+Yalnızca Okçu Kulesi::仅箭塔
+Element seç::选择元素
+Onarılacak hasar yok::无需修理
+Önce Kışla kur::请先建造兵营
+Araştırma yok::没有此研究
+Demir Kurtlar::铁狼
+Altın Kartallar::金鹰
+Gece Muhafızları::守夜人
+Kızıl Kalkan::红盾
+Bozkır Atlıları::草原骑士
+Taş Kale::石堡
+Yıldız Okçuları::星辰射手
+Fırtına Birliği::风暴联盟
+Ejder Yuvası::龙巢
+Gümüş Mızrak::银矛
+Kuzey Rüzgarı::北风
+Ulu Çınar::大梧桐
+Hazine yetmiyor::金库不足
+bağışla doldur::通过捐献补充
+Lonca Kulesi::公会塔
+Lonca Savaşçısı::公会勇士
+oldu::达成
+Sen (lider)::你 (会长)
+Sen::你
+loncası kuruldu::公会已创建
+Loncaya katıldın::你加入了公会
+bağışladın::已捐献
+Savaş sürüyor::战争进行中
+Savaş saldırın::你的战争进攻
+yıldız::星
+Lonca savaşı KAZANILDI::公会战胜利
+Lonca savaşı kaybedildi::公会战失败
+lonca parası::公会币
+Lonca seviye::公会等级
+Üye sınırı::成员上限
+Goblin::哥布林
+tuzağı::陷阱
+Tuzağı::陷阱
+Burada bir şey yok::这里什么都没有
+Bu yol geliştiriliyor, taşınamaz::此道路升级中,无法移动
+Öğe envanterde değil::物品不在背包中
+Köy alanının dışı::村庄范围外
+Bu yolda zaten tuzak var::此道路已有陷阱
+Bu yolda duvar var::此道路上有墙
+Duvar yolun üzerine konur: bir yola bırak::墙要放在道路上:拖到道路上
+Duvar yolun üzerine konur: bir yola koy::墙要放在道路上:放到道路上
+Girişe duvar konmaz::入口不能放墙
+Bu yolda zaten duvar var::此道路已有墙
+Yol hakkı seviyeyle artar::道路数随等级增加
+Öğe yok::没有物品
+Yapılar satılamaz::建筑不能出售
+Öğe bulunamadı::找不到物品
+Önce yapıyı envantere al::请先将建筑收入背包
+Yalnızca kule ve duvar çevrilebilir::只有塔和墙可以转换
+Bu yapıda iş sürüyor: bitince çevirebilirsin::此建筑正忙:完成后可转换
+Giriş yalnızca alt kenarda olabilir::入口只能在下边缘
+Önce buraya yol koy::请先在此放置道路
+Giriş sınırı::入口上限
+Girişte tuzak olamaz: önce tuzağı kaldır::入口不能有陷阱:请先移除陷阱
+Girişte duvar olamaz: önce duvarı kaldır::入口不能有墙:请先移除墙
+Kuzey Kalesi::北方要塞
+Gölge Köyü::暗影村
+Demirkaya::铁岩
+Yeşilvadi::绿谷
+Kızıltepe::红丘
+Buzdağı Karakolu::冰山哨所
+Altınova::金原
+Karaorman::黑森林
+Tuzlayurt::盐泽
+Rüzgârburnu::风岬
+Taşköprü::石桥
+Ejderpınarı::龙泉
+Sisliada::雾岛
+Kervansaray::商队驿站
+Bozkır Hanı::草原客栈
+Çamlıbel::松岭
+Geçersiz sıra::队列无效
+Zafer::胜利
+zafer::胜利
+Savaşçı::战士
+Yıldız Avcısı::摘星者
+Komutan::指挥官
+Mimar::建筑师
+Kule Ustası::塔楼大师
+Bilge::智者
+Yıkıcı::破坏者
+Görev yok::没有此任务
+Zaten alındı::已领取
+Görev aktif değil::任务未激活
+Görev tamamlanmadı::任务未完成
+Ekonomi::经济
+Savunma::防御
+Askerî::军事
+Mimarlık::建筑学
+Köy Gelişimi::村庄发展
+Köy Gel.::村庄
+Bilim::科学
+Tamamlandı::已完成
+Sürüyor::进行中
+Önce::先完成
+Araştırma yuvası dolu::研究位已满
+Tahta::木制
+Grid dışı::超出网格
+Geçersiz tür::类型无效
+önce mevcut girişi kaldır::请先移除现有入口
+En az 1 giriş karesi koymalısın (alt kenar)::至少放置 1 个入口 (下边缘)
+En az 1 kaynak binası gerekli::至少需要 1 座资源建筑
+Giriş::入口
+Savunma izleme::防守回放
+İZLE: baskıncı köyüne saldırıyor — sonuç sayılmaz::回放:突袭者攻击你的村庄,结果不计
+Önce test ordusuna asker ekle::请先为测试军队添加士兵
+Kendi köyün (test)::你的村庄 (测试)
+TEST: kendi köyüne saldırıyorsun — ordu harcanmaz, ödül yok::测试:进攻自己的村庄,不消耗军队,无奖励
+Önce önceki bölümü kazan::请先通过上一章
+Bölüm::章节
+Bölüm tamamlandı!::章节完成!
+ödülü::奖励
+Sıradaki bölüm açıldı.::下一章已解锁。
+Seferi bitirdin!::战役通关!
+Lonca savaşı::公会战
+Loncana::你的公会
+yıldız. Skor::颗星。比分
+Kalan saldırı hakkın::剩余进攻次数
+ZAFER!::胜利!
+ZAFER::胜利
+YIKILDI::已摧毁
+SEVİYE::等级
+KÖYÜN DÜŞTÜ::村庄沦陷
+SAVUNMA DAYANDI::防守成功
+YENİLGİ::失败
+Envanter::背包
+Tuzak::陷阱
+Köy düzeni kaydedildi::村庄布局已保存
+DÜZEN KABUL EDİLMEDİ::布局未通过
+KÖY DÜZENİ::布局
+Ödenecek::需支付
+Düzen geçerli — Onayla ile köye aktar::布局有效,点击确认应用
+Tümünü envantere al::全部收入背包
+öğe envantere alındı::件物品已收入背包
+(geliştirilen yollar yerinde kaldı)::(升级中的道路留在原处)
+Alınacak bir şey yok::没有可收取的
+Yerleştir::放置
+ONAYLA::确认
+İptal::取消
+Değişiklikler atıldı::已放弃更改
+Giriş: AÇIK::入口:开
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin.::背包为空。可将村中建筑拖到这里,或从建筑/塔/陷阱标签获取新建筑。
+Yeni::新
+Çevir::转换
+yolun üstüne::到道路上
+Alt kenardaki yola dokun: giriş aç / kapat::点击下边缘的道路:开/关入口
+Kartı yukarı, köye sürükle::将卡片向上拖入村庄
+KÖY SAVUNMASI::村庄防御
+OYNA::开始游戏
+Ayarlar::设置
+Gizlilik ve koşullar::隐私与条款
+Sürüm::版本
+AYARLAR::设置
+Genel::通用
+Hesap::账号
+Yasal::法律
+GÖRÜNTÜ VE SES::画面与声音
+Grafik::画质
+Yüksek::高
+Düşük::低
+Ses::音效
+Açık::开
+Kapalı::关
+Müzik::音乐
+Gün/Gece::昼夜
+Gerçek saat::真实时间
+Hep gündüz::始终白天
+Kaydet::保存
+Kaydedildi::已保存
+Başlangıç ekranı::标题画面
+Dil / Language::语言 / Language
+OYUN::游戏
+Savaş::战争
+Savaşlar::战斗
+Yıldız::星
+Araştırma::研究
+araştırma::研究
+Kendi köyüne saldır::进攻自己的村庄
+Element bilgisi::元素说明
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir.::测试防御:自选士兵,无奖励,不消耗军队。对手村庄和公会成员由电脑控制。
+SON OLAYLAR::最近事件
+Henüz olay yok::暂无事件
+MİSAFİR HESAP::游客账号
+Kupa::奖杯
+Oyuncu kimliği::玩家 ID
+Adı değiştir::修改名字
+Adın::你的名字
+Kimliği kopyala::复制 ID
+Oyuncu kimliği kopyalandı::玩家 ID 已复制
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur.::进度仅保存在本设备上。删除游戏或更换设备会丢失进度。
+HESAP SİLME::删除账号
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::你的名字、ID、村庄、钻石和所有设置将从本设备永久删除,无法恢复。
+Hesabımı ve verilerimi sil::删除我的账号和数据
+Vazgeç::取消
+EVET, HER ŞEYİ SİL::是的,全部删除
+Silme tamamlanamadı, tekrar dene::删除未完成,请重试
+Verilerin silindi.::你的数据已删除。
+Bu cihazda yeni bir köyle baştan başlıyorsun.::你将在本设备上以新村庄重新开始。
+Gizlilik politikası::隐私政策
+Kullanım koşulları::使用条款
+Açık kaynak ve lisanslar::开源与许可
+YASAL::法律
+Gizlilik (web)::隐私 (网页)
+Destek::支持
+Belge bulunamadı::找不到文档
+Kulelere element (test)::Tower elements (test)
+TEST ARAÇLARI (zaman / kaynak)::TEST TOOLS (time / resources)
+dakika::分钟
+(çevrimdışı)::(offline)
+gün::天
+1 gün geçti (günlük görev/baskın)::1 day passed (daily quests/raid)
+Sv 30 yap::Set Lv 30
+Tüm elementleri aç::Unlock all elements
+element araştırması açıldı (test)::element research unlocked (test)
+HIZLI GELİŞTİRME (test)::QUICK PROGRESS (test)
+araştırma bitti::research finished
+Araştırmalar +1 seviye::Research +1 level
+Askerler en üst seviye::Soldiers max level
+Askerler Sv::Soldiers Lv
+Yapılar +1 seviye::Structures +1 level
+yapı yükseldi::structures upgraded
+Yapılar en üst seviye::Structures max level
+yapı Sv::structures Lv
+Kuleler +1 seviye::Towers +1 level
+kule yükseldi::towers upgraded
+Kuleler en üst seviye::Towers max level
+kule Sv::towers Lv
+Süren işleri bitir::Finish running jobs
+Süren iş yoktu::No running jobs
+Depoları doldur::Fill storage
+Depolar dolu::Storage is full
+Yollar +1 basamak::Roads +1 tier
+yol geliştirildi::roads upgraded
+Geliştirilecek yol yok (seviye sınırı)::No road to upgrade (level limit)
+Yollar en üst basamak::Roads max tier
+yol en üst basamakta::roads at top tier
+Elmas::钻石
+Lonca en üst seviye::Guild max level
+Merkez Sv::HQ Lv
+Önce bir lonca kur ya da katıl::Found or join a guild first
+Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce "Sv 30 yap").::For testing only: levels cannot exceed the player level (use "Set Lv 30" first).
+EMİN MİSİN? Tekrar bas: tüm ilerleme silinir::ARE YOU SURE? Press again: all progress is deleted
+Yeni oyun (sil)::New game (delete)
+Üretim::产量
+ELMAS MAĞAZASI::钻石商店
+Süre kısaltma::加速
+Üretim hızlandırma::产量加成
+Çantam::我的背包
+Elmas al::购买钻石
+Çark::转盘
+sırada::排队中
+Hızlandır::加速
+Kullanacağın parşömeni seç (fazla süre yanar)::选择要使用的卷轴 (多余时间作废)
+Çantanda süre kısaltma parşömeni yok.::背包中没有加速卷轴。
+Mağazaya git::去商店
+süre::加速
+Çarktaki ödüller ve şansları (her çevirmede yenilenir)::转盘奖品与概率 (每次转动后更新)
+Kazandın::你获得了
+Dönüyor...::转动中...
+ÇEVİR (ücretsiz)::转动 (免费)
+ÇEVİR::转动
+Elmas paketleri yakında satışa açılacak. Şu an ödeme alınmıyor.::钻石礼包即将开售。目前不收取任何费用。
+Yakında::即将推出
+Elmas satışı henüz açılmadı::钻石尚未开售
+Yükseltme, araştırma ve eğitim süresini kısaltır. Alınan parşömen Çantam sekmesine gelir.::缩短升级、研究和训练时间。购买的卷轴在我的背包中。
+Adet::数量
+Süre kısaltma parşömeni::加速卷轴
+Çantada::背包中
+Tüm kaynak üretimi iki katına çıkar. Daha düşük artışlar (+%10, +%25, +%50) görevlerden ve çarktan kazanılır.::所有资源产量翻倍。较低加成 (+%10、+%25、+%50) 来自任务和转盘。
+Üretim hızlandırma parşömeni::产量加成卷轴
+Eğitim sırası::训练队列
+SÜRE KISALTMA: önce işi seç, sonra parşömene dokun::加速:先选任务,再点卷轴
+Şu an süren yükseltme, araştırma ya da eğitim yok.::目前没有升级、研究或训练。
+ÜRETİM HIZLANDIRMA::产量加成
+kalan::剩余
+çalışıyor::生效中
+KULLAN::使用
+eklendi::已添加
+Çantada üretim parşömeni yok.::背包中没有产量卷轴。
+Yapı::建筑
+Yol geliştirme::道路升级
+Yol Geliştirme::道路升级
+Kule geliştirmesi::塔升级
+Seviye MAKS::满级
+İşçi::工人
+işçi::工人
+Ordu::军
+Tamam::好
+daha::更多
+SALDIR::进攻
+Görev::任务
+Mağaza::商店
+Kuleleri onar::修理塔
+Kuleler onarıldı::塔已修理
+Son baskın::最近突袭
+kaybettin::失守
+savundun::守住
+İzle::观看
+— KÖY DÜZENİ'nden düzelt::— 在布局中修正
+Saldırı::进攻
+Depo::仓库
+yer::格
+Köyün inşaat hızı::村庄建造速度
+(her köylü evi seviyesi +%1,5, en çok %50)::(每级村民屋 +%1.5,最高 %50)
+Geliştirme::升级
+tek atış::一击必杀
+(DEVRE DIŞI)::(已失效)
+Onar::修理
+Onarıldı::已修理
+Kuleye çevir::转换为塔
+Duvara çevir::转换为墙
+yavaşlatma::减速
+tuzak hasarı::陷阱伤害
+GİRİŞ::入口
+tuzak::陷阱
+En üst basamak (Kristal)::最高级 (水晶)
+Geliştiriliyor::升级中
+GELİŞTİR::升级
+Yol geliştirme başladı::道路升级已开始
+Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::空地 — 进入布局建造
+Tuzağı değiştir::更换陷阱
+Şu an yükseltilemez::现在无法升级
+YÜKSELT::升级
+Her yükseltme::每次升级
+Süre::时间
+Yükseltme başladı::升级已开始
+Duvara saldıran o elementteki askerler %35 az hasar verir::同元素士兵对墙伤害降低 %35
+Kule ya Element ya Bilim taşır: uygulanan öncekinin yerine geçer::塔只能有元素或科技之一:新的会替换旧的
+Uygulama::应用
+Araştır::研究
+Kalkanı::护盾
+uygulanıyor::正在应用
+2 ok, kritik::2 箭,暴击
+Alan + yanma::范围+燃烧
+Yavaşlatır::减速
+Zehir, zayıflatır::毒,削弱
+Uçana +%100::对飞行 +%100
+Tek atışta öldürür::一击必杀
+2 askere sıçrar::跳到 2 名士兵
+Akademi araştırmasıyla açılır::由学院研究解锁
+EĞİT::训练
+yükselt::升级
+kilitli::未解锁
+KIŞLA::兵营
+Önce KÖY DÜZENİ'nden Kışla kur::请先在布局中建造兵营
+EĞİTİM SIRASI::训练队列
+boş — aşağıdan asker eğit::空 — 在下方训练士兵
+asker::士兵
+toplam::合计
+İptal edildi::已取消
+YÜKSELTMELER::升级
+köylü başına::每名村民
+iş::任务
+savunma elementi::防御元素
+elementi::元素
+AKADEMİ::学院
+Yükselt::升级
+Yükseltilemez — nedeni için dokun::无法升级 — 点击查看原因
+Akademi yükseltmesi başladı::学院升级已开始
+sonra Akademi kur::然后建造学院
+Önce Akademi kur::请先建造学院
+Boş araştırma yuvası::空闲研究位
+TAMAM::完成
+SÜRÜYOR::进行中
+AÇIK::可研究
+KİLİTLİ::未解锁
+Bir araştırma kartına dokun.::点击一张研究卡。
+1. sütun: güçlü bonus (bir önceki seviyeyi ister). Diğer sütunlar: haklar, yeni askerler, elementler.::第 1 列:强力加成 (需上一级)。其他列:数量、新士兵、元素。
+Araştırılıyor::研究中
+Başlatılabilir::可以开始
+Maliyet::费用
+BAŞLAT::开始
+Araştırma başladı::研究已开始
+hakkı::数量
+yol hakkı::道路数
+tuzak hakkı::陷阱数
+araştırma yuvası::研究位
+Köy alanı +1 kare (11x11'den 17x17'ye)::村庄面积 +1 格 (11x11 至 17x17)
+Kuleler savunmadan sonra kendiliğinden onarılır::防守后塔自动修理
+Köylü başına +1 sıralı iş::每名村民 +1 排队任务
+Yeni asker::新士兵
+Asker saldırı elementi::士兵攻击元素
+Asker savunma elementi::士兵防御元素
+Kule hasarı::塔伤害
+Kule canı::塔生命
+Asker hasarı::士兵伤害
+Asker canı::士兵生命
+Bina canı::建筑生命
+Yükseltme maliyeti::升级费用
+Yükseltme süresi::升级时间
+Eğitim süresi::训练时间
+Araştırma süresi::研究时间
+Araştırma maliyeti::研究费用
+Element ustalığı: hasar::元素精通:伤害
+Görev tamamlandı::任务完成
+— ödülü Görev'den al::— 在任务中领取奖励
+Köy Birliği::村庄联盟
+LONCA::公会
+Seviye::等级
+seviye::等级
+Üye::成员
+Lider::会长
+Lonca parası::公会币
+Hazine::金库
+Lonca XP::公会经验
+en üst seviye::最高等级
+kişi::人
+Üyeler::成员
+Bağış::捐献
+Merkez::总部
+LONCA KUR::创建公会
+12 kişiyle başlar, seviye başına +2, en çok 24 kişi::初始 12 人,每级 +2,最多 24 人
+Lonca adı::公会名
+kuruldu!::已创建!
+LONCA LİSTESİ::公会列表
+katılmak için yer ve kupa şartı gerekir::加入需要空位和足够奖杯
+Dolu::已满
+Kupa az::奖杯不足
+KATIL::加入
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::在线服务器上线前,列表中的公会和成员均为电脑玩家。
+Katkı::贡献
+boş yer::空位
+Bağışın loncanın::你的捐献进入公会
+hazinesine::金库
+gider (Merkez'deki Lonca Kulesi ve Lonca Savaşçısı bununla geliştirilir), sana::(用于升级总部的公会塔和公会勇士),并给你
+(mağaza) ve loncaya XP kazandırır.::(商店) 及公会经验。
+hazine::金库
+para::币
+BAĞIŞLA::捐献
+bağışlandı::已捐献
+Lonca paran::你的公会币
+(diğer üyeler de saatte hazineye katkı verir)::(其他成员也每小时向金库捐献)
+sonraki::下一级
+24 saat::24 小时
+sürer. Her üyenin::。每名成员有
+savaş saldırısı vardır; kazanılan yıldızlar loncanın puanına eklenir (diğer üyeler de saldırır). Rakip kalenin kuleleri, rakibin Lonca Kulesi kadar güçlüdür.::次战争进攻;获得的星计入公会得分 (其他成员也会进攻)。对方要塞与其公会塔一样强。
+Kazanan lonca::获胜公会
+loncaya::归公会
+Kaybeden::失败方
+SAVAŞ BAŞLAT::开战
+kalan süre::剩余时间
+rakip Lonca Kulesi::对方公会塔
+Biz::我方
+Rakip::对方
+Saldırı hakkın::剩余进攻
+öndesiniz::领先
+gerisiniz::落后
+SAVAŞ SALDIRISI::战争进攻
+(bağış ve lonca savaşından kazanılır)::(通过捐献和公会战获得)
+alındı::已购买
+GÖREVLER::任务
+GÜNLÜK GÖREVLER::每日任务
+KİLOMETRE TAŞLARI::里程碑
+TAMAMLANDI::已完成
+Ödül::奖励
+ÖDÜLÜ AL::领取
+AL::领取
+Görev ödülü alındı::任务奖励已领取
+Ödül alındı; parşömen Çantam sekmesinde::奖励已领取;卷轴在我的背包
+Düşman köyü::敌方村庄
+Ordun::你的军队
+İlk zafer ödülü::首胜奖励
+Önceki bölümü kazan::先通过上一章
+Kupan::你的奖杯
+OYUNCULAR::玩家
+SEFER::战役
+asker hazır::名士兵待命
+kupana yakın rakipler::奖杯相近的对手
+Oyunu öğreten 10 eğitim saldırısı — ordun harcanmaz::10 次教学进攻 — 不消耗军队
+KOLAY::简单
+ZOR::困难
+Keşif yapılıyor...::侦察中...
+Yağma::掠夺
+Hedefleri yenile::刷新目标
+İpucu: askerleri kırmızı alana dokunarak (basılı tutarak) gönder. Tuzaklar keşifte görünmez. Duvarlar yer askerlerini üstüne çeker (uçanlar geçer); Ateş alan hasarı, Buz yavaşlatma, Zehir zayıflatma, Şimşek zincir vurur. Zafer için %75 (%90: 2 yıldız, %100: 3 yıldız).::提示:点按 (或长按) 红色区域派兵。侦察时看不到陷阱。墙吸引地面士兵 (飞行可越过);火为范围伤害,冰减速,毒削弱,闪电连锁。胜利需 %75 (%90:2 星,%100:3 星)。
+TEST ORDUSU::测试军队
+Kapasite kadar doldur::填满
+Temizle::清空
+TEST SALDIRISI::测试进攻
+KULE SALDIRI ELEMENTLERİ::塔攻击元素
+(Okçu Kulesi; Akademi > Element ağacında araştır, kuleye 90 sn ile uygula)::(箭塔;在学院 > 元素中研究,90 秒应用到塔)
+açık::已解锁
+SAVUNMA VE ASKER ELEMENTLERİ::防御与士兵元素
+Duvar savunma elementi: Ateş/Buz/Zehir Kalkanı (yalnızca Duvara, 90 sn ile uygulanır; Okçu Kulesi savunma elementi almaz)::墙防御元素:火/冰/毒护盾 (仅用于墙,90 秒应用;箭塔不能使用)
+Asker saldırı elementi: Ateş/Buz/Zehir Silahları — asker savunma elementi: Ateş/Buz/Zehir Zırhı (kışlada asker türüne seçilir)::士兵攻击元素:火/冰/毒武器 — 防御元素:火/冰/毒护甲 (在兵营按兵种选择)
+KURALLAR::规则
+Döngü::循环
+Zayıf elementle saldıran::以劣势元素进攻时
+%40 az::%40 更少的
+hasar verir (ör. zehirli asker Ateş savunmalı kuleye). Üstün olana ek hasar yok.::伤害 (如毒士兵打火防御塔)。优势方无额外伤害。
+Direnç: hedefin savunma elementi saldırı elementiyle aynıysa::抗性:若目标防御元素与攻击元素相同,
+%35 az::%35 更少的
+hasar (ör. Ateş Zırhlı asker Ateş kulesinden).::伤害 (如火护甲士兵受火塔攻击)。
+Ok, Büyü ve Şimşek nötrdür (döngüye girmez).::箭、魔法和闪电为中性 (不参与循环)。
+Ayrıca: Ateş yakar, Buz yavaşlatır ve üst üste donma hasarı verir, Zehir zamanla hasar verir ve askerin hasarını %30 düşürür.::此外:火会燃烧,冰减速并叠加冻伤,毒持续伤害并使士兵伤害降低 %30。
+Geri Çek::撤退
+Geri::返回
+Hepsini Gönder::全部派出
+Sahada::场上
+[kırmızı alana dokun/basılı tut]::[点按/长按红色区域]
+Genel hasar::总伤害
+(sefer: ödül ilk zaferde)::(战役:首胜有奖励)
+(test: ödül yok)::(测试:无奖励)
+Ölü::阵亡
+Yaralı::受伤
+Feda::牺牲
+Dönen asker::归来士兵
+SEVİYE ATLADIN::升级了
+Köye Dön::返回村庄
+Yeni Saldırı::再次进攻
+Köyüne hoş geldin!::欢迎来到你的村庄!
+KÖY DÜZENİ düğmesine bas: yapıları envanterden sürükleyip yola bağlı yerlere bırak, sonra ONAYLA. İlk iş Kereste Deposu kur. Sv2'de kule, Sv3'te kışla ve Uzun Kılıç açılır.::点击布局:从背包将建筑拖到道路旁,然后确认。先建木材仓库。2 级解锁塔,3 级解锁兵营和剑士。
+Yeni oyun başladı.::新游戏已开始。
+TAMAMLANDI!::完成!
+Toplam ödül::总奖励
+Açılan::已解锁
+Verimli Üretim::高效生产
+Geniş Depolar::大型仓库
+Keskin Oklar::利箭
+Sağlam Kuleler::坚固之塔
+Kule Hakkı::塔数量
+Tuzak Hakkı::陷阱数量
+Savaş Eğitimi::战斗训练
+Dayanıklılık::耐力
+Hızlı İnşaat::快速建造
+Tasarruflu Yapım::节约建造
+Otomatik Tamir::自动修理
+İş Sırası::任务队列
+Güçlü Temeller::坚固地基
+Hızlı Eğitim::快速训练
+Köy Alanı::村庄面积
+Yol Hakkı::道路数量
+Hızlı Araştırma::快速研究
+Ucuz Araştırma::廉价研究
+Asker Zırhı::士兵护甲
+Kule Zırhı::塔护甲
+Paralel Araştırma::并行研究
+Element Ustalığı::元素精通
+Ateş Kalkanı::火焰护盾
+Ateş Silahları::火焰武器
+Ateş Zırhı::火焰护甲
+Buz Kalkanı::寒冰护盾
+Buz Silahları::寒冰武器
+Zehir Kalkanı::毒素护盾
+Buz Zırhı::寒冰护甲
+Zehir Silahları::毒素武器
+Zehir Zırhı::毒素护甲
+Kılıcım uzun, sabrım kısa!::剑很长,耐心很短!
+Kalkan mı? İki elim de dolu!::盾?我两手都满了!
+Önce saldırırım, sonra düşünürüm.::先打再想。
+Hedefi vurdum! ...Hangisiydi?::射中了!...是哪个来着?
+Okum bitti, sabrım da.::箭没了,耐心也没了。
+Rüzgâr benden yana, kafiye benden yana.::风站我这边,韵也站我这边。
+Ateş topu mu? Sıcak servis!::火球?趁热上菜!
+Şapkam büyü, sakalım bilgelik.::帽子里是魔法,胡子里是智慧。
+Abrakadabra... yanlış büyü, pardon.::阿布拉卡达布拉...念错了,抱歉。
+Altın kokusu alıyorum!::我闻到黄金味了!
+Hihihi, depolar benim!::嘿嘿嘿,仓库是我的!
+Ben küçüğüm ama çuvalım büyük.::我个子小,袋子大。
+Atım hızlı, ben daha hızlı!::我的马快,我更快!
+Dörtnala! Nereye? Bilmiyorum!::冲啊!去哪?不知道!
+At olmasa yürürdüm, ayıp olurdu.::没马就得走路,多丢人。
+Mızrağım kalkanımdan uzun, şükür.::还好矛比盾长。
+Dürt, dürt, kazan!::戳,戳,赢!
+Sıraya gir, mızrak sırası!::排队,长矛队!
+Pırıl pırıl saldırı geliyor!::闪亮攻击来啦!
+Kanatlarım küçük, gönlüm büyük.::翅膀小,心很大。
+Bir dilek tut... yok, ben vuruyorum.::许个愿...算了,我打你。
+BEN... ACIKTIM!::我...饿了!
+Kapıyı açmayın, ben açarım.::别开门,我来开。
+Küçük kule, büyük tekme.::小塔,大脚。
+Gıcırt... taş geliyor!::嘎吱...石头来了!
+Ben bir sanat eseriyim. Fırlatan cinsten.::我是艺术品,会投掷的那种。
+Yük benden, yıkım senden.::我出石头,你出废墟。
+Ejderim acıktı, köyünüz kebap!::我的龙饿了,你的村要烤熟了!
+Yukarıdan selamlar, aşağıdan alevler!::上面问好,下面着火!
+Park yeri yok, iniyorum!::没车位,我降落了!
+Arkama saklanın, yer var.::躲我后面,有位置。
+Ok mu? Gıdıklıyor.::箭?好痒。
+Kalkanım parlak, yüzüm daha parlak.::盾很亮,我的脸更亮。
+Beni görmedin. Hiç görmedin.::你没看见我。从没见过。
+Sessizce... HAPŞU! Pardon.::悄悄地...阿嚏!抱歉。
+Kule mi? Benim kahvaltım.::塔?我的早餐。
+Yaralanan var mı? Sırada bekleyin.::谁受伤了?排队。
+Tüylerim ruhumu taşır, kolyem dişini.::羽毛载我魂,项链挂颗牙。
+İyileştir, gülümse, tekrar et.::治疗,微笑,重复。
+Kurulum... kurulum... ATEŞ!::上弦...上弦...发射!
+Yavaş atarım ama iz bırakırım.::射得慢,但印象深。
+Arbalet doldurmak meditasyondur.::给弩上弦是冥想。
+Fitili kim yaktı? ...Ben mi?::谁点的引信?...我?
+Büyük patlama, küçük adam!::大爆炸,小个子!
+Kaçın! Sevgiyle patlıyorum!::快跑!我带着爱爆炸!

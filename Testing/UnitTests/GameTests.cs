@@ -434,7 +434,7 @@ namespace GameCore.Tests
             }
             var en = Keys("en");
             Assert.IsTrue(en.SetEquals(Keys("de")), "de");
-            foreach (var c in new[] { "fr", "es", "ru", "uk", "ar" }) Assert.IsTrue(en.SetEquals(Keys(c)), c);
+            foreach (var c in new[] { "fr", "es", "ru", "uk", "ar", "zh", "ja" }) Assert.IsTrue(en.SetEquals(Keys(c)), c);
             var de = new Translator(LangFile("de")); var fr = new Translator(LangFile("fr"));
             Assert.AreEqual("<size=14>Kavallerie St. 5</size>", de.T("<size=14>Atlı Kılıçlı Sv 5</size>"));
             Assert.AreEqual("Sieg III: Gewinne 10 Kämpfe", de.T("Zafer III: 10 savaş kazan"));
@@ -445,7 +445,12 @@ namespace GameCore.Tests
             Assert.AreEqual("Не хватает Дерево: 3200 / 4050", ru.T("Yetersiz Odun: 3200 / 4050"));
             Assert.AreEqual("Вершник Рів. 5", uk.T("Atlı Kılıçlı Sv 5"));
             Assert.AreEqual("Victoria III: Gana 10 batallas", es.T("Zafer III: 10 savaş kazan"));
-            foreach (var r in ResearchCatalog.All) foreach (var t in new[] { de, fr, es, ru, uk, ar })
+            var zh = new Translator(LangFile("zh")); var ja = new Translator(LangFile("ja"));
+            Assert.AreEqual("骑兵 等级 5", zh.T("Atlı Kılıçlı Sv 5"));
+            Assert.AreEqual("不足 木材: 3200 / 4050", zh.T("Yetersiz Odun: 3200 / 4050"));
+            Assert.AreEqual("騎兵 Lv 5", ja.T("Atlı Kılıçlı Sv 5"));
+            Assert.AreEqual("勝利 III: 10回勝利する", ja.T("Zafer III: 10 savaş kazan"));
+            foreach (var r in ResearchCatalog.All) foreach (var t in new[] { de, fr, es, ru, uk, ar, zh, ja })
                 foreach (char c in t.T(r.Name)) Assert.IsFalse("ğışĞİŞ".IndexOf(c) >= 0, r.Name + " -> " + t.T(r.Name));
         }
 

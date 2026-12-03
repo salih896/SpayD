@@ -1,0 +1,953 @@
+# türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~(\d+) sa (\d+) dk::{1}時間{2}分
+~(\d+) dk (\d+) sn::{1}分{2}秒
+~Hasar (\d+)$::攻撃 {1}
+~^Savaş( !)?$::戦争{1}
+~\(senin için Sv (\d+)'de açılır; testte serbest\)::(レベル{1}で解放、テストでは自由)
+~Baskınlar Sv ?(\d+)'te başlar::レベル{1}から襲撃開始
+~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::レベル{1}で解放
+~'[dt][ea] (?:açılır|inşa edilir)::で解放
+~(\d+) saat üretim \+%(\d+)::{1}時間 生産 +{2}%
+~(\d+) (dk|saat) süre kısaltma::{1}{2}短縮
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::保管庫不足:{2}が{1}必要ですが上限は{3}です。先に{4}を強化してください。
+~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::研究が必要:アカデミー > 村の発展:道路強化 {1} ({2})
+~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::研究が必要:アカデミー > 村の発展:道路強化 {1} ({2})
+~Akademi\: (.+) ağacında (\S+) araştırması gerekli::アカデミー:{1}ツリーの{2}の研究が必要
+~Akademi > Element ağacında (\S+) Silahları ya da (\S+) Zırhı gerekli::{1}武器か{2}防具が必要 (アカデミー > 属性ツリー)
+~Akademi\: Element ağacında (\S+) Kalkanı gerekli::{1}シールドが必要 (アカデミー > 属性ツリー)
+~Akademi > (.+)\: (.+) araştırması gerekli::研究が必要:アカデミー > {1}:{2}
+~Bugün (\d+) savaş kazan::今日{1}回勝利する
+~Bugün (\d+) savaşa katıl::今日{1}回戦う
+~Bugün (\d+) yıldız topla::今日星を{1}個集める
+~Bugün (\d+) asker eğit::今日兵士を{1}人訓練
+~Bugün (\d+) yapı yükselt::今日建物を{1}回強化
+~Bugün (\d+) kule yık::今日タワーを{1}基破壊
+~Bugün (\d+) kaynak yağmala::今日資源を{1}略奪
+~Bugün (\d+) araştırma tamamla::今日研究を{1}件完了
+~(\d+) savaş kazan::{1}回勝利する
+~(\d+) savaşa katıl::{1}回戦う
+~(\d+) yıldız topla::星を{1}個集める
+~(\d+) asker eğit(?!\w)::兵士を{1}人訓練
+~(\d+) yapı yükselt(?!\w)::建物を{1}回強化
+~(\d+) kule kur(?!\w)::タワーを{1}基建てる
+~(\d+) araştırma tamamla(?!\w)::研究を{1}件完了
+~(\d+) kaynak yağmala::資源を{1}略奪
+~(\d+) kule yık(?!\w)::タワーを{1}基破壊
+~Ad (\d+)-(\d+) karakter olmalı::名前は{1}~{2}文字です
+~Hoş geldin! (.+) yoktun\.::おかえりなさい!不在時間 {1}
+~Yollar birbirine bağlı değil\: (\d+) yol parçası girişe ulaşmıyor::道路がつながっていません:{1}個が入口に届きません
+~(.+) yola bağlı değil::{1}が道路に隣接していません
+~Giriş (.+) kaynak binasına ulaşamıyor::入口{1}から資源施設に届きません
+~Tüm yol haklarını kullanmalısın \((\S+)\)::道路をすべて使ってください ({1})
+~Fazla yol var \((\S+)\)\: (\d+) yol kaldır::道路が多すぎます ({1}):{2}個外してください
+~Envanterde yerleştirilmemiş (\d+) yapı \((.+)\) var::未配置の建物が{1}個あります ({2})
+~Envanterde yerleştirilmemiş (.+) var::未配置:{1}
+~Envanterde (\d+) yol var\: tüm yol haklarını kullanmalısın::道路が{1}個残っています:すべて使ってください
+~Ordu kapasitesi dolu \((\S+); (.+) (\d+) yer kaplar\)::軍が満員です ({1}、{2}は{3}枠)
+~Araştırma Sv (\d+)'e kadar::研究はレベル{1}まで
+~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::研究:すべて (レベル{1}まで)
+~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::1日1回無料、以降は{1}ダイヤ。
+~(\d+) adet =::{1}個 =
+~(.+) kazandın$::{1}を獲得
+~(.+) alındı \(Çantam\)::{1}を購入 (バッグ)
+~(.+) kısaltıldı::{1}短縮しました
+~(.+) tuzağı kondu::{1}の罠を設置
+~(.+) eğitimi sıraya alındı::{1}を訓練に追加
+~(.+) loncasına katıldın!::{1}に加入しました!
+~(.+) loncasına savaş açıldı(?:!| \(24 saat\))::{1}に宣戦布告
+~(.+) loncaya katıldı::{1}がギルドに加入
+~Loncaya (\d+) yeni üye katıldı::新メンバー{1}人が加入
+~(\d+) kışla; 2\. ve 3\. Akademi araştırmasıyla::{1}棟、2・3棟目はアカデミー研究
+~Saldıran askerlere \+(\S+) zırh::攻撃兵の防具 +{1}
+~Kuleler %(\S+) daha az hasar alır::タワーの被ダメージ -{1}%
+~Her saldırına ilk askerinle katılır\: Atlı Kılıçlı Sv (\d+)::毎回最初の兵士と参戦:騎兵 レベル{1}
+~Lonca Savaşçısı \(Atlı Kılıçlı Sv (\d+)\) ilk askerinle birlikte savaşa girer::ギルド戦士 (騎兵 レベル{1}) が最初の兵士と参戦
+~Köyündeki tüm kulelere \+%(\S+) hasar ve can::村の全タワーの攻撃とHP +{1}%
+~Kendi köyüne saldırı testi\: istediğin askeri seç \(en çok (\d+) asker\)\. Seviyeler senin asker seviyelerin; ordun harcanmaz, ödül yok\.::自分の村への攻撃テスト:好きな兵士を選択 (最大{1}人)。レベルは自分のもの。損失も報酬もなし。
+~Canı yarının altındayken hasar \+%(\d+)::HP半分以下で攻撃 +{1}%
+~Duvar (.+) envanterde\: yolun ÜSTÜNE sürükle, sonra ONAYLA::壁{1}が保管中:道路の上へドラッグして確定
+~Kule (.+) envanterde\: yolun YANINA sürükle, sonra ONAYLA::タワー{1}が保管中:道路の横へドラッグして確定
+~(\d+) işçi::作業員{1}人
+~, zırh (\d+) puan\)   Saldırmaz; askerleri üstüne çeker::、防具{1})   攻撃せず兵士を引きつける
+~Lonca Merkezi\: hazineyle geliştirilir \(en çok Sv (\d+)\)\.::ギルド本部:金庫で強化 (最大レベル{1})。
+~Yeni seviye::新レベル
+Savaş bitti::戦闘終了
+Gönderim alanı dışı::出撃エリア外
+Bu türden asker kalmadı::この兵種は残っていません
+Savunmada giriş yok::防衛側に入口がありません
+Uzun Kılıç::剣士
+Okçu::弓兵
+Uzun::剣士
+Büyücü::魔術師
+Atlı Kılıçlı::騎兵
+Atlı::騎兵
+Mızraklı::槍兵
+Peri::妖精
+Dev::巨人
+Mancınık::投石機
+Ejderha Binicisi::竜騎士
+Ejderha::ドラゴン
+Kalkanlı::盾兵
+Suikastçı::暗殺者
+Şifacı::治療師
+Arbaletli::弩兵
+Bombacı::爆弾兵
+Okçu Kulesi::弓の塔
+Büyücü Kulesi::魔術の塔
+Duvar::壁
+Elf Kulesi::エルフの塔
+Top Kulesi::大砲の塔
+Buz Kulesi::氷の塔
+Şimşek Kulesi::雷の塔
+Orman::森
+Kereste Deposu::木材倉庫
+Taş Ocağı::採石場
+Taş Deposu::石材倉庫
+Altın Madeni::金鉱
+Banka::銀行
+Demir Madeni::鉄鉱山
+Demir Deposu::鉄倉庫
+Kışla::兵舎
+Akademi::アカデミー
+Köylü Evi::村人の家
+Ok::矢
+Ateş::炎
+Buz::氷
+Zehir::毒
+Büyü::魔法
+Şimşek::雷
+Balista::バリスタ
+Yok::なし
+yok::なし
+Her atışta 2 ok (iki askere), hızlı atış, %20 kritik (x2)::1回に2本 (兵士2人)、連射、%20で会心 (x2)
+Alan hasarı + yanma; 3 saniyede 1 atış, ağır vuruş::範囲+燃焼、3秒に1発の重い一撃
+Yavaşlatır; üst üste vurdukça donma hasarı artar::減速、連続命中で凍傷が増加
+Zehirler (zamanla hasar), askerin hasarını %30 düşürür::毒 (継続ダメージ)、兵士の攻撃を%30下げる
+Uçanlara +%100 hasar, zırhı kısmen deler::飛行に+%100、防具を一部貫通
+Vurduğu askerin yanındaki 2 askere sıçrar::隣の兵士2人に連鎖
+Vurduğu her birimi tek atışta öldürür; %50 uzun menzil, 8 saniyede 1 atış::どの部隊も一撃、射程+%50、8秒に1発
+Elementsiz okçu::属性なしの弓兵
+Kalkan::盾
+Gelen hasar::被ダメージ
+Öfke::激怒
+Girdap::旋風
+Saldırıları çevreye de vurur::周囲にも攻撃
+Kartal Gözü::鷹の目
+Menzil::射程
+menzil::射程
+Çift Ok::ダブルアロー
+Her 3. atış 2 kat::3回ごとに2倍
+Kule Avcısı::タワーハンター
+Kulelere hasar::タワーへの攻撃
+Kulelere::タワーに
+kulelere::タワーに
+Geniş Alan::広範囲
+Alan hasarı genişler::攻撃範囲が拡大
+Taş Eritme::石溶かし
+Her 5. büyü 3 kat::5回ごとに3倍
+Çevik::俊敏
+Hız::速度
+hız::速度
+Yağmacı::略奪者
+Yağmacı Goblinler::略奪ゴブリン
+Kaynak binalarına hasar::資源施設への攻撃
+Kaçak::逃走者
+Hücum::突撃
+İlk saldırı 3 kat::初撃3倍
+Ağır Zırh::重装
+Zırh::防具
+zırh::防具
+Ezici::粉砕
+Falanks::密集陣
+Delici::貫通
+Sarsılmaz::不動
+Yavaşlama ve kapanlar etkilemez::減速と捕獲を無効
+Hızlı Kanat::速い翼
+Şifa::回復
+2 sn'de bir yakındaki dostları iyileştirir::2秒ごとに近くの味方を回復
+Büyü Kalkanı::魔法の盾
+Taş Deri::石の肌
+Sarsıntı::地響き
+Yenilenme::再生
+Saniyede canının %1'ini yeniler::毎秒HPの%1を回復
+Uzun Kol::長い腕
+Ateş Güllesi::炎の弾
+Hasar::攻撃
+hasar::攻撃
+Çifte Atış::ダブルショット
+Her 2. atış 2 kat::2回ごとに2倍
+Ateş Nefesi::炎の息
+Pul Zırh::鱗の鎧
+Ejder Öfkesi::竜の怒り
+Kalkan Duvarı::盾の壁
+Yavaşlama ve kapan işlemez::減速と捕獲を無効
+Kale::要塞
+Gölge Adım::影歩き
+Sinsi Darbe::不意打ち
+İlk vuruş 3 kat::初撃3倍
+Şifalı Eller::癒しの手
+İyileştirme::回復
+Kutsal Kalkan::聖なる盾
+Toplu Şifa::全体回復
+Delici Ok::貫通の矢
+Uzun Menzil::長射程
+Çift Atış::ダブルショット
+Büyük Fitil::大きな導火線
+Patlama alanı büyür::爆発範囲が拡大
+Hızlı Koşu::俊足
+Yıkım::破壊
+Çivili::トゲ
+Üstünden geçen askere hasar verir::踏んだ兵士にダメージ
+Kaygan::滑り
+Askeri 3 sn yavaşlatır::兵士を3秒減速
+Ateşli::炎
+Askeri 3 sn yakar: zamanla ateş hasarı::兵士を3秒燃焼:継続ダメージ
+Zehirli::毒
+Askeri 6 sn zehirler: zamanla hasar::兵士を6秒毒状態:継続ダメージ
+1,5 sn yerinde dondurur, sonra 3 sn yavaşlatır::1.5秒凍結、その後3秒減速
+Patlayıcı::爆発
+Bir kez patlar: çevresindeki askerlere büyük hasar::一度爆発:周囲に大ダメージ
+Kapan::捕獲
+Askeri 3 sn yerinde tutar ve hasar verir::兵士を3秒足止めしダメージ
+Hasar verir, yakındaki 2 askere sıçrar::ダメージ後、近くの2人に連鎖
+odun::木材
+taş::石
+altın::金
+demir::鉄
+ücretsiz::無料
+Negatif miktar eklenemez::負の量は追加できません
+henüz açılmadı::まだ未解放
+Geçersiz maliyet::無効な費用
+burada harcanamaz::ここでは使えません
+Yetersiz::不足
+gerekli::必要
+var::所持
+Odun::木材
+Taş::石
+Altın::金
+Demir::鉄
+İlk Adım::はじめの一歩
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız.::赤いエリアをタップ (長押し) して出撃。建物の%75を壊すと勝利、%100で星3つ。
+Okçu Desteği::弓兵の援護
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal.::弓兵は遠くから撃てるがHPが低い。先に剣士を出し、塔が狙う間に後ろから弓兵を。
+Goblinler çok hızlıdır, önce kaynak depolarına koşar ve tuzaklardan etkilenmez. Yağma için ideal!::ゴブリンはとても速く、資源倉庫へ直行し罠が効きません。略奪に最適!
+Duvarları Aş::壁を越えて
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun.::壁は地上兵を引きつけます。丈夫な槍兵に任せ、弓兵が後ろから塔を攻撃。
+Dev Kalkan::巨人の盾
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder.::巨人はHPが高く塔に狙われます。前に出し、後ろから弓兵を。
+Atlı Akın::騎兵の襲撃
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç.::騎兵は速く、先に塔を攻撃します。塔を早く倒して道を開きましょう。
+Büyü ve Kanat::魔法と翼
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder.::妖精は飛んで壁や罠を無視。魔術師は範囲攻撃、密集した建物へ。
+Gizli Tuzaklar::隠れた罠
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları.::偵察では罠が見えません!暗殺者は踏んだ罠を解除。先に暗殺者、次に盾兵と弓兵を。
+Kuşatma::攻城
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin.::投石機が遠くから建物を攻撃。盾兵が受け、治療師が回復。
+Büyük Savaş::大決戦
+Son sınav: her şeyi birleştir. Devler önde, atlılar kulelere, ejderhalar gökten, okçu ve büyücüler arkadan!::最後の試練:すべてを合わせて。巨人は前、騎兵は塔へ、竜は空から、弓兵と魔術師は後ろ!
+dk::分
+saat::時間
+sn::秒
+sa::時間
+Geçersiz::無効
+Çantada yer yok::バッグに空きがありません
+Yetersiz elmas::ダイヤ不足
+Bu parşömenden yok::この巻物がありません
+Bu artış en çok 30 gün biriktirilir::この効果は最大30日まで
+Sıradan::コモン
+Nadir::レア
+Destansı::エピック
+Efsane::レジェンド
+elmas::ダイヤ
+süre kısaltma::短縮
+(ücretsiz hak yarın yenilenir)::(無料回は明日復活)
+Bu iş bitti::この作業は完了しました
+Bu iş sırada bekliyor: başlayınca hızlandırabilirsin::待機中:開始後に短縮できます
+Bu iş zaten bitiyor::まもなく完了します
+Bu araştırma bitti::この研究は完了しました
+Bu araştırma zaten bitiyor::この研究はまもなく完了
+Eğitim sırası boş::訓練待ちはありません
+Önce hızlandırılacak işi seç::先に短縮する作業を選択
+Köy Reisi::村長
+Adda yalnızca harf, rakam ve tek boşluk olabilir::名前は文字、数字、単独の空白のみ
+Zaten bir loncadasın::すでにギルドに所属
+Lonca::ギルド
+Sv::Lv
+Lonca adı 3-20 harf olmalı::ギルド名は3-20文字
+dolu::満員
+Kupa şartı::必要トロフィー
+sende::所持
+Önce bir loncaya katıl::先にギルドに加入
+Kaynak Sandığı::資源の箱
+Altın Kesesi::金袋
+Eğitim Hızlandırma::訓練促進
+İnşaat Hızlandırma::建設促進
+Odun ve taş: deponun %25'i::木材と石:保管庫の%25
+Altın: deponun %25'i::金:保管庫の%25
+Eğitim sırası 30 dk ilerler::訓練が30分進む
+Tüm yükseltmeler 30 dk ilerler::全強化が30分進む
+Lonca parası yetmiyor::ギルドコイン不足
+Altın henüz açılmadı::金は未解放
+Süren yükseltme yok::強化中のものはありません
+Mağazadan alındı::ショップで購入
+Şu an lonca savaşı yok::現在ギルド戦はありません
+Bu savaştaki saldırı hakkın bitti::この戦争の攻撃回数を使い切りました
+Saldırmak için asker eğit::攻撃には兵士の訓練が必要
+kalesi::の要塞
+araştırması gerekli::研究が必要
+en çok sayıya ulaşıldı::最大数に達しました
+Geliştirmek için bir yola dokun::道路をタップして強化
+Bu yol zaten en üst seviyede::この道路は最高段階です
+Kristal::クリスタル
+Bu yol zaten geliştiriliyor::この道路は強化中です
+yol::道路
+Yol::道路
+Boşta köylü yok (hepsi çalışıyor)::空いている村人がいません
+Yol hakkı::道路数
+Yol hakkı doldu::道路数の上限です
+Kaynak::資源
+Asker::兵士
+Kule::タワー
+kule::タワー
+Bina::建物
+Araştırma ağaçları::研究ツリー
+asker eğitildi::人の兵士を訓練
+Araştırma tamamlandı::研究完了
+Köy alanı büyüdü::村が広がりました
+Yeni günlük görevler::新しいデイリークエスト
+Köyüne saldırıldı!::村が攻撃されました!
+(saldırgan kazandı)::(攻撃側の勝利)
+(savundun)::(防衛成功)
+Otomatik tamir: kuleler onarıldı::自動修理:タワーを修復
+Yapı yükseltildi::建物を強化
+Kule yükseltildi::タワーを強化
+Savunma elementi yalnızca Duvarda::防御属性は壁のみ
+Duvar savunma elementi::壁の防御属性
+Kule bilim geliştirmesi::タワーの科学強化
+Kule elementi::タワー属性
+Element uygulandı::属性を適用
+sınırı::上限
+Hücre dolu::マスは使用中
+Bina yola bağlı olmalı::建物は道路に隣接が必要
+Kule yola bağlı olmalı::タワーは道路に隣接が必要
+Kule sınırı::タワー上限
+Bu yolda tuzak var::この道路に罠があります
+Tuzak yalnızca yola konur::罠は道路のみ
+Girişe tuzak konmaz::入口に罠は置けません
+Geçersiz tuzak::無効な罠
+Tuzak hakkı::罠の数
+Yapı yok::建物がありません
+Kule yok::タワーがありません
+En üst seviye::最大レベル
+Oyuncu seviyesi::プレイヤーレベル
+Yükseltme sürüyor::強化中
+Element uygulanıyor::属性を適用中
+Askerler yalnızca Ateş, Buz veya Zehir alır::兵士は炎、氷、毒のみ
+Savunma elementi yalnızca Duvara uygulanır::防御属性は壁のみ
+Savunma elementi: Ateş, Buz veya Zehir::防御属性:炎、氷、毒
+Zaten::すでに
+savunması::防御
+Kulede iş sürüyor::タワーは作業中
+Can::HP
+can::HP
+Can + zırh::HP+防具
+Saldırı hızı::攻撃速度
+Saldırı hasarı::攻撃力
+Hız + hasar + menzil::速度+攻撃+射程
+Yalnızca Okçu Kulesi::弓の塔のみ
+Element seç::属性を選択
+Onarılacak hasar yok::修理は不要です
+Önce Kışla kur::先に兵舎を建設
+Araştırma yok::研究がありません
+Demir Kurtlar::鉄の狼
+Altın Kartallar::黄金の鷲
+Gece Muhafızları::夜の番人
+Kızıl Kalkan::赤い盾
+Bozkır Atlıları::草原の騎手
+Taş Kale::石の砦
+Yıldız Okçuları::星の射手
+Fırtına Birliği::嵐の連合
+Ejder Yuvası::竜の巣
+Gümüş Mızrak::銀の槍
+Kuzey Rüzgarı::北風
+Ulu Çınar::大プラタナス
+Hazine yetmiyor::金庫が足りません
+bağışla doldur::寄付で満たしましょう
+Lonca Kulesi::ギルドタワー
+Lonca Savaşçısı::ギルド戦士
+oldu::になりました
+Sen (lider)::あなた (リーダー)
+Sen::あなた
+loncası kuruldu::ギルドを設立
+Loncaya katıldın::ギルドに加入しました
+bağışladın::寄付しました
+Savaş sürüyor::戦争中
+Savaş saldırın::あなたの戦争攻撃
+yıldız::星
+Lonca savaşı KAZANILDI::ギルド戦に勝利
+Lonca savaşı kaybedildi::ギルド戦に敗北
+lonca parası::ギルドコイン
+Lonca seviye::ギルドレベル
+Üye sınırı::メンバー上限
+Goblin::ゴブリン
+tuzağı::の罠
+Tuzağı::の罠
+Burada bir şey yok::ここには何もありません
+Bu yol geliştiriliyor, taşınamaz::強化中の道路は動かせません
+Öğe envanterde değil::保管中ではありません
+Köy alanının dışı::村の外です
+Bu yolda zaten tuzak var::この道路にはすでに罠があります
+Bu yolda duvar var::この道路に壁があります
+Duvar yolun üzerine konur: bir yola bırak::壁は道路の上へ:道路に落とす
+Duvar yolun üzerine konur: bir yola koy::壁は道路の上へ:道路に置く
+Girişe duvar konmaz::入口に壁は置けません
+Bu yolda zaten duvar var::この道路にはすでに壁があります
+Yol hakkı seviyeyle artar::道路数はレベルで増加
+Öğe yok::アイテムなし
+Yapılar satılamaz::建物は売れません
+Öğe bulunamadı::アイテムが見つかりません
+Önce yapıyı envantere al::先に建物を保管してください
+Yalnızca kule ve duvar çevrilebilir::変換できるのはタワーと壁のみ
+Bu yapıda iş sürüyor: bitince çevirebilirsin::作業中:完了後に変換できます
+Giriş yalnızca alt kenarda olabilir::入口は下端のみ
+Önce buraya yol koy::先にここへ道路を置く
+Giriş sınırı::入口の上限
+Girişte tuzak olamaz: önce tuzağı kaldır::入口に罠は不可:先に罠を外す
+Girişte duvar olamaz: önce duvarı kaldır::入口に壁は不可:先に壁を外す
+Kuzey Kalesi::北の砦
+Gölge Köyü::影の村
+Demirkaya::鉄岩
+Yeşilvadi::緑の谷
+Kızıltepe::赤い丘
+Buzdağı Karakolu::氷山の前哨
+Altınova::金の平原
+Karaorman::黒い森
+Tuzlayurt::塩の里
+Rüzgârburnu::風の岬
+Taşköprü::石橋
+Ejderpınarı::竜の泉
+Sisliada::霧の島
+Kervansaray::隊商宿
+Bozkır Hanı::草原の宿
+Çamlıbel::松の峠
+Geçersiz sıra::無効な順番
+Zafer::勝利
+zafer::勝利
+Savaşçı::戦士
+Yıldız Avcısı::星の狩人
+Komutan::司令官
+Mimar::建築家
+Kule Ustası::タワーの達人
+Bilge::賢者
+Yıkıcı::破壊者
+Görev yok::クエストがありません
+Zaten alındı::受取済み
+Görev aktif değil::クエストは無効です
+Görev tamamlanmadı::クエスト未完了
+Ekonomi::経済
+Savunma::防衛
+Askerî::軍事
+Mimarlık::建築
+Köy Gelişimi::村の発展
+Köy Gel.::村
+Bilim::科学
+Tamamlandı::完了
+Sürüyor::進行中
+Önce::先に
+Araştırma yuvası dolu::研究枠が満員
+Tahta::木製
+Grid dışı::範囲外
+Geçersiz tür::無効な種類
+önce mevcut girişi kaldır::先に現在の入口を外す
+En az 1 giriş karesi koymalısın (alt kenar)::入口を1つ以上置いてください (下端)
+En az 1 kaynak binası gerekli::資源施設が1つ以上必要
+Giriş::入口
+Savunma izleme::防衛リプレイ
+İZLE: baskıncı köyüne saldırıyor — sonuç sayılmaz::リプレイ:襲撃者が村を攻撃、結果は無効
+Önce test ordusuna asker ekle::先にテスト軍に兵士を追加
+Kendi köyün (test)::自分の村 (テスト)
+TEST: kendi köyüne saldırıyorsun — ordu harcanmaz, ödül yok::テスト:自分の村を攻撃、損失も報酬もなし
+Önce önceki bölümü kazan::先に前の章をクリア
+Bölüm::章
+Bölüm tamamlandı!::章クリア!
+ödülü::報酬
+Sıradaki bölüm açıldı.::次の章が解放されました。
+Seferi bitirdin!::キャンペーン制覇!
+Lonca savaşı::ギルド戦
+Loncana::あなたのギルド
+yıldız. Skor::星。スコア
+Kalan saldırı hakkın::残り攻撃回数
+ZAFER!::勝利!
+ZAFER::勝利
+YIKILDI::破壊
+SEVİYE::レベル
+KÖYÜN DÜŞTÜ::村が陥落
+SAVUNMA DAYANDI::防衛成功
+YENİLGİ::敗北
+Envanter::保管庫
+Tuzak::罠
+Köy düzeni kaydedildi::村の配置を保存しました
+DÜZEN KABUL EDİLMEDİ::配置は無効です
+KÖY DÜZENİ::配置
+Ödenecek::支払い
+Düzen geçerli — Onayla ile köye aktar::配置は有効、確定で反映
+Tümünü envantere al::すべて保管
+öğe envantere alındı::個を保管しました
+(geliştirilen yollar yerinde kaldı)::(強化中の道路はそのまま)
+Alınacak bir şey yok::保管するものがありません
+Yerleştir::置く
+ONAYLA::確定
+İptal::キャンセル
+Değişiklikler atıldı::変更を破棄しました
+Giriş: AÇIK::入口:オン
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin.::保管庫は空です。村の建物をここへドラッグするか、建物/タワー/罠タブから入手できます。
+Yeni::新規
+Çevir::変換
+yolun üstüne::道路の上へ
+Alt kenardaki yola dokun: giriş aç / kapat::下端の道路をタップ:入口オン/オフ
+Kartı yukarı, köye sürükle::カードを上の村へドラッグ
+KÖY SAVUNMASI::村の防衛
+OYNA::プレイ
+Ayarlar::設定
+Gizlilik ve koşullar::プライバシーと規約
+Sürüm::バージョン
+AYARLAR::設定
+Genel::一般
+Hesap::アカウント
+Yasal::法的情報
+GÖRÜNTÜ VE SES::画面と音
+Grafik::グラフィック
+Yüksek::高
+Düşük::低
+Ses::効果音
+Açık::オン
+Kapalı::オフ
+Müzik::音楽
+Gün/Gece::昼夜
+Gerçek saat::実時間
+Hep gündüz::常に昼
+Kaydet::保存
+Kaydedildi::保存しました
+Başlangıç ekranı::タイトル画面
+Dil / Language::言語 / Language
+OYUN::ゲーム
+Savaş::戦争
+Savaşlar::戦闘
+Yıldız::星
+Araştırma::研究
+araştırma::研究
+Kendi köyüne saldır::自分の村を攻撃
+Element bilgisi::属性の説明
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir.::防衛を試す:兵士を選択、報酬も損失もなし。相手の村とギルドメンバーはコンピューターです。
+SON OLAYLAR::最近の出来事
+Henüz olay yok::まだありません
+MİSAFİR HESAP::ゲストアカウント
+Kupa::トロフィー
+Oyuncu kimliği::プレイヤーID
+Adı değiştir::名前を変更
+Adın::あなたの名前
+Kimliği kopyala::IDをコピー
+Oyuncu kimliği kopyalandı::プレイヤーIDをコピーしました
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur.::進行状況はこの端末にのみ保存されます。削除や機種変更で失われます。
+HESAP SİLME::アカウント削除
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::名前、ID、村、ダイヤ、全設定がこの端末から完全に削除され、元に戻せません。
+Hesabımı ve verilerimi sil::アカウントとデータを削除
+Vazgeç::やめる
+EVET, HER ŞEYİ SİL::はい、すべて削除
+Silme tamamlanamadı, tekrar dene::削除できませんでした。再試行してください
+Verilerin silindi.::データを削除しました。
+Bu cihazda yeni bir köyle baştan başlıyorsun.::この端末で新しい村から始めます。
+Gizlilik politikası::プライバシーポリシー
+Kullanım koşulları::利用規約
+Açık kaynak ve lisanslar::オープンソースとライセンス
+YASAL::法的情報
+Gizlilik (web)::プライバシー (Web)
+Destek::サポート
+Belge bulunamadı::文書が見つかりません
+Kulelere element (test)::Tower elements (test)
+TEST ARAÇLARI (zaman / kaynak)::TEST TOOLS (time / resources)
+dakika::分
+(çevrimdışı)::(offline)
+gün::日
+1 gün geçti (günlük görev/baskın)::1 day passed (daily quests/raid)
+Sv 30 yap::Set Lv 30
+Tüm elementleri aç::Unlock all elements
+element araştırması açıldı (test)::element research unlocked (test)
+HIZLI GELİŞTİRME (test)::QUICK PROGRESS (test)
+araştırma bitti::research finished
+Araştırmalar +1 seviye::Research +1 level
+Askerler en üst seviye::Soldiers max level
+Askerler Sv::Soldiers Lv
+Yapılar +1 seviye::Structures +1 level
+yapı yükseldi::structures upgraded
+Yapılar en üst seviye::Structures max level
+yapı Sv::structures Lv
+Kuleler +1 seviye::Towers +1 level
+kule yükseldi::towers upgraded
+Kuleler en üst seviye::Towers max level
+kule Sv::towers Lv
+Süren işleri bitir::Finish running jobs
+Süren iş yoktu::No running jobs
+Depoları doldur::Fill storage
+Depolar dolu::Storage is full
+Yollar +1 basamak::Roads +1 tier
+yol geliştirildi::roads upgraded
+Geliştirilecek yol yok (seviye sınırı)::No road to upgrade (level limit)
+Yollar en üst basamak::Roads max tier
+yol en üst basamakta::roads at top tier
+Elmas::ダイヤ
+Lonca en üst seviye::Guild max level
+Merkez Sv::HQ Lv
+Önce bir lonca kur ya da katıl::Found or join a guild first
+Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce "Sv 30 yap").::For testing only: levels cannot exceed the player level (use "Set Lv 30" first).
+EMİN MİSİN? Tekrar bas: tüm ilerleme silinir::ARE YOU SURE? Press again: all progress is deleted
+Yeni oyun (sil)::New game (delete)
+Üretim::生産
+ELMAS MAĞAZASI::ダイヤショップ
+Süre kısaltma::時間短縮
+Üretim hızlandırma::生産促進
+Çantam::バッグ
+Elmas al::ダイヤ購入
+Çark::ルーレット
+sırada::待機中
+Hızlandır::短縮
+Kullanacağın parşömeni seç (fazla süre yanar)::使う巻物を選択 (余りは消えます)
+Çantanda süre kısaltma parşömeni yok.::バッグに短縮の巻物がありません。
+Mağazaya git::ショップへ
+süre::短縮
+Çarktaki ödüller ve şansları (her çevirmede yenilenir)::景品と確率 (毎回更新)
+Kazandın::獲得
+Dönüyor...::回転中...
+ÇEVİR (ücretsiz)::回す (無料)
+ÇEVİR::回す
+Elmas paketleri yakında satışa açılacak. Şu an ödeme alınmıyor.::ダイヤパックは近日発売。現在支払いは発生しません。
+Yakında::近日公開
+Elmas satışı henüz açılmadı::ダイヤ販売はまだ始まっていません
+Yükseltme, araştırma ve eğitim süresini kısaltır. Alınan parşömen Çantam sekmesine gelir.::強化、研究、訓練の時間を短縮。購入した巻物はバッグに入ります。
+Adet::個数
+Süre kısaltma parşömeni::短縮の巻物
+Çantada::所持
+Tüm kaynak üretimi iki katına çıkar. Daha düşük artışlar (+%10, +%25, +%50) görevlerden ve çarktan kazanılır.::全資源の生産が2倍。低い促進 (+%10、+%25、+%50) はクエストとルーレットで入手。
+Üretim hızlandırma parşömeni::生産促進の巻物
+Eğitim sırası::訓練待ち
+SÜRE KISALTMA: önce işi seç, sonra parşömene dokun::時間短縮:作業を選び、巻物をタップ
+Şu an süren yükseltme, araştırma ya da eğitim yok.::現在、強化、研究、訓練はありません。
+ÜRETİM HIZLANDIRMA::生産促進
+kalan::残り
+çalışıyor::有効
+KULLAN::使う
+eklendi::追加
+Çantada üretim parşömeni yok.::バッグに生産の巻物がありません。
+Yapı::建物
+Yol geliştirme::道路強化
+Yol Geliştirme::道路強化
+Kule geliştirmesi::タワー強化
+Seviye MAKS::レベルMAX
+İşçi::職人
+işçi::職人
+Ordu::軍
+Tamam::OK
+daha::件以上
+SALDIR::攻撃
+Görev::クエスト
+Mağaza::ショップ
+Kuleleri onar::タワー修理
+Kuleler onarıldı::タワーを修理しました
+Son baskın::前回の襲撃
+kaybettin::敗北
+savundun::防衛
+İzle::見る
+— KÖY DÜZENİ'nden düzelt::— 配置で修正
+Saldırı::攻撃
+Depo::保管
+yer::枠
+Köyün inşaat hızı::村の建設速度
+(her köylü evi seviyesi +%1,5, en çok %50)::(村人の家1レベルごと+%1.5、最大%50)
+Geliştirme::強化
+tek atış::一撃
+(DEVRE DIŞI)::(停止中)
+Onar::修理
+Onarıldı::修理しました
+Kuleye çevir::タワーに変換
+Duvara çevir::壁に変換
+yavaşlatma::減速
+tuzak hasarı::罠の攻撃
+GİRİŞ::入口
+tuzak::罠
+En üst basamak (Kristal)::最高段階 (クリスタル)
+Geliştiriliyor::強化中
+GELİŞTİR::強化
+Yol geliştirme başladı::道路強化を開始
+Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::空き地 — 配置で建設
+Tuzağı değiştir::罠を変更
+Şu an yükseltilemez::今は強化できません
+YÜKSELT::強化
+Her yükseltme::強化ごとに
+Süre::時間
+Yükseltme başladı::強化を開始
+Duvara saldıran o elementteki askerler %35 az hasar verir::同属性の兵士は壁への攻撃が%35減少
+Kule ya Element ya Bilim taşır: uygulanan öncekinin yerine geçer::タワーは属性か科学のどちらか:新しい方に置き換わります
+Uygulama::適用
+Araştır::研究
+Kalkanı::シールド
+uygulanıyor::を適用中
+2 ok, kritik::2本、会心
+Alan + yanma::範囲+燃焼
+Yavaşlatır::減速
+Zehir, zayıflatır::毒、弱体化
+Uçana +%100::飛行に+%100
+Tek atışta öldürür::一撃で倒す
+2 askere sıçrar::2人に連鎖
+Akademi araştırmasıyla açılır::アカデミー研究で解放
+EĞİT::訓練
+yükselt::強化
+kilitli::ロック中
+KIŞLA::兵舎
+Önce KÖY DÜZENİ'nden Kışla kur::先に配置で兵舎を建設
+EĞİTİM SIRASI::訓練待ち
+boş — aşağıdan asker eğit::空 — 下から訓練
+asker::兵士
+toplam::合計
+İptal edildi::キャンセルしました
+YÜKSELTMELER::強化
+köylü başına::村人ごとに
+iş::件
+savunma elementi::防御属性
+elementi::属性
+AKADEMİ::アカデミー
+Yükselt::強化
+Yükseltilemez — nedeni için dokun::強化不可 — タップで理由
+Akademi yükseltmesi başladı::アカデミー強化を開始
+sonra Akademi kur::次にアカデミーを建設
+Önce Akademi kur::先にアカデミーを建設
+Boş araştırma yuvası::空き研究枠
+TAMAM::完了
+SÜRÜYOR::進行中
+AÇIK::開放
+KİLİTLİ::未解放
+Bir araştırma kartına dokun.::研究カードをタップ。
+1. sütun: güçlü bonus (bir önceki seviyeyi ister). Diğer sütunlar: haklar, yeni askerler, elementler.::1列目:強力なボーナス (前のレベルが必要)。他の列:枠、新兵士、属性。
+Araştırılıyor::研究中
+Başlatılabilir::開始できます
+Maliyet::費用
+BAŞLAT::開始
+Araştırma başladı::研究を開始
+hakkı::枠
+yol hakkı::道路数
+tuzak hakkı::罠の数
+araştırma yuvası::研究枠
+Köy alanı +1 kare (11x11'den 17x17'ye)::村の広さ +1マス (11x11から17x17)
+Kuleler savunmadan sonra kendiliğinden onarılır::防衛後にタワーを自動修理
+Köylü başına +1 sıralı iş::村人ごとに待機作業 +1
+Yeni asker::新兵士
+Asker saldırı elementi::兵士の攻撃属性
+Asker savunma elementi::兵士の防御属性
+Kule hasarı::タワー攻撃
+Kule canı::タワーHP
+Asker hasarı::兵士攻撃
+Asker canı::兵士HP
+Bina canı::建物HP
+Yükseltme maliyeti::強化費用
+Yükseltme süresi::強化時間
+Eğitim süresi::訓練時間
+Araştırma süresi::研究時間
+Araştırma maliyeti::研究費用
+Element ustalığı: hasar::属性の極み:攻撃
+Görev tamamlandı::クエスト完了
+— ödülü Görev'den al::— クエストで報酬を受け取る
+Köy Birliği::村の連合
+LONCA::ギルド
+Seviye::レベル
+seviye::レベル
+Üye::メンバー
+Lider::リーダー
+Lonca parası::ギルドコイン
+Hazine::金庫
+Lonca XP::ギルドXP
+en üst seviye::最大レベル
+kişi::人
+Üyeler::メンバー
+Bağış::寄付
+Merkez::本部
+LONCA KUR::ギルド設立
+12 kişiyle başlar, seviye başına +2, en çok 24 kişi::12人から、レベルごとに+2、最大24人
+Lonca adı::ギルド名
+kuruldu!::設立!
+LONCA LİSTESİ::ギルド一覧
+katılmak için yer ve kupa şartı gerekir::加入には空きとトロフィーが必要
+Dolu::満員
+Kupa az::トロフィー不足
+KATIL::加入
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::オンラインサーバーができるまで、ギルドとメンバーはコンピューターです。
+Katkı::貢献
+boş yer::空き
+Bağışın loncanın::寄付はギルドの
+hazinesine::金庫
+gider (Merkez'deki Lonca Kulesi ve Lonca Savaşçısı bununla geliştirilir), sana::に入り (本部のタワーと戦士を強化)、あなたに
+(mağaza) ve loncaya XP kazandırır.::(ショップ) とギルドXPを与えます。
+hazine::金庫
+para::コイン
+BAĞIŞLA::寄付
+bağışlandı::寄付しました
+Lonca paran::あなたのギルドコイン
+(diğer üyeler de saatte hazineye katkı verir)::(他のメンバーも毎時寄付します)
+sonraki::次
+24 saat::24時間
+sürer. Her üyenin::続きます。各メンバーの
+savaş saldırısı vardır; kazanılan yıldızlar loncanın puanına eklenir (diğer üyeler de saldırır). Rakip kalenin kuleleri, rakibin Lonca Kulesi kadar güçlüdür.::回の戦争攻撃で得た星がギルドの得点になります (他のメンバーも攻撃)。相手の要塞はギルドタワーと同じ強さです。
+Kazanan lonca::勝利ギルド
+loncaya::ギルドへ
+Kaybeden::敗者
+SAVAŞ BAŞLAT::開戦
+kalan süre::残り時間
+rakip Lonca Kulesi::相手のギルドタワー
+Biz::味方
+Rakip::相手
+Saldırı hakkın::残り攻撃
+öndesiniz::優勢
+gerisiniz::劣勢
+SAVAŞ SALDIRISI::戦争攻撃
+(bağış ve lonca savaşından kazanılır)::(寄付とギルド戦で獲得)
+alındı::購入
+GÖREVLER::クエスト
+GÜNLÜK GÖREVLER::デイリークエスト
+KİLOMETRE TAŞLARI::マイルストーン
+TAMAMLANDI::完了
+Ödül::報酬
+ÖDÜLÜ AL::受け取る
+AL::受取
+Görev ödülü alındı::クエスト報酬を受け取りました
+Ödül alındı; parşömen Çantam sekmesinde::受け取りました。巻物はバッグにあります
+Düşman köyü::敵の村
+Ordun::あなたの軍
+İlk zafer ödülü::初勝利の報酬
+Önceki bölümü kazan::前の章をクリア
+Kupan::あなたのトロフィー
+OYUNCULAR::プレイヤー
+SEFER::キャンペーン
+asker hazır::人の兵士が待機
+kupana yakın rakipler::トロフィーが近い相手
+Oyunu öğreten 10 eğitim saldırısı — ordun harcanmaz::10回の練習攻撃 — 軍は減りません
+KOLAY::簡単
+ZOR::難しい
+Keşif yapılıyor...::偵察中...
+Yağma::略奪
+Hedefleri yenile::目標を更新
+İpucu: askerleri kırmızı alana dokunarak (basılı tutarak) gönder. Tuzaklar keşifte görünmez. Duvarlar yer askerlerini üstüne çeker (uçanlar geçer); Ateş alan hasarı, Buz yavaşlatma, Zehir zayıflatma, Şimşek zincir vurur. Zafer için %75 (%90: 2 yıldız, %100: 3 yıldız).::ヒント:赤いエリアをタップ (長押し) して出撃。罠は偵察で見えません。壁は地上兵を引きつけ (飛行は通過)、炎は範囲、氷は減速、毒は弱体化、雷は連鎖。勝利は%75 (%90:星2、%100:星3)。
+TEST ORDUSU::テスト軍
+Kapasite kadar doldur::満員にする
+Temizle::クリア
+TEST SALDIRISI::テスト攻撃
+KULE SALDIRI ELEMENTLERİ::タワーの攻撃属性
+(Okçu Kulesi; Akademi > Element ağacında araştır, kuleye 90 sn ile uygula)::(弓の塔、アカデミー > 属性で研究、90秒で適用)
+açık::解放済み
+SAVUNMA VE ASKER ELEMENTLERİ::防御と兵士の属性
+Duvar savunma elementi: Ateş/Buz/Zehir Kalkanı (yalnızca Duvara, 90 sn ile uygulanır; Okçu Kulesi savunma elementi almaz)::壁の防御属性:炎/氷/毒シールド (壁のみ、90秒で適用、弓の塔は不可)
+Asker saldırı elementi: Ateş/Buz/Zehir Silahları — asker savunma elementi: Ateş/Buz/Zehir Zırhı (kışlada asker türüne seçilir)::兵士の攻撃属性:炎/氷/毒武器 — 防御属性:炎/氷/毒防具 (兵舎で兵種ごとに選択)
+KURALLAR::ルール
+Döngü::循環
+Zayıf elementle saldıran::不利な属性で攻撃すると
+%40 az::%40少ない
+hasar verir (ör. zehirli asker Ateş savunmalı kuleye). Üstün olana ek hasar yok.::ダメージ (例:毒の兵士が炎防御の塔へ)。有利側の追加はなし。
+Direnç: hedefin savunma elementi saldırı elementiyle aynıysa::耐性:防御属性が攻撃属性と同じなら
+%35 az::%35少ない
+hasar (ör. Ateş Zırhlı asker Ateş kulesinden).::ダメージ (例:炎防具の兵士が炎の塔から)。
+Ok, Büyü ve Şimşek nötrdür (döngüye girmez).::矢、魔法、雷は中立 (循環の外)。
+Ayrıca: Ateş yakar, Buz yavaşlatır ve üst üste donma hasarı verir, Zehir zamanla hasar verir ve askerin hasarını %30 düşürür.::また、炎は燃焼、氷は減速と凍傷の蓄積、毒は継続ダメージと兵士の攻撃%30低下。
+Geri Çek::撤退
+Geri::戻る
+Hepsini Gönder::全員出撃
+Sahada::出撃中
+[kırmızı alana dokun/basılı tut]::[赤いエリアをタップ/長押し]
+Genel hasar::総ダメージ
+(sefer: ödül ilk zaferde)::(キャンペーン:初勝利で報酬)
+(test: ödül yok)::(テスト:報酬なし)
+Ölü::死亡
+Yaralı::負傷
+Feda::犠牲
+Dönen asker::帰還兵
+SEVİYE ATLADIN::レベルアップ
+Köye Dön::村へ戻る
+Yeni Saldırı::再び攻撃
+Köyüne hoş geldin!::あなたの村へようこそ!
+KÖY DÜZENİ düğmesine bas: yapıları envanterden sürükleyip yola bağlı yerlere bırak, sonra ONAYLA. İlk iş Kereste Deposu kur. Sv2'de kule, Sv3'te kışla ve Uzun Kılıç açılır.::配置を押し、保管庫から建物を道路の横へドラッグして確定。まず木材倉庫を。レベル2でタワー、レベル3で兵舎と剣士が解放。
+Yeni oyun başladı.::新しいゲームを開始。
+TAMAMLANDI!::完了!
+Toplam ödül::合計報酬
+Açılan::解放
+Verimli Üretim::効率生産
+Geniş Depolar::大型倉庫
+Keskin Oklar::鋭い矢
+Sağlam Kuleler::頑丈なタワー
+Kule Hakkı::タワー枠
+Tuzak Hakkı::罠の枠
+Savaş Eğitimi::戦闘訓練
+Dayanıklılık::持久力
+Hızlı İnşaat::高速建設
+Tasarruflu Yapım::節約建設
+Otomatik Tamir::自動修理
+İş Sırası::作業待ち
+Güçlü Temeller::強固な土台
+Hızlı Eğitim::高速訓練
+Köy Alanı::村の広さ
+Yol Hakkı::道路枠
+Hızlı Araştırma::高速研究
+Ucuz Araştırma::格安研究
+Asker Zırhı::兵士の防具
+Kule Zırhı::タワーの装甲
+Paralel Araştırma::並行研究
+Element Ustalığı::属性の極み
+Ateş Kalkanı::炎シールド
+Ateş Silahları::炎の武器
+Ateş Zırhı::炎の防具
+Buz Kalkanı::氷シールド
+Buz Silahları::氷の武器
+Zehir Kalkanı::毒シールド
+Buz Zırhı::氷の防具
+Zehir Silahları::毒の武器
+Zehir Zırhı::毒の防具
+Kılıcım uzun, sabrım kısa!::剣は長く、気は短い!
+Kalkan mı? İki elim de dolu!::盾?両手がふさがってる!
+Önce saldırırım, sonra düşünürüm.::まず攻撃、考えるのは後。
+Hedefi vurdum! ...Hangisiydi?::当たった!...どれだっけ?
+Okum bitti, sabrım da.::矢も我慢も切れた。
+Rüzgâr benden yana, kafiye benden yana.::風も韻も俺の味方。
+Ateş topu mu? Sıcak servis!::火の玉?熱々をどうぞ!
+Şapkam büyü, sakalım bilgelik.::帽子に魔法、ひげに知恵。
+Abrakadabra... yanlış büyü, pardon.::アブラカダブラ...間違えた、失礼。
+Altın kokusu alıyorum!::金のにおいがする!
+Hihihi, depolar benim!::ヒヒヒ、倉庫はいただき!
+Ben küçüğüm ama çuvalım büyük.::体は小さいが袋は大きい。
+Atım hızlı, ben daha hızlı!::馬は速い、俺はもっと速い!
+Dörtnala! Nereye? Bilmiyorum!::駆け足!どこへ?知らん!
+At olmasa yürürdüm, ayıp olurdu.::馬がなきゃ歩きだ、恥ずかしい。
+Mızrağım kalkanımdan uzun, şükür.::槍が盾より長くて助かった。
+Dürt, dürt, kazan!::突いて、突いて、勝つ!
+Sıraya gir, mızrak sırası!::並べ、槍の列だ!
+Pırıl pırıl saldırı geliyor!::キラキラ攻撃、行くよ!
+Kanatlarım küçük, gönlüm büyük.::翼は小さく、心は大きく。
+Bir dilek tut... yok, ben vuruyorum.::願い事を...いや、叩くね。
+BEN... ACIKTIM!::オレ...腹へった!
+Kapıyı açmayın, ben açarım.::扉はいい、オレが開ける。
+Küçük kule, büyük tekme.::小さな塔、大きな蹴り。
+Gıcırt... taş geliyor!::ギギギ...石が来るぞ!
+Ben bir sanat eseriyim. Fırlatan cinsten.::私は芸術品。投げるタイプの。
+Yük benden, yıkım senden.::荷は私、破壊はあなた。
+Ejderim acıktı, köyünüz kebap!::竜が空腹だ、村は丸焼き!
+Yukarıdan selamlar, aşağıdan alevler!::上から挨拶、下には炎!
+Park yeri yok, iniyorum!::駐車場なし、着陸!
+Arkama saklanın, yer var.::後ろに隠れろ、空いてるぞ。
+Ok mu? Gıdıklıyor.::矢?くすぐったい。
+Kalkanım parlak, yüzüm daha parlak.::盾は輝く、顔はもっと輝く。
+Beni görmedin. Hiç görmedin.::見なかったな。絶対に。
+Sessizce... HAPŞU! Pardon.::静かに...ハクション!失礼。
+Kule mi? Benim kahvaltım.::塔?俺の朝食だ。
+Yaralanan var mı? Sırada bekleyin.::けが人は?並んでね。
+Tüylerim ruhumu taşır, kolyem dişini.::羽は魂を、首飾りは牙を運ぶ。
+İyileştir, gülümse, tekrar et.::癒して、笑って、繰り返す。
+Kurulum... kurulum... ATEŞ!::巻いて...巻いて...発射!
+Yavaş atarım ama iz bırakırım.::遅いが跡は残す。
+Arbalet doldurmak meditasyondur.::弩の装填は瞑想だ。
+Fitili kim yaktı? ...Ben mi?::誰が点火した?...俺?
+Büyük patlama, küçük adam!::大爆発、小さな男!
+Kaçın! Sevgiyle patlıyorum!::逃げろ!愛で爆発する!

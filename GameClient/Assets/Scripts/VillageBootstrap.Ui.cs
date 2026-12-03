@@ -248,6 +248,7 @@ namespace GameClient
             if (popups.Count != lastPopupCount) { if (popups.Count > lastPopupCount) popupOpenTime = Time.unscaledTime; lastPopupCount = popups.Count; }
             if (tab != animTab) { animTab = tab; tabOpenTime = Time.unscaledTime; }
 
+            if (showLang || (showTitle && !Lang.Chosen)) { DrawLanguagePicker(w, h); return; }
             if (showTitle) { DrawTitle(w, h); return; }
             if (popups.Count > 0 && tab != Tab.Menu) { DrawHud(w, h, false); PopIn(popupOpenTime, w, h, baseM); DrawPopup(w, h); GUI.matrix = baseM; GUI.color = Color.white; return; }
             if (sim != null) { DrawHud(w, h, true); DrawBattleGui(w, h); return; }

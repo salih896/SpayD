@@ -9,8 +9,8 @@ namespace GameClient
     public static class Lang
     {
         private const string Key = "lang";
-        public static readonly string[] Codes = { "tr", "en", "de", "fr", "es", "ru", "uk", "ar" };
-        public static readonly string[] Names = { "Türkçe", "English", "Deutsch", "Français", "Español", "Русский", "Українська", "العربية" };
+        public static readonly string[] Codes = { "tr", "en", "de", "fr", "es", "ru", "uk", "ar", "zh", "ja" };
+        public static readonly string[] Names = { "Türkçe", "English", "Deutsch", "Français", "Español", "Русский", "Українська", "العربية", "简体中文", "日本語" };
         private static Translator tr;
         private static string code;
 
@@ -34,13 +34,20 @@ namespace GameClient
                 case SystemLanguage.Russian: return "ru";
                 case SystemLanguage.Ukrainian: return "uk";
                 case SystemLanguage.Arabic: return "ar";
+                case SystemLanguage.Chinese:
+                case SystemLanguage.ChineseSimplified:
+                case SystemLanguage.ChineseTraditional: return "zh";
+                case SystemLanguage.Japanese: return "ja";
                 default: return "en";
             }
         }
 
         public static string Name => Names[System.Math.Max(0, System.Array.IndexOf(Codes, Code))];
 
-        public static void Next() => Set(Codes[(System.Array.IndexOf(Codes, Code) + 1) % Codes.Length], true);
+        /// <summary>Oyuncu dili kendisi seçti mi (ilk açılışta seçim ekranı gelir).</summary>
+        public static bool Chosen => PlayerPrefs.HasKey(Key);
+
+        public static void Choose(string c) => Set(c, true);
 
         /// <summary>Kayıtlı ayar silinince (hesap silme) yeniden okunur.</summary>
         public static void Reset() { code = null; }

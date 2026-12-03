@@ -38,8 +38,24 @@ namespace GameClient
             if (PressBtn(new Rect(x, y, bw, 72f), "<size=26><b>OYNA</b></size>", UiTheme.BtnUpgrade)) showTitle = false;
             if (PressBtn(new Rect(x, y + 88f, bw, 50f), "<size=18>Ayarlar</size>", UiTheme.BtnOn)) OpenMenu(0);
             if (PressBtn(new Rect(x, y + 148f, bw, 42f), "<size=15>Gizlilik ve koşullar</size>", GUI.skin.button)) OpenMenu(2);
-            if (PressBtn(new Rect(w - 196f, 12f, 180f, 40f), "<size=15>" + Lang.Name + "  ></size>", GUI.skin.button)) Lang.Next();
+            if (PressBtn(new Rect(w - 196f, 12f, 180f, 40f), "<size=15>" + Lang.Name + "  ></size>", GUI.skin.button)) showLang = true;
             GUI.Label(new Rect(0f, h - 30f, w, 24f), "<size=12><color=#c8d4e8>Sürüm " + Application.version + "</color></size>", UiTheme.Center);
+        }
+
+        // ---------- Dil seçimi (approved #134): ilk açılışta kendiliğinden; sonra başlangıç ekranından ya da Ayarlar'dan ----------
+        private bool showLang;
+
+        private void DrawLanguagePicker(float w, float h)
+        {
+            uiRects.Add(new Rect(0, 0, w, h));
+            GUI.DrawTexture(new Rect(-500f, -500f, w + 1000f, h + 1000f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.02f, 0.03f, 0.08f, 0.82f), 0f, 0f);
+            GUI.Label(new Rect(0f, 14f, w, 44f), "<size=28>Dil / Language</size>", UiTheme.Title);
+            int rows = (Lang.Codes.Length + 1) / 2;
+            float bw = Mathf.Min(300f, (w - 60f) * 0.5f), step = Mathf.Min(70f, (h - 150f) / rows), x = w * 0.5f - bw - 8f;
+            for (int i = 0; i < Lang.Codes.Length; i++)
+                if (PressBtn(new Rect(x + i % 2 * (bw + 16f), 76f + i / 2 * step, bw, step - 8f), "<size=19>" + Lang.Names[i] + "</size>", Lang.Codes[i] == Lang.Code ? UiTheme.BtnOn : GUI.skin.button))
+                { Lang.Choose(Lang.Codes[i]); showLang = false; }
+            if (Lang.Chosen && PressBtn(new Rect((w - 180f) * 0.5f, 84f + rows * step, 180f, 44f), "<size=16>Geri</size>", GUI.skin.button)) showLang = false;
         }
 
         private void OpenMenu(int page) { showTitle = false; tab = Tab.Menu; menuPage = page; legalDoc = null; menuScroll = Vector2.zero; }
@@ -99,7 +115,7 @@ namespace GameClient
             if (GUILayout.Button("Başlangıç ekranı", W, H)) { LastSave(); tab = Tab.Village; showTitle = true; }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Dil / Language: " + Lang.Name, UiTheme.BtnOn, W, H)) Lang.Next();
+            if (GUILayout.Button("Dil / Language: " + Lang.Name, UiTheme.BtnOn, W, H)) showLang = true;
             GUILayout.EndHorizontal();
             GUILayout.Space(8);
             UiTheme.SectionHeaderLayout("OYUN", cw);
