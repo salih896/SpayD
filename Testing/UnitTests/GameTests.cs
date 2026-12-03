@@ -419,6 +419,55 @@ namespace GameCore.Tests
             Assert.AreEqual(g.TotalXp, h.TotalXp);
         }
 
+        private static Translator English() => new Translator(File.ReadAllText(Path.Combine(Directory.GetCurrentDirectory(), "Assets", "Resources", "Lang", "en.txt")));
+
+        [Test]
+        public void English_ComposedTexts()
+        {
+            // approved #131: parçalardan birleşen metinler
+            var t = English();
+            Assert.AreEqual("<size=14>Cavalry Lv 5</size>", t.T("<size=14>Atlı Kılıçlı Sv 5</size>"));
+            Assert.AreEqual("Not enough Wood: 3200 / 4050", t.T("Yetersiz Odun: 3200 / 4050"));
+            Assert.AreEqual("Not enough storage: 4050 wood needed but you can hold only 4000. Upgrade Lumber Depot first.", t.T("Depo yetersiz: 4050 odun gerekli ama depon en çok 4000 alır. Önce Kereste Deposu yükselt."));
+            Assert.AreEqual("Archer unlocks at Lv 7", t.T("Okçu Sv 7'de açılır"));
+            Assert.AreEqual("Raids start at Lv 5", t.T("Baskınlar Sv5'te başlar"));
+            Assert.AreEqual("(unlocks at Lv 21 for you; free in the test)", t.T("(senin için Sv 21'de açılır; testte serbest)"));
+            Assert.AreEqual("24 h production +100%  x2   USE", t.T("24 saat üretim +%100  x2   KULLAN"));
+            Assert.AreEqual("10 min speed-up", t.T("10 dk süre kısaltma"));
+            Assert.AreEqual("2h 5m", t.T("2 sa 5 dk"));
+            Assert.AreEqual("Victory III: Win 10 battles", t.T("Zafer III: 10 savaş kazan"));
+            Assert.AreEqual("Roads are not connected: 3 pieces do not reach the entrance", t.T("Yollar birbirine bağlı değil: 3 yol parçası girişe ulaşmıyor"));
+            Assert.AreEqual("Academy: research Fire in the Element tree (Academy Lv4)", t.T("Akademi: Element ağacında Ateş araştırması gerekli (Akademi Sv4)"));
+            Assert.AreEqual("Unplaced in the inventory: Archer Tower", t.T("Envanterde yerleştirilmemiş Okçu Kulesi var"));
+            Assert.AreEqual("Welcome back! Away for 2m 5s\n• Lumber Depot Lv 2", t.T("Hoş geldin! 2 dk 5 sn yoktun.\n• Kereste Deposu Sv 2"));
+            Assert.AreEqual("Shortened by 5 min", t.T("5 dk kısaltıldı"));
+            Assert.AreEqual("Şahin Göz", t.T("Şahin Göz"), "oyuncu adı");
+            Assert.AreEqual("Okulcan Devran", t.T("Okulcan Devran"), "kelime parçası çevrilmez");
+            Assert.AreEqual("", t.T(""));
+            Assert.IsNull(t.T(null));
+        }
+
+        [Test]
+        public void English_CoversAllContentNames()
+        {
+            var t = English();
+            var all = new List<string>();
+            foreach (var r in ResearchCatalog.All) all.Add(r.Name);
+            foreach (var q in QuestCatalog.All) all.Add(q.Name);
+            for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) all.Add(ContentCatalog.Soldier((SoldierType)i).Name);
+            for (int i = 1; i <= TrapCatalog.Count; i++) { all.Add(TrapCatalog.Get((TrapType)i).Name); all.Add(TrapCatalog.Get((TrapType)i).Desc); }
+            foreach (BuildingType b in System.Enum.GetValues(typeof(BuildingType))) all.Add(ContentCatalog.Building(b).Name);
+            for (int e = 0; e < 8; e++) { all.Add(ContentCatalog.ElementName((TowerElement)e)); all.Add(ContentCatalog.ElementEffect((TowerElement)e)); }
+            for (int k = 0; k < 40; k++) foreach (var p in DiamondShop.WheelBoard(k)) all.Add(DiamondShop.PrizeName(p));
+            foreach (var n in DiamondShop.TierNames) all.Add(n);
+            foreach (var s in all)
+            {
+                string en = t.T(s);
+                foreach (char c in en) Assert.IsFalse("çğıöşüÇĞİÖŞÜâî".IndexOf(c) >= 0, s + " -> " + en);
+                if (s != "Goblin" && s.IndexOf("Element", System.StringComparison.Ordinal) < 0) Assert.AreNotEqual(s, en, "çevrilmedi");
+            }
+        }
+
         [Test]
         public void DevTools_RaiseLevels_AndFinishWork()
         {

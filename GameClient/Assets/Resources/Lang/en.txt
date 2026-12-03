@@ -1,0 +1,953 @@
+# türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~(\d+) sa (\d+) dk::{1}h {2}m
+~(\d+) dk (\d+) sn::{1}m {2}s
+~Hasar (\d+)$::Dmg {1}
+~^Savaş( !)?$::War{1}
+~\(senin için Sv (\d+)'de açılır; testte serbest\)::(unlocks at Lv {1} for you; free in the test)
+~Baskınlar Sv ?(\d+)'te başlar::Raids start at Lv {1}
+~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::unlocks at Lv {1}
+~'[dt][ea] (?:açılır|inşa edilir)::unlocks
+~(\d+) saat üretim \+%(\d+)::{1} h production +{2}%
+~(\d+) (dk|saat) süre kısaltma::{1} {2} speed-up
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Not enough storage: {1} {2} needed but you can hold only {3}. Upgrade {4} first.
+~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requires Academy > Village Growth: Road Upgrade {1} ({2})
+~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requires Academy > Village Growth: Road Upgrade {1} ({2})
+~Akademi\: (.+) ağacında (\S+) araştırması gerekli::Academy: research {2} in the {1} tree
+~Akademi > Element ağacında (\S+) Silahları ya da (\S+) Zırhı gerekli::Requires {1} Weapons or {2} Armor (Academy > Element tree)
+~Akademi\: Element ağacında (\S+) Kalkanı gerekli::Requires {1} Shield (Academy > Element tree)
+~Akademi > (.+)\: (.+) araştırması gerekli::Requires Academy > {1}: {2}
+~Bugün (\d+) savaş kazan::Win {1} battles today
+~Bugün (\d+) savaşa katıl::Join {1} battles today
+~Bugün (\d+) yıldız topla::Collect {1} stars today
+~Bugün (\d+) asker eğit::Train {1} soldiers today
+~Bugün (\d+) yapı yükselt::Upgrade {1} structures today
+~Bugün (\d+) kule yık::Destroy {1} towers today
+~Bugün (\d+) kaynak yağmala::Loot {1} resources today
+~Bugün (\d+) araştırma tamamla::Complete {1} research today
+~(\d+) savaş kazan::Win {1} battles
+~(\d+) savaşa katıl::Join {1} battles
+~(\d+) yıldız topla::Collect {1} stars
+~(\d+) asker eğit(?!\w)::Train {1} soldiers
+~(\d+) yapı yükselt(?!\w)::Upgrade {1} structures
+~(\d+) kule kur(?!\w)::Build {1} towers
+~(\d+) araştırma tamamla(?!\w)::Complete {1} research
+~(\d+) kaynak yağmala::Loot {1} resources
+~(\d+) kule yık(?!\w)::Destroy {1} towers
+~Ad (\d+)-(\d+) karakter olmalı::Name must be {1}-{2} characters
+~Hoş geldin! (.+) yoktun\.::Welcome back! Away for {1}
+~Yollar birbirine bağlı değil\: (\d+) yol parçası girişe ulaşmıyor::Roads are not connected: {1} pieces do not reach the entrance
+~(.+) yola bağlı değil::{1} is not next to a road
+~Giriş (.+) kaynak binasına ulaşamıyor::Entrance {1} cannot reach a resource building
+~Tüm yol haklarını kullanmalısın \((\S+)\)::Use all your road pieces ({1})
+~Fazla yol var \((\S+)\)\: (\d+) yol kaldır::Too many roads ({1}): remove {2}
+~Envanterde yerleştirilmemiş (\d+) yapı \((.+)\) var::{1} unplaced structures in the inventory ({2})
+~Envanterde yerleştirilmemiş (.+) var::Unplaced in the inventory: {1}
+~Envanterde (\d+) yol var\: tüm yol haklarını kullanmalısın::{1} roads in the inventory: use all your road pieces
+~Ordu kapasitesi dolu \((\S+); (.+) (\d+) yer kaplar\)::Army is full ({1}; {2} takes {3} space)
+~Araştırma Sv (\d+)'e kadar::Research up to Lv {1}
+~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::Research: all (up to Lv {1})
+~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::First spin of the day is free, then {1} diamonds.
+~(\d+) adet =::{1} pcs =
+~(.+) kazandın$::You won {1}
+~(.+) alındı \(Çantam\)::Bought {1} (My bag)
+~(.+) kısaltıldı::Shortened by {1}
+~(.+) tuzağı kondu::{1} trap placed
+~(.+) eğitimi sıraya alındı::{1} added to training
+~(.+) loncasına katıldın!::You joined {1}!
+~(.+) loncasına savaş açıldı(?:!| \(24 saat\))::War declared on {1}
+~(.+) loncaya katıldı::{1} joined the guild
+~Loncaya (\d+) yeni üye katıldı::{1} new members joined
+~(\d+) kışla; 2\. ve 3\. Akademi araştırmasıyla::{1} barracks; 2nd and 3rd via Academy research
+~Saldıran askerlere \+(\S+) zırh::Attacking soldiers +{1} armor
+~Kuleler %(\S+) daha az hasar alır::Towers take {1}% less damage
+~Her saldırına ilk askerinle katılır\: Atlı Kılıçlı Sv (\d+)::Joins each attack with your first soldier: Cavalry Lv {1}
+~Lonca Savaşçısı \(Atlı Kılıçlı Sv (\d+)\) ilk askerinle birlikte savaşa girer::Guild Champion (Cavalry Lv {1}) joins with your first soldier
+~Köyündeki tüm kulelere \+%(\S+) hasar ve can::All towers in your village: +{1}% damage and HP
+~Kendi köyüne saldırı testi\: istediğin askeri seç \(en çok (\d+) asker\)\. Seviyeler senin asker seviyelerin; ordun harcanmaz, ödül yok\.::Test attack on your own village: pick any soldiers (up to {1}). Levels are your own; no losses, no rewards.
+~Canı yarının altındayken hasar \+%(\d+)::Below half HP: damage +{1}%
+~Duvar (.+) envanterde\: yolun ÜSTÜNE sürükle, sonra ONAYLA::Wall {1} in inventory: drag it ONTO a road, then CONFIRM
+~Kule (.+) envanterde\: yolun YANINA sürükle, sonra ONAYLA::Tower {1} in inventory: drag it NEXT TO a road, then CONFIRM
+~(\d+) işçi::{1} workers
+~, zırh (\d+) puan\)   Saldırmaz; askerleri üstüne çeker::, armor {1} points)   Does not attack; draws soldiers
+~Lonca Merkezi\: hazineyle geliştirilir \(en çok Sv (\d+)\)\.::Guild HQ: upgraded with the treasury (max Lv {1}).
+~Yeni seviye::New level
+Savaş bitti::Battle over
+Gönderim alanı dışı::Outside the deploy zone
+Bu türden asker kalmadı::No soldiers of this type left
+Savunmada giriş yok::The defense has no entrance
+Uzun Kılıç::Swordsman
+Okçu::Archer
+Uzun::Sword
+Büyücü::Mage
+Atlı Kılıçlı::Cavalry
+Atlı::Cavalry
+Mızraklı::Spearman
+Peri::Fairy
+Dev::Giant
+Mancınık::Catapult
+Ejderha Binicisi::Dragon Rider
+Ejderha::Dragon
+Kalkanlı::Shieldbearer
+Suikastçı::Assassin
+Şifacı::Healer
+Arbaletli::Crossbowman
+Bombacı::Bomber
+Okçu Kulesi::Archer Tower
+Büyücü Kulesi::Mage Tower
+Duvar::Wall
+Elf Kulesi::Elf Tower
+Top Kulesi::Cannon Tower
+Buz Kulesi::Ice Tower
+Şimşek Kulesi::Lightning Tower
+Orman::Forest
+Kereste Deposu::Lumber Depot
+Taş Ocağı::Quarry
+Taş Deposu::Stone Depot
+Altın Madeni::Gold Mine
+Banka::Bank
+Demir Madeni::Iron Mine
+Demir Deposu::Iron Depot
+Kışla::Barracks
+Akademi::Academy
+Köylü Evi::Villager House
+Ok::Arrow
+Ateş::Fire
+Buz::Ice
+Zehir::Poison
+Büyü::Magic
+Şimşek::Lightning
+Balista::Ballista
+Yok::None
+yok::none
+Her atışta 2 ok (iki askere), hızlı atış, %20 kritik (x2)::2 arrows per shot (two soldiers), fast fire, %20 critical (x2)
+Alan hasarı + yanma; 3 saniyede 1 atış, ağır vuruş::Area damage + burn; 1 shot every 3 s, heavy hit
+Yavaşlatır; üst üste vurdukça donma hasarı artar::Slows; repeated hits add frost damage
+Zehirler (zamanla hasar), askerin hasarını %30 düşürür::Poisons (damage over time), lowers soldier damage by %30
+Uçanlara +%100 hasar, zırhı kısmen deler::+%100 damage to flyers, partly pierces armor
+Vurduğu askerin yanındaki 2 askere sıçrar::Jumps to 2 soldiers next to the target
+Vurduğu her birimi tek atışta öldürür; %50 uzun menzil, 8 saniyede 1 atış::Kills any unit in one shot; %50 longer range, 1 shot every 8 s
+Elementsiz okçu::Archer without element
+Kalkan::Shield
+Gelen hasar::Damage taken
+Öfke::Rage
+Girdap::Whirlwind
+Saldırıları çevreye de vurur::Attacks also hit around
+Kartal Gözü::Eagle Eye
+Menzil::Range
+menzil::range
+Çift Ok::Double Arrow
+Her 3. atış 2 kat::Every 3rd shot x2
+Kule Avcısı::Tower Hunter
+Kulelere hasar::Damage to towers
+Kulelere::To towers
+kulelere::to towers
+Geniş Alan::Wide Area
+Alan hasarı genişler::Wider area damage
+Taş Eritme::Stone Melt
+Her 5. büyü 3 kat::Every 5th spell x3
+Çevik::Agile
+Hız::Speed
+hız::speed
+Yağmacı::Looter
+Yağmacı Goblinler::Looter Goblins
+Kaynak binalarına hasar::Damage to resource buildings
+Kaçak::Runaway
+Hücum::Charge
+İlk saldırı 3 kat::First attack x3
+Ağır Zırh::Heavy Armor
+Zırh::Armor
+zırh::armor
+Ezici::Crusher
+Falanks::Phalanx
+Delici::Piercing
+Sarsılmaz::Unshakable
+Yavaşlama ve kapanlar etkilemez::Immune to slows and snares
+Hızlı Kanat::Swift Wing
+Şifa::Heal
+2 sn'de bir yakındaki dostları iyileştirir::Heals nearby allies every 2 s
+Büyü Kalkanı::Magic Shield
+Taş Deri::Stone Skin
+Sarsıntı::Quake
+Yenilenme::Regeneration
+Saniyede canının %1'ini yeniler::Regenerates %1 HP per second
+Uzun Kol::Long Arm
+Ateş Güllesi::Fire Boulder
+Hasar::Damage
+hasar::damage
+Çifte Atış::Double Shot
+Her 2. atış 2 kat::Every 2nd shot x2
+Ateş Nefesi::Fire Breath
+Pul Zırh::Scale Armor
+Ejder Öfkesi::Dragon Rage
+Kalkan Duvarı::Shield Wall
+Yavaşlama ve kapan işlemez::Immune to slows and snares
+Kale::Fortress
+Gölge Adım::Shadow Step
+Sinsi Darbe::Sneak Attack
+İlk vuruş 3 kat::First hit x3
+Şifalı Eller::Healing Hands
+İyileştirme::Healing
+Kutsal Kalkan::Holy Shield
+Toplu Şifa::Mass Heal
+Delici Ok::Piercing Arrow
+Uzun Menzil::Long Range
+Çift Atış::Double Shot
+Büyük Fitil::Big Fuse
+Patlama alanı büyür::Bigger blast area
+Hızlı Koşu::Quick Run
+Yıkım::Demolition
+Çivili::Spike
+Üstünden geçen askere hasar verir::Damages soldiers walking over it
+Kaygan::Slippery
+Askeri 3 sn yavaşlatır::Slows the soldier for 3 s
+Ateşli::Fire
+Askeri 3 sn yakar: zamanla ateş hasarı::Burns the soldier for 3 s: fire damage over time
+Zehirli::Poison
+Askeri 6 sn zehirler: zamanla hasar::Poisons the soldier for 6 s: damage over time
+1,5 sn yerinde dondurur, sonra 3 sn yavaşlatır::Freezes for 1.5 s, then slows for 3 s
+Patlayıcı::Explosive
+Bir kez patlar: çevresindeki askerlere büyük hasar::Explodes once: heavy damage around
+Kapan::Snare
+Askeri 3 sn yerinde tutar ve hasar verir::Holds the soldier for 3 s and deals damage
+Hasar verir, yakındaki 2 askere sıçrar::Deals damage, jumps to 2 nearby soldiers
+odun::wood
+taş::stone
+altın::gold
+demir::iron
+ücretsiz::free
+Negatif miktar eklenemez::Cannot add a negative amount
+henüz açılmadı::not unlocked yet
+Geçersiz maliyet::Invalid cost
+burada harcanamaz::cannot be spent here
+Yetersiz::Not enough
+gerekli::required
+var::available
+Odun::Wood
+Taş::Stone
+Altın::Gold
+Demir::Iron
+İlk Adım::First Step
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız.::Tap (or hold) the red zone to send soldiers. Destroy %75 of the structures to win; %100 gives 3 stars.
+Okçu Desteği::Archer Support
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal.::Archers hit from afar but have low HP. Send swordsmen first, then archers behind them while the towers are busy.
+Goblinler çok hızlıdır, önce kaynak depolarına koşar ve tuzaklardan etkilenmez. Yağma için ideal!::Goblins are very fast, run to resource depots first and ignore traps. Ideal for looting!
+Duvarları Aş::Past the Walls
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun.::Walls draw ground soldiers. Spearmen are tough; let them hold the wall while archers hit the towers.
+Dev Kalkan::Giant Shield
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder.::The Giant has lots of HP and towers focus on it. Put it in front and send archers behind.
+Atlı Akın::Cavalry Raid
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç.::Cavalry are fast and attack towers first. Take the towers down quickly to open the way.
+Büyü ve Kanat::Magic and Wings
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder.::Fairies fly over walls and traps. Mages deal area damage; send them at clustered structures.
+Gizli Tuzaklar::Hidden Traps
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları.::Traps are hidden when scouting! Assassins disarm traps they step on. Send assassins first, then shieldbearers and archers.
+Kuşatma::Siege
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin.::Catapults pound structures from afar. Let shieldbearers take the damage and healers heal them.
+Büyük Savaş::The Great Battle
+Son sınav: her şeyi birleştir. Devler önde, atlılar kulelere, ejderhalar gökten, okçu ve büyücüler arkadan!::Final test: combine everything. Giants in front, cavalry to the towers, dragons from above, archers and mages behind!
+dk::min
+saat::h
+sn::s
+sa::h
+Geçersiz::Invalid
+Çantada yer yok::No room in the bag
+Yetersiz elmas::Not enough diamonds
+Bu parşömenden yok::You do not have this scroll
+Bu artış en çok 30 gün biriktirilir::This boost can be stacked up to 30 days
+Sıradan::Common
+Nadir::Rare
+Destansı::Epic
+Efsane::Legend
+elmas::diamonds
+süre kısaltma::speed-up
+(ücretsiz hak yarın yenilenir)::(free spin renews tomorrow)
+Bu iş bitti::This job is finished
+Bu iş sırada bekliyor: başlayınca hızlandırabilirsin::This job is queued: you can speed it up once it starts
+Bu iş zaten bitiyor::This job is already finishing
+Bu araştırma bitti::This research is finished
+Bu araştırma zaten bitiyor::This research is already finishing
+Eğitim sırası boş::The training queue is empty
+Önce hızlandırılacak işi seç::First pick the job to speed up
+Köy Reisi::Village Chief
+Adda yalnızca harf, rakam ve tek boşluk olabilir::Names may contain only letters, digits and single spaces
+Zaten bir loncadasın::You are already in a guild
+Lonca::Guild
+Sv::Lv
+Lonca adı 3-20 harf olmalı::Guild name must be 3-20 letters
+dolu::full
+Kupa şartı::Trophy requirement
+sende::you have
+Önce bir loncaya katıl::Join a guild first
+Kaynak Sandığı::Resource Chest
+Altın Kesesi::Gold Pouch
+Eğitim Hızlandırma::Training Boost
+İnşaat Hızlandırma::Construction Boost
+Odun ve taş: deponun %25'i::Wood and stone: %25 of storage
+Altın: deponun %25'i::Gold: %25 of storage
+Eğitim sırası 30 dk ilerler::Training queue advances 30 min
+Tüm yükseltmeler 30 dk ilerler::All upgrades advance 30 min
+Lonca parası yetmiyor::Not enough guild coins
+Altın henüz açılmadı::Gold is not unlocked yet
+Süren yükseltme yok::No upgrade in progress
+Mağazadan alındı::Bought from the shop
+Şu an lonca savaşı yok::There is no guild war now
+Bu savaştaki saldırı hakkın bitti::No attacks left in this war
+Saldırmak için asker eğit::Train soldiers to attack
+kalesi::fortress
+araştırması gerekli::research required
+en çok sayıya ulaşıldı::maximum reached
+Geliştirmek için bir yola dokun::Tap a road to upgrade it
+Bu yol zaten en üst seviyede::This road is already at the top tier
+Kristal::Crystal
+Bu yol zaten geliştiriliyor::This road is already being upgraded
+yol::road
+Yol::Road
+Boşta köylü yok (hepsi çalışıyor)::No free villager (all are busy)
+Yol hakkı::Road pieces
+Yol hakkı doldu::Road pieces used up
+Kaynak::Resource
+Asker::Soldier
+Kule::Tower
+kule::towers
+Bina::Building
+Araştırma ağaçları::Research trees
+asker eğitildi::soldiers trained
+Araştırma tamamlandı::Research complete
+Köy alanı büyüdü::Village area grew
+Yeni günlük görevler::New daily quests
+Köyüne saldırıldı!::Your village was attacked!
+(saldırgan kazandı)::(attacker won)
+(savundun)::(defended)
+Otomatik tamir: kuleler onarıldı::Auto repair: towers repaired
+Yapı yükseltildi::Structure upgraded
+Kule yükseltildi::Tower upgraded
+Savunma elementi yalnızca Duvarda::Defense element is for Walls only
+Duvar savunma elementi::Wall defense element
+Kule bilim geliştirmesi::Tower science upgrade
+Kule elementi::Tower element
+Element uygulandı::Element applied
+sınırı::limit
+Hücre dolu::Cell is occupied
+Bina yola bağlı olmalı::Building must be next to a road
+Kule yola bağlı olmalı::Tower must be next to a road
+Kule sınırı::Tower limit
+Bu yolda tuzak var::There is a trap on this road
+Tuzak yalnızca yola konur::Traps go on roads only
+Girişe tuzak konmaz::No traps on the entrance
+Geçersiz tuzak::Invalid trap
+Tuzak hakkı::Trap slots
+Yapı yok::No structure
+Kule yok::No tower
+En üst seviye::Max level
+Oyuncu seviyesi::Player level
+Yükseltme sürüyor::Upgrade in progress
+Element uygulanıyor::Applying element
+Askerler yalnızca Ateş, Buz veya Zehir alır::Soldiers can only take Fire, Ice or Poison
+Savunma elementi yalnızca Duvara uygulanır::Defense elements apply to Walls only
+Savunma elementi: Ateş, Buz veya Zehir::Defense element: Fire, Ice or Poison
+Zaten::Already
+savunması::defense
+Kulede iş sürüyor::The tower is busy
+Can::HP
+can::HP
+Can + zırh::HP + armor
+Saldırı hızı::Attack speed
+Saldırı hasarı::Attack damage
+Hız + hasar + menzil::Speed + damage + range
+Yalnızca Okçu Kulesi::Archer Tower only
+Element seç::Pick an element
+Onarılacak hasar yok::Nothing to repair
+Önce Kışla kur::Build a Barracks first
+Araştırma yok::No such research
+Demir Kurtlar::Iron Wolves
+Altın Kartallar::Golden Eagles
+Gece Muhafızları::Night Guards
+Kızıl Kalkan::Red Shield
+Bozkır Atlıları::Steppe Riders
+Taş Kale::Stone Keep
+Yıldız Okçuları::Star Archers
+Fırtına Birliği::Storm Union
+Ejder Yuvası::Dragon Nest
+Gümüş Mızrak::Silver Spear
+Kuzey Rüzgarı::North Wind
+Ulu Çınar::Great Plane
+Hazine yetmiyor::Treasury too low
+bağışla doldur::fill it with donations
+Lonca Kulesi::Guild Tower
+Lonca Savaşçısı::Guild Champion
+oldu::reached
+Sen (lider)::You (leader)
+Sen::You
+loncası kuruldu::guild founded
+Loncaya katıldın::You joined the guild
+bağışladın::donated
+Savaş sürüyor::A war is in progress
+Savaş saldırın::Your war attack
+yıldız::stars
+Lonca savaşı KAZANILDI::Guild war WON
+Lonca savaşı kaybedildi::Guild war lost
+lonca parası::guild coins
+Lonca seviye::Guild level
+Üye sınırı::Member limit
+Goblin::Goblin
+tuzağı::trap
+Tuzağı::Trap
+Burada bir şey yok::Nothing here
+Bu yol geliştiriliyor, taşınamaz::This road is being upgraded and cannot be moved
+Öğe envanterde değil::Item is not in the inventory
+Köy alanının dışı::Outside the village
+Bu yolda zaten tuzak var::There is already a trap on this road
+Bu yolda duvar var::There is a wall on this road
+Duvar yolun üzerine konur: bir yola bırak::Walls go on roads: drop it on a road
+Duvar yolun üzerine konur: bir yola koy::Walls go on roads: place it on a road
+Girişe duvar konmaz::No walls on the entrance
+Bu yolda zaten duvar var::There is already a wall on this road
+Yol hakkı seviyeyle artar::Road pieces increase with level
+Öğe yok::No item
+Yapılar satılamaz::Structures cannot be sold
+Öğe bulunamadı::Item not found
+Önce yapıyı envantere al::Move the structure to the inventory first
+Yalnızca kule ve duvar çevrilebilir::Only towers and walls can be converted
+Bu yapıda iş sürüyor: bitince çevirebilirsin::This structure is busy: convert it when done
+Giriş yalnızca alt kenarda olabilir::Entrances can only be on the bottom edge
+Önce buraya yol koy::Place a road here first
+Giriş sınırı::Entrance limit
+Girişte tuzak olamaz: önce tuzağı kaldır::No traps on an entrance: remove the trap first
+Girişte duvar olamaz: önce duvarı kaldır::No walls on an entrance: remove the wall first
+Kuzey Kalesi::North Keep
+Gölge Köyü::Shadow Village
+Demirkaya::Ironrock
+Yeşilvadi::Greenvale
+Kızıltepe::Redhill
+Buzdağı Karakolu::Iceberg Outpost
+Altınova::Goldplain
+Karaorman::Blackwood
+Tuzlayurt::Saltmoor
+Rüzgârburnu::Windcape
+Taşköprü::Stonebridge
+Ejderpınarı::Dragonspring
+Sisliada::Misty Isle
+Kervansaray::Caravanserai
+Bozkır Hanı::Steppe Inn
+Çamlıbel::Pinepass
+Geçersiz sıra::Invalid queue
+Zafer::Victory
+zafer::victory
+Savaşçı::Warrior
+Yıldız Avcısı::Star Hunter
+Komutan::Commander
+Mimar::Architect
+Kule Ustası::Tower Master
+Bilge::Sage
+Yıkıcı::Destroyer
+Görev yok::No such quest
+Zaten alındı::Already claimed
+Görev aktif değil::Quest is not active
+Görev tamamlanmadı::Quest is not complete
+Ekonomi::Economy
+Savunma::Defense
+Askerî::Military
+Mimarlık::Architecture
+Köy Gelişimi::Village Growth
+Köy Gel.::Village
+Bilim::Science
+Tamamlandı::Completed
+Sürüyor::In progress
+Önce::First
+Araştırma yuvası dolu::Research slots are full
+Tahta::Wooden
+Grid dışı::Outside the grid
+Geçersiz tür::Invalid type
+önce mevcut girişi kaldır::remove the current entrance first
+En az 1 giriş karesi koymalısın (alt kenar)::Place at least 1 entrance (bottom edge)
+En az 1 kaynak binası gerekli::At least 1 resource building is required
+Giriş::Entrance
+Savunma izleme::Defense replay
+İZLE: baskıncı köyüne saldırıyor — sonuç sayılmaz::REPLAY: the raider attacks your village — result does not count
+Önce test ordusuna asker ekle::Add soldiers to the test army first
+Kendi köyün (test)::Your village (test)
+TEST: kendi köyüne saldırıyorsun — ordu harcanmaz, ödül yok::TEST: attacking your own village — no losses, no rewards
+Önce önceki bölümü kazan::Win the previous chapter first
+Bölüm::Chapter
+Bölüm tamamlandı!::Chapter complete!
+ödülü::reward
+Sıradaki bölüm açıldı.::Next chapter unlocked.
+Seferi bitirdin!::You finished the campaign!
+Lonca savaşı::Guild war
+Loncana::Your guild
+yıldız. Skor::stars. Score
+Kalan saldırı hakkın::Attacks left
+ZAFER!::VICTORY!
+ZAFER::VICTORY
+YIKILDI::DESTROYED
+SEVİYE::LEVEL
+KÖYÜN DÜŞTÜ::YOUR VILLAGE FELL
+SAVUNMA DAYANDI::DEFENSE HELD
+YENİLGİ::DEFEAT
+Envanter::Inventory
+Tuzak::Trap
+Köy düzeni kaydedildi::Village layout saved
+DÜZEN KABUL EDİLMEDİ::LAYOUT NOT ACCEPTED
+KÖY DÜZENİ::LAYOUT
+Ödenecek::To pay
+Düzen geçerli — Onayla ile köye aktar::Layout is valid — Confirm to apply
+Tümünü envantere al::Move all to inventory
+öğe envantere alındı::items moved to the inventory
+(geliştirilen yollar yerinde kaldı)::(roads being upgraded stayed)
+Alınacak bir şey yok::Nothing to move
+Yerleştir::Place
+ONAYLA::CONFIRM
+İptal::Cancel
+Değişiklikler atıldı::Changes discarded
+Giriş: AÇIK::Entrance: ON
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin.::Inventory is empty. Drag a structure here from the village, or get new ones from the Building/Tower/Trap tabs.
+Yeni::New
+Çevir::Convert
+yolun üstüne::onto a road
+Alt kenardaki yola dokun: giriş aç / kapat::Tap a road on the bottom edge: entrance on / off
+Kartı yukarı, köye sürükle::Drag the card up into the village
+KÖY SAVUNMASI::VILLAGE DEFENSE
+OYNA::PLAY
+Ayarlar::Settings
+Gizlilik ve koşullar::Privacy and terms
+Sürüm::Version
+AYARLAR::SETTINGS
+Genel::General
+Hesap::Account
+Yasal::Legal
+GÖRÜNTÜ VE SES::DISPLAY AND SOUND
+Grafik::Graphics
+Yüksek::High
+Düşük::Low
+Ses::Sound
+Açık::On
+Kapalı::Off
+Müzik::Music
+Gün/Gece::Day/Night
+Gerçek saat::Real time
+Hep gündüz::Always day
+Kaydet::Save
+Kaydedildi::Saved
+Başlangıç ekranı::Title screen
+Dil / Language::Language / Dil
+OYUN::GAME
+Savaş::War
+Savaşlar::Battles
+Yıldız::Stars
+Araştırma::Research
+araştırma::research
+Kendi köyüne saldır::Attack your own village
+Element bilgisi::Element info
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir.::Test your defense: pick the soldiers, no rewards, no losses. Rival villages and guild members are controlled by the computer.
+SON OLAYLAR::RECENT EVENTS
+Henüz olay yok::No events yet
+MİSAFİR HESAP::GUEST ACCOUNT
+Kupa::Trophies
+Oyuncu kimliği::Player ID
+Adı değiştir::Change name
+Adın::Your name
+Kimliği kopyala::Copy ID
+Oyuncu kimliği kopyalandı::Player ID copied
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur.::Your progress is stored on this device only. It is lost if you delete the game or change devices.
+HESAP SİLME::ACCOUNT DELETION
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::Your name, ID, village, diamonds and all settings are permanently deleted from this device. This cannot be undone.
+Hesabımı ve verilerimi sil::Delete my account and data
+Vazgeç::Cancel
+EVET, HER ŞEYİ SİL::YES, DELETE EVERYTHING
+Silme tamamlanamadı, tekrar dene::Deletion failed, try again
+Verilerin silindi.::Your data was deleted.
+Bu cihazda yeni bir köyle baştan başlıyorsun.::You start over with a new village on this device.
+Gizlilik politikası::Privacy policy
+Kullanım koşulları::Terms of use
+Açık kaynak ve lisanslar::Open source and licenses
+YASAL::LEGAL
+Gizlilik (web)::Privacy (web)
+Destek::Support
+Belge bulunamadı::Document not found
+Kulelere element (test)::Tower elements (test)
+TEST ARAÇLARI (zaman / kaynak)::TEST TOOLS (time / resources)
+dakika::minute
+(çevrimdışı)::(offline)
+gün::day
+1 gün geçti (günlük görev/baskın)::1 day passed (daily quests/raid)
+Sv 30 yap::Set Lv 30
+Tüm elementleri aç::Unlock all elements
+element araştırması açıldı (test)::element research unlocked (test)
+HIZLI GELİŞTİRME (test)::QUICK PROGRESS (test)
+araştırma bitti::research finished
+Araştırmalar +1 seviye::Research +1 level
+Askerler en üst seviye::Soldiers max level
+Askerler Sv::Soldiers Lv
+Yapılar +1 seviye::Structures +1 level
+yapı yükseldi::structures upgraded
+Yapılar en üst seviye::Structures max level
+yapı Sv::structures Lv
+Kuleler +1 seviye::Towers +1 level
+kule yükseldi::towers upgraded
+Kuleler en üst seviye::Towers max level
+kule Sv::towers Lv
+Süren işleri bitir::Finish running jobs
+Süren iş yoktu::No running jobs
+Depoları doldur::Fill storage
+Depolar dolu::Storage is full
+Yollar +1 basamak::Roads +1 tier
+yol geliştirildi::roads upgraded
+Geliştirilecek yol yok (seviye sınırı)::No road to upgrade (level limit)
+Yollar en üst basamak::Roads max tier
+yol en üst basamakta::roads at top tier
+Elmas::Diamonds
+Lonca en üst seviye::Guild max level
+Merkez Sv::HQ Lv
+Önce bir lonca kur ya da katıl::Found or join a guild first
+Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce "Sv 30 yap").::For testing only: levels cannot exceed the player level (use "Set Lv 30" first).
+EMİN MİSİN? Tekrar bas: tüm ilerleme silinir::ARE YOU SURE? Press again: all progress is deleted
+Yeni oyun (sil)::New game (delete)
+Üretim::Production
+ELMAS MAĞAZASI::DIAMOND SHOP
+Süre kısaltma::Speed-ups
+Üretim hızlandırma::Production boosts
+Çantam::My bag
+Elmas al::Buy diamonds
+Çark::Wheel
+sırada::queued
+Hızlandır::Speed up
+Kullanacağın parşömeni seç (fazla süre yanar)::Pick a scroll to use (extra time is lost)
+Çantanda süre kısaltma parşömeni yok.::No speed-up scrolls in your bag.
+Mağazaya git::Go to shop
+süre::speed-up
+Çarktaki ödüller ve şansları (her çevirmede yenilenir)::Wheel prizes and odds (renewed every spin)
+Kazandın::You won
+Dönüyor...::Spinning...
+ÇEVİR (ücretsiz)::SPIN (free)
+ÇEVİR::SPIN
+Elmas paketleri yakında satışa açılacak. Şu an ödeme alınmıyor.::Diamond packs will be on sale soon. No payments are taken now.
+Yakında::Soon
+Elmas satışı henüz açılmadı::Diamond sales are not open yet
+Yükseltme, araştırma ve eğitim süresini kısaltır. Alınan parşömen Çantam sekmesine gelir.::Shortens upgrades, research and training. Bought scrolls go to My bag.
+Adet::Quantity
+Süre kısaltma parşömeni::Speed-up scroll
+Çantada::In bag
+Tüm kaynak üretimi iki katına çıkar. Daha düşük artışlar (+%10, +%25, +%50) görevlerden ve çarktan kazanılır.::Doubles all resource production. Lower boosts (+%10, +%25, +%50) come from quests and the wheel.
+Üretim hızlandırma parşömeni::Production boost scroll
+Eğitim sırası::Training queue
+SÜRE KISALTMA: önce işi seç, sonra parşömene dokun::SPEED-UP: pick a job, then tap a scroll
+Şu an süren yükseltme, araştırma ya da eğitim yok.::No upgrade, research or training in progress.
+ÜRETİM HIZLANDIRMA::PRODUCTION BOOST
+kalan::left
+çalışıyor::active
+KULLAN::USE
+eklendi::added
+Çantada üretim parşömeni yok.::No production scrolls in the bag.
+Yapı::Structure
+Yol geliştirme::Road upgrade
+Yol Geliştirme::Road Upgrade
+Kule geliştirmesi::Tower upgrade
+Seviye MAKS::Level MAX
+İşçi::Crew
+işçi::workers
+Ordu::Army
+Tamam::OK
+daha::more
+SALDIR::ATTACK
+Görev::Quests
+Mağaza::Shop
+Kuleleri onar::Repair towers
+Kuleler onarıldı::Towers repaired
+Son baskın::Last raid
+kaybettin::lost
+savundun::defended
+İzle::Watch
+— KÖY DÜZENİ'nden düzelt::— fix it in LAYOUT
+Saldırı::Attack
+Depo::Storage
+yer::space
+Köyün inşaat hızı::Village build speed
+(her köylü evi seviyesi +%1,5, en çok %50)::(each villager house level +%1.5, max %50)
+Geliştirme::Upgrade
+tek atış::one shot
+(DEVRE DIŞI)::(DISABLED)
+Onar::Repair
+Onarıldı::Repaired
+Kuleye çevir::Turn into tower
+Duvara çevir::Turn into wall
+yavaşlatma::slow
+tuzak hasarı::trap damage
+GİRİŞ::ENTRANCE
+tuzak::trap
+En üst basamak (Kristal)::Top tier (Crystal)
+Geliştiriliyor::Upgrading
+GELİŞTİR::UPGRADE
+Yol geliştirme başladı::Road upgrade started
+Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::Empty — open LAYOUT to build
+Tuzağı değiştir::Change trap
+Şu an yükseltilemez::Cannot be upgraded now
+YÜKSELT::UPGRADE
+Her yükseltme::Each upgrade
+Süre::Time
+Yükseltme başladı::Upgrade started
+Duvara saldıran o elementteki askerler %35 az hasar verir::Soldiers of that element deal %35 less damage to the wall
+Kule ya Element ya Bilim taşır: uygulanan öncekinin yerine geçer::A tower has either Element or Science: a new one replaces the old
+Uygulama::Apply
+Araştır::Research
+Kalkanı::Shield
+uygulanıyor::is being applied
+2 ok, kritik::2 arrows, critical
+Alan + yanma::Area + burn
+Yavaşlatır::Slows
+Zehir, zayıflatır::Poison, weakens
+Uçana +%100::Flyers +%100
+Tek atışta öldürür::Kills in one shot
+2 askere sıçrar::Jumps to 2 soldiers
+Akademi araştırmasıyla açılır::Unlocked by Academy research
+EĞİT::TRAIN
+yükselt::upgrade
+kilitli::locked
+KIŞLA::BARRACKS
+Önce KÖY DÜZENİ'nden Kışla kur::Build a Barracks in LAYOUT first
+EĞİTİM SIRASI::TRAINING QUEUE
+boş — aşağıdan asker eğit::empty — train soldiers below
+asker::soldiers
+toplam::total
+İptal edildi::Cancelled
+YÜKSELTMELER::UPGRADES
+köylü başına::per villager
+iş::jobs
+savunma elementi::defense element
+elementi::element
+AKADEMİ::ACADEMY
+Yükselt::Upgrade
+Yükseltilemez — nedeni için dokun::Cannot upgrade — tap for the reason
+Akademi yükseltmesi başladı::Academy upgrade started
+sonra Akademi kur::then build an Academy
+Önce Akademi kur::Build an Academy first
+Boş araştırma yuvası::Empty research slot
+TAMAM::DONE
+SÜRÜYOR::ACTIVE
+AÇIK::OPEN
+KİLİTLİ::LOCKED
+Bir araştırma kartına dokun.::Tap a research card.
+1. sütun: güçlü bonus (bir önceki seviyeyi ister). Diğer sütunlar: haklar, yeni askerler, elementler.::Column 1: strong bonus (needs the previous level). Other columns: slots, new soldiers, elements.
+Araştırılıyor::Researching
+Başlatılabilir::Ready to start
+Maliyet::Cost
+BAŞLAT::START
+Araştırma başladı::Research started
+hakkı::slot
+yol hakkı::road pieces
+tuzak hakkı::trap slots
+araştırma yuvası::research slot
+Köy alanı +1 kare (11x11'den 17x17'ye)::Village area +1 cell (11x11 to 17x17)
+Kuleler savunmadan sonra kendiliğinden onarılır::Towers repair themselves after a defense
+Köylü başına +1 sıralı iş::+1 queued job per villager
+Yeni asker::New soldier
+Asker saldırı elementi::Soldier attack element
+Asker savunma elementi::Soldier defense element
+Kule hasarı::Tower damage
+Kule canı::Tower HP
+Asker hasarı::Soldier damage
+Asker canı::Soldier HP
+Bina canı::Building HP
+Yükseltme maliyeti::Upgrade cost
+Yükseltme süresi::Upgrade time
+Eğitim süresi::Training time
+Araştırma süresi::Research time
+Araştırma maliyeti::Research cost
+Element ustalığı: hasar::Element mastery: damage
+Görev tamamlandı::Quest complete
+— ödülü Görev'den al::— claim it in Quests
+Köy Birliği::Village Union
+LONCA::GUILD
+Seviye::Level
+seviye::level
+Üye::Members
+Lider::Leader
+Lonca parası::Guild coins
+Hazine::Treasury
+Lonca XP::Guild XP
+en üst seviye::max level
+kişi::people
+Üyeler::Members
+Bağış::Donate
+Merkez::HQ
+LONCA KUR::FOUND GUILD
+12 kişiyle başlar, seviye başına +2, en çok 24 kişi::starts with 12 members, +2 per level, up to 24
+Lonca adı::Guild name
+kuruldu!::founded!
+LONCA LİSTESİ::GUILD LIST
+katılmak için yer ve kupa şartı gerekir::joining needs a free spot and enough trophies
+Dolu::Full
+Kupa az::Low trophies
+KATIL::JOIN
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::Until there is an online server, guilds and members here are computer players.
+Katkı::Contribution
+boş yer::empty spots
+Bağışın loncanın::Your donation goes to the guild
+hazinesine::treasury
+gider (Merkez'deki Lonca Kulesi ve Lonca Savaşçısı bununla geliştirilir), sana::(it upgrades the Guild Tower and Champion in HQ), and gives you
+(mağaza) ve loncaya XP kazandırır.::(shop) and XP for the guild.
+hazine::treasury
+para::coins
+BAĞIŞLA::DONATE
+bağışlandı::donated
+Lonca paran::Your guild coins
+(diğer üyeler de saatte hazineye katkı verir)::(other members also add to the treasury hourly)
+sonraki::next
+24 saat::24 h
+sürer. Her üyenin::long. Each member has
+savaş saldırısı vardır; kazanılan yıldızlar loncanın puanına eklenir (diğer üyeler de saldırır). Rakip kalenin kuleleri, rakibin Lonca Kulesi kadar güçlüdür.::war attacks; stars add to the guild score (other members attack too). The rival fortress is as strong as its Guild Tower.
+Kazanan lonca::Winning guild
+loncaya::to the guild
+Kaybeden::Loser
+SAVAŞ BAŞLAT::START WAR
+kalan süre::time left
+rakip Lonca Kulesi::rival Guild Tower
+Biz::Us
+Rakip::Rival
+Saldırı hakkın::Attacks left
+öndesiniz::you lead
+gerisiniz::you trail
+SAVAŞ SALDIRISI::WAR ATTACK
+(bağış ve lonca savaşından kazanılır)::(earned by donating and guild wars)
+alındı::bought
+GÖREVLER::QUESTS
+GÜNLÜK GÖREVLER::DAILY QUESTS
+KİLOMETRE TAŞLARI::MILESTONES
+TAMAMLANDI::COMPLETE
+Ödül::Reward
+ÖDÜLÜ AL::CLAIM
+AL::CLAIM
+Görev ödülü alındı::Quest reward claimed
+Ödül alındı; parşömen Çantam sekmesinde::Reward claimed; the scroll is in My bag
+Düşman köyü::Enemy village
+Ordun::Your army
+İlk zafer ödülü::First victory reward
+Önceki bölümü kazan::Win the previous chapter
+Kupan::Your trophies
+OYUNCULAR::PLAYERS
+SEFER::CAMPAIGN
+asker hazır::soldiers ready
+kupana yakın rakipler::rivals near your trophies
+Oyunu öğreten 10 eğitim saldırısı — ordun harcanmaz::10 tutorial attacks — your army is not spent
+KOLAY::EASY
+ZOR::HARD
+Keşif yapılıyor...::Scouting...
+Yağma::Loot
+Hedefleri yenile::Refresh targets
+İpucu: askerleri kırmızı alana dokunarak (basılı tutarak) gönder. Tuzaklar keşifte görünmez. Duvarlar yer askerlerini üstüne çeker (uçanlar geçer); Ateş alan hasarı, Buz yavaşlatma, Zehir zayıflatma, Şimşek zincir vurur. Zafer için %75 (%90: 2 yıldız, %100: 3 yıldız).::Tip: tap (or hold) the red zone to send soldiers. Traps are hidden when scouting. Walls draw ground soldiers (flyers pass); Fire hits an area, Ice slows, Poison weakens, Lightning chains. Victory at %75 (%90: 2 stars, %100: 3 stars).
+TEST ORDUSU::TEST ARMY
+Kapasite kadar doldur::Fill to capacity
+Temizle::Clear
+TEST SALDIRISI::TEST ATTACK
+KULE SALDIRI ELEMENTLERİ::TOWER ATTACK ELEMENTS
+(Okçu Kulesi; Akademi > Element ağacında araştır, kuleye 90 sn ile uygula)::(Archer Tower; research in Academy > Element, apply to a tower in 90 s)
+açık::unlocked
+SAVUNMA VE ASKER ELEMENTLERİ::DEFENSE AND SOLDIER ELEMENTS
+Duvar savunma elementi: Ateş/Buz/Zehir Kalkanı (yalnızca Duvara, 90 sn ile uygulanır; Okçu Kulesi savunma elementi almaz)::Wall defense element: Fire/Ice/Poison Shield (Walls only, applied in 90 s; Archer Towers cannot take it)
+Asker saldırı elementi: Ateş/Buz/Zehir Silahları — asker savunma elementi: Ateş/Buz/Zehir Zırhı (kışlada asker türüne seçilir)::Soldier element: Fire/Ice/Poison Weapons or Armor (picked per soldier type in the Barracks)
+KURALLAR::RULES
+Döngü::Cycle
+Zayıf elementle saldıran::Attacking with the weaker element deals
+%40 az::%40 less
+hasar verir (ör. zehirli asker Ateş savunmalı kuleye). Üstün olana ek hasar yok.::damage (e.g. a Poison soldier against a Fire-defended tower). No bonus for the stronger one.
+Direnç: hedefin savunma elementi saldırı elementiyle aynıysa::Resistance: if the defense element equals the attack element,
+%35 az::%35 less
+hasar (ör. Ateş Zırhlı asker Ateş kulesinden).::damage (e.g. a Fire Armor soldier against a Fire tower).
+Ok, Büyü ve Şimşek nötrdür (döngüye girmez).::Arrow, Magic and Lightning are neutral (outside the cycle).
+Ayrıca: Ateş yakar, Buz yavaşlatır ve üst üste donma hasarı verir, Zehir zamanla hasar verir ve askerin hasarını %30 düşürür.::Also: Fire burns, Ice slows and stacks frost damage, Poison deals damage over time and lowers soldier damage by %30.
+Geri Çek::Retreat
+Geri::Back
+Hepsini Gönder::Send All
+Sahada::On field
+[kırmızı alana dokun/basılı tut]::[tap/hold the red zone]
+Genel hasar::Total damage
+(sefer: ödül ilk zaferde)::(campaign: reward on first victory)
+(test: ödül yok)::(test: no reward)
+Ölü::Dead
+Yaralı::Wounded
+Feda::Sacrificed
+Dönen asker::Returned soldiers
+SEVİYE ATLADIN::LEVEL UP
+Köye Dön::Back to Village
+Yeni Saldırı::New Attack
+Köyüne hoş geldin!::Welcome to your village!
+KÖY DÜZENİ düğmesine bas: yapıları envanterden sürükleyip yola bağlı yerlere bırak, sonra ONAYLA. İlk iş Kereste Deposu kur. Sv2'de kule, Sv3'te kışla ve Uzun Kılıç açılır.::Press LAYOUT: drag structures from the inventory next to roads, then CONFIRM. First build a Lumber Depot. Towers unlock at Lv 2, the Barracks and Swordsman at Lv 3.
+Yeni oyun başladı.::New game started.
+TAMAMLANDI!::COMPLETE!
+Toplam ödül::Total reward
+Açılan::Unlocked
+Verimli Üretim::Efficient Production
+Geniş Depolar::Large Storage
+Keskin Oklar::Sharp Arrows
+Sağlam Kuleler::Sturdy Towers
+Kule Hakkı::Tower Slot
+Tuzak Hakkı::Trap Slot
+Savaş Eğitimi::Battle Training
+Dayanıklılık::Endurance
+Hızlı İnşaat::Fast Construction
+Tasarruflu Yapım::Thrifty Building
+Otomatik Tamir::Auto Repair
+İş Sırası::Job Queue
+Güçlü Temeller::Strong Foundations
+Hızlı Eğitim::Fast Training
+Köy Alanı::Village Area
+Yol Hakkı::Road Pieces
+Hızlı Araştırma::Fast Research
+Ucuz Araştırma::Cheap Research
+Asker Zırhı::Soldier Armor
+Kule Zırhı::Tower Armor
+Paralel Araştırma::Parallel Research
+Element Ustalığı::Element Mastery
+Ateş Kalkanı::Fire Shield
+Ateş Silahları::Fire Weapons
+Ateş Zırhı::Fire Armor
+Buz Kalkanı::Ice Shield
+Buz Silahları::Ice Weapons
+Zehir Kalkanı::Poison Shield
+Buz Zırhı::Ice Armor
+Zehir Silahları::Poison Weapons
+Zehir Zırhı::Poison Armor
+Kılıcım uzun, sabrım kısa!::Long sword, short temper!
+Kalkan mı? İki elim de dolu!::A shield? My hands are full!
+Önce saldırırım, sonra düşünürüm.::I attack first, think later.
+Hedefi vurdum! ...Hangisiydi?::Hit the target! ...Which one was it?
+Okum bitti, sabrım da.::Out of arrows, and patience.
+Rüzgâr benden yana, kafiye benden yana.::The wind is with me, and so is the rhyme.
+Ateş topu mu? Sıcak servis!::Fireball? Served hot!
+Şapkam büyü, sakalım bilgelik.::Magic in my hat, wisdom in my beard.
+Abrakadabra... yanlış büyü, pardon.::Abracadabra... wrong spell, sorry.
+Altın kokusu alıyorum!::I smell gold!
+Hihihi, depolar benim!::Hehehe, the depots are mine!
+Ben küçüğüm ama çuvalım büyük.::I am small but my sack is big.
+Atım hızlı, ben daha hızlı!::My horse is fast, I am faster!
+Dörtnala! Nereye? Bilmiyorum!::Gallop! Where to? No idea!
+At olmasa yürürdüm, ayıp olurdu.::Without the horse I would walk. How rude.
+Mızrağım kalkanımdan uzun, şükür.::My spear is longer than my shield, luckily.
+Dürt, dürt, kazan!::Poke, poke, win!
+Sıraya gir, mızrak sırası!::Get in line, the spear line!
+Pırıl pırıl saldırı geliyor!::A sparkling attack is coming!
+Kanatlarım küçük, gönlüm büyük.::Small wings, big heart.
+Bir dilek tut... yok, ben vuruyorum.::Make a wish... no, I am hitting.
+BEN... ACIKTIM!::ME... HUNGRY!
+Kapıyı açmayın, ben açarım.::Leave the door, I will open it.
+Küçük kule, büyük tekme.::Small tower, big kick.
+Gıcırt... taş geliyor!::Creak... stone incoming!
+Ben bir sanat eseriyim. Fırlatan cinsten.::I am a work of art. The throwing kind.
+Yük benden, yıkım senden.::I bring the load, you get the ruin.
+Ejderim acıktı, köyünüz kebap!::My dragon is hungry, your village is toast!
+Yukarıdan selamlar, aşağıdan alevler!::Greetings from above, flames below!
+Park yeri yok, iniyorum!::No parking, landing anyway!
+Arkama saklanın, yer var.::Hide behind me, there is room.
+Ok mu? Gıdıklıyor.::Arrows? They tickle.
+Kalkanım parlak, yüzüm daha parlak.::My shield shines, my face shines more.
+Beni görmedin. Hiç görmedin.::You did not see me. Never did.
+Sessizce... HAPŞU! Pardon.::Quietly... ACHOO! Sorry.
+Kule mi? Benim kahvaltım.::A tower? My breakfast.
+Yaralanan var mı? Sırada bekleyin.::Anyone hurt? Wait in line.
+Tüylerim ruhumu taşır, kolyem dişini.::My feathers carry my soul, my necklace a tooth.
+İyileştir, gülümse, tekrar et.::Heal, smile, repeat.
+Kurulum... kurulum... ATEŞ!::Winding... winding... FIRE!
+Yavaş atarım ama iz bırakırım.::I shoot slowly but leave a mark.
+Arbalet doldurmak meditasyondur.::Loading a crossbow is meditation.
+Fitili kim yaktı? ...Ben mi?::Who lit the fuse? ...Me?
+Büyük patlama, küçük adam!::Big bang, small man!
+Kaçın! Sevgiyle patlıyorum!::Run! I explode with love!

@@ -179,3 +179,4 @@
     - Başlangıç ekranı (Oyna / Ayarlar / Gizlilik); Ayarlar sayfaları Genel, Hesap, Yasal. Test sayfası ve "Elmas al" sekmesi mağaza paketinde (STORE_BUILD) yok.
     - Misafir hesap: ad (3-16 harf/rakam), rastgele kimlik, yalnızca cihazda; "Hesabımı ve verilerimi sil" tüm kayıt, yedek ve ayarları siler. Google/Apple girişi ve bulut kaydı (#1) sunucuyla (Aşama 7).
     - Android: hedef API 36, AAB, IL2CPP ARM64, internet izni yok. iOS: 15+, Xcode projesi, şifreleme beyanı. Özgün simge. Kontrol listesi: docs/store/KONTROL-LISTESI.md.
+131. **Yabancı dil: İngilizce (kullanıcı isteği 03.12.2026: "oyuna yabancı dil ekle"):** İlk açılışta telefon dili Türkçe ise Türkçe, değilse İngilizce; Ayarlar > Genel ya da başlangıç ekranından değişir. Yazılar çizim anında `Resources/Lang/en.txt` sözlüğüyle çevrilir (tüm metinler, yasal metinler dahil). Yeni dil = yeni sözlük dosyası + `Lang.Codes`. Oyuncu ve lonca üyesi takma adları çevrilmez; kayıt dilden bağımsızdır.

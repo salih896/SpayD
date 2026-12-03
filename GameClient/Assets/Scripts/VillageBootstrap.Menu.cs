@@ -38,6 +38,7 @@ namespace GameClient
             if (PressBtn(new Rect(x, y, bw, 72f), "<size=26><b>OYNA</b></size>", UiTheme.BtnUpgrade)) showTitle = false;
             if (PressBtn(new Rect(x, y + 88f, bw, 50f), "<size=18>Ayarlar</size>", UiTheme.BtnOn)) OpenMenu(0);
             if (PressBtn(new Rect(x, y + 148f, bw, 42f), "<size=15>Gizlilik ve koşullar</size>", GUI.skin.button)) OpenMenu(2);
+            if (PressBtn(new Rect(w - 196f, 12f, 180f, 40f), "<size=15>" + Lang.Name + "  ></size>", GUI.skin.button)) Lang.Next();
             GUI.Label(new Rect(0f, h - 30f, w, 24f), "<size=12><color=#c8d4e8>Sürüm " + Application.version + "</color></size>", UiTheme.Center);
         }
 
@@ -97,9 +98,12 @@ namespace GameClient
             if (GUILayout.Button("Kaydet", W, H)) { LastSave(); Toast("Kaydedildi"); }
             if (GUILayout.Button("Başlangıç ekranı", W, H)) { LastSave(); tab = Tab.Village; showTitle = true; }
             GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Dil / Language: " + Lang.Name, UiTheme.BtnOn, W, H)) Lang.Next();
+            GUILayout.EndHorizontal();
             GUILayout.Space(8);
             UiTheme.SectionHeaderLayout("OYUN", cw);
-            GUILayout.Label("<size=14>Savaş <b>" + g.BattlesFought + "</b>    Zafer <b>" + g.BattlesWon + "</b>    Yıldız <b>" + g.TotalStars + "</b>    Araştırma <b>" + g.Research.Done.Count + "/" + ResearchCatalog.All.Count + "</b></size>", UiTheme.Card, GUILayout.Width(cw), GUILayout.Height(36));
+            GUILayout.Label("<size=14>Savaşlar <b>" + g.BattlesFought + "</b>    Zafer <b>" + g.BattlesWon + "</b>    Yıldız <b>" + g.TotalStars + "</b>    Araştırma <b>" + g.Research.Done.Count + "/" + ResearchCatalog.All.Count + "</b></size>", UiTheme.Card, GUILayout.Width(cw), GUILayout.Height(36));
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Kendi köyüne saldır", UiTheme.BtnRed, W, H)) { if (TestArmyCount() == 0) FillTestArmy(); tab = Tab.TestArmy; scrollPos = Vector2.zero; }
             if (GUILayout.Button("Element bilgisi", W, H)) showElementInfo = true;
@@ -141,6 +145,7 @@ namespace GameClient
                 foreach (var f in Directory.GetFiles(Application.persistentDataPath, "save.txt*")) File.Delete(f);
                 PlayerPrefs.DeleteAll();
                 PlayerPrefs.Save();
+                Lang.Reset();
             }
             catch (Exception e) { Debug.LogException(e); Notice("Silme tamamlanamadı, tekrar dene"); return; }
             nameInput = null; spinSlot = -1; speedJob = null; shopWork = null; questSeen.Clear(); questSeenInit = false;
@@ -164,7 +169,9 @@ namespace GameClient
             if (PrivacyUrl.Length > 0 && GUILayout.Button("Gizlilik (web)", W, H)) Application.OpenURL(PrivacyUrl);
             if (SupportEmail.Length > 0 && GUILayout.Button("Destek", W, H)) Application.OpenURL("mailto:" + SupportEmail);
             GUILayout.EndHorizontal();
-            var doc = Resources.Load<TextAsset>(legalDoc ?? LegalFiles[0]);
+            string legalPath = legalDoc ?? LegalFiles[0];
+            var doc = Lang.Code != "tr" ? Resources.Load<TextAsset>(legalPath + "_" + Lang.Code) : null;
+            if (doc == null) doc = Resources.Load<TextAsset>(legalPath);
             GUILayout.Label("<size=13>" + (doc != null ? doc.text : "Belge bulunamadı") + "</size>", UiTheme.Card, GUILayout.Width(cw));
             GUILayout.Label("<size=12><color=#c8d4e8>Sürüm " + Application.version + "</color></size>", GUILayout.Width(cw));
         }

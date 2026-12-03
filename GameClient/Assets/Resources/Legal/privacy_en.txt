@@ -1,0 +1,14 @@
+PRIVACY POLICY
+Last updated: 3 December 2026
+
+Village Defense (Köy Savunması) does not collect, share or sell your personal data.
+
+Stored on your device: your game progress, the player name you choose, a randomly generated player ID and your game settings. They stay on your device and are not sent to any server. If your device's own backup is on, the operating system may back up app data to your account.
+
+Not collected: real name, e-mail, phone, location, contacts, photos, advertising ID or device ID. The game has no ads, third-party tracking or analytics. It does not ask for camera, microphone or location access.
+
+Deleting your data: Settings > Account > "Delete my account and data" removes all game data from the device at once. Uninstalling the app also removes it.
+
+Children: no personal data is collected from users of any age.
+
+If online accounts, purchases or a server are added, this text will be updated and the data collected will be listed here.
