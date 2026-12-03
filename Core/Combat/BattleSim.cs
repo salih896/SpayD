@@ -86,6 +86,34 @@ namespace GameCore.Combat
         public int ChampionLevel;
         public SoldierType ChampionType = SoldierType.Cavalry;
         private bool championOut;
+
+        /// <summary>Saldıranın tür başına verdiği gerçek hasar (kalan candan fazlası sayılmaz; savaş sonu özeti).</summary>
+        public readonly long[] DamageByType = new long[ContentCatalog.SoldierTypeCount];
+
+        // ---------- Tekrar (approved #137): aynı girdi + aynı komutlar = aynı savaş ----------
+        private struct Command { public int Tick; public SoldierType Type; public int X, Row; public bool Retreat; }
+        private readonly List<Command> log = new List<Command>();
+        private readonly Dictionary<SoldierType, int> startStock;
+        private readonly int seed;
+        private List<Command> script;
+        private int scriptAt;
+        public bool IsReplay => script != null;
+
+        /// <summary>Bu savaşı baştan oynatan kopya; komutlar kendi adımlarında kendiliğinden verilir.</summary>
+        public BattleSim NewReplay() => new BattleSim(setup, startStock, levels, seed)
+        {
+            AttackerMods = AttackerMods, AttackerElements = AttackerElements, ChampionLevel = ChampionLevel, ChampionType = ChampionType,
+            script = new List<Command>(script ?? log)
+        };
+
+        private void RunScript()
+        {
+            for (; script != null && scriptAt < script.Count && script[scriptAt].Tick <= Tick; scriptAt++)
+            {
+                var c = script[scriptAt];
+                if (c.Retreat) Retreat(); else Deploy(c.Type, c.X, c.Row, out _);
+            }
+        }
         /// <summary>Saldıranın asker türü başına (saldırı, savunma) elementi; Deploy'da askere yazılır.</summary>
         public Dictionary<SoldierType, (TowerElement atk, TowerElement def)> AttackerElements = new Dictionary<SoldierType, (TowerElement, TowerElement)>();
 
@@ -96,6 +124,8 @@ namespace GameCore.Combat
             size = defense.Layout.Size;
             levels = soldierLevels ?? new Dictionary<SoldierType, int>();
             rng = new DeterministicRng(seed);
+            this.seed = seed;
+            startStock = new Dictionary<SoldierType, int>(attackerStock);
             foreach (var kv in attackerStock) if (kv.Value > 0) stock[kv.Key] = kv.Value;
 
             roads = new HashSet<GridPos>(defense.Layout.CellsOf(CellKind.Road));
@@ -143,6 +173,7 @@ namespace GameCore.Combat
             int lvl = levels.TryGetValue(type, out var l) ? Math.Max(1, l) : 1;
             Spawn(type, lvl, x, row, false);
             stock[type] = StockOf(type) - 1;
+            log.Add(new Command { Tick = Tick, Type = type, X = x, Row = row });
             if (ChampionLevel > 0 && !championOut && entrances.Count > 0) { championOut = true; Spawn(ChampionType, ChampionLevel, x, row, true); }
             return true;
         }
@@ -184,6 +215,7 @@ namespace GameCore.Combat
         public void Retreat()
         {
             if (Finished) return;
+            log.Add(new Command { Tick = Tick, Retreat = true });
             Retreated = true;
             Finished = true;
         }
@@ -192,6 +224,8 @@ namespace GameCore.Combat
         public void Step()
         {
             if (Finished) return;
+            RunScript();
+            if (Finished) return; // tekrar: geri çekilme anı
             StepTowers();
             for (int i = 0; i < soldiers.Count; i++) StepSoldier(soldiers[i]);
             for (int i = roadWalls.Count - 1; i >= 0; i--) // yıkılan duvarın karesi yürünebilir yol olur
@@ -406,7 +440,7 @@ namespace GameCore.Combat
             if (pk.FirstHitMultPct > 0 && s.AttackCount == 1) dmg = dmg * pk.FirstHitMultPct / 100;
             if (pk.EveryN > 0 && s.AttackCount % pk.EveryN == 0) dmg = dmg * pk.EveryMultPct / 100;
             if (dmg <= 0) return; // Şifacı saldırmaz
-            Damage(target, AgainstDefense(s, target, dmg));
+            Damage(s, target, AgainstDefense(s, target, dmg));
             if (s.SplashMilli > 0)
             {
                 long sr2 = (long)s.SplashMilli * s.SplashMilli;
@@ -415,7 +449,7 @@ namespace GameCore.Combat
                     var o = structures[i];
                     if (o == target || !o.Alive) continue;
                     if (CombatMath.DistSq(target.CenterX, target.CenterY, o.CenterX, o.CenterY) <= sr2)
-                        Damage(o, AgainstDefense(s, o, dmg / 2)); // her yapının kendi zırhı ve elementi
+                        Damage(s, o, AgainstDefense(s, o, dmg / 2)); // her yapının kendi zırhı ve elementi
                 }
             }
             if (s.Type == SoldierType.Bomber) { s.Hp = 0; s.Alive = false; ReleaseCell(s); } // patladı
@@ -428,8 +462,9 @@ namespace GameCore.Combat
             return Math.Max(1, dmg * CombatMath.ElementPct(s.AtkElement, st.DefElement) / 100);
         }
 
-        private static void Damage(SimStructure st, int dmg)
+        private void Damage(SimSoldier s, SimStructure st, int dmg)
         {
+            DamageByType[(int)s.Type] += Math.Min(dmg, st.Hp);
             st.Hp -= dmg;
             if (st.Hp <= 0) { st.Hp = 0; st.Alive = false; }
         }

@@ -951,3 +951,14 @@ Arbalet doldurmak meditasyondur.::Armbrust laden ist Meditation.
 Fitili kim yaktı? ...Ben mi?::Wer hat gezündet? ...Ich?
 Büyük patlama, küçük adam!::Großer Knall, kleiner Mann!
 Kaçın! Sevgiyle patlıyorum!::Lauft! Ich explodiere mit Liebe!
+Hava durumu::Wetter
+Tekrar İzle::Wiederholung
+TEKRAR: ::WIEDERHOLUNG: 
+TEKRAR: savaş baştan oynatılıyor, sonuç sayılmaz::WIEDERHOLUNG: Der Kampf läuft von vorn, das Ergebnis zählt nicht
+Bitir::Beenden
+En çok hasar::Meister Schaden
+GÜNLÜK GİRİŞ ÖDÜLÜ::TÄGLICHE LOGIN-BELOHNUNG
+Günlük giriş ödülü::Tägliche Login-Belohnung
+ALINDI::ERHALTEN
+Bugünün ödülünü aldın; yenisi yarın::Heutige Belohnung schon erhalten; die nächste kommt morgen
+~(\d+)\. gün::Tag {1}

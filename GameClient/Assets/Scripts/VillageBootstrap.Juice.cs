@@ -95,7 +95,7 @@ namespace GameClient
                 if (structDmgAcc[i] > 0f && Time.time >= structDmgNext[i])
                 {
                     PopText(top + new Vector3(Random.Range(-0.2f, 0.2f), 0f, Random.Range(-0.2f, 0.2f)), "-" + Mathf.RoundToInt(structDmgAcc[i]), new Color(1f, 0.92f, 0.6f), 15f, 0.9f);
-                    structDmgAcc[i] = 0f; structDmgNext[i] = Time.time + 0.35f;
+                    structDmgAcc[i] = 0f; structDmgNext[i] = Time.time + (floatTexts.Count > 12 ? 0.9f : 0.45f); // kalabalıkta yazılar üst üste binmesin
                 }
             }
             // yıldız eşikleri: %50 (1 yıldız), %75 zafer... (simülasyondaki yüzdeyle aynı)
@@ -120,6 +120,20 @@ namespace GameClient
             FxKit.Collapse(DynRoot(), p, tower ? 1.2f : 1f, Mathf.Max(1f, speed));
             Shake(tower ? 0.22f : 0.16f, 0.35f);
             PopText(p + Vector3.up * 1.1f, "YIKILDI", new Color(1f, 0.45f, 0.3f), 20f, 1.2f);
+        }
+
+        // ---------- hasarlı yapı: duman, sonra alev; yıkılınca yanık izi ----------
+        private readonly Dictionary<int, (int Stage, Transform T)> structFx = new Dictionary<int, (int, Transform)>();
+
+        private void DamageFx(int i, SimStructure st)
+        {
+            if (!GraphicsFx.High) return;
+            int stage = !st.Alive ? 3 : st.Hp * 100 <= st.MaxHp * 30 ? 2 : st.Hp * 100 <= st.MaxHp * 60 ? 1 : 0;
+            structFx.TryGetValue(i, out var cur);
+            if (cur.Stage == stage) return;
+            if (cur.T != null) Destroy(cur.T.gameObject);
+            var p = new Vector3(st.Pos.X, 0f, st.Pos.Y);
+            structFx[i] = (stage, stage == 0 ? null : stage == 3 ? FxKit.Scorch(DynRoot(), p, Mathf.Max(1f, speed)) : FxKit.DamageSmoke(DynRoot(), p, stage == 2, st.Kind == StructKind.Tower ? 1.2f : 0.75f));
         }
 
         // ---------- asker ölümü: devrilir, batar, kaybolur ----------
@@ -168,7 +182,7 @@ namespace GameClient
         /// <summary>Saldırı alanının üstünde kırmızı yarı saydam parlama; asker yokken belirgin atar, sonra soluklaşır.</summary>
         private void UpdateDeployZone()
         {
-            if (sim == null || battleOver) { if (deployZone != null) deployZone.gameObject.SetActive(false); return; }
+            if (sim == null || battleOver || sim.IsReplay || Watching) { if (deployZone != null) deployZone.gameObject.SetActive(false); return; }
             if (deployZone == null)
             {
                 var q = GameObject.CreatePrimitive(PrimitiveType.Quad);

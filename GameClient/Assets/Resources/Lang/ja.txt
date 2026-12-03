@@ -951,3 +951,14 @@ Arbalet doldurmak meditasyondur.::弩の装填は瞑想だ。
 Fitili kim yaktı? ...Ben mi?::誰が点火した?...俺?
 Büyük patlama, küçük adam!::大爆発、小さな男!
 Kaçın! Sevgiyle patlıyorum!::逃げろ!愛で爆発する!
+Hava durumu::天気
+Tekrar İzle::リプレイを見る
+TEKRAR: ::リプレイ:
+TEKRAR: savaş baştan oynatılıyor, sonuç sayılmaz::リプレイ:戦闘を最初から再生、結果は無効
+Bitir::終了
+En çok hasar::最大ダメージ
+GÜNLÜK GİRİŞ ÖDÜLÜ::ログインボーナス
+Günlük giriş ödülü::ログインボーナス
+ALINDI::受取済み
+Bugünün ödülünü aldın; yenisi yarın::今日の報酬は受取済み。次は明日です
+~(\d+)\. gün::{1}日目

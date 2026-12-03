@@ -159,10 +159,31 @@ namespace GameCore.Game
             var p = WheelBoard(SpinCount)[slot];
             if (free) LastSpinDay = dayIndex; else Diamonds -= SpinCost;
             SpinCount++;
+            Grant(p);
+            return true;
+        }
+
+        // ---------- Günlük giriş ödülü (approved #138; ödüller GEÇİCİ) ----------
+        /// <summary>7 günlük döngü; gün kaçırmak sırayı bozmaz. +%100 üretim yalnızca mağazada (#125).</summary>
+        public static readonly WheelPrize[] LoginPrizes = { S(1), P(0, 0), D(5), S(3), P(0, 1), S(4), D(25) };
+        public int LastLoginDay = -1, LoginCount;
+
+        public bool LoginReady(int dayIndex) => dayIndex > LastLoginDay;
+
+        public bool TryClaimLogin(int dayIndex, out WheelPrize prize, out string error)
+        {
+            prize = LoginPrizes[LoginCount % LoginPrizes.Length]; error = null;
+            if (!LoginReady(dayIndex)) { error = "Bugünün ödülünü aldın; yenisi yarın"; return false; }
+            LastLoginDay = dayIndex; LoginCount++;
+            Grant(prize);
+            return true;
+        }
+
+        private void Grant(WheelPrize p)
+        {
             if (p.Kind == WheelKind.Diamonds) Diamonds += p.Value;
             else if (p.Kind == WheelKind.Speed) Speed[p.Value] = Math.Min(MaxCount, Speed[p.Value] + 1);
             else AddBoost(p.Value);
-            return true;
         }
 
         /// <summary>Süre parşömenini seçilen süren işe uygular: UpgradeJob, ActiveResearch ya da eğitim sırası (GameState.Queue).</summary>

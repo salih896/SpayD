@@ -951,3 +951,14 @@ Arbalet doldurmak meditasyondur.::Взвести арбалет — медита
 Fitili kim yaktı? ...Ben mi?::Кто поджёг фитиль? ...Я?
 Büyük patlama, küçük adam!::Большой бум, малый человек!
 Kaçın! Sevgiyle patlıyorum!::Бегите! Взрываюсь с любовью!
+Hava durumu::Погода
+Tekrar İzle::Смотреть повтор
+TEKRAR: ::ПОВТОР: 
+TEKRAR: savaş baştan oynatılıyor, sonuç sayılmaz::ПОВТОР: бой проигрывается с начала, результат не считается
+Bitir::Завершить
+En çok hasar::Больше всего урона
+GÜNLÜK GİRİŞ ÖDÜLÜ::НАГРАДА ЗА ВХОД
+Günlük giriş ödülü::Награда за вход
+ALINDI::ПОЛУЧЕНО
+Bugünün ödülünü aldın; yenisi yarın::Сегодняшняя награда получена; следующая завтра
+~(\d+)\. gün::День {1}

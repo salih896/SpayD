@@ -115,6 +115,7 @@ namespace GameClient
             if (GUILayout.Button("Başlangıç ekranı", W, H)) { LastSave(); tab = Tab.Village; showTitle = true; }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Hava durumu: " + (AmbientLife.WeatherOn ? "Açık" : "Kapalı"), W, H)) AmbientLife.WeatherOn = !AmbientLife.WeatherOn;
             if (GUILayout.Button("Dil / Language: " + Lang.Name, UiTheme.BtnOn, W, H)) showLang = true;
             GUILayout.EndHorizontal();
             GUILayout.Space(8);

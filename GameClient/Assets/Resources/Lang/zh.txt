@@ -951,3 +951,14 @@ Arbalet doldurmak meditasyondur.::给弩上弦是冥想。
 Fitili kim yaktı? ...Ben mi?::谁点的引信?...我?
 Büyük patlama, küçük adam!::大爆炸,小个子!
 Kaçın! Sevgiyle patlıyorum!::快跑!我带着爱爆炸!
+Hava durumu::天气
+Tekrar İzle::观看回放
+TEKRAR: ::回放:
+TEKRAR: savaş baştan oynatılıyor, sonuç sayılmaz::回放:战斗从头播放,结果不计
+Bitir::结束
+En çok hasar::最高伤害
+GÜNLÜK GİRİŞ ÖDÜLÜ::每日登录奖励
+Günlük giriş ödülü::每日登录奖励
+ALINDI::已领取
+Bugünün ödülünü aldın; yenisi yarın::今日奖励已领取;明天再来
+~(\d+)\. gün::第 {1} 天

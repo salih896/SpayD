@@ -44,6 +44,7 @@ namespace GameCore.Game
             if (g.PlayerId.Length > 0) sb.AppendLine("pid " + g.PlayerId);
             sb.AppendLine("pname " + g.PlayerName);
             sb.AppendLine("dia " + g.Shop.Diamonds);
+            sb.AppendLine("login " + g.Shop.LastLoginDay + " " + g.Shop.LoginCount);
             sb.AppendLine("wheel " + g.Shop.LastSpinDay + " " + g.Shop.SpinCount);
             for (int i = 0; i < DiamondShop.SpeedSeconds.Length; i++) if (g.Shop.Speed[i] > 0) sb.AppendLine("dspeed " + DiamondShop.SpeedSeconds[i] + " " + g.Shop.Speed[i]);
             for (int i = 0; i < g.Shop.Boost.Length; i++) if (g.Shop.Boost[i] > 0) sb.AppendLine("dboost " + DiamondShop.BoostHours[i / DiamondShop.BoostPct.Length] + " " + DiamondShop.BoostPct[i % DiamondShop.BoostPct.Length] + " " + g.Shop.Boost[i]);
@@ -138,6 +139,7 @@ namespace GameCore.Game
                         case "acc": for (int i = 0; i < 4; i++) g.ProdAccumMilli[i] = long.Parse(p[i + 1], CultureInfo.InvariantCulture); break;
                         case "stats": g.BattlesFought = int.Parse(p[1]); g.BattlesWon = int.Parse(p[2]); g.TotalStars = int.Parse(p[3]); g.LastRaidDay = int.Parse(p[4]); break;
                         case "wheel": g.Shop.LastSpinDay = int.Parse(p[1]); if (p.Length > 2) g.Shop.SpinCount = Math.Max(0, int.Parse(p[2])); break;
+                        case "login": g.Shop.LastLoginDay = int.Parse(p[1]); g.Shop.LoginCount = Math.Max(0, int.Parse(p[2])); break;
                         case "pid": g.PlayerId = p[1]; break;
                         case "pname": g.TrySetPlayerName(l.Substring(5), out _); break;
                         case "dia": g.Shop.Diamonds = Math.Max(0, int.Parse(p[1])); break;

@@ -951,3 +951,14 @@ Arbalet doldurmak meditasyondur.::Charger une arbalète, c'est méditer.
 Fitili kim yaktı? ...Ben mi?::Qui a allumé la mèche ? ...Moi ?
 Büyük patlama, küçük adam!::Gros boum, petit homme !
 Kaçın! Sevgiyle patlıyorum!::Fuyez ! J'explose avec amour !
+Hava durumu::Météo
+Tekrar İzle::Revoir
+TEKRAR: ::REPLAY : 
+TEKRAR: savaş baştan oynatılıyor, sonuç sayılmaz::REPLAY : le combat est rejoué, le résultat ne compte pas
+Bitir::Terminer
+En çok hasar::Plus gros dégâts
+GÜNLÜK GİRİŞ ÖDÜLÜ::RÉCOMPENSE DE CONNEXION
+Günlük giriş ödülü::Récompense de connexion
+ALINDI::REÇU
+Bugünün ödülünü aldın; yenisi yarın::Récompense du jour déjà prise ; la suivante demain
+~(\d+)\. gün::Jour {1}

@@ -951,3 +951,14 @@ Arbalet doldurmak meditasyondur.::تعبئة القوس تأمل.
 Fitili kim yaktı? ...Ben mi?::من أشعل الفتيل؟ ...أنا؟
 Büyük patlama, küçük adam!::انفجار كبير ورجل صغير!
 Kaçın! Sevgiyle patlıyorum!::اهربوا! أنفجر بحب!
+Hava durumu::الطقس
+Tekrar İzle::شاهد الإعادة
+TEKRAR: ::إعادة: 
+TEKRAR: savaş baştan oynatılıyor, sonuç sayılmaz::إعادة: تُعرض المعركة من البداية ولا تُحتسب النتيجة
+Bitir::إنهاء
+En çok hasar::أكثر ضرر
+GÜNLÜK GİRİŞ ÖDÜLÜ::مكافأة الدخول اليومية
+Günlük giriş ödülü::مكافأة الدخول اليومية
+ALINDI::تم الاستلام
+Bugünün ödülünü aldın; yenisi yarın::استلمت مكافأة اليوم؛ التالية غدًا
+~(\d+)\. gün::اليوم {1}

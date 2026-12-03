@@ -251,6 +251,20 @@ namespace GameClient
             LastSave();
         }
 
+        /// <summary>Biten savaşı baştan izletir (approved #137): ödül ve kayıp işlenmez.</summary>
+        private void StartReplay()
+        {
+            var rep = sim.NewReplay();
+            var t = curTarget;
+            CloseBattle();
+            sim = rep; curTarget = t;
+            testBattle = true; tickAcc = 0f;
+            tab = Tab.Village;
+            dirty = true;
+            ResetCamera();
+            Toast("TEKRAR: savaş baştan oynatılıyor, sonuç sayılmaz");
+        }
+
         private void CloseBattle()
         {
             sim = null; battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; testBattle = false; campaignIndex = -1; warBattle = false;
@@ -267,6 +281,7 @@ namespace GameClient
             soldierViews.Clear(); soldierBars.Clear(); soldierBarFills.Clear(); soldierBarColor.Clear(); soldierOff.Clear(); simPrevPos.Clear(); soldierRigs.Clear(); soldierBarH.Clear(); soldierVel.Clear(); fxs.Clear(); soldierStatus.Clear(); soldierNextFx.Clear(); soldierPrevAttacks.Clear(); soldierDir.Clear(); soldierSep.Clear(); soldierDisp.Clear(); barViews.Clear(); barFills.Clear(); soldierPrev.Clear(); shots.Clear();
             towerPrevCd = null; structPrevAlive = null;
             soldierDeathT.Clear(); soldierDeathRot.Clear(); soldierDeathScale.Clear();
+            structFx.Clear();
             deployZone = null; // DynRoot ile birlikte silindi
         }
 
@@ -511,6 +526,7 @@ namespace GameClient
             {
                 var st = sim.Soldiers[soldierViews.Count];
                 var tr = VillageArt.BuildSoldier(root, st.Type, st.Level);
+                if (soldierViews.Count < 12 || soldierViews.Count % 4 == 0) FxKit.DeployPuff(root, new Vector3(st.X / 1000f, 0.05f, st.Y / 1000f)); // toplu gönderimde her 4 askerde bir
                 if (st.AtkElement != TowerElement.None) { VillageArt.TintElement(tr, st.AtkElement); FxKit.SoldierAura(tr, st.AtkElement, st.Flying ? 0.45f : 0.28f); } // approved #121
                 soldierViews.Add(tr);
                 // asker can çubuğu (kameraya bakar, küçük)
@@ -629,6 +645,7 @@ namespace GameClient
                 }
                 if (structPrevAlive[i] && !st.Alive) StructureDestroyed(st); // toz, moloz, sarsıntı, "YIKILDI"
                 structPrevAlive[i] = st.Alive;
+                DamageFx(i, st);
 
                 if (st.Kind == StructKind.Tower && st.Science == TowerElement.Ballista && towerViews.TryGetValue(st.Pos, out var bv) && bv != null)
                 {
@@ -812,7 +829,7 @@ namespace GameClient
         {
             if (dragBlocked || pinching || (!held && !down)) { deployTimer = 0f; return; }
             // kırmızı alanın dışında basılırsa sürükleme kamerayı kaydırır (köydeki gibi); içinde basılırsa asker gönderir
-            if (down) battlePan = battleOver || sim.Finished || !TryGetZoneCell(pos, out _, out _);
+            if (down) battlePan = battleOver || sim.Finished || sim.IsReplay || !TryGetZoneCell(pos, out _, out _);
             if (battlePan)
             {
                 Vector2 delta = UnityEngine.InputSystem.Pointer.current.delta.ReadValue();

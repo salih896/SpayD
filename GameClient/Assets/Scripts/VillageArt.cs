@@ -1106,17 +1106,21 @@ namespace GameClient
             }
             if (L >= 20)
             {
-                var halo = Part(g, Shape.Cyl, new Vector3(0, headY + 0.04f, 0), new Vector3(L >= 30 ? 0.16f : 0.12f, 0.006f, L >= 30 ? 0.16f : 0.12f), Mat(new Color(1f, 0.92f, 0.5f), 0.9f, 2.5f));
-                Animate(halo, ArtMotion.Kind.Bob, 2f, 0.01f);
+                // içi boş hale: 10 kısa parçadan halka (dolu disk yakın çekimde beyaz tabak gibi duruyordu)
+                var halo = Group(g, "halo", new Vector3(0, headY + 0.04f, 0));
+                float hr = L >= 30 ? 0.08f : 0.06f;
+                for (int k = 0; k < 10; k++)
+                    Part(halo, Shape.Box, new Vector3(Mathf.Sin(k * 0.628f) * hr, 0, Mathf.Cos(k * 0.628f) * hr), new Vector3(hr * 0.68f, 0.012f, 0.014f), Mat(new Color(1f, 0.78f, 0.22f), 0.9f, 1.1f), new Vector3(0, k * 36f, 0));
+                Animate(halo.gameObject, ArtMotion.Kind.Bob, 2f, 0.01f);
             }
             if (L >= 28)
                 foreach (var x in new[] { -1f, 1f })
                 {
                     var wg = Group(g, "lightWing", new Vector3(0.04f * x, headY * 0.6f, -0.06f));
-                    Part(wg, Shape.Box, new Vector3(0.1f * x, 0.03f, 0), new Vector3(0.2f, 0.01f, 0.08f), Mat(new Color(1f, 0.95f, 0.75f), 0.9f, 2f), new Vector3(0, 0, 25f * x));
+                    Part(wg, Shape.Box, new Vector3(0.1f * x, 0.03f, 0), new Vector3(0.2f, 0.01f, 0.08f), Mat(new Color(1f, 0.80f, 0.35f), 0.9f, 0.9f), new Vector3(0, 0, 25f * x));
                     Animate(wg.gameObject, ArtMotion.Kind.Flap, 5f, 15f * x);
                 }
-            if (L >= 29) { var col = Part(g, Shape.Cyl, new Vector3(0, headY + 0.13f, 0), new Vector3(0.012f, 0.14f, 0.012f), Mat(new Color(1f, 0.95f, 0.8f), 0.9f, 2.5f)); Animate(col, ArtMotion.Kind.Bob, 2.5f, 0.015f); }
+            if (L >= 29) { var col = Part(g, Shape.Cyl, new Vector3(0, headY + 0.13f, 0), new Vector3(0.012f, 0.14f, 0.012f), Mat(new Color(1f, 0.8f, 0.35f), 0.9f, 1.3f)); Animate(col, ArtMotion.Kind.Bob, 2.5f, 0.015f); }
             if (L >= 30)
             {
                 var ring = Part(g, Shape.Cyl, new Vector3(0, 0.02f, 0), new Vector3(0.28f * foot, 0.003f, 0.28f * foot), Mat(new Color(1f, 0.9f, 0.5f), 0.9f, 1.4f));

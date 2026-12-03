@@ -951,3 +951,14 @@ Arbalet doldurmak meditasyondur.::Loading a crossbow is meditation.
 Fitili kim yaktı? ...Ben mi?::Who lit the fuse? ...Me?
 Büyük patlama, küçük adam!::Big bang, small man!
 Kaçın! Sevgiyle patlıyorum!::Run! I explode with love!
+Hava durumu::Weather
+Tekrar İzle::Watch Replay
+TEKRAR: ::REPLAY: 
+TEKRAR: savaş baştan oynatılıyor, sonuç sayılmaz::REPLAY: the battle plays from the start, result does not count
+Bitir::End
+En çok hasar::Most damage
+GÜNLÜK GİRİŞ ÖDÜLÜ::DAILY LOGIN REWARD
+Günlük giriş ödülü::Daily login reward
+ALINDI::TAKEN
+Bugünün ödülünü aldın; yenisi yarın::You took today's reward; the next one is tomorrow
+~(\d+)\. gün::Day {1}

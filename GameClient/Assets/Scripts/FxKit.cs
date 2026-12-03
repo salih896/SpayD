@@ -52,6 +52,20 @@ namespace GameClient
             return Mathf.Clamp01(rays + core * core);
         }));
 
+        /// <summary>Beş köşeli dolgun yıldız (sonuç penceresi).</summary>
+        public static Texture2D Star5 => star5 ? star5 : (star5 = MakeTex(128, (x, y) =>
+        {
+            float a = Mathf.Repeat(Mathf.Atan2(x, y), Mathf.PI * 0.4f) - Mathf.PI * 0.2f; // kol eksenine göre açı; dilim ortası iki kolun arası
+            float r = Mathf.Sqrt(x * x + y * y);
+            var tip = new Vector2(Mathf.Cos(Mathf.PI * 0.2f), Mathf.Sin(Mathf.PI * 0.2f)) * 0.96f;
+            var valley = new Vector2(0.46f, 0f);
+            var p = new Vector2(Mathf.Cos(a), Mathf.Abs(Mathf.Sin(a))) * r;
+            var e = tip - valley;
+            float d = (e.x * (p.y - valley.y) - e.y * (p.x - valley.x)) / e.magnitude; // kenarın iç tarafı pozitif
+            return Mathf.Clamp01(d * 40f + 0.5f);
+        }));
+        private static Texture2D star5;
+
         private static Texture2D MakeTex(int n, System.Func<float, float, float> alpha)
         {
             var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
@@ -627,6 +641,66 @@ namespace GameClient
             Speed(deb, speed); Go(deb);
             GroundRing(parent, new Vector3(basePos.x, 0.05f, basePos.z), new Color(0.9f, 0.85f, 0.75f), dustC, 1.8f * scale, speed);
         }
+
+        /// <summary>Asker sahaya indi: kısa toz halkası.</summary>
+        public static void DeployPuff(Transform parent, Vector3 p)
+        {
+            var dc = new Color(0.78f, 0.70f, 0.56f, 0.7f);
+            var d = PS(parent, p, "deploydust", Mat(Smoke, false), false, 1f, 7);
+            Life(d, 0.4f, 0.7f, 0.12f, 0.22f, 0.5f, 0.9f); Circle(d, 0.1f); Burst(d, 6); Spin(d, 40f);
+            ColorLife(d, Grad(dc, dc, dc, 0.08f)); SizeLife(d, Curve(0f, 0.5f, 1f, 1.5f)); Go(d);
+            GroundRing(parent, p, new Color(1f, 0.85f, 0.45f), new Color(1f, 0.5f, 0.2f), 0.7f);
+        }
+
+        /// <summary>Ağır hasarlı yapının sürekli dumanı; burning ise alev dilleri de çıkar.</summary>
+        public static Transform DamageSmoke(Transform parent, Vector3 ground, bool burning, float topY)
+        {
+            var root = new GameObject("fx_damage").transform;
+            root.SetParent(parent, false);
+            root.position = ground;
+            var sc = burning ? new Color(0.20f, 0.18f, 0.17f, 0.65f) : new Color(0.45f, 0.43f, 0.42f, 0.45f);
+            var s = PS(root, ground + new Vector3(0f, topY, 0f), "dmgsmoke", Mat(Smoke, false), true, 1f, 14);
+            Life(s, 1.2f, 1.8f, 0.16f, 0.3f); Rate(s, burning ? 6f : 3f); Sphere(s, 0.12f); Spin(s, 30f); Up(s, 0.35f, 0.6f); Noise(s, 0.12f);
+            ColorLife(s, Grad(sc, sc, sc, 0.2f)); SizeLife(s, Curve(0f, 0.5f, 1f, 1.9f)); Go(s);
+            if (burning)
+            {
+                var c = Colors(TowerElement.Fire);
+                for (int k = 0; k < 2; k++)
+                {
+                    var f = PS(root, ground + new Vector3(k == 0 ? 0.16f : -0.14f, topY * (k == 0 ? 0.75f : 0.5f), k == 0 ? -0.16f : -0.12f), "dmgfire", Mat(Glow, true), true, 1f, 12);
+                    Life(f, 0.35f, 0.6f, 0.12f, 0.2f); Rate(f, 11f); Sphere(f, 0.06f); Up(f, 0.4f, 0.75f);
+                    ColorLife(f, Grad(c.Core, c.Mid, c.Outer, 0.08f)); SizeLife(f, Curve(0f, 1f, 1f, 0.2f)); Go(f);
+                }
+                Embers(root, ground + new Vector3(0f, topY * 0.7f, 0f), 4f);
+            }
+            return root;
+        }
+
+        /// <summary>Yıkılan yapının yerinde yanık izi ve sönmekte olan köz dumanı (savaş bitene kadar).</summary>
+        public static Transform Scorch(Transform parent, Vector3 ground, float speed)
+        {
+            var root = new GameObject("fx_scorch").transform;
+            root.SetParent(parent, false);
+            root.position = ground;
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            Object.Destroy(q.GetComponent<Collider>());
+            q.transform.SetParent(root, false);
+            q.transform.localPosition = new Vector3(0f, 0.035f, 0f);
+            q.transform.localRotation = Quaternion.Euler(90f, Random.Range(0f, 360f), 0f);
+            q.transform.localScale = Vector3.one * 1.35f;
+            var mr = q.GetComponent<MeshRenderer>();
+            if (scorchMat == null) { scorchMat = new Material(Mat(Smoke, false)); scorchMat.SetColor("_Color", new Color(0.10f, 0.07f, 0.05f, 0.5f)); }
+            mr.sharedMaterial = scorchMat;
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = false;
+            var sc = new Color(0.3f, 0.28f, 0.27f, 0.4f);
+            var s = PS(root, ground + new Vector3(0f, 0.15f, 0f), "scorchsmoke", Mat(Smoke, false), true, 1f, 8);
+            Life(s, 1.4f, 2.2f, 0.18f, 0.3f); Rate(s, 2.2f); Circle(s, 0.2f); Spin(s, 25f); Up(s, 0.25f, 0.45f);
+            ColorLife(s, Grad(sc, sc, sc, 0.25f)); SizeLife(s, Curve(0f, 0.6f, 1f, 1.8f)); Speed(s, speed); Go(s);
+            Embers(root, ground + new Vector3(0f, 0.1f, 0f), 2f);
+            return root;
+        }
+        private static Material scorchMat;
 
         /// <summary>Asker öldü: küçük toz + yukarı süzülen soluk ışık (ruh).</summary>
         public static void SoldierDeath(Transform parent, Vector3 p, bool flying)

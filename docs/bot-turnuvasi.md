@@ -1,3 +1,14 @@
+# 100 bot turnuvası ve gece çalışması (4 Aralık 2026)
+
+100 bot (hepsi farklı düzen, ordu, araştırma), 1-30 her seviyede herkes herkese: 297.000 savaş. İlk koşu `bot-turnuvasi-ilk.md`; aşağıdaki tablolar düzeltme sonrası.
+
+**Bulunup düzeltilen:** iki seviyede yaklaşık 7.700 kez yolda takılan asker (şimdi 0); yapı ayaktayken 62 kez 3 yıldız (şimdi 0); tuzak yanığının güçlü yanığı ezmesi; yalnız Şifacı kalınca bitmeyen savaş; alan hasarında yanlış zırh; duvarlı yolun yükseltilememesi; savaşta/arka planda sürenin durması; savaşta kapanınca gönderilmemiş askerin kaybı; lonca yıldızının yuvarlanıp kaybolması; Sv4 hedeflerin yaklaşık 10 kat güçlü oluşu.
+**Sağlam çıkan:** 6.960 tekrar aynı sonucu verdi; çökme ve kayıt bozulması yok.
+
+**Hâlâ dengesiz (değiştirilmedi):** botlar arasında Sv1 %100 (kule yok), Sv5-6 saldıran zaferi %15-17; Kalkanlı ve Atlı güçlü, Goblin ve Bombacı zayıf; Balista ve Ateş kulesi en iyi savunma. Kalıcı yıpranmış kule savaş başında hasar yüzdesine sayılıyor; şimşek sıçraması 2. hedefin zırhını görmüyor. Oyundaki üretilen hedeflerde zafer %45-65.
+
+---
+
 # 100 bot turnuvası
 
 Bot: 100 · Seviye: 30 · Savaş: 297000 · Tekrar (determinizm) denetimi: 6960
