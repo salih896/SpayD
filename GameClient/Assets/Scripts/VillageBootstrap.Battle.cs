@@ -88,12 +88,9 @@ namespace GameClient
         {
             int lv = g.Level;
             if (lv < RaidSimulator.MinLevel) { Toast("Baskınlar Sv" + RaidSimulator.MinLevel + "'te başlar"); return; }
-            var levels = new Dictionary<SoldierType, int>();
-            for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) levels[(SoldierType)i] = GameRules.ExpectedStructureLevel(lv);
-            int ap = TargetGenerator.ExpectedAttackResearchPermille(lv);
             int seed = 9001 + battleSeed++;
             var target = new TargetInfo { Name = "Savunma izleme", Level = lv, Defense = g.MakeDefense(), Pool = default, Seed = seed };
-            sim = new BattleSim(target.Defense, RaidSimulator.RaiderArmy(lv), levels, seed) { AttackerMods = new CombatMods { SoldierDamage = ap, SoldierHp = ap } };
+            sim = RaidSimulator.NewRaid(g, target.Defense, seed);
             BotBattle.DeployAll(sim, target.Defense.Layout.Size);
             curTarget = target;
             testBattle = true;
@@ -119,11 +116,11 @@ namespace GameClient
                 int ei = 0;
                 foreach (var tw in target.Defense.Towers.Values)
                 {
-                    // oyuncunun verdiği element korunur (Balista dahil); yalnızca elementsizlere sırayla Ok..Balista
+                    // oyuncunun verdiği element/bilim korunur; yalnızca boş kulelere sırayla Ok..Balista (kule ikisinden birini taşır)
                     if (tw.Type == TowerType.Archer)
                     {
-                        if (tw.Element == TowerElement.None) tw.Element = new[] { TowerElement.Fire, TowerElement.Ice, TowerElement.Magic, TowerElement.Lightning }[ei % 4];
-                        if (tw.Science == TowerElement.None) tw.Science = new[] { TowerElement.Arrow, TowerElement.Poison, TowerElement.Ballista }[ei % 3];
+                        var te = (TowerElement)(1 + ei % 7);
+                        if (tw.Element == TowerElement.None && tw.Science == TowerElement.None) { if (ContentCatalog.IsScience(te)) tw.Science = te; else tw.Element = te; }
                     }
                     else if (tw.Type == TowerType.Wall) { if (tw.DefElement == TowerElement.None) tw.DefElement = (TowerElement)(2 + ei % 3); } // savunma elementi yalnızca Duvarda
                     ei++;

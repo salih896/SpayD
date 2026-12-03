@@ -580,7 +580,7 @@ namespace GameCore.Game
 
         public DefenseSetup MakeDefense()
         {
-            var d = new DefenseSetup(Layout) { Mods = Research.Mods() };
+            var d = new DefenseSetup(Layout) { Mods = Research.Mods(), TrapPowerPct = GameRules.TrapPowerPct(Level) };
             if (MyGuild != null) { d.Mods.TowerDamage += MyGuild.TowerBonusPermille; d.Mods.TowerHp += MyGuild.TowerBonusPermille; } // Lonca Kulesi (approved #116)
             foreach (var kv in Towers)
             {

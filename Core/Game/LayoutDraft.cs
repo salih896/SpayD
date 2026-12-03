@@ -292,7 +292,7 @@ namespace GameCore.Game
         {
             var L = new VillageLayout(Size, RoadLimit, g.Layout.EntranceLimit);
             string e;
-            foreach (var kv in Cells) if (kv.Value.Kind == DraftKind.Road) L.TryPlace(kv.Key, CellKind.Road, out e, kv.Value.Tier);
+            foreach (var kv in Cells) if (kv.Value.Kind == DraftKind.Road) L.TryPlace(kv.Key, CellKind.Road, out e, kv.Value.HasOrigin ? g.Layout.GetRoadTier(kv.Value.Origin) : kv.Value.Tier); // düzen açıkken biten yol geliştirmesi kaybolmasın
             foreach (var p in Entrances) L.ToggleEntrance(p, out e);
             foreach (var kv in Walls) L.PlaceWallOnRoad(kv.Key, out e);
             foreach (var kv in Cells)

@@ -755,7 +755,7 @@ namespace GameCore.Tests
             g.Quests.RollDaily(3, g.Level);
             g.Quests.Report(QuestEvent.BattleWon, 1, g.Level);
             g.Research.ForceComplete("0-01-1");
-            g.Research.ForceActive("0-01-2", 500);
+            g.Research.ForceActive("1-01-1", 500);
             string a = GameSave.Save(g, 1234);
             long ts;
             var h = GameSave.Load(a, ResourceConfig.CreateDefault(), out ts);

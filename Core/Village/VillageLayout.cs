@@ -92,7 +92,7 @@ namespace GameCore.Village
 
         public bool SetRoadTier(GridPos p, RoadTier tier)
         {
-            if (Get(p) != CellKind.Road) return false;
+            if (!IsPath(p)) return false; // geliştirme sürerken üstüne duvar konmuş olabilir
             roadTiers[p] = tier;
             return true;
         }

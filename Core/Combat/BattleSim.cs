@@ -212,7 +212,7 @@ namespace GameCore.Combat
 
             bool anyActive = false;
             for (int i = 0; i < soldiers.Count; i++)
-                if (soldiers[i].Alive && !soldiers[i].Idle) { anyActive = true; break; }
+                if (soldiers[i].Alive && !soldiers[i].Idle && soldiers[i].Attack > 0) { anyActive = true; break; }
             if (!anyActive) Finished = true;
         }
 
@@ -402,13 +402,11 @@ namespace GameCore.Combat
             if (s.Hp * 2 < s.MaxHp) pct += pk.LowHpAtkPct;
             if (Tick < s.WeakUntil) pct -= s.WeakPct; // zehir: zayıflatma
             int dmg = s.Attack * Math.Max(10, pct) / 100;
-            if (target.ArmorPct > 0) dmg = Math.Max(1, dmg * (100 - target.ArmorPct) / 100); // duvar zırhı
-            dmg = dmg * CombatMath.ElementPct(s.AtkElement, target.DefElement) / 100;      // element döngüsü / kule direnci
             s.AttackCount++;
             if (pk.FirstHitMultPct > 0 && s.AttackCount == 1) dmg = dmg * pk.FirstHitMultPct / 100;
             if (pk.EveryN > 0 && s.AttackCount % pk.EveryN == 0) dmg = dmg * pk.EveryMultPct / 100;
             if (dmg <= 0) return; // Şifacı saldırmaz
-            Damage(target, dmg);
+            Damage(target, AgainstDefense(s, target, dmg));
             if (s.SplashMilli > 0)
             {
                 long sr2 = (long)s.SplashMilli * s.SplashMilli;
@@ -417,10 +415,17 @@ namespace GameCore.Combat
                     var o = structures[i];
                     if (o == target || !o.Alive) continue;
                     if (CombatMath.DistSq(target.CenterX, target.CenterY, o.CenterX, o.CenterY) <= sr2)
-                        Damage(o, Math.Max(1, dmg / 2));
+                        Damage(o, AgainstDefense(s, o, dmg / 2)); // her yapının kendi zırhı ve elementi
                 }
             }
             if (s.Type == SoldierType.Bomber) { s.Hp = 0; s.Alive = false; ReleaseCell(s); } // patladı
+        }
+
+        /// <summary>Yapının zırhı, sonra element döngüsü / direnci; en az 1.</summary>
+        private static int AgainstDefense(SimSoldier s, SimStructure st, int dmg)
+        {
+            if (st.ArmorPct > 0) dmg = dmg * (100 - st.ArmorPct) / 100;
+            return Math.Max(1, dmg * CombatMath.ElementPct(s.AtkElement, st.DefElement) / 100);
         }
 
         private static void Damage(SimStructure st, int dmg)
@@ -443,7 +448,9 @@ namespace GameCore.Combat
                 if (MoveToward(s, ex, 0, speed)) { s.Phase = 1; s.LastCell = s.Entrance; ApplyTrap(s, s.Entrance); }
                 return;
             }
-            if (s.Path == null || s.PathIndex >= s.Path.Count) return;
+            if (s.Path == null) return;
+            // hedef iki kare arasında değiştiyse: vuracağı kare az önce çıktığı kare olabilir, ortasına döner (yoksa menzil dışında takılıyordu; approved #135)
+            if (s.PathIndex >= s.Path.Count) { MoveToward(s, s.LastCell.X * 1000, s.LastCell.Y * 1000, speed); return; }
             var c = s.Path[s.PathIndex];
             TakeLane(s, c, s.LastCell);
             if (!s.Perks.ImmuneSlow) speed = Math.Max(1, speed * (100 - RoadRules.SlowPct(setup.Layout.GetRoadTier(c))) / 100); // yol malzemesi yavaşlatır
@@ -487,7 +494,7 @@ namespace GameCore.Combat
                 return;
             }
             if (TrapEvents.Count < 64) TrapEvents.Add((cell, trap)); // istemci okumazsa sınırsız büyümesin
-            int bonus = RoadRules.TrapBonusPct(setup.Layout.GetRoadTier(cell));
+            int bonus = RoadRules.TrapBonusPct(setup.Layout.GetRoadTier(cell)) * setup.TrapPowerPct / 100;
             if (d.Damage > 0)
             {
                 int dmg = d.Damage * bonus / 100;
@@ -511,7 +518,9 @@ namespace GameCore.Combat
             {
                 int per = d.DotPerTick * bonus / 100;
                 if (d.FireDot) per = per * (100 - s.FireResistPct) / 100;
-                s.BurnUntil = Tick + d.DotTicks; s.BurnPerTick = Math.Max(1, per);
+                per = Math.Max(1, per);
+                if (Tick >= s.BurnUntil || per > s.BurnPerTick) s.BurnPerTick = per; // zayıf tuzak güçlü yanmayı ezmesin
+                s.BurnUntil = Math.Max(s.BurnUntil, Tick + d.DotTicks);
             }
             if (d.ChainCount > 0)
             {
@@ -726,7 +735,7 @@ namespace GameCore.Combat
             for (int i = 0; i < structures.Count; i++)
             {
                 var st = structures[i];
-                int pct = st.Alive ? 100 - st.Hp * 100 / st.MaxHp : 100;
+                int pct = DamagePct(st);
                 res.StructureDamagePcts.Add(pct);
                 if (st.Kind == StructKind.Tower)
                 {
@@ -774,6 +783,9 @@ namespace GameCore.Combat
             return res;
         }
 
+        /// <summary>Aşağı yuvarlanır: ayakta kalan yapı %100 sayılmaz (3 yıldız = hepsi yıkıldı; approved #135).</summary>
+        private static int DamagePct(SimStructure st) => st.Alive ? (int)((long)(st.MaxHp - st.Hp) * 100 / st.MaxHp) : 100;
+
         /// <summary>Yağma: kaynağın %70'i × ilgili depo(lar)ın ortalama hasar yüzdesi; yalnızca açık kaynaklar (GDD Bölüm 18).</summary>
         private ResourceCost ComputeLoot(ResourceCost have, ResourceConfig cfg, int level)
         {
@@ -786,7 +798,7 @@ namespace GameCore.Combat
                 {
                     var st = structures[i];
                     if (st.Kind != StructKind.Building || !st.IsDepot || st.Stores != t) continue;
-                    sum += st.Alive ? 100 - st.Hp * 100 / st.MaxHp : 100;
+                    sum += DamagePct(st);
                     n++;
                 }
                 if (n == 0) continue;

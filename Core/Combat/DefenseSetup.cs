@@ -61,6 +61,9 @@ namespace GameCore.Combat
         public Dictionary<GridPos, BuildingSpec> Buildings = new Dictionary<GridPos, BuildingSpec>();
         public Dictionary<GridPos, TrapType> Traps = new Dictionary<GridPos, TrapType>();
 
+        /// <summary>Tuzak hasarı çarpanı (%): köy sahibinin seviyesiyle artar (GameRules.TrapPowerPct; approved #135).</summary>
+        public int TrapPowerPct = 100;
+
         public CombatMods Mods = new CombatMods(); // savunmacının araştırma bonusları
 
         public DefenseSetup(VillageLayout layout) { Layout = layout; }

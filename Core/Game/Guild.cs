@@ -210,12 +210,19 @@ namespace GameCore.Game
                 long t = Math.Min(seconds, WarRemaining);
                 int bots = Members.Count - 1;
                 // yapay üyeler ve rakip saatte üye başına ~0,15 yıldız
-                OurStarsMilli = (int)Math.Min(int.MaxValue / 2, OurStarsMilli + t * bots * 150 / 3600);
-                RivalStarsMilli = (int)Math.Min(int.MaxValue / 2, RivalStarsMilli + t * Math.Max(6, Members.Count) * 165 / 3600);
+                OurStarsMilli = (int)Math.Min(int.MaxValue / 2, OurStarsMilli + Accrued(t, bots * 150));
+                RivalStarsMilli = (int)Math.Min(int.MaxValue / 2, RivalStarsMilli + Accrued(t, Math.Max(6, Members.Count) * 165));
                 WarRemaining -= seconds;
                 if (WarRemaining <= 0) ev.Add(EndWar());
             }
             return ev;
+        }
+
+        /// <summary>Saatlik hızın bu süreye düşen payı; savaşın geçen süresinden hesaplanır (saniyelik çağrılarda kesir kaybolmaz; approved #135).</summary>
+        private long Accrued(long seconds, long perHour)
+        {
+            long from = WarSeconds - WarRemaining;
+            return (from + seconds) * perHour / 3600 - from * perHour / 3600;
         }
 
         private string EndWar()

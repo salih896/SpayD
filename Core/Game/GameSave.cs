@@ -200,7 +200,7 @@ namespace GameCore.Game
                 {
                     var ids = MapResearch(researchVersion, a.Key);
                     foreach (var nid in ids.Length > 0 ? ids : new[] { a.Key })
-                        if (!g.Research.IsDone(nid)) { g.Research.ForceActive(nid, a.Value); break; }
+                        if (!g.Research.IsDone(nid) && GameCore.Progression.ResearchCatalog.Get(nid) != null) { g.Research.ForceActive(nid, a.Value); break; }
                 }
                 // eski Yol geliştirme / Tuzak Ustalığı: tüm yol basamağı ve tuzak hakkı araştırmaları tamamlanmış sayılır
                 foreach (var d in GameCore.Progression.ResearchCatalog.All)

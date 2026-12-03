@@ -209,7 +209,8 @@ namespace GameCore.Progression
                 if (active[i].RemainingSeconds <= 0)
                 {
                     done.Add(active[i].Id);
-                    finished.Add(ResearchCatalog.Get(active[i].Id));
+                    var d = ResearchCatalog.Get(active[i].Id);
+                    if (d != null) finished.Add(d);
                     active.RemoveAt(i);
                 }
             }

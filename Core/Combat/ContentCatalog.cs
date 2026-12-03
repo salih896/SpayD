@@ -19,32 +19,32 @@ namespace GameCore.Combat
             // Uzaktan, kırılgan
             new SoldierDef { Type = SoldierType.Archer, Name = "Okçu", Hp = 48, Attack = 14, IntervalTicks = 10, RangeMilli = 2000, SpeedMilli = 70, TrainSeconds = 180, UnlockLevel = 3, Cost = new ResourceCost(45) },
             // Alan hasarı, ateşe dirençli
-            new SoldierDef { Type = SoldierType.Mage, Name = "Büyücü", Hp = 69, Attack = 59, IntervalTicks = 18, RangeMilli = 2000, SpeedMilli = 60, FireResistPct = 25, SplashMilli = 1500, TrainSeconds = 300, UnlockLevel = 7, Cost = new ResourceCost(70, 30) },
+            new SoldierDef { Type = SoldierType.Mage, Name = "Büyücü", Hp = 74, Attack = 68, IntervalTicks = 18, RangeMilli = 2000, SpeedMilli = 60, FireResistPct = 25, SplashMilli = 1500, TrainSeconds = 300, UnlockLevel = 7, Cost = new ResourceCost(70, 30) },
             // Çok hızlı, ucuz, kaynak avcısı
-            new SoldierDef { Type = SoldierType.Goblin, Name = "Goblin", Hp = 35, Attack = 13, IntervalTicks = 6, RangeMilli = 1500, SpeedMilli = 160, TrainSeconds = 120, UnlockLevel = 4, Cost = new ResourceCost(20) },
+            new SoldierDef { Type = SoldierType.Goblin, Name = "Goblin", Hp = 42, Attack = 17, IntervalTicks = 6, RangeMilli = 1500, SpeedMilli = 160, TrainSeconds = 120, UnlockLevel = 4, Cost = new ResourceCost(20) },
             // Hızlı ve dayanıklı, mızrak kulesine zayıf
-            new SoldierDef { Type = SoldierType.Cavalry, Name = "Atlı Kılıçlı", Hp = 480, Attack = 40, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 150, ArmorPct = 20, Mounted = true, TrainSeconds = 600, UnlockLevel = 9, Cost = new ResourceCost(90, 60) },
+            new SoldierDef { Type = SoldierType.Cavalry, Name = "Atlı Kılıçlı", Hp = 405, Attack = 36, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 150, ArmorPct = 20, Mounted = true, TrainSeconds = 600, UnlockLevel = 9, Cost = new ResourceCost(90, 60) },
             // Yavaş, yüksek zırh
-            new SoldierDef { Type = SoldierType.Spearman, Name = "Mızraklı", Hp = 176, Attack = 14, IntervalTicks = 10, RangeMilli = 2000, SpeedMilli = 40, ArmorPct = 30, TrainSeconds = 300, UnlockLevel = 5, Cost = new ResourceCost(60, 15) },
+            new SoldierDef { Type = SoldierType.Spearman, Name = "Mızraklı", Hp = 215, Attack = 17, IntervalTicks = 10, RangeMilli = 2000, SpeedMilli = 40, ArmorPct = 30, TrainSeconds = 300, UnlockLevel = 5, Cost = new ResourceCost(60, 15) },
             // Uçar, yolu yok sayar; mızrak kulesi vuramaz
             new SoldierDef { Type = SoldierType.Fairy, Name = "Peri", Hp = 84, Attack = 15, IntervalTicks = 8, RangeMilli = 2000, SpeedMilli = 100, Flying = true, TrainSeconds = 300, UnlockLevel = 11, Cost = new ResourceCost(100, 80) },
             // Çok dayanıklı, yavaş; yalnızca kulelere yürür (kule ateşini üstüne çeker)
             new SoldierDef { Type = SoldierType.Giant, Name = "Dev", Hp = 887, Attack = 44, IntervalTicks = 15, RangeMilli = 1500, SpeedMilli = 30, ArmorPct = 25, TrainSeconds = 600, UnlockLevel = 13, Cost = new ResourceCost(160, 110) },
             // Kuşatma: çok uzak menzil, alan hasarı, kırılgan ve yavaş
-            new SoldierDef { Type = SoldierType.Catapult, Name = "Mancınık", Hp = 273, Attack = 137, IntervalTicks = 35, RangeMilli = 2000, SpeedMilli = 30, SplashMilli = 1500, TrainSeconds = 600, UnlockLevel = 17, Cost = new ResourceCost(220, 140, 60) },
+            new SoldierDef { Type = SoldierType.Catapult, Name = "Mancınık", Hp = 300, Attack = 160, IntervalTicks = 35, RangeMilli = 2000, SpeedMilli = 30, SplashMilli = 1500, TrainSeconds = 600, UnlockLevel = 17, Cost = new ResourceCost(220, 140, 60) },
             // Uçan ağır birlik: ateşe dirençli, alan hasarı; elf kulesine zayıf
-            new SoldierDef { Type = SoldierType.DragonRider, Name = "Ejderha Binicisi", Hp = 681, Attack = 55, IntervalTicks = 12, RangeMilli = 2000, SpeedMilli = 90, FireResistPct = 50, SplashMilli = 1000, Flying = true, TrainSeconds = 600, UnlockLevel = 21, Cost = new ResourceCost(260, 200, 110) },
+            new SoldierDef { Type = SoldierType.DragonRider, Name = "Ejderha Binicisi", Hp = 900, Attack = 80, IntervalTicks = 12, RangeMilli = 2000, SpeedMilli = 90, FireResistPct = 50, SplashMilli = 1000, Flying = true, TrainSeconds = 600, UnlockLevel = 21, Cost = new ResourceCost(260, 200, 110) },
             // Askerî araştırmayla açılanlar (kullanıcı kararı 25.11.2026; değerler GEÇİCİ)
             // Kalkanlı: çok zırhlı, yavaş; kuleler önce onu hedefler
-            new SoldierDef { Type = SoldierType.Shieldbearer, Name = "Kalkanlı", Hp = 817, Attack = 18, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 50, ArmorPct = 40, TrainSeconds = 300, UnlockLevel = 19, Cost = new ResourceCost(80) },
+            new SoldierDef { Type = SoldierType.Shieldbearer, Name = "Kalkanlı", Hp = 650, Attack = 18, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 50, ArmorPct = 40, TrainSeconds = 300, UnlockLevel = 19, Cost = new ResourceCost(80) },
             // Suikastçı: çok hızlı, yüksek hasar, az can; önce kulelere gider
             new SoldierDef { Type = SoldierType.Assassin, Name = "Suikastçı", Hp = 116, Attack = 38, IntervalTicks = 8, RangeMilli = 1500, SpeedMilli = 140, TrainSeconds = 300, UnlockLevel = 4, Cost = new ResourceCost(90, 40) },
             // Şifacı: saldırmaz, 2 hücredeki askerleri iyileştirir (uzaktan durur)
             new SoldierDef { Type = SoldierType.Healer, Name = "Şifacı", Hp = 140, Attack = 0, IntervalTicks = 10, RangeMilli = 2000, SpeedMilli = 70, TrainSeconds = 420, UnlockLevel = 14, Cost = new ResourceCost(120, 80) },
             // Arbaletli: uzun menzil, kulelere bonus
-            new SoldierDef { Type = SoldierType.Crossbowman, Name = "Arbaletli", Hp = 81, Attack = 23, IntervalTicks = 36, RangeMilli = 3000, SpeedMilli = 60, TrainSeconds = 360, UnlockLevel = 19, Cost = new ResourceCost(150, 90, 40) },
+            new SoldierDef { Type = SoldierType.Crossbowman, Name = "Arbaletli", Hp = 78, Attack = 21, IntervalTicks = 36, RangeMilli = 3000, SpeedMilli = 60, TrainSeconds = 360, UnlockLevel = 19, Cost = new ResourceCost(150, 90, 40) },
             // Bombacı: yapıya ulaşınca patlar (büyük alan hasarı), kendisi ölür
-            new SoldierDef { Type = SoldierType.Bomber, Name = "Bombacı", Hp = 110, Attack = 200, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 110, SplashMilli = 1500, TrainSeconds = 360, UnlockLevel = 9, Cost = new ResourceCost(160, 100, 50) },
+            new SoldierDef { Type = SoldierType.Bomber, Name = "Bombacı", Hp = 140, Attack = 240, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 110, SplashMilli = 1500, TrainSeconds = 360, UnlockLevel = 9, Cost = new ResourceCost(160, 100, 50) },
         };
 
         // Kule hakkı 5-10 (GDD Bölüm 9): az ama güçlü kuleler. Can/hasar denge turu 2'de ×2,5 (13.11.2026).

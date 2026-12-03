@@ -31,6 +31,18 @@ namespace GameCore.Game
             return stock;
         }
 
+        /// <summary>Baskın savaşı (günlük baskın ve istemcideki "Savunmayı İzle" aynı gücü kullanır). approved #104: asker seviyesi kulelerin ortalamasının en çok 1 üstü.</summary>
+        public static BattleSim NewRaid(GameState g, DefenseSetup defense, int seed)
+        {
+            int level = g.Level, towerLevels = 0, archers = 0;
+            foreach (var t in g.Towers.Values) if (t.Type != TowerType.Wall) { towerLevels += t.Level; archers++; }
+            int raiderLevel = Math.Min(GameRules.ExpectedStructureLevel(level), (archers > 0 ? towerLevels / archers : 1) + 1);
+            var levels = new Dictionary<SoldierType, int>();
+            for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) levels[(SoldierType)i] = raiderLevel;
+            int ap = TargetGenerator.ExpectedAttackResearchPermille(level) * 72 / 100;
+            return new BattleSim(defense, RaiderArmy(level), levels, seed) { AttackerMods = new CombatMods { SoldierDamage = ap, SoldierHp = ap } };
+        }
+
         public static RaidReport TryRaid(GameState g, int day)
         {
             int level = g.Level;
@@ -38,14 +50,8 @@ namespace GameCore.Game
             string err;
             if (!g.VillageValid(out err) || g.Towers.Count == 0) return null;
 
-            var levels = new Dictionary<SoldierType, int>();
-            // approved #104: baskıncı oyuncunun gerçek savunmasına göre: asker seviyesi kulelerinin ortalamasının en çok 1 üstü
-            int towerLevels = 0, archers = 0;
-            foreach (var t in g.Towers.Values) if (t.Type != TowerType.Wall) { towerLevels += t.Level; archers++; }
-            int raiderLevel = Math.Min(GameRules.ExpectedStructureLevel(level), (archers > 0 ? towerLevels / archers : 1) + 1);
-            for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) levels[(SoldierType)i] = raiderLevel;
-            int ap = TargetGenerator.ExpectedAttackResearchPermille(level) * 72 / 100;
-            var sim = BotBattle.Run(g.MakeDefense(), RaiderArmy(level), levels, new CombatMods { SoldierDamage = ap, SoldierHp = ap }, 9001 + day * 17 + level);
+            var sim = NewRaid(g, g.MakeDefense(), 9001 + day * 17 + level);
+            BotBattle.Play(sim, g.Layout.Size);
             var res = sim.Result(g.ResourcesNow(), g.Config, level);
 
             int damaged = 0;

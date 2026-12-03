@@ -46,7 +46,8 @@ namespace GameClient
         private GridPos lastPainted = new GridPos(-1, -1);
         private bool dragBlocked;
         private float prevPinch = -1f;
-        private float secAcc, saveAcc;
+        private float saveAcc;
+        private long lastUnix; // oyun durumunun ilerletildiği an (gerçek saat): savaşta ya da arka planda geçen süre de sayılır
         private readonly List<string> log = new List<string>();
         private readonly List<string> popups = new List<string>();
         private GridPos selCell = new GridPos(-1, -1);
@@ -148,6 +149,7 @@ namespace GameClient
             }
             if (g.PlayerId.Length == 0) g.PlayerId = Guid.NewGuid().ToString("N"); // rastgele; cihaz ya da reklam kimliği değil
             started = true; // yüklenen (ya da yeni) oyun hazır: artık kaydedilebilir
+            lastUnix = NowUnix;
             LastSave();
         }
 
@@ -161,7 +163,13 @@ namespace GameClient
             try
             {
                 string tmp = SavePath + ".tmp";
-                File.WriteAllText(tmp, GameSave.Save(g, NowUnix));
+                // savaş sürerken uygulama kapanırsa gönderilmemiş askerler kaybolmasın: kayıtta envanterde görünür
+                bool unfinished = sim != null && !battleOver && !testBattle;
+                string text;
+                if (unfinished) for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) g.Inventory.Add((SoldierType)i, sim.StockOf((SoldierType)i));
+                try { text = GameSave.Save(g, lastUnix); }
+                finally { if (unfinished) for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) g.Inventory.TryRemove((SoldierType)i, sim.StockOf((SoldierType)i)); }
+                File.WriteAllText(tmp, text);
                 if (File.Exists(SavePath)) File.Copy(SavePath, SavePath + ".bak", true);
                 File.Copy(tmp, SavePath, true);
                 File.Delete(tmp);
@@ -184,6 +192,7 @@ namespace GameClient
             g = GameState.NewGame();
             g.PlayerId = Guid.NewGuid().ToString("N");
             g.Advance(0, DayIndex);
+            lastUnix = NowUnix;
             CloseBattle();
             log.Clear();
             popups.Clear();
@@ -214,13 +223,12 @@ namespace GameClient
 
         private void TickGame()
         {
-            secAcc += Time.deltaTime;
             saveAcc += Time.deltaTime;
-            if (secAcc >= 1f)
+            long passed = NowUnix - lastUnix;
+            if (passed != 0) // saat geri alındıysa süre işlenmez
             {
-                int n = (int)secAcc;
-                secAcc -= n;
-                Step(n);
+                lastUnix += passed;
+                if (passed > 0) Step((int)Math.Min(passed, GameState.MaxOfflineSeconds));
             }
             if (saveAcc >= 15f) { saveAcc = 0f; LastSave(); }
         }
@@ -294,7 +302,7 @@ namespace GameClient
                 foreach (var k in u.Unlocks) if (!k.StartsWith("Yol hakkı")) unlocks.Add(k);
             }
             string t = "SEVİYE " + ups[0].NewLevel + " → " + ups[ups.Count - 1].NewLevel + "!\nToplam ödül: " + new ResourceCost(w, s, gd, ir);
-            t += "\nYol hakkı: " + RoadRules.RoadLimitForLevel(ups[ups.Count - 1].NewLevel);
+            t += "\nYol hakkı: " + g.Layout.RoadLimit;
             if (unlocks.Count > 0) t += "\nAçılan: " + string.Join(", ", unlocks);
             popups.Add(t);
         }

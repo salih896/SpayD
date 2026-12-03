@@ -35,7 +35,7 @@ namespace GameCore.Game
         /// Seviye başına hedef gücü düzeltmesi (‰; kule hasarı/canı ve bina canı). Rastgele savaş matrisinde her seviyede
         /// ≈ %50 zafer için otomatik kalibre edilir (BalanceSimTests.CalibrateLevelPower → docs/power-calibration.txt). İndeks = seviye.
         /// </summary>
-        public static int[] LevelPowerPermille = { 0, 0, 0, 4050, 8700, -300, -600, 450, -100, 300, 250, 400, 50, 250, 0, 250, 50, 100, -150, -150, 200, 150, -50, 0, 0, -50, -250, -200, -350, -300, 0 }; // kalibre 30.11.2026 (tür dengesi, element dengesi, yoldaki duvar, tek kule yükseltmesi sonrası)
+        public static int[] LevelPowerPermille = { 0, 0, 0, 400, 400, 250, 125, 175, 175, 250, 475, 525, 475, 475, 450, 400, 375, 375, 325, 250, 325, 325, 275, 200, 125, 50, -50, -100, -100, -75, 50 }; // kalibre 04.12.2026 (approved #135): komşu seviyeler arası düzgün eğri; eskisi Sv4 hedefini 10 kat güçlü yapıyordu
 
         /// <summary>Kule sayısı çarpanı (%): denge ayarı. Varsayılan 100.</summary>
         public static int TowerScalePct = 100;
@@ -101,7 +101,7 @@ namespace GameCore.Game
 
             // Savunma araştırması: o seviyedeki tipik oyuncunun kule/bina bonusu kadar (oyuncu saldırırken kendi araştırmasını kullanır)
             int rp = Math.Max(-700, ExpectedDefenseResearchPermille(level) + LevelPowerPermille[Math.Max(1, Math.Min(30, level))]);
-            var setup = new DefenseSetup(layout) { Mods = new CombatMods { TowerDamage = rp, TowerHp = rp, BuildingHp = rp } };
+            var setup = new DefenseSetup(layout) { TrapPowerPct = GameRules.TrapPowerPct(level), Mods = new CombatMods { TowerDamage = rp, TowerHp = rp, BuildingHp = rp } };
             // Kule sayısı: o seviyedeki oyuncunun kule hakkının bir oranı (Kolay %50, Normal %80, Zor %100).
             // Seviyeler: tipik oyuncunun kule seviyesi (GameRules.ExpectedTowerLevel), Kolay -1 / Zor +1.
             int countPct = difficulty == 0 ? 50 : (difficulty == 2 ? 100 : 80);

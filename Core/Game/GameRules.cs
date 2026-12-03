@@ -72,6 +72,9 @@ namespace GameCore.Game
             return Math.Max(1, Math.Min(MaxStructureLevel(l), (l * l + 10 * l) / 40)); // Sv10→5, 15→9, 20→15, 25→21, 30→30 (100 günlük ilerleme)
         }
 
+        /// <summary>Tuzak hasarı (%): asker canı seviyeyle büyürken tuzaklar sabit kalıyordu; tipik asker seviyesindeki büyümenin üçte biri eklenir (approved #135, GEÇİCİ).</summary>
+        public static int TrapPowerPct(int playerLevel) => 100 + (ContentCatalog.ScalePct(ExpectedStructureLevel(playerLevel)) - 100) / 3;
+
         /// <summary>Yapı/kule seviyesi oyuncu seviyesini geçemez.</summary>
         public static int MaxStructureLevel(int playerLevel) => Math.Min(MaxLevel, playerLevel);
 

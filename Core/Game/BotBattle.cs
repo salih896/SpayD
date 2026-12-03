@@ -21,10 +21,15 @@ namespace GameCore.Game
         {
             var sim = new BattleSim(defense, stock, levels, seed);
             if (mods != null) sim.AttackerMods = mods;
-            DeployAll(sim, defense.Layout.Size);
-            int guard = BattleSim.TimeLimitTicks + 5;
-            while (!sim.Finished && guard-- > 0) sim.Step();
+            Play(sim, defense.Layout.Size);
             return sim;
+        }
+
+        /// <summary>Tüm orduyu gönderir ve savaşı sonuna kadar oynatır.</summary>
+        public static void Play(BattleSim sim, int size)
+        {
+            DeployAll(sim, size);
+            while (!sim.Finished) sim.Step(); // süre sınırı savaşı bitirir
         }
 
         /// <summary>Botun yerleştirmesi: tüm askerler başta, sırayla alana yayılır (Run ve istemcideki "Savunmayı İzle" aynı kuralı kullanır).</summary>
