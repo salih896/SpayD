@@ -10,6 +10,12 @@ namespace GameClient
     /// <summary>Elmas Mağazası ve parşömen çantası (approved #123).</summary>
     public sealed partial class VillageBootstrap
     {
+        // shortcut: ödeme kurulana kadar mağaza sürümünde elmas paketi sekmesi yok (Apple 2.1 yarım özellik kabul etmez)
+#if STORE_BUILD
+        private static readonly bool PacksOpen = false;
+#else
+        private static readonly bool PacksOpen = true;
+#endif
         private int shopTab;
         private object shopWork; // çantada seçili süren iş
 
@@ -35,11 +41,13 @@ namespace GameClient
             GUI.DrawTexture(new Rect(x, y - 1, 28, 28), UiTheme.GemIcon());
             GUI.Label(new Rect(x + 34, y, iw - 34, 28), "<size=17>Elmas: <color=#7fdcff><b>" + g.Shop.Diamonds + "</b></color></size>");
             y += 30;
-            string[] tabs = { "Süre kısaltma", "Üretim hızlandırma", "Çantam", "Elmas al", g.Shop.FreeSpin(DayIndex) ? "Çark !" : "Çark" };
-            float tw = (iw - 24f) / 5f;
+            string[] tabs = { "Süre kısaltma", "Üretim hızlandırma", "Çantam", PacksOpen ? "Elmas al" : "", g.Shop.FreeSpin(DayIndex) ? "Çark !" : "Çark" };
+            int shown = PacksOpen ? 5 : 4, col = 0;
+            float tw = (iw - (shown - 1) * 6f) / shown;
             for (int i = 0; i < tabs.Length; i++)
             {
-                var tr = new Rect(x + i * (tw + 6f), y, tw, 38);
+                if (tabs[i].Length == 0) continue;
+                var tr = new Rect(x + col++ * (tw + 6f), y, tw, 38);
                 uiRects.Add(tr);
                 if (SelBtn(tr, "<size=14>" + tabs[i] + "</size>", shopTab == i)) { shopTab = i; scrollPos = Vector2.zero; }
             }

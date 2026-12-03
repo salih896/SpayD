@@ -146,6 +146,7 @@ namespace GameClient
                 g.Advance(0, DayIndex);
                 popups.Add("Köyüne hoş geldin!\nKÖY DÜZENİ düğmesine bas: yapıları envanterden sürükleyip yola bağlı yerlere bırak, sonra ONAYLA. İlk iş Kereste Deposu kur. Sv2'de kule, Sv3'te kışla ve Uzun Kılıç açılır.");
             }
+            if (g.PlayerId.Length == 0) g.PlayerId = Guid.NewGuid().ToString("N"); // rastgele; cihaz ya da reklam kimliği değil
             started = true; // yüklenen (ya da yeni) oyun hazır: artık kaydedilebilir
             LastSave();
         }
@@ -181,6 +182,7 @@ namespace GameClient
         private void NewGameConfirmed()
         {
             g = GameState.NewGame();
+            g.PlayerId = Guid.NewGuid().ToString("N");
             g.Advance(0, DayIndex);
             CloseBattle();
             log.Clear();
@@ -366,7 +368,7 @@ namespace GameClient
             bool held = ptr.press.isPressed;
             bool released = ptr.press.wasReleasedThisFrame;
             if (down) { dragBlocked = IsOverUi(pos); dragging = false; pressStart = pos; }
-            if (popups.Count > 0) return;
+            if (popups.Count > 0 || showTitle) return;
             if (sim != null) { HandleBattleInput(pos, down, held, pinching); return; }
             if (LayoutMode && tab == Tab.Village) { HandleLayoutInput(pos, down, held, pinching); return; }
             if (!held)

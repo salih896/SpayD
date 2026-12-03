@@ -404,6 +404,22 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void GuestAccount_NameRules_AndSaves()
+        {
+            // approved #130
+            var g = GameState.NewGame();
+            foreach (var bad in new[] { null, "", "ab", "   ab   ", "çok uzun bir oyuncu adı", "a  b c", "ad\nxp 999999", "ad;sil", "<b>ad</b>" })
+                Assert.IsFalse(g.TrySetPlayerName(bad, out _), bad);
+            Assert.AreEqual("Köy Reisi", g.PlayerName);
+            Assert.IsTrue(g.TrySetPlayerName("  Şahin Göz 7 ", out var err), err);
+            g.PlayerId = "0123456789abcdef";
+            var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual("Şahin Göz 7", h.PlayerName);
+            Assert.AreEqual("0123456789abcdef", h.PlayerId);
+            Assert.AreEqual(g.TotalXp, h.TotalXp);
+        }
+
+        [Test]
         public void DevTools_RaiseLevels_AndFinishWork()
         {
             // Ayarlar > Hızlı geliştirme (01.12.2026): araştırma, yapı, kule, asker seviyeleri, süren işler

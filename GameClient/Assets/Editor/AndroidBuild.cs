@@ -31,7 +31,7 @@ namespace GameClient.EditorTools
             PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, PackageId);
             PlayerSettings.Android.bundleVersionCode = VersionCode;
             PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel25;
-            PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevelAuto;
+            PlayerSettings.Android.targetSdkVersion = (AndroidSdkVersions)36; // Google Play: 31.08.2026'dan beri API 36 şart
             // Google Play 64-bit ister; IL2CPP + ARM64
             PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP);
             PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
@@ -48,9 +48,101 @@ namespace GameClient.EditorTools
             PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
             // tüm ekranı kapla (çentik/kamera deliği dahil); arayüz kodda Screen.safeArea içine çizilir. En-boy 2.4'e kadar (ProjectSettings)
             PlayerSettings.Android.renderOutsideSafeArea = true;
+            ApplyCommon();
             EditorUserBuildSettings.buildAppBundle = false; // .apk (doğrudan telefona kurulur)
             AssetDatabase.SaveAssets();
             Debug.Log($"[AndroidBuild] Ayarlar uygulandı: {PackageId} {Version} ({VersionCode}), IL2CPP ARM64, yatay");
+        }
+
+        /// <summary>İki platform: simge, yön, açılış logosu, gereksiz izin/istatistik kapalı.</summary>
+        private static void ApplyCommon()
+        {
+            PlayerSettings.companyName = Company;
+            PlayerSettings.productName = Product;
+            PlayerSettings.bundleVersion = Version;
+            PlayerSettings.SplashScreen.showUnityLogo = false;
+            PlayerSettings.SplashScreen.show = false;
+            PlayerSettings.Android.forceInternetPermission = false;
+            PlayerSettings.Android.forceSDCardPermission = false;
+            var ps = new SerializedObject(Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings"));
+            var an = ps.FindProperty("submitAnalytics");
+            if (an != null) { an.boolValue = false; ps.ApplyModifiedPropertiesWithoutUndo(); } // motor istatistiği gönderilmez (gizlilik metniyle uyumlu)
+            var icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Icons/icon.png");
+            PlayerSettings.SetIcons(NamedBuildTarget.Unknown, new[] { icon }, IconKind.Any);
+#if UNITY_ANDROID
+            var kind = UnityEditor.Android.AndroidPlatformIconKind.Adaptive;
+            var icons = PlayerSettings.GetPlatformIcons(NamedBuildTarget.Android, kind);
+            foreach (var i in icons)
+                i.SetTextures(AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Icons/icon_bg.png"), AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Icons/icon_fg.png"));
+            PlayerSettings.SetPlatformIcons(NamedBuildTarget.Android, kind, icons);
+#endif
+        }
+
+        private static void WarnStoreInfo()
+        {
+            if (VillageBootstrap.PrivacyUrl.Length == 0 || VillageBootstrap.SupportEmail.Length == 0)
+                Debug.LogWarning("[Store] PrivacyUrl / SupportEmail boş (VillageBootstrap.Menu.cs): mağazaya göndermeden doldur.");
+        }
+
+        /// <summary>
+        /// Google Play paketi (.aab), test araçları yok (STORE_BUILD). İmza ortam değişkenlerinden okunur, depoya yazılmaz:
+        /// KOY_KEYSTORE, KOY_KEYSTORE_PASS, KOY_KEY_ALIAS, KOY_KEY_PASS. Yoksa hata ayıklama imzalı üretilir (Play kabul etmez, yalnızca deneme).
+        /// </summary>
+        [MenuItem("Tools/Android/AAB Olustur (Play)")]
+        public static void BuildAab()
+        {
+            ApplySettings();
+            WarnStoreInfo();
+            string ks = System.Environment.GetEnvironmentVariable("KOY_KEYSTORE");
+            bool signed = !string.IsNullOrEmpty(ks);
+            PlayerSettings.Android.useCustomKeystore = signed;
+            if (signed)
+            {
+                PlayerSettings.Android.keystoreName = ks;
+                PlayerSettings.Android.keystorePass = System.Environment.GetEnvironmentVariable("KOY_KEYSTORE_PASS");
+                PlayerSettings.Android.keyaliasName = System.Environment.GetEnvironmentVariable("KOY_KEY_ALIAS");
+                PlayerSettings.Android.keyaliasPass = System.Environment.GetEnvironmentVariable("KOY_KEY_PASS");
+            }
+            else Debug.LogWarning("[Store] KOY_KEYSTORE yok: paket hata ayıklama imzalı, Play'e yüklenemez.");
+            EditorUserBuildSettings.buildAppBundle = true;
+            string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android"));
+            Directory.CreateDirectory(dir);
+            string path = Path.Combine(dir, $"KoySavunmasi-{Version}-{VersionCode}{(signed ? "" : "-imzasiz")}.aab");
+            BuildStore(BuildTarget.Android, path);
+        }
+
+        /// <summary>iOS Xcode projesi (STORE_BUILD). Derleme, imza ve yükleme Mac + Xcode 26 ister.</summary>
+        [MenuItem("Tools/iOS/Xcode Projesi Olustur")]
+        public static void BuildIos()
+        {
+            ApplyCommon();
+            WarnStoreInfo();
+            PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.iOS, PackageId);
+            PlayerSettings.iOS.buildNumber = VersionCode.ToString();
+            PlayerSettings.iOS.targetOSVersionString = "15.0";
+            PlayerSettings.iOS.targetDevice = iOSTargetDevice.iPhoneAndiPad;
+            PlayerSettings.iOS.requiresFullScreen = true;
+            PlayerSettings.iOS.hideHomeButton = false;
+            PlayerSettings.SetScriptingBackend(NamedBuildTarget.iOS, ScriptingImplementation.IL2CPP);
+            PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.iOS, ManagedStrippingLevel.Medium);
+            PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+            PlayerSettings.allowedAutorotateToLandscapeLeft = true;
+            PlayerSettings.allowedAutorotateToLandscapeRight = true;
+            PlayerSettings.allowedAutorotateToPortrait = false;
+            PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+            BuildStore(BuildTarget.iOS, Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "iOS")));
+        }
+
+        private static void BuildStore(BuildTarget target, string path)
+        {
+            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            {
+                scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+                locationPathName = path, target = target, targetGroup = BuildPipeline.GetBuildTargetGroup(target),
+                options = BuildOptions.None, extraScriptingDefines = new[] { "STORE_BUILD" }
+            });
+            Debug.Log($"[Store] {target}: {report.summary.result}, {report.summary.totalErrors} hata, {path}");
+            if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
 
         [MenuItem("Tools/Android/APK Olustur")]

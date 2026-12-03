@@ -149,7 +149,7 @@ namespace GameClient
                 pendingKey = null;
                 return;
             }
-            if (queue.Count == 0) return;
+            if (queue.Count == 0 || Time.timeSinceLevelLoad < 1f) return; // açılıştaki uzun ilk karede çekilen yüz boş çıkıyordu
             var (key, build) = queue.Dequeue();
             Transform model = null;
             try { model = build(stageRoot); }

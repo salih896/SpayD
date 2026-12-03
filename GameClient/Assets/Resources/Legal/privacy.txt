@@ -1,0 +1,14 @@
+GİZLİLİK POLİTİKASI
+Son güncelleme: 03.12.2026
+
+Köy Savunması kişisel verini toplamaz, paylaşmaz ve satmaz.
+
+Cihazında saklananlar: oyun ilerlemen, seçtiğin oyuncu adı, rastgele üretilen oyuncu kimliği ve oyun ayarların. Bunlar yalnızca cihazında durur, sunucuya gönderilmez. Cihazının kendi yedekleme özelliği açıksa, işletim sistemi uygulama verisini senin hesabına yedekleyebilir.
+
+Toplanmayanlar: gerçek ad, e-posta, telefon, konum, rehber, fotoğraf, reklam kimliği ve cihaz kimliği. Oyunda reklam, üçüncü taraf izleme ya da analiz hizmeti yoktur. Oyun kamera, mikrofon veya konum izni istemez.
+
+Verini silme: Ayarlar > Hesap > "Hesabımı ve verilerimi sil" cihazdaki tüm oyun verisini hemen siler. Uygulamayı kaldırmak da siler.
+
+Çocuklar: hiçbir yaştan kullanıcıdan kişisel veri toplanmaz.
+
+Çevrimiçi hesap, satın alma veya sunucu eklenirse bu metin güncellenir ve toplanan veriler burada açıkça yazılır.

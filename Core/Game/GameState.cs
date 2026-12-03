@@ -69,6 +69,22 @@ namespace GameCore.Game
         public Dictionary<GridPos, TrapType> Traps = new Dictionary<GridPos, TrapType>();
         public Dictionary<GridPos, TowerWear> Wears = new Dictionary<GridPos, TowerWear>();
         public SoldierInventory Inventory = new SoldierInventory();
+        // ---------- Misafir hesap (approved #130): yalnızca cihazda; sunucu hesabı Aşama 7 ----------
+        public const int MinNameLength = 3, MaxNameLength = 16;
+        public string PlayerId = "", PlayerName = "Köy Reisi";
+
+        /// <summary>Ad: 3-16 harf, rakam, tek boşluk. Kayıt satırını bozacak karakter kabul edilmez.</summary>
+        public bool TrySetPlayerName(string name, out string error)
+        {
+            error = null;
+            name = (name ?? "").Trim();
+            if (name.Length < MinNameLength || name.Length > MaxNameLength) { error = "Ad " + MinNameLength + "-" + MaxNameLength + " karakter olmalı"; return false; }
+            for (int i = 0; i < name.Length; i++)
+                if (!char.IsLetterOrDigit(name[i]) && !(name[i] == ' ' && name[i - 1] != ' ')) { error = "Adda yalnızca harf, rakam ve tek boşluk olabilir"; return false; }
+            PlayerName = name;
+            return true;
+        }
+
         /// <summary>Elmas ve parşömenler (approved #123).</summary>
         public readonly DiamondShop Shop = new DiamondShop();
         public Dictionary<SoldierType, int> SoldierLevels = new Dictionary<SoldierType, int>();

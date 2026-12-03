@@ -41,6 +41,8 @@ namespace GameCore.Game
             }
             sb.AppendLine("w " + g.Wallet.Get(ResourceType.Wood) + " " + g.Wallet.Get(ResourceType.Stone) + " " + g.Wallet.Get(ResourceType.Gold) + " " + g.Wallet.Get(ResourceType.Iron));
             sb.AppendLine("acc " + I(g.ProdAccumMilli[0]) + " " + I(g.ProdAccumMilli[1]) + " " + I(g.ProdAccumMilli[2]) + " " + I(g.ProdAccumMilli[3]));
+            if (g.PlayerId.Length > 0) sb.AppendLine("pid " + g.PlayerId);
+            sb.AppendLine("pname " + g.PlayerName);
             sb.AppendLine("dia " + g.Shop.Diamonds);
             sb.AppendLine("wheel " + g.Shop.LastSpinDay + " " + g.Shop.SpinCount);
             for (int i = 0; i < DiamondShop.SpeedSeconds.Length; i++) if (g.Shop.Speed[i] > 0) sb.AppendLine("dspeed " + DiamondShop.SpeedSeconds[i] + " " + g.Shop.Speed[i]);
@@ -136,6 +138,8 @@ namespace GameCore.Game
                         case "acc": for (int i = 0; i < 4; i++) g.ProdAccumMilli[i] = long.Parse(p[i + 1], CultureInfo.InvariantCulture); break;
                         case "stats": g.BattlesFought = int.Parse(p[1]); g.BattlesWon = int.Parse(p[2]); g.TotalStars = int.Parse(p[3]); g.LastRaidDay = int.Parse(p[4]); break;
                         case "wheel": g.Shop.LastSpinDay = int.Parse(p[1]); if (p.Length > 2) g.Shop.SpinCount = Math.Max(0, int.Parse(p[2])); break;
+                        case "pid": g.PlayerId = p[1]; break;
+                        case "pname": g.TrySetPlayerName(l.Substring(5), out _); break;
                         case "dia": g.Shop.Diamonds = Math.Max(0, int.Parse(p[1])); break;
                         case "dspeed": { int si = Array.IndexOf(DiamondShop.SpeedSeconds, int.Parse(p[1])); if (si >= 0) g.Shop.Speed[si] = Clamp(int.Parse(p[2]), DiamondShop.MaxCount); break; }
                         case "dboost": { int hi = Array.IndexOf(DiamondShop.BoostHours, int.Parse(p[1])), bi = Array.IndexOf(DiamondShop.BoostPct, int.Parse(p[2])); if (hi >= 0 && bi >= 0) g.Shop.Boost[hi * DiamondShop.BoostPct.Length + bi] = Clamp(int.Parse(p[3]), DiamondShop.MaxCount); break; }
