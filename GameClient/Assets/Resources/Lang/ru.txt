@@ -1,0 +1,953 @@
+# türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~(\d+) sa (\d+) dk::{1}ч {2}м
+~(\d+) dk (\d+) sn::{1}м {2}с
+~Hasar (\d+)$::Урон {1}
+~^Savaş( !)?$::Война{1}
+~\(senin için Sv (\d+)'de açılır; testte serbest\)::(для вас с ур. {1}; в тесте свободно)
+~Baskınlar Sv ?(\d+)'te başlar::Набеги начинаются с ур. {1}
+~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::открывается на ур. {1}
+~'[dt][ea] (?:açılır|inşa edilir)::открывается
+~(\d+) saat üretim \+%(\d+)::{1} ч производство +{2}%
+~(\d+) (dk|saat) süre kısaltma::Ускорение {1} {2}
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Мало места: нужно {1} {2}, вместимость {3}. Сначала улучшите {4}.
+~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Нужно: Академия > Деревня: Улучшение дорог {1} ({2})
+~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Нужно: Академия > Деревня: Улучшение дорог {1} ({2})
+~Akademi\: (.+) ağacında (\S+) araştırması gerekli::Академия: изучите {2} в дереве {1}
+~Akademi > Element ağacında (\S+) Silahları ya da (\S+) Zırhı gerekli::Нужно Оружие {1} или Броня {2} (Академия > Элемент)
+~Akademi\: Element ağacında (\S+) Kalkanı gerekli::Нужен Щит {1} (Академия > Элемент)
+~Akademi > (.+)\: (.+) araştırması gerekli::Нужно: Академия > {1}: {2}
+~Bugün (\d+) savaş kazan::Победите сегодня в {1} боях
+~Bugün (\d+) savaşa katıl::Проведите сегодня {1} боёв
+~Bugün (\d+) yıldız topla::Соберите сегодня {1} звёзд
+~Bugün (\d+) asker eğit::Обучите сегодня {1} солдат
+~Bugün (\d+) yapı yükselt::Улучшите сегодня {1} построек
+~Bugün (\d+) kule yık::Разрушьте сегодня {1} башен
+~Bugün (\d+) kaynak yağmala::Захватите сегодня {1} ресурсов
+~Bugün (\d+) araştırma tamamla::Завершите сегодня {1} исследование
+~(\d+) savaş kazan::Победите в {1} боях
+~(\d+) savaşa katıl::Проведите {1} боёв
+~(\d+) yıldız topla::Соберите {1} звёзд
+~(\d+) asker eğit(?!\w)::Обучите {1} солдат
+~(\d+) yapı yükselt(?!\w)::Улучшите {1} построек
+~(\d+) kule kur(?!\w)::Постройте {1} башен
+~(\d+) araştırma tamamla(?!\w)::Завершите {1} исследований
+~(\d+) kaynak yağmala::Захватите {1} ресурсов
+~(\d+) kule yık(?!\w)::Разрушьте {1} башен
+~Ad (\d+)-(\d+) karakter olmalı::Имя: {1}-{2} символов
+~Hoş geldin! (.+) yoktun\.::С возвращением! Вас не было {1}
+~Yollar birbirine bağlı değil\: (\d+) yol parçası girişe ulaşmıyor::Дороги не связаны: {1} частей не доходят до входа
+~(.+) yola bağlı değil::{1} не у дороги
+~Giriş (.+) kaynak binasına ulaşamıyor::Вход {1} не ведёт к ресурсам
+~Tüm yol haklarını kullanmalısın \((\S+)\)::Используйте все дороги ({1})
+~Fazla yol var \((\S+)\)\: (\d+) yol kaldır::Слишком много дорог ({1}): уберите {2}
+~Envanterde yerleştirilmemiş (\d+) yapı \((.+)\) var::Не размещено построек: {1} ({2})
+~Envanterde yerleştirilmemiş (.+) var::Не размещено: {1}
+~Envanterde (\d+) yol var\: tüm yol haklarını kullanmalısın::Дорог в инвентаре: {1}, используйте все
+~Ordu kapasitesi dolu \((\S+); (.+) (\d+) yer kaplar\)::Армия полна ({1}; {2} занимает {3})
+~Araştırma Sv (\d+)'e kadar::Исследования до ур. {1}
+~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::Research: all (up to Lv {1})
+~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::Первое вращение дня бесплатно, затем {1} алмазов.
+~(\d+) adet =::{1} шт. =
+~(.+) kazandın$::Вы выиграли: {1}
+~(.+) alındı \(Çantam\)::Куплено: {1} (Сумка)
+~(.+) kısaltıldı::Сокращено на {1}
+~(.+) tuzağı kondu::Ловушка {1} установлена
+~(.+) eğitimi sıraya alındı::{1} в очереди обучения
+~(.+) loncasına katıldın!::Вы вступили в {1}!
+~(.+) loncasına savaş açıldı(?:!| \(24 saat\))::Объявлена война: {1}
+~(.+) loncaya katıldı::{1} вступает в гильдию
+~Loncaya (\d+) yeni üye katıldı::Новых участников: {1}
+~(\d+) kışla; 2\. ve 3\. Akademi araştırmasıyla::{1} казарм; 2-я и 3-я через Академию
+~Saldıran askerlere \+(\S+) zırh::Атакующим +{1} брони
+~Kuleler %(\S+) daha az hasar alır::Башни получают на {1}% меньше урона
+~Her saldırına ilk askerinle katılır\: Atlı Kılıçlı Sv (\d+)::Входит в бой с первым солдатом: Конник ур. {1}
+~Lonca Savaşçısı \(Atlı Kılıçlı Sv (\d+)\) ilk askerinle birlikte savaşa girer::Чемпион (Конник ур. {1}) придёт с первым солдатом
+~Köyündeki tüm kulelere \+%(\S+) hasar ve can::Все башни деревни: +{1}% урона и ОЗ
+~Kendi köyüne saldırı testi\: istediğin askeri seç \(en çok (\d+) asker\)\. Seviyeler senin asker seviyelerin; ordun harcanmaz, ödül yok\.::Тестовая атака своей деревни: любые солдаты (до {1}). Ваши уровни; без потерь и наград.
+~Canı yarının altındayken hasar \+%(\d+)::Ниже половины ОЗ: урон +{1}%
+~Duvar (.+) envanterde\: yolun ÜSTÜNE sürükle, sonra ONAYLA::Стена {1} в инвентаре: перетащите НА дорогу и ОК
+~Kule (.+) envanterde\: yolun YANINA sürükle, sonra ONAYLA::Башня {1} в инвентаре: перетащите К дороге и ОК
+~(\d+) işçi::{1} рабочих
+~, zırh (\d+) puan\)   Saldırmaz; askerleri üstüne çeker::, броня {1} очков)   Не атакует; отвлекает солдат
+~Lonca Merkezi\: hazineyle geliştirilir \(en çok Sv (\d+)\)\.::Штаб: улучшается за казну (макс. ур. {1}).
+~Yeni seviye::Новый уровень
+Savaş bitti::Бой окончен
+Gönderim alanı dışı::Вне зоны высадки
+Bu türden asker kalmadı::Солдат этого типа нет
+Savunmada giriş yok::У обороны нет входа
+Uzun Kılıç::Мечник
+Okçu::Лучник
+Uzun::Меч
+Büyücü::Маг
+Atlı Kılıçlı::Конник
+Atlı::Конник
+Mızraklı::Копейщик
+Peri::Фея
+Dev::Великан
+Mancınık::Катапульта
+Ejderha Binicisi::Всадник дракона
+Ejderha::Дракон
+Kalkanlı::Щитоносец
+Suikastçı::Ассасин
+Şifacı::Лекарь
+Arbaletli::Арбалетчик
+Bombacı::Подрывник
+Okçu Kulesi::Башня лучников
+Büyücü Kulesi::Башня мага
+Duvar::Стена
+Elf Kulesi::Башня эльфов
+Top Kulesi::Пушечная башня
+Buz Kulesi::Ледяная башня
+Şimşek Kulesi::Башня молний
+Orman::Лес
+Kereste Deposu::Склад дерева
+Taş Ocağı::Каменоломня
+Taş Deposu::Склад камня
+Altın Madeni::Золотая шахта
+Banka::Банк
+Demir Madeni::Железная шахта
+Demir Deposu::Склад железа
+Kışla::Казарма
+Akademi::Академия
+Köylü Evi::Дом
+Ok::Стрела
+Ateş::Огонь
+Buz::Лёд
+Zehir::Яд
+Büyü::Магия
+Şimşek::Молния
+Balista::Баллиста
+Yok::Нет
+yok::нет
+Her atışta 2 ok (iki askere), hızlı atış, %20 kritik (x2)::2 стрелы за выстрел (два солдата), быстро, %20 крит (x2)
+Alan hasarı + yanma; 3 saniyede 1 atış, ağır vuruş::Урон по области + горение; 1 выстрел в 3 с, сильный удар
+Yavaşlatır; üst üste vurdukça donma hasarı artar::Замедляет; повторные удары усиливают мороз
+Zehirler (zamanla hasar), askerin hasarını %30 düşürür::Отравляет (урон со временем), снижает урон солдата на %30
+Uçanlara +%100 hasar, zırhı kısmen deler::+%100 урона летающим, частично пробивает броню
+Vurduğu askerin yanındaki 2 askere sıçrar::Перескакивает на 2 солдат рядом
+Vurduğu her birimi tek atışta öldürür; %50 uzun menzil, 8 saniyede 1 atış::Убивает любого одним выстрелом; дальность +%50, 1 выстрел в 8 с
+Elementsiz okçu::Лучник без элемента
+Kalkan::Щит
+Gelen hasar::Получаемый урон
+Öfke::Ярость
+Girdap::Вихрь
+Saldırıları çevreye de vurur::Атаки бьют и вокруг
+Kartal Gözü::Орлиный глаз
+Menzil::Дальность
+menzil::дальность
+Çift Ok::Двойная стрела
+Her 3. atış 2 kat::Каждый 3-й выстрел x2
+Kule Avcısı::Охотник на башни
+Kulelere hasar::Урон башням
+Kulelere::По башням
+kulelere::по башням
+Geniş Alan::Широкая область
+Alan hasarı genişler::Больше урон по области
+Taş Eritme::Плавка камня
+Her 5. büyü 3 kat::Каждое 5-е заклинание x3
+Çevik::Ловкий
+Hız::Скорость
+hız::скорость
+Yağmacı::Грабитель
+Yağmacı Goblinler::Гоблины-грабители
+Kaynak binalarına hasar::Урон ресурсным зданиям
+Kaçak::Беглец
+Hücum::Натиск
+İlk saldırı 3 kat::Первая атака x3
+Ağır Zırh::Тяжёлая броня
+Zırh::Броня
+zırh::броня
+Ezici::Дробитель
+Falanks::Фаланга
+Delici::Пробивание
+Sarsılmaz::Непоколебимый
+Yavaşlama ve kapanlar etkilemez::Иммунитет к замедлению и капканам
+Hızlı Kanat::Быстрые крылья
+Şifa::Лечение
+2 sn'de bir yakındaki dostları iyileştirir::Лечит союзников рядом каждые 2 с
+Büyü Kalkanı::Магический щит
+Taş Deri::Каменная кожа
+Sarsıntı::Сотрясение
+Yenilenme::Регенерация
+Saniyede canının %1'ini yeniler::Восстанавливает %1 ОЗ в секунду
+Uzun Kol::Длинная рука
+Ateş Güllesi::Огненный снаряд
+Hasar::Урон
+hasar::урон
+Çifte Atış::Двойной выстрел
+Her 2. atış 2 kat::Каждый 2-й выстрел x2
+Ateş Nefesi::Огненное дыхание
+Pul Zırh::Чешуйчатая броня
+Ejder Öfkesi::Ярость дракона
+Kalkan Duvarı::Стена щитов
+Yavaşlama ve kapan işlemez::Иммунитет к замедлению и капканам
+Kale::Крепость
+Gölge Adım::Шаг тени
+Sinsi Darbe::Удар исподтишка
+İlk vuruş 3 kat::Первый удар x3
+Şifalı Eller::Целебные руки
+İyileştirme::Лечение
+Kutsal Kalkan::Святой щит
+Toplu Şifa::Массовое лечение
+Delici Ok::Пробивная стрела
+Uzun Menzil::Дальний бой
+Çift Atış::Двойной выстрел
+Büyük Fitil::Большой фитиль
+Patlama alanı büyür::Больше радиус взрыва
+Hızlı Koşu::Быстрый бег
+Yıkım::Разрушение
+Çivili::Шипы
+Üstünden geçen askere hasar verir::Ранит проходящих солдат
+Kaygan::Скользкая
+Askeri 3 sn yavaşlatır::Замедляет солдата на 3 с
+Ateşli::Огонь
+Askeri 3 sn yakar: zamanla ateş hasarı::Поджигает солдата на 3 с: урон огнём
+Zehirli::Яд
+Askeri 6 sn zehirler: zamanla hasar::Отравляет солдата на 6 с: урон со временем
+1,5 sn yerinde dondurur, sonra 3 sn yavaşlatır::Замораживает на 1,5 с, затем замедляет на 3 с
+Patlayıcı::Взрывная
+Bir kez patlar: çevresindeki askerlere büyük hasar::Взрывается один раз: большой урон вокруг
+Kapan::Капкан
+Askeri 3 sn yerinde tutar ve hasar verir::Держит солдата 3 с и ранит
+Hasar verir, yakındaki 2 askere sıçrar::Ранит и перескакивает на 2 солдат
+odun::дерева
+taş::камня
+altın::золота
+demir::железа
+ücretsiz::бесплатно
+Negatif miktar eklenemez::Нельзя добавить отрицательное
+henüz açılmadı::ещё не открыто
+Geçersiz maliyet::Неверная цена
+burada harcanamaz::здесь нельзя потратить
+Yetersiz::Не хватает
+gerekli::нужно
+var::есть
+Odun::Дерево
+Taş::Камень
+Altın::Золото
+Demir::Железо
+İlk Adım::Первый шаг
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız.::Нажмите (или держите) красную зону, чтобы высадить солдат. %75 разрушено = победа; %100 = 3 звезды.
+Okçu Desteği::Поддержка лучников
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal.::Лучники бьют издалека, но слабы. Сначала мечники, затем лучники позади.
+Goblinler çok hızlıdır, önce kaynak depolarına koşar ve tuzaklardan etkilenmez. Yağma için ideal!::Гоблины очень быстры, бегут к складам и не боятся ловушек. Идеальны для грабежа!
+Duvarları Aş::Через стены
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun.::Стены отвлекают пехоту. Копейщики стойкие: пусть держат стену, а лучники бьют башни.
+Dev Kalkan::Щит-великан
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder.::У великана много ОЗ, башни бьют его. Ставьте его вперёд, лучников сзади.
+Atlı Akın::Конный набег
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç.::Конники быстры и бьют сначала башни. Снесите их и откройте путь.
+Büyü ve Kanat::Магия и крылья
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder.::Феи летят над стенами и ловушками. Маги бьют по области: шлите их на скопления.
+Gizli Tuzaklar::Скрытые ловушки
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları.::Ловушки не видны при разведке! Ассасины их обезвреживают. Сначала они, затем щитоносцы и лучники.
+Kuşatma::Осада
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin.::Катапульты бьют издалека. Щитоносцы держат урон, лекари лечат.
+Büyük Savaş::Великая битва
+Son sınav: her şeyi birleştir. Devler önde, atlılar kulelere, ejderhalar gökten, okçu ve büyücüler arkadan!::Последнее испытание: всё вместе. Великаны впереди, конники на башни, драконы сверху, лучники и маги сзади!
+dk::мин
+saat::ч
+sn::с
+sa::ч
+Geçersiz::Неверно
+Çantada yer yok::Нет места в сумке
+Yetersiz elmas::Не хватает алмазов
+Bu parşömenden yok::У вас нет этого свитка
+Bu artış en çok 30 gün biriktirilir::Бонус копится до 30 дней
+Sıradan::Обычный
+Nadir::Редкий
+Destansı::Эпический
+Efsane::Легенда
+elmas::алмазов
+süre kısaltma::ускорение
+(ücretsiz hak yarın yenilenir)::(бесплатное завтра)
+Bu iş bitti::Это задание завершено
+Bu iş sırada bekliyor: başlayınca hızlandırabilirsin::Задание в очереди: ускорьте после начала
+Bu iş zaten bitiyor::Задание уже завершается
+Bu araştırma bitti::Исследование завершено
+Bu araştırma zaten bitiyor::Исследование уже завершается
+Eğitim sırası boş::Очередь обучения пуста
+Önce hızlandırılacak işi seç::Сначала выберите задание
+Köy Reisi::Вождь деревни
+Adda yalnızca harf, rakam ve tek boşluk olabilir::Только буквы, цифры и пробелы
+Zaten bir loncadasın::Вы уже в гильдии
+Lonca::Гильдия
+Sv::Ур.
+Lonca adı 3-20 harf olmalı::Название гильдии: 3-20 букв
+dolu::полно
+Kupa şartı::Нужно трофеев
+sende::у вас
+Önce bir loncaya katıl::Сначала вступите в гильдию
+Kaynak Sandığı::Сундук ресурсов
+Altın Kesesi::Кошель золота
+Eğitim Hızlandırma::Ускорение обучения
+İnşaat Hızlandırma::Ускорение стройки
+Odun ve taş: deponun %25'i::Дерево и камень: %25 склада
+Altın: deponun %25'i::Золото: %25 склада
+Eğitim sırası 30 dk ilerler::Обучение на 30 мин вперёд
+Tüm yükseltmeler 30 dk ilerler::Улучшения на 30 мин вперёд
+Lonca parası yetmiyor::Не хватает монет гильдии
+Altın henüz açılmadı::Золото ещё не открыто
+Süren yükseltme yok::Нет улучшений в работе
+Mağazadan alındı::Куплено в магазине
+Şu an lonca savaşı yok::Войны гильдий нет
+Bu savaştaki saldırı hakkın bitti::Атак в этой войне нет
+Saldırmak için asker eğit::Обучите солдат для атаки
+kalesi::крепость
+araştırması gerekli::нужно исследование
+en çok sayıya ulaşıldı::достигнут максимум
+Geliştirmek için bir yola dokun::Нажмите на дорогу
+Bu yol zaten en üst seviyede::Дорога уже максимальна
+Kristal::Кристалл
+Bu yol zaten geliştiriliyor::Дорога уже улучшается
+yol::дорога
+Yol::Дорога
+Boşta köylü yok (hepsi çalışıyor)::Нет свободных рабочих (все заняты)
+Yol hakkı::Дороги
+Yol hakkı doldu::Дороги закончились
+Kaynak::Ресурс
+Asker::Солдат
+Kule::Башня
+kule::башен
+Bina::Здание
+Araştırma ağaçları::Деревья исследований
+asker eğitildi::солдат обучено
+Araştırma tamamlandı::Исследование завершено
+Köy alanı büyüdü::Деревня выросла
+Yeni günlük görevler::Новые задания дня
+Köyüne saldırıldı!::На деревню напали!
+(saldırgan kazandı)::(победил враг)
+(savundun)::(отбито)
+Otomatik tamir: kuleler onarıldı::Авторемонт: башни починены
+Yapı yükseltildi::Постройка улучшена
+Kule yükseltildi::Башня улучшена
+Savunma elementi yalnızca Duvarda::Защитный элемент только для стен
+Duvar savunma elementi::Защитный элемент стены
+Kule bilim geliştirmesi::Наука башни
+Kule elementi::Элемент башни
+Element uygulandı::Элемент применён
+sınırı::лимит
+Hücre dolu::Клетка занята
+Bina yola bağlı olmalı::Здание должно быть у дороги
+Kule yola bağlı olmalı::Башня должна быть у дороги
+Kule sınırı::Лимит башен
+Bu yolda tuzak var::На дороге ловушка
+Tuzak yalnızca yola konur::Ловушки только на дорогах
+Girişe tuzak konmaz::На входе нельзя ловушку
+Geçersiz tuzak::Неверная ловушка
+Tuzak hakkı::Места ловушек
+Yapı yok::Нет постройки
+Kule yok::Нет башни
+En üst seviye::Макс. уровень
+Oyuncu seviyesi::Уровень игрока
+Yükseltme sürüyor::Идёт улучшение
+Element uygulanıyor::Применяется элемент
+Askerler yalnızca Ateş, Buz veya Zehir alır::Солдатам: Огонь, Лёд или Яд
+Savunma elementi yalnızca Duvara uygulanır::Защитный элемент только для стен
+Savunma elementi: Ateş, Buz veya Zehir::Защитный элемент: Огонь, Лёд или Яд
+Zaten::Уже
+savunması::защита
+Kulede iş sürüyor::Башня занята
+Can::ОЗ
+can::ОЗ
+Can + zırh::ОЗ + броня
+Saldırı hızı::Скорость атаки
+Saldırı hasarı::Урон атаки
+Hız + hasar + menzil::Скорость + урон + дальность
+Yalnızca Okçu Kulesi::Только Башня лучников
+Element seç::Выберите элемент
+Onarılacak hasar yok::Нечего чинить
+Önce Kışla kur::Сначала постройте Казарму
+Araştırma yok::Нет такого исследования
+Demir Kurtlar::Железные волки
+Altın Kartallar::Золотые орлы
+Gece Muhafızları::Ночная стража
+Kızıl Kalkan::Красный щит
+Bozkır Atlıları::Степные всадники
+Taş Kale::Каменный форт
+Yıldız Okçuları::Звёздные лучники
+Fırtına Birliği::Союз бури
+Ejder Yuvası::Гнездо дракона
+Gümüş Mızrak::Серебряное копьё
+Kuzey Rüzgarı::Северный ветер
+Ulu Çınar::Великий платан
+Hazine yetmiyor::Мало в казне
+bağışla doldur::пополните пожертвованиями
+Lonca Kulesi::Башня гильдии
+Lonca Savaşçısı::Чемпион гильдии
+oldu::достигнут
+Sen (lider)::Вы (лидер)
+Sen::Вы
+loncası kuruldu::гильдия основана
+Loncaya katıldın::Вы вступили в гильдию
+bağışladın::пожертвовано
+Savaş sürüyor::Идёт война
+Savaş saldırın::Ваша атака
+yıldız::звёзд
+Lonca savaşı KAZANILDI::Война гильдий ВЫИГРАНА
+Lonca savaşı kaybedildi::Война гильдий проиграна
+lonca parası::монет гильдии
+Lonca seviye::Уровень гильдии
+Üye sınırı::Лимит участников
+Goblin::Гоблин
+tuzağı::ловушка
+Tuzağı::Ловушка
+Burada bir şey yok::Здесь ничего нет
+Bu yol geliştiriliyor, taşınamaz::Дорога улучшается, нельзя двигать
+Öğe envanterde değil::Нет в инвентаре
+Köy alanının dışı::Вне деревни
+Bu yolda zaten tuzak var::Здесь уже ловушка
+Bu yolda duvar var::На дороге стена
+Duvar yolun üzerine konur: bir yola bırak::Стены ставят на дорогу
+Duvar yolun üzerine konur: bir yola koy::Стены ставят на дорогу
+Girişe duvar konmaz::На входе нельзя стену
+Bu yolda zaten duvar var::Здесь уже стена
+Yol hakkı seviyeyle artar::Дорог больше с уровнем
+Öğe yok::Нет предмета
+Yapılar satılamaz::Постройки не продаются
+Öğe bulunamadı::Предмет не найден
+Önce yapıyı envantere al::Сначала уберите в инвентарь
+Yalnızca kule ve duvar çevrilebilir::Только башни и стены
+Bu yapıda iş sürüyor: bitince çevirebilirsin::Постройка занята: позже
+Giriş yalnızca alt kenarda olabilir::Входы только снизу
+Önce buraya yol koy::Сначала дорогу
+Giriş sınırı::Лимит входов
+Girişte tuzak olamaz: önce tuzağı kaldır::На входе нельзя ловушку: уберите
+Girişte duvar olamaz: önce duvarı kaldır::На входе нельзя стену: уберите
+Kuzey Kalesi::Северный форт
+Gölge Köyü::Деревня теней
+Demirkaya::Железная скала
+Yeşilvadi::Зелёная долина
+Kızıltepe::Красный холм
+Buzdağı Karakolu::Айсберг
+Altınova::Золотая равнина
+Karaorman::Чёрный лес
+Tuzlayurt::Солончак
+Rüzgârburnu::Мыс ветров
+Taşköprü::Каменный мост
+Ejderpınarı::Драконий ключ
+Sisliada::Туманный остров
+Kervansaray::Караван-сарай
+Bozkır Hanı::Степной двор
+Çamlıbel::Сосновый перевал
+Geçersiz sıra::Неверная очередь
+Zafer::Победа
+zafer::победа
+Savaşçı::Воин
+Yıldız Avcısı::Охотник за звёздами
+Komutan::Командир
+Mimar::Архитектор
+Kule Ustası::Мастер башен
+Bilge::Мудрец
+Yıkıcı::Разрушитель
+Görev yok::Нет такого задания
+Zaten alındı::Уже получено
+Görev aktif değil::Задание не активно
+Görev tamamlanmadı::Задание не выполнено
+Ekonomi::Экономика
+Savunma::Защита
+Askerî::Военное
+Mimarlık::Архитектура
+Köy Gelişimi::Деревня
+Köy Gel.::Деревня
+Bilim::Наука
+Tamamlandı::Завершено
+Sürüyor::Идёт
+Önce::Сначала
+Araştırma yuvası dolu::Слоты исследований заняты
+Tahta::Дерево
+Grid dışı::Вне сетки
+Geçersiz tür::Неверный тип
+önce mevcut girişi kaldır::сначала уберите вход
+En az 1 giriş karesi koymalısın (alt kenar)::Нужен хотя бы 1 вход (снизу)
+En az 1 kaynak binası gerekli::Нужно хотя бы 1 ресурсное здание
+Giriş::Вход
+Savunma izleme::Просмотр обороны
+İZLE: baskıncı köyüne saldırıyor — sonuç sayılmaz::ПОВТОР: набег на деревню — не считается
+Önce test ordusuna asker ekle::Сначала добавьте солдат
+Kendi köyün (test)::Ваша деревня (тест)
+TEST: kendi köyüne saldırıyorsun — ordu harcanmaz, ödül yok::ТЕСТ: атака своей деревни — без потерь и наград
+Önce önceki bölümü kazan::Сначала пройдите прошлую главу
+Bölüm::Глава
+Bölüm tamamlandı!::Глава пройдена!
+ödülü::награда
+Sıradaki bölüm açıldı.::Открыта следующая глава.
+Seferi bitirdin!::Поход завершён!
+Lonca savaşı::Война гильдий
+Loncana::Вашей гильдии
+yıldız. Skor::звёзд. Счёт
+Kalan saldırı hakkın::Осталось атак
+ZAFER!::ПОБЕДА!
+ZAFER::ПОБЕДА
+YIKILDI::РАЗРУШЕНО
+SEVİYE::УРОВЕНЬ
+KÖYÜN DÜŞTÜ::ДЕРЕВНЯ ПАЛА
+SAVUNMA DAYANDI::ОБОРОНА УСТОЯЛА
+YENİLGİ::ПОРАЖЕНИЕ
+Envanter::Инвентарь
+Tuzak::Ловушка
+Köy düzeni kaydedildi::План сохранён
+DÜZEN KABUL EDİLMEDİ::ПЛАН ОТКЛОНЁН
+KÖY DÜZENİ::ПЛАН
+Ödenecek::К оплате
+Düzen geçerli — Onayla ile köye aktar::План верный — нажмите ОК
+Tümünü envantere al::Всё в инвентарь
+öğe envantere alındı::предметов в инвентарь
+(geliştirilen yollar yerinde kaldı)::(улучшаемые дороги остались)
+Alınacak bir şey yok::Нечего убирать
+Yerleştir::Поставить
+ONAYLA::ОК
+İptal::Отмена
+Değişiklikler atıldı::Изменения отменены
+Giriş: AÇIK::Вход: ВКЛ
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin.::Инвентарь пуст. Перетащите постройку сюда или возьмите новые во вкладках.
+Yeni::Новое
+Çevir::Сменить
+yolun üstüne::на дорогу
+Alt kenardaki yola dokun: giriş aç / kapat::Дорога у нижнего края: вход вкл / выкл
+Kartı yukarı, köye sürükle::Тяните карту вверх, в деревню
+KÖY SAVUNMASI::ЗАЩИТА ДЕРЕВНИ
+OYNA::ИГРАТЬ
+Ayarlar::Настройки
+Gizlilik ve koşullar::Конфиденциальность и условия
+Sürüm::Версия
+AYARLAR::НАСТРОЙКИ
+Genel::Общие
+Hesap::Аккаунт
+Yasal::Право
+GÖRÜNTÜ VE SES::ИЗОБРАЖЕНИЕ И ЗВУК
+Grafik::Графика
+Yüksek::Высокая
+Düşük::Низкая
+Ses::Звук
+Açık::Вкл
+Kapalı::Выкл
+Müzik::Музыка
+Gün/Gece::День/Ночь
+Gerçek saat::По часам
+Hep gündüz::Всегда день
+Kaydet::Сохранить
+Kaydedildi::Сохранено
+Başlangıç ekranı::Титульный экран
+Dil / Language::Язык / Language
+OYUN::ИГРА
+Savaş::Война
+Savaşlar::Бои
+Yıldız::Звёзды
+Araştırma::Исследование
+araştırma::исследований
+Kendi köyüne saldır::Атака своей деревни
+Element bilgisi::Об элементах
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir.::Проверьте оборону: любые солдаты, без наград и потерь. Соперниками и участниками гильдии управляет компьютер.
+SON OLAYLAR::ПОСЛЕДНИЕ СОБЫТИЯ
+Henüz olay yok::Событий нет
+MİSAFİR HESAP::ГОСТЕВОЙ АККАУНТ
+Kupa::Трофеи
+Oyuncu kimliği::ID игрока
+Adı değiştir::Сменить имя
+Adın::Ваше имя
+Kimliği kopyala::Копировать ID
+Oyuncu kimliği kopyalandı::ID скопирован
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur.::Прогресс хранится только на этом устройстве. Он пропадёт при удалении игры или смене устройства.
+HESAP SİLME::УДАЛЕНИЕ АККАУНТА
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::Имя, ID, деревня, алмазы и настройки удаляются с устройства навсегда. Отменить нельзя.
+Hesabımı ve verilerimi sil::Удалить аккаунт и данные
+Vazgeç::Отмена
+EVET, HER ŞEYİ SİL::ДА, УДАЛИТЬ ВСЁ
+Silme tamamlanamadı, tekrar dene::Не удалось удалить, повторите
+Verilerin silindi.::Ваши данные удалены.
+Bu cihazda yeni bir köyle baştan başlıyorsun.::Вы начинаете с новой деревни.
+Gizlilik politikası::Конфиденциальность
+Kullanım koşulları::Условия
+Açık kaynak ve lisanslar::Лицензии
+YASAL::ПРАВОВАЯ ИНФОРМАЦИЯ
+Gizlilik (web)::Конфиденциальность (веб)
+Destek::Поддержка
+Belge bulunamadı::Документ не найден
+Kulelere element (test)::Tower elements (test)
+TEST ARAÇLARI (zaman / kaynak)::TEST TOOLS (time / resources)
+dakika::minute
+(çevrimdışı)::(offline)
+gün::day
+1 gün geçti (günlük görev/baskın)::1 day passed (daily quests/raid)
+Sv 30 yap::Set Lv 30
+Tüm elementleri aç::Unlock all elements
+element araştırması açıldı (test)::element research unlocked (test)
+HIZLI GELİŞTİRME (test)::QUICK PROGRESS (test)
+araştırma bitti::research finished
+Araştırmalar +1 seviye::Research +1 level
+Askerler en üst seviye::Soldiers max level
+Askerler Sv::Soldiers Lv
+Yapılar +1 seviye::Structures +1 level
+yapı yükseldi::structures upgraded
+Yapılar en üst seviye::Structures max level
+yapı Sv::structures Lv
+Kuleler +1 seviye::Towers +1 level
+kule yükseldi::towers upgraded
+Kuleler en üst seviye::Towers max level
+kule Sv::towers Lv
+Süren işleri bitir::Finish running jobs
+Süren iş yoktu::No running jobs
+Depoları doldur::Fill storage
+Depolar dolu::Storage is full
+Yollar +1 basamak::Roads +1 tier
+yol geliştirildi::roads upgraded
+Geliştirilecek yol yok (seviye sınırı)::No road to upgrade (level limit)
+Yollar en üst basamak::Roads max tier
+yol en üst basamakta::roads at top tier
+Elmas::Алмазы
+Lonca en üst seviye::Guild max level
+Merkez Sv::HQ Lv
+Önce bir lonca kur ya da katıl::Сначала создайте гильдию или вступите
+Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce "Sv 30 yap").::For testing only: levels cannot exceed the player level (use "Set Lv 30" first).
+EMİN MİSİN? Tekrar bas: tüm ilerleme silinir::ARE YOU SURE? Press again: all progress is deleted
+Yeni oyun (sil)::New game (delete)
+Üretim::Производство
+ELMAS MAĞAZASI::МАГАЗИН АЛМАЗОВ
+Süre kısaltma::Ускорения
+Üretim hızlandırma::Производство
+Çantam::Сумка
+Elmas al::Алмазы
+Çark::Колесо
+sırada::в очереди
+Hızlandır::Ускорить
+Kullanacağın parşömeni seç (fazla süre yanar)::Выберите свиток (излишек пропадёт)
+Çantanda süre kısaltma parşömeni yok.::Нет свитков ускорения.
+Mağazaya git::В магазин
+süre::ускор.
+Çarktaki ödüller ve şansları (her çevirmede yenilenir)::Призы и шансы (новые каждый раз)
+Kazandın::Выигрыш
+Dönüyor...::Вращается...
+ÇEVİR (ücretsiz)::КРУТИТЬ (бесплатно)
+ÇEVİR::КРУТИТЬ
+Elmas paketleri yakında satışa açılacak. Şu an ödeme alınmıyor.::Наборы алмазов скоро в продаже. Сейчас оплаты нет.
+Yakında::Скоро
+Elmas satışı henüz açılmadı::Продажа алмазов не открыта
+Yükseltme, araştırma ve eğitim süresini kısaltır. Alınan parşömen Çantam sekmesine gelir.::Сокращает улучшения, исследования и обучение. Купленное попадает в сумку.
+Adet::Кол-во
+Süre kısaltma parşömeni::Свиток ускорения
+Çantada::В сумке
+Tüm kaynak üretimi iki katına çıkar. Daha düşük artışlar (+%10, +%25, +%50) görevlerden ve çarktan kazanılır.::Удваивает добычу ресурсов. Малые бонусы (+%10, +%25, +%50) дают задания и колесо.
+Üretim hızlandırma parşömeni::Свиток производства
+Eğitim sırası::Очередь обучения
+SÜRE KISALTMA: önce işi seç, sonra parşömene dokun::УСКОРЕНИЕ: задание, затем свиток
+Şu an süren yükseltme, araştırma ya da eğitim yok.::Нет улучшений, исследований и обучения.
+ÜRETİM HIZLANDIRMA::БОНУС ПРОИЗВОДСТВА
+kalan::осталось
+çalışıyor::активно
+KULLAN::ПРИМЕНИТЬ
+eklendi::добавлено
+Çantada üretim parşömeni yok.::Нет свитков производства.
+Yapı::Постройка
+Yol geliştirme::Улучшение дороги
+Yol Geliştirme::Улучшение дороги
+Kule geliştirmesi::Улучшение башни
+Seviye MAKS::Уровень МАКС
+İşçi::Люди
+işçi::рабочих
+Ordu::Войско
+Tamam::ОК
+daha::ещё
+SALDIR::АТАКА
+Görev::Задания
+Mağaza::Магазин
+Kuleleri onar::Починить башни
+Kuleler onarıldı::Башни починены
+Son baskın::Набег
+kaybettin::проигран
+savundun::отбит
+İzle::Вид
+— KÖY DÜZENİ'nden düzelt::— исправьте в ПЛАНЕ
+Saldırı::Атака
+Depo::Склад
+yer::мест
+Köyün inşaat hızı::Скорость стройки
+(her köylü evi seviyesi +%1,5, en çok %50)::(за уровень дома +%1,5, макс. %50)
+Geliştirme::Улучшение
+tek atış::один удар
+(DEVRE DIŞI)::(НЕ РАБОТАЕТ)
+Onar::Починить
+Onarıldı::Починено
+Kuleye çevir::Сделать башней
+Duvara çevir::Сделать стеной
+yavaşlatma::замедление
+tuzak hasarı::урон ловушек
+GİRİŞ::ВХОД
+tuzak::ловушка
+En üst basamak (Kristal)::Высшая ступень (Кристалл)
+Geliştiriliyor::Улучшается
+GELİŞTİR::УЛУЧШИТЬ
+Yol geliştirme başladı::Улучшение дороги начато
+Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::Пусто — откройте ПЛАН
+Tuzağı değiştir::Сменить ловушку
+Şu an yükseltilemez::Сейчас нельзя улучшить
+YÜKSELT::УЛУЧШИТЬ
+Her yükseltme::За улучшение
+Süre::Время
+Yükseltme başladı::Улучшение начато
+Duvara saldıran o elementteki askerler %35 az hasar verir::Солдаты этого элемента бьют стену на %35 слабее
+Kule ya Element ya Bilim taşır: uygulanan öncekinin yerine geçer::У башни Элемент или Наука: новое заменяет
+Uygulama::Применить
+Araştır::Изучить
+Kalkanı::Щит
+uygulanıyor::применяется
+2 ok, kritik::2 стрелы, крит
+Alan + yanma::Область + горение
+Yavaşlatır::Замедляет
+Zehir, zayıflatır::Яд, ослабляет
+Uçana +%100::Летающим +%100
+Tek atışta öldürür::Убивает сразу
+2 askere sıçrar::Бьёт ещё 2
+Akademi araştırmasıyla açılır::Через Академию
+EĞİT::ОБУЧИТЬ
+yükselt::улучшить
+kilitli::закрыто
+KIŞLA::КАЗАРМА
+Önce KÖY DÜZENİ'nden Kışla kur::Сначала постройте Казарму в ПЛАНЕ
+EĞİTİM SIRASI::ОБУЧЕНИЕ
+boş — aşağıdan asker eğit::пусто — обучите ниже
+asker::солдат
+toplam::всего
+İptal edildi::Отменено
+YÜKSELTMELER::УЛУЧШЕНИЯ
+köylü başına::на рабочего
+iş::заданий
+savunma elementi::защитный элемент
+elementi::элемент
+AKADEMİ::АКАДЕМИЯ
+Yükselt::Улучшить
+Yükseltilemez — nedeni için dokun::Нельзя — нажмите, почему
+Akademi yükseltmesi başladı::Улучшение Академии начато
+sonra Akademi kur::затем постройте Академию
+Önce Akademi kur::Сначала постройте Академию
+Boş araştırma yuvası::Свободный слот
+TAMAM::ГОТОВО
+SÜRÜYOR::ИДЁТ
+AÇIK::ОТКРЫТО
+KİLİTLİ::ЗАКРЫТО
+Bir araştırma kartına dokun.::Нажмите карту исследования.
+1. sütun: güçlü bonus (bir önceki seviyeyi ister). Diğer sütunlar: haklar, yeni askerler, elementler.::Столбец 1: сильный бонус (нужен прошлый уровень). Другие: слоты, солдаты, элементы.
+Araştırılıyor::Исследуется
+Başlatılabilir::Можно начать
+Maliyet::Цена
+BAŞLAT::СТАРТ
+Araştırma başladı::Исследование начато
+hakkı::слот
+yol hakkı::дорог
+tuzak hakkı::мест ловушек
+araştırma yuvası::слот исследования
+Köy alanı +1 kare (11x11'den 17x17'ye)::Деревня +1 клетка (11x11 до 17x17)
+Kuleler savunmadan sonra kendiliğinden onarılır::Башни чинятся сами после обороны
+Köylü başına +1 sıralı iş::+1 задание в очереди на рабочего
+Yeni asker::Новый солдат
+Asker saldırı elementi::Элемент атаки солдат
+Asker savunma elementi::Элемент защиты солдат
+Kule hasarı::Урон башен
+Kule canı::ОЗ башен
+Asker hasarı::Урон солдат
+Asker canı::ОЗ солдат
+Bina canı::ОЗ зданий
+Yükseltme maliyeti::Цена улучшений
+Yükseltme süresi::Время улучшений
+Eğitim süresi::Время обучения
+Araştırma süresi::Время исследований
+Araştırma maliyeti::Цена исследований
+Element ustalığı: hasar::Мастерство элементов: урон
+Görev tamamlandı::Задание выполнено
+— ödülü Görev'den al::— заберите в Заданиях
+Köy Birliği::Союз деревни
+LONCA::ГИЛЬДИЯ
+Seviye::Уровень
+seviye::уровень
+Üye::Участники
+Lider::Лидер
+Lonca parası::Монеты гильдии
+Hazine::Казна
+Lonca XP::Опыт гильдии
+en üst seviye::макс. уровень
+kişi::человек
+Üyeler::Участники
+Bağış::Вклад
+Merkez::Штаб
+LONCA KUR::СОЗДАТЬ ГИЛЬДИЮ
+12 kişiyle başlar, seviye başına +2, en çok 24 kişi::сначала 12, +2 за уровень, макс. 24
+Lonca adı::Название гильдии
+kuruldu!::создана!
+LONCA LİSTESİ::СПИСОК ГИЛЬДИЙ
+katılmak için yer ve kupa şartı gerekir::нужны место и трофеи
+Dolu::Полно
+Kupa az::Мало трофеев
+KATIL::ВСТУПИТЬ
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::Пока нет сервера, гильдии и участники — компьютерные игроки.
+Katkı::Вклад
+boş yer::свободных мест
+Bağışın loncanın::Вклад идёт в
+hazinesine::казну
+gider (Merkez'deki Lonca Kulesi ve Lonca Savaşçısı bununla geliştirilir), sana::(улучшает Башню и Чемпиона гильдии) и даёт вам
+(mağaza) ve loncaya XP kazandırır.::(магазин) и опыт гильдии.
+hazine::казна
+para::монет
+BAĞIŞLA::ВНЕСТИ
+bağışlandı::внесено
+Lonca paran::Ваши монеты
+(diğer üyeler de saatte hazineye katkı verir)::(другие тоже вносят каждый час)
+sonraki::далее
+24 saat::24 ч
+sürer. Her üyenin::длится. У каждого
+savaş saldırısı vardır; kazanılan yıldızlar loncanın puanına eklenir (diğer üyeler de saldırır). Rakip kalenin kuleleri, rakibin Lonca Kulesi kadar güçlüdür.::атак; звёзды идут гильдии (другие тоже атакуют). Крепость врага сильна как его Башня гильдии.
+Kazanan lonca::Победитель
+loncaya::гильдии
+Kaybeden::Проигравший
+SAVAŞ BAŞLAT::НАЧАТЬ ВОЙНУ
+kalan süre::осталось времени
+rakip Lonca Kulesi::Башня соперника
+Biz::Мы
+Rakip::Соперник
+Saldırı hakkın::Осталось атак
+öndesiniz::вы ведёте
+gerisiniz::вы отстаёте
+SAVAŞ SALDIRISI::АТАКА ВОЙНЫ
+(bağış ve lonca savaşından kazanılır)::(за вклады и войны)
+alındı::куплено
+GÖREVLER::ЗАДАНИЯ
+GÜNLÜK GÖREVLER::ЗАДАНИЯ ДНЯ
+KİLOMETRE TAŞLARI::ДОСТИЖЕНИЯ
+TAMAMLANDI::ВЫПОЛНЕНО
+Ödül::Награда
+ÖDÜLÜ AL::ЗАБРАТЬ
+AL::ВЗЯТЬ
+Görev ödülü alındı::Награда получена
+Ödül alındı; parşömen Çantam sekmesinde::Награда получена; свиток в сумке
+Düşman köyü::Вражеская деревня
+Ordun::Ваша армия
+İlk zafer ödülü::Награда за первую победу
+Önceki bölümü kazan::Пройдите прошлую главу
+Kupan::Ваши трофеи
+OYUNCULAR::ИГРОКИ
+SEFER::ПОХОД
+asker hazır::солдат готово
+kupana yakın rakipler::соперники вашего уровня
+Oyunu öğreten 10 eğitim saldırısı — ordun harcanmaz::10 учебных атак — армия не тратится
+KOLAY::ЛЕГКО
+ZOR::СЛОЖНО
+Keşif yapılıyor...::Разведка...
+Yağma::Добыча
+Hedefleri yenile::Обновить цели
+İpucu: askerleri kırmızı alana dokunarak (basılı tutarak) gönder. Tuzaklar keşifte görünmez. Duvarlar yer askerlerini üstüne çeker (uçanlar geçer); Ateş alan hasarı, Buz yavaşlatma, Zehir zayıflatma, Şimşek zincir vurur. Zafer için %75 (%90: 2 yıldız, %100: 3 yıldız).::Совет: нажмите (или держите) красную зону, чтобы высадить солдат. Ловушки скрыты. Стены отвлекают пехоту; Огонь бьёт область, Лёд замедляет, Яд ослабляет, Молния скачет. Победа с %75 (%90: 2 звезды, %100: 3 звезды).
+TEST ORDUSU::ТЕСТОВАЯ АРМИЯ
+Kapasite kadar doldur::Заполнить
+Temizle::Очистить
+TEST SALDIRISI::ТЕСТОВАЯ АТАКА
+KULE SALDIRI ELEMENTLERİ::ЭЛЕМЕНТЫ АТАКИ БАШЕН
+(Okçu Kulesi; Akademi > Element ağacında araştır, kuleye 90 sn ile uygula)::(Башня лучников; Академия > Элемент, применение 90 с)
+açık::открыто
+SAVUNMA VE ASKER ELEMENTLERİ::ЭЛЕМЕНТЫ ЗАЩИТЫ И СОЛДАТ
+Duvar savunma elementi: Ateş/Buz/Zehir Kalkanı (yalnızca Duvara, 90 sn ile uygulanır; Okçu Kulesi savunma elementi almaz)::Элемент стены: Щит Огня/Льда/Яда (только стены, 90 с; не для башен)
+Asker saldırı elementi: Ateş/Buz/Zehir Silahları — asker savunma elementi: Ateş/Buz/Zehir Zırhı (kışlada asker türüne seçilir)::Элемент солдат: Оружие или Броня Огня/Льда/Яда (по типу в Казарме)
+KURALLAR::ПРАВИЛА
+Döngü::Цикл
+Zayıf elementle saldıran::Атака слабым элементом наносит
+%40 az::на %40 меньше
+hasar verir (ör. zehirli asker Ateş savunmalı kuleye). Üstün olana ek hasar yok.::урона (напр. Яд против защиты Огня). Сильному бонуса нет.
+Direnç: hedefin savunma elementi saldırı elementiyle aynıysa::Стойкость: одинаковый элемент защиты и атаки даёт
+%35 az::на %35 меньше
+hasar (ör. Ateş Zırhlı asker Ateş kulesinden).::урона (напр. Броня Огня против башни Огня).
+Ok, Büyü ve Şimşek nötrdür (döngüye girmez).::Стрела, Магия и Молния нейтральны (вне цикла).
+Ayrıca: Ateş yakar, Buz yavaşlatır ve üst üste donma hasarı verir, Zehir zamanla hasar verir ve askerin hasarını %30 düşürür.::Также: Огонь жжёт, Лёд замедляет и копит мороз, Яд ранит со временем и снижает урон на %30.
+Geri Çek::Отступить
+Geri::Назад
+Hepsini Gönder::Все в бой
+Sahada::На поле
+[kırmızı alana dokun/basılı tut]::[нажмите/держите красную зону]
+Genel hasar::Общий урон
+(sefer: ödül ilk zaferde)::(поход: награда за первую победу)
+(test: ödül yok)::(тест: без награды)
+Ölü::Погибло
+Yaralı::Ранено
+Feda::Пожертвовано
+Dönen asker::Вернулось солдат
+SEVİYE ATLADIN::НОВЫЙ УРОВЕНЬ
+Köye Dön::В деревню
+Yeni Saldırı::Новая атака
+Köyüne hoş geldin!::Добро пожаловать в деревню!
+KÖY DÜZENİ düğmesine bas: yapıları envanterden sürükleyip yola bağlı yerlere bırak, sonra ONAYLA. İlk iş Kereste Deposu kur. Sv2'de kule, Sv3'te kışla ve Uzun Kılıç açılır.::Нажмите ПЛАН: перетащите постройки к дорогам и ОК. Сначала постройте Склад дерева. Башни с ур. 2, Казарма и Мечник с ур. 3.
+Yeni oyun başladı.::Новая игра начата.
+TAMAMLANDI!::ГОТОВО!
+Toplam ödül::Общая награда
+Açılan::Открыто
+Verimli Üretim::Эффективное производство
+Geniş Depolar::Большие склады
+Keskin Oklar::Острые стрелы
+Sağlam Kuleler::Крепкие башни
+Kule Hakkı::Место башни
+Tuzak Hakkı::Место ловушки
+Savaş Eğitimi::Боевая подготовка
+Dayanıklılık::Выносливость
+Hızlı İnşaat::Быстрая стройка
+Tasarruflu Yapım::Экономная стройка
+Otomatik Tamir::Авторемонт
+İş Sırası::Очередь заданий
+Güçlü Temeller::Прочный фундамент
+Hızlı Eğitim::Быстрое обучение
+Köy Alanı::Площадь деревни
+Yol Hakkı::Дороги
+Hızlı Araştırma::Быстрые исследования
+Ucuz Araştırma::Дешёвые исследования
+Asker Zırhı::Броня солдат
+Kule Zırhı::Броня башен
+Paralel Araştırma::Параллельные исследования
+Element Ustalığı::Мастерство элементов
+Ateş Kalkanı::Щит огня
+Ateş Silahları::Оружие огня
+Ateş Zırhı::Броня огня
+Buz Kalkanı::Щит льда
+Buz Silahları::Оружие льда
+Zehir Kalkanı::Щит яда
+Buz Zırhı::Броня льда
+Zehir Silahları::Оружие яда
+Zehir Zırhı::Броня яда
+Kılıcım uzun, sabrım kısa!::Меч длинный, терпение короткое!
+Kalkan mı? İki elim de dolu!::Щит? Обе руки заняты!
+Önce saldırırım, sonra düşünürüm.::Сначала бью, потом думаю.
+Hedefi vurdum! ...Hangisiydi?::Попал! ...А куда?
+Okum bitti, sabrım da.::Стрелы кончились, терпение тоже.
+Rüzgâr benden yana, kafiye benden yana.::Ветер за меня, и рифма тоже.
+Ateş topu mu? Sıcak servis!::Огненный шар? Подано горячим!
+Şapkam büyü, sakalım bilgelik.::В шляпе магия, в бороде мудрость.
+Abrakadabra... yanlış büyü, pardon.::Абракадабра... не то заклинание.
+Altın kokusu alıyorum!::Чую золото!
+Hihihi, depolar benim!::Хи-хи, склады мои!
+Ben küçüğüm ama çuvalım büyük.::Я мал, да мешок велик.
+Atım hızlı, ben daha hızlı!::Конь быстр, я быстрее!
+Dörtnala! Nereye? Bilmiyorum!::Галопом! Куда? Не знаю!
+At olmasa yürürdüm, ayıp olurdu.::Без коня шёл бы пешком. Стыдно.
+Mızrağım kalkanımdan uzun, şükür.::Копьё длиннее щита, и славно.
+Dürt, dürt, kazan!::Тык, тык, победа!
+Sıraya gir, mızrak sırası!::В очередь, копейный строй!
+Pırıl pırıl saldırı geliyor!::Идёт сверкающая атака!
+Kanatlarım küçük, gönlüm büyük.::Крылья малы, сердце велико.
+Bir dilek tut... yok, ben vuruyorum.::Загадай желание... нет, я бью.
+BEN... ACIKTIM!::Я... ГОЛОДНЫЙ!
+Kapıyı açmayın, ben açarım.::Не открывайте, я сам.
+Küçük kule, büyük tekme.::Мала башня, велик пинок.
+Gıcırt... taş geliyor!::Скрип... камень летит!
+Ben bir sanat eseriyim. Fırlatan cinsten.::Я произведение искусства. Метательное.
+Yük benden, yıkım senden.::Груз мой, руины твои.
+Ejderim acıktı, köyünüz kebap!::Дракон голоден, деревня — шашлык!
+Yukarıdan selamlar, aşağıdan alevler!::Сверху привет, снизу пламя!
+Park yeri yok, iniyorum!::Парковки нет, сажусь так!
+Arkama saklanın, yer var.::Прячьтесь за мной, место есть.
+Ok mu? Gıdıklıyor.::Стрелы? Щекотно.
+Kalkanım parlak, yüzüm daha parlak.::Щит блестит, лицо ярче.
+Beni görmedin. Hiç görmedin.::Ты меня не видел. Никогда.
+Sessizce... HAPŞU! Pardon.::Тихо... АПЧХИ! Простите.
+Kule mi? Benim kahvaltım.::Башня? Мой завтрак.
+Yaralanan var mı? Sırada bekleyin.::Раненые есть? В очередь.
+Tüylerim ruhumu taşır, kolyem dişini.::Перья несут душу, кулон — клык.
+İyileştir, gülümse, tekrar et.::Лечи, улыбайся, повтори.
+Kurulum... kurulum... ATEŞ!::Взвожу... взвожу... ОГОНЬ!
+Yavaş atarım ama iz bırakırım.::Стреляю медленно, но метко.
+Arbalet doldurmak meditasyondur.::Взвести арбалет — медитация.
+Fitili kim yaktı? ...Ben mi?::Кто поджёг фитиль? ...Я?
+Büyük patlama, küçük adam!::Большой бум, малый человек!
+Kaçın! Sevgiyle patlıyorum!::Бегите! Взрываюсь с любовью!

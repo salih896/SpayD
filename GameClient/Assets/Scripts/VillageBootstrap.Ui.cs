@@ -306,7 +306,7 @@ namespace GameClient
             GUI.Label(br, "<size=13>İşçi " + g.FreeBuilders + "/" + g.Builders + "</size>", UiTheme.Chip);
             UiTheme.Dot(new Rect(br.x + 5, br.y + 5, 18, 18), new Color(0.45f, 0.78f, 0.4f));
             var ar = new Rect(116, 64, 106, 28);
-            GUI.Label(ar, "<size=13>Ordu " + g.ArmySize + "/" + g.ArmyCapacity + "</size>", UiTheme.Chip);
+            GUI.Label(ar, Fit("Ordu " + g.ArmySize + "/" + g.ArmyCapacity, 13, ar.width, UiTheme.Chip), UiTheme.Chip);
             UiTheme.Dot(new Rect(ar.x + 5, ar.y + 5, 18, 18), new Color(0.88f, 0.3f, 0.25f));
             uiRects.Add(br); uiRects.Add(ar);
 
@@ -326,7 +326,17 @@ namespace GameClient
             }
         }
 
-        private static string Short(int v) => v >= 100000 ? (v / 1000) + "b" : v >= 10000 ? (v / 1000f).ToString("0.0") + "b" : v.ToString();
+        private static string Short(int v) => v >= 100000 ? (v / 1000) + Kilo : v >= 10000 ? (v / 1000f).ToString("0.0") + Kilo : v.ToString();
+
+        private static string Kilo => Lang.Code == "tr" ? "b" : "K";
+
+        /// <summary>Tek satır genişliğe sığana kadar yazıyı küçültür (uzun çeviriler).</summary>
+        private static string Fit(string s, int size, float width, GUIStyle st)
+        {
+            string t;
+            do t = "<size=" + size + ">" + s + "</size>"; while (size-- > 9 && st.CalcSize(new GUIContent(t)).x > width);
+            return t;
+        }
 
         private bool HasClaimable()
         {
@@ -779,7 +789,7 @@ namespace GameClient
             if (have > 0) { var cb = new Rect(pa.xMax - 46, pa.y + 4, 42, 22); RD(cb, new Color(0.85f, 0.25f, 0.15f, 0.95f), 0f, 11f); GUI.Label(cb, "<size=12><b>x" + have + "</b></size>", UiTheme.Center); }
 
             GUI.Label(new Rect(cr.x + 6, pa.yMax + 4, cr.width - 12, 22), d.Name, scName);
-            GUI.Label(new Rect(cr.x + 6, pa.yMax + 26, cr.width - 12, 20), "<color=#ffd560>" + VillageArt.RankName(lvl) + "</color>  Sv " + lvl + "   Can " + ContentCatalog.Scaled(d.Hp, lvl) + "  Hasar " + ContentCatalog.Scaled(d.Attack, lvl), scSmall);
+            GUI.Label(new Rect(cr.x + 6, pa.yMax + 26, cr.width - 12, 20), Fit("<color=#ffd560>" + VillageArt.RankName(lvl) + "</color>  Sv " + lvl + "   Can " + ContentCatalog.Scaled(d.Hp, lvl) + "  Hasar " + ContentCatalog.Scaled(d.Attack, lvl), 13, cr.width - 12, scSmall), scSmall);
 
             string err;
             float y = pa.yMax + 50;
@@ -1427,6 +1437,7 @@ namespace GameClient
                     GUILayout.BeginVertical(GUILayout.Width(rowW - 140f));
                     string status = done ? "<color=#8fe07a><b>TAMAMLANDI</b></color>  " : "";
                     GUILayout.Label("<size=14>" + status + "<b>" + q.Name + "</b></size>   <size=12><color=#c8d4e8>Ödül: " + QuestCatalog.RewardFor(q, g.Config, g.Level) + " + " + q.Xp + " XP + " + DiamondShop.BoostName(DiamondShop.QuestBoost(q)) + "</color></size>");
+                    if (Lang.Code == "ar") GUILayout.Space(5f); /* Arapça harf kuyrukları çubuğun altında kalmasın */
                     int prog = Mathf.Min(g.Quests.ProgressOf(q.Id), q.Target);
                     var barR = GUILayoutUtility.GetRect(rowW - 220f, 14f, GUILayout.Width(rowW - 220f), GUILayout.Height(14f));
                     UiTheme.Bar(barR, q.Target > 0 ? (float)prog / q.Target : 0f, done ? new Color(0.5f, 0.9f, 0.4f) : new Color(0.95f, 0.75f, 0.25f));

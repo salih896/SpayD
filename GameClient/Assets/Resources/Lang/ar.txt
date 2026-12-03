@@ -1,0 +1,953 @@
+# türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~(\d+) sa (\d+) dk::{1}س {2}د
+~(\d+) dk (\d+) sn::{1}د {2}ث
+~Hasar (\d+)$::الضرر {1}
+~^Savaş( !)?$::الحرب{1}
+~\(senin için Sv (\d+)'de açılır; testte serbest\)::(لك في المستوى {1}؛ متاح في الاختبار)
+~Baskınlar Sv ?(\d+)'te başlar::تبدأ الغارات في المستوى {1}
+~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::يفتح في المستوى {1}
+~'[dt][ea] (?:açılır|inşa edilir)::يفتح
+~(\d+) saat üretim \+%(\d+)::إنتاج {1} ساعة +{2}%
+~(\d+) (dk|saat) süre kısaltma::تسريع {1} {2}
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::المخزن غير كاف: تحتاج {1} {2} والسعة {3}. طوّر {4} أولا.
+~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::يتطلب الأكاديمية > القرية: تطوير الطرق {1} ({2})
+~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::يتطلب الأكاديمية > القرية: تطوير الطرق {1} ({2})
+~Akademi\: (.+) ağacında (\S+) araştırması gerekli::الأكاديمية: ابحث {2} في شجرة {1}
+~Akademi > Element ağacında (\S+) Silahları ya da (\S+) Zırhı gerekli::يتطلب أسلحة {1} أو درع {2} (الأكاديمية > العنصر)
+~Akademi\: Element ağacında (\S+) Kalkanı gerekli::يتطلب ترس {1} (الأكاديمية > العنصر)
+~Akademi > (.+)\: (.+) araştırması gerekli::يتطلب الأكاديمية > {1}: {2}
+~Bugün (\d+) savaş kazan::اربح {1} معارك اليوم
+~Bugün (\d+) savaşa katıl::شارك في {1} معارك اليوم
+~Bugün (\d+) yıldız topla::اجمع {1} نجوم اليوم
+~Bugün (\d+) asker eğit::درّب {1} جنود اليوم
+~Bugün (\d+) yapı yükselt::طوّر {1} مبان اليوم
+~Bugün (\d+) kule yık::دمّر {1} أبراج اليوم
+~Bugün (\d+) kaynak yağmala::انهب {1} موارد اليوم
+~Bugün (\d+) araştırma tamamla::أكمل {1} بحثا اليوم
+~(\d+) savaş kazan::اربح {1} معارك
+~(\d+) savaşa katıl::شارك في {1} معارك
+~(\d+) yıldız topla::اجمع {1} نجوم
+~(\d+) asker eğit(?!\w)::درّب {1} جنود
+~(\d+) yapı yükselt(?!\w)::طوّر {1} مبان
+~(\d+) kule kur(?!\w)::ابن {1} أبراج
+~(\d+) araştırma tamamla(?!\w)::أكمل {1} أبحاث
+~(\d+) kaynak yağmala::انهب {1} موارد
+~(\d+) kule yık(?!\w)::دمّر {1} أبراج
+~Ad (\d+)-(\d+) karakter olmalı::الاسم من {1}-{2} حرفا
+~Hoş geldin! (.+) yoktun\.::مرحبا بعودتك! غبت {1}
+~Yollar birbirine bağlı değil\: (\d+) yol parçası girişe ulaşmıyor::الطرق غير متصلة: {1} قطع لا تصل إلى المدخل
+~(.+) yola bağlı değil::{1} ليس بجانب طريق
+~Giriş (.+) kaynak binasına ulaşamıyor::المدخل {1} لا يصل إلى مبنى موارد
+~Tüm yol haklarını kullanmalısın \((\S+)\)::استخدم كل طرقك ({1})
+~Fazla yol var \((\S+)\)\: (\d+) yol kaldır::طرق كثيرة ({1}): أزل {2}
+~Envanterde yerleştirilmemiş (\d+) yapı \((.+)\) var::{1} مبان غير موضوعة ({2})
+~Envanterde yerleştirilmemiş (.+) var::غير موضوع في المخزون: {1}
+~Envanterde (\d+) yol var\: tüm yol haklarını kullanmalısın::{1} طرق في المخزون: استخدمها كلها
+~Ordu kapasitesi dolu \((\S+); (.+) (\d+) yer kaplar\)::الجيش ممتلئ ({1}؛ {2} يأخذ {3})
+~Araştırma Sv (\d+)'e kadar::البحث حتى المستوى {1}
+~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::Research: all (up to Lv {1})
+~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::أول دورة يوميا مجانية ثم {1} ماسة.
+~(\d+) adet =::{1} قطعة =
+~(.+) kazandın$::ربحت {1}
+~(.+) alındı \(Çantam\)::اشتريت {1} (حقيبتي)
+~(.+) kısaltıldı::تم الاختصار {1}
+~(.+) tuzağı kondu::وضع فخ {1}
+~(.+) eğitimi sıraya alındı::أضيف {1} للتدريب
+~(.+) loncasına katıldın!::انضممت إلى {1}!
+~(.+) loncasına savaş açıldı(?:!| \(24 saat\))::أعلنت الحرب على {1}
+~(.+) loncaya katıldı::انضم {1} إلى النقابة
+~Loncaya (\d+) yeni üye katıldı::{1} أعضاء جدد
+~(\d+) kışla; 2\. ve 3\. Akademi araştırmasıyla::{1} ثكنات؛ 2 و 3 عبر الأكاديمية
+~Saldıran askerlere \+(\S+) zırh::المهاجمون +{1} درع
+~Kuleler %(\S+) daha az hasar alır::الأبراج تتلقى ضررا أقل {1}%
+~Her saldırına ilk askerinle katılır\: Atlı Kılıçlı Sv (\d+)::ينضم لكل هجوم مع أول جندي: فارس مستوى {1}
+~Lonca Savaşçısı \(Atlı Kılıçlı Sv (\d+)\) ilk askerinle birlikte savaşa girer::بطل النقابة (فارس مستوى {1}) يأتي مع أول جندي
+~Köyündeki tüm kulelere \+%(\S+) hasar ve can::كل أبراج القرية: +{1}% ضرر وصحة
+~Kendi köyüne saldırı testi\: istediğin askeri seç \(en çok (\d+) asker\)\. Seviyeler senin asker seviyelerin; ordun harcanmaz, ödül yok\.::هجوم تجريبي على قريتك: اختر الجنود (حتى {1}). مستوياتك؛ بلا خسائر ولا مكافآت.
+~Canı yarının altındayken hasar \+%(\d+)::تحت نصف الصحة: الضرر +{1}%
+~Duvar (.+) envanterde\: yolun ÜSTÜNE sürükle, sonra ONAYLA::الجدار {1} في المخزون: اسحبه فوق طريق ثم أكّد
+~Kule (.+) envanterde\: yolun YANINA sürükle, sonra ONAYLA::البرج {1} في المخزون: اسحبه بجانب طريق ثم أكّد
+~(\d+) işçi::{1} عمال
+~, zırh (\d+) puan\)   Saldırmaz; askerleri üstüne çeker::، درع {1} نقاط)   لا يهاجم؛ يجذب الجنود
+~Lonca Merkezi\: hazineyle geliştirilir \(en çok Sv (\d+)\)\.::المقر: يطوّر من الخزينة (أقصى مستوى {1}).
+~Yeni seviye::مستوى جديد
+Savaş bitti::انتهت المعركة
+Gönderim alanı dışı::خارج منطقة الإنزال
+Bu türden asker kalmadı::لا جنود من هذا النوع
+Savunmada giriş yok::لا مدخل للدفاع
+Uzun Kılıç::سيّاف
+Okçu::رامي سهام
+Uzun::سيف
+Büyücü::ساحر
+Atlı Kılıçlı::فارس
+Atlı::فارس
+Mızraklı::رمّاح
+Peri::جنية
+Dev::عملاق
+Mancınık::منجنيق
+Ejderha Binicisi::راكب التنين
+Ejderha::تنين
+Kalkanlı::حامل الترس
+Suikastçı::مغتال
+Şifacı::معالج
+Arbaletli::رامي القوس
+Bombacı::مفجّر
+Okçu Kulesi::برج الرماة
+Büyücü Kulesi::برج الساحر
+Duvar::جدار
+Elf Kulesi::برج الجان
+Top Kulesi::برج المدفع
+Buz Kulesi::برج الجليد
+Şimşek Kulesi::برج البرق
+Orman::غابة
+Kereste Deposu::مخزن الخشب
+Taş Ocağı::محجر
+Taş Deposu::مخزن الحجر
+Altın Madeni::منجم الذهب
+Banka::بنك
+Demir Madeni::منجم الحديد
+Demir Deposu::مخزن الحديد
+Kışla::ثكنة
+Akademi::الأكاديمية
+Köylü Evi::بيت القروي
+Ok::سهم
+Ateş::نار
+Buz::جليد
+Zehir::سم
+Büyü::سحر
+Şimşek::برق
+Balista::باليستا
+Yok::لا شيء
+yok::لا شيء
+Her atışta 2 ok (iki askere), hızlı atış, %20 kritik (x2)::2 سهم لكل رمية (جنديان)، سريع، %20 حرجة (x2)
+Alan hasarı + yanma; 3 saniyede 1 atış, ağır vuruş::ضرر منطقة + حرق؛ 1 رمية كل 3 ث، ضربة قوية
+Yavaşlatır; üst üste vurdukça donma hasarı artar::يبطئ؛ الضربات المتكررة تزيد ضرر التجمد
+Zehirler (zamanla hasar), askerin hasarını %30 düşürür::يسمّم (ضرر مستمر)، يخفض ضرر الجندي %30
+Uçanlara +%100 hasar, zırhı kısmen deler::+%100 ضرر للطائرين، يخترق جزءا من الدرع
+Vurduğu askerin yanındaki 2 askere sıçrar::يقفز إلى 2 جنود بجانب الهدف
+Vurduğu her birimi tek atışta öldürür; %50 uzun menzil, 8 saniyede 1 atış::يقتل أي وحدة بضربة؛ مدى أطول %50، 1 رمية كل 8 ث
+Elementsiz okçu::رام بلا عنصر
+Kalkan::ترس
+Gelen hasar::الضرر المتلقى
+Öfke::غضب
+Girdap::دوامة
+Saldırıları çevreye de vurur::الهجمات تصيب ما حولها
+Kartal Gözü::عين النسر
+Menzil::المدى
+menzil::المدى
+Çift Ok::سهم مزدوج
+Her 3. atış 2 kat::كل 3 رميات x2
+Kule Avcısı::صياد الأبراج
+Kulelere hasar::ضرر الأبراج
+Kulelere::ضد الأبراج
+kulelere::ضد الأبراج
+Geniş Alan::منطقة واسعة
+Alan hasarı genişler::ضرر منطقة أوسع
+Taş Eritme::إذابة الحجر
+Her 5. büyü 3 kat::كل 5 تعاويذ x3
+Çevik::رشيق
+Hız::السرعة
+hız::السرعة
+Yağmacı::ناهب
+Yağmacı Goblinler::غوبلن ناهبون
+Kaynak binalarına hasar::ضرر مباني الموارد
+Kaçak::هارب
+Hücum::انقضاض
+İlk saldırı 3 kat::أول هجوم x3
+Ağır Zırh::درع ثقيل
+Zırh::الدرع
+zırh::درع
+Ezici::ساحق
+Falanks::كتيبة
+Delici::خارق
+Sarsılmaz::راسخ
+Yavaşlama ve kapanlar etkilemez::محصن من الإبطاء والفخاخ
+Hızlı Kanat::جناح سريع
+Şifa::شفاء
+2 sn'de bir yakındaki dostları iyileştirir::يشفي الحلفاء القريبين كل 2 ث
+Büyü Kalkanı::ترس سحري
+Taş Deri::جلد حجري
+Sarsıntı::هزة
+Yenilenme::تجدد
+Saniyede canının %1'ini yeniler::يجدد %1 من الصحة كل ثانية
+Uzun Kol::ذراع طويلة
+Ateş Güllesi::قذيفة نارية
+Hasar::الضرر
+hasar::ضرر
+Çifte Atış::رمية مزدوجة
+Her 2. atış 2 kat::كل 2 رمية x2
+Ateş Nefesi::نفس النار
+Pul Zırh::درع حرشفي
+Ejder Öfkesi::غضب التنين
+Kalkan Duvarı::جدار التروس
+Yavaşlama ve kapan işlemez::محصن من الإبطاء والفخاخ
+Kale::حصن
+Gölge Adım::خطوة الظل
+Sinsi Darbe::ضربة غادرة
+İlk vuruş 3 kat::أول ضربة x3
+Şifalı Eller::أياد شافية
+İyileştirme::الشفاء
+Kutsal Kalkan::ترس مقدس
+Toplu Şifa::شفاء جماعي
+Delici Ok::سهم خارق
+Uzun Menzil::مدى بعيد
+Çift Atış::رمية مزدوجة
+Büyük Fitil::فتيل كبير
+Patlama alanı büyür::انفجار أوسع
+Hızlı Koşu::جري سريع
+Yıkım::هدم
+Çivili::أشواك
+Üstünden geçen askere hasar verir::يؤذي الجنود المارّين
+Kaygan::زلق
+Askeri 3 sn yavaşlatır::يبطئ الجندي 3 ث
+Ateşli::نار
+Askeri 3 sn yakar: zamanla ateş hasarı::يحرق الجندي 3 ث: ضرر نار مستمر
+Zehirli::سم
+Askeri 6 sn zehirler: zamanla hasar::يسمّم الجندي 6 ث: ضرر مستمر
+1,5 sn yerinde dondurur, sonra 3 sn yavaşlatır::يجمّد 1,5 ث ثم يبطئ 3 ث
+Patlayıcı::متفجر
+Bir kez patlar: çevresindeki askerlere büyük hasar::ينفجر مرة: ضرر كبير حوله
+Kapan::شرك
+Askeri 3 sn yerinde tutar ve hasar verir::يمسك الجندي 3 ث ويؤذيه
+Hasar verir, yakındaki 2 askere sıçrar::يؤذي ويقفز إلى 2 جنود
+odun::خشب
+taş::حجر
+altın::ذهب
+demir::حديد
+ücretsiz::مجانا
+Negatif miktar eklenemez::كمية سالبة غير صالحة
+henüz açılmadı::لم يفتح بعد
+Geçersiz maliyet::تكلفة غير صالحة
+burada harcanamaz::لا يصرف هنا
+Yetersiz::لا يكفي
+gerekli::مطلوب
+var::متاح
+Odun::خشب
+Taş::حجر
+Altın::ذهب
+Demir::حديد
+İlk Adım::الخطوة الأولى
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız.::المس المنطقة الحمراء (أو اضغط مطولا) لإرسال الجنود. تدمير %75 نصر؛ %100 يعطي 3 نجوم.
+Okçu Desteği::دعم الرماة
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal.::الرماة يصيبون من بعيد لكن صحتهم قليلة. أرسل السيّافين أولا ثم الرماة خلفهم.
+Goblinler çok hızlıdır, önce kaynak depolarına koşar ve tuzaklardan etkilenmez. Yağma için ideal!::الغوبلن سريعون جدا، يقصدون المخازن ولا تؤثر فيهم الفخاخ. مثاليون للنهب!
+Duvarları Aş::تجاوز الجدران
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun.::الجدران تجذب المشاة. الرمّاحون أقوياء؛ دعهم يشغلون الجدار والرماة يصيبون الأبراج.
+Dev Kalkan::الترس العملاق
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder.::العملاق كثير الصحة ويجذب الأبراج. ضعه في الأمام والرماة خلفه.
+Atlı Akın::غارة الفرسان
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç.::الفرسان سريعون ويهاجمون الأبراج أولا. أسقطها وافتح الطريق.
+Büyü ve Kanat::سحر وأجنحة
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder.::الجنيات تطير فوق الجدران والفخاخ. السحرة ضررهم واسع؛ أرسلهم للمباني المتجمعة.
+Gizli Tuzaklar::فخاخ خفية
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları.::الفخاخ لا ترى عند الاستطلاع! المغتالون يبطلونها. أرسلهم أولا ثم حاملي التروس والرماة.
+Kuşatma::حصار
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin.::المنجنيق يضرب من بعيد. حاملو التروس يتحملون والمعالجون يشفونهم.
+Büyük Savaş::المعركة الكبرى
+Son sınav: her şeyi birleştir. Devler önde, atlılar kulelere, ejderhalar gökten, okçu ve büyücüler arkadan!::الاختبار الأخير: اجمع كل شيء. العمالقة أماما، الفرسان للأبراج، التنانين من الأعلى، الرماة والسحرة خلفا!
+dk::د
+saat::س
+sn::ث
+sa::س
+Geçersiz::غير صالح
+Çantada yer yok::لا مكان في الحقيبة
+Yetersiz elmas::الماس لا يكفي
+Bu parşömenden yok::ليس لديك هذه اللفافة
+Bu artış en çok 30 gün biriktirilir::تتراكم هذه الزيادة حتى 30 يوما
+Sıradan::عادي
+Nadir::نادر
+Destansı::ملحمي
+Efsane::أسطوري
+elmas::ماس
+süre kısaltma::تسريع
+(ücretsiz hak yarın yenilenir)::(الدورة المجانية غدا)
+Bu iş bitti::انتهت هذه المهمة
+Bu iş sırada bekliyor: başlayınca hızlandırabilirsin::المهمة في الانتظار: سرّعها عند بدئها
+Bu iş zaten bitiyor::المهمة على وشك الانتهاء
+Bu araştırma bitti::انتهى هذا البحث
+Bu araştırma zaten bitiyor::البحث على وشك الانتهاء
+Eğitim sırası boş::قائمة التدريب فارغة
+Önce hızlandırılacak işi seç::اختر المهمة أولا
+Köy Reisi::زعيم القرية
+Adda yalnızca harf, rakam ve tek boşluk olabilir::حروف وأرقام ومسافات مفردة فقط
+Zaten bir loncadasın::أنت في نقابة بالفعل
+Lonca::النقابة
+Sv::مستوى
+Lonca adı 3-20 harf olmalı::اسم النقابة 3-20 حرفا
+dolu::ممتلئ
+Kupa şartı::الكؤوس المطلوبة
+sende::لديك
+Önce bir loncaya katıl::انضم إلى نقابة أولا
+Kaynak Sandığı::صندوق الموارد
+Altın Kesesi::كيس الذهب
+Eğitim Hızlandırma::تسريع التدريب
+İnşaat Hızlandırma::تسريع البناء
+Odun ve taş: deponun %25'i::خشب وحجر: %25 من المخزن
+Altın: deponun %25'i::ذهب: %25 من المخزن
+Eğitim sırası 30 dk ilerler::يتقدم التدريب 30 دقيقة
+Tüm yükseltmeler 30 dk ilerler::تتقدم الترقيات 30 دقيقة
+Lonca parası yetmiyor::عملات النقابة لا تكفي
+Altın henüz açılmadı::الذهب لم يفتح بعد
+Süren yükseltme yok::لا ترقيات جارية
+Mağazadan alındı::اشتري من المتجر
+Şu an lonca savaşı yok::لا حرب نقابات الآن
+Bu savaştaki saldırı hakkın bitti::لا هجمات متبقية في الحرب
+Saldırmak için asker eğit::درّب جنودا للهجوم
+kalesi::حصن
+araştırması gerekli::البحث مطلوب
+en çok sayıya ulaşıldı::بلغت الحد الأقصى
+Geliştirmek için bir yola dokun::المس طريقا لتطويره
+Bu yol zaten en üst seviyede::هذا الطريق في أقصى مستوى
+Kristal::كريستال
+Bu yol zaten geliştiriliyor::هذا الطريق قيد التطوير
+yol::طريق
+Yol::طريق
+Boşta köylü yok (hepsi çalışıyor)::لا عامل متاح (الكل مشغول)
+Yol hakkı::الطرق
+Yol hakkı doldu::نفدت الطرق
+Kaynak::مورد
+Asker::جندي
+Kule::برج
+kule::أبراج
+Bina::مبنى
+Araştırma ağaçları::أشجار البحث
+asker eğitildi::جنود مدربون
+Araştırma tamamlandı::اكتمل البحث
+Köy alanı büyüdü::كبرت القرية
+Yeni günlük görevler::مهام يومية جديدة
+Köyüne saldırıldı!::هوجمت قريتك!
+(saldırgan kazandı)::(فاز المهاجم)
+(savundun)::(تم الدفاع)
+Otomatik tamir: kuleler onarıldı::إصلاح تلقائي: أصلحت الأبراج
+Yapı yükseltildi::تم تطوير المبنى
+Kule yükseltildi::تم تطوير البرج
+Savunma elementi yalnızca Duvarda::عنصر الدفاع للجدران فقط
+Duvar savunma elementi::عنصر دفاع الجدار
+Kule bilim geliştirmesi::علم البرج
+Kule elementi::عنصر البرج
+Element uygulandı::تم تطبيق العنصر
+sınırı::الحد
+Hücre dolu::الخانة مشغولة
+Bina yola bağlı olmalı::يجب أن يجاور المبنى طريقا
+Kule yola bağlı olmalı::يجب أن يجاور البرج طريقا
+Kule sınırı::حد الأبراج
+Bu yolda tuzak var::يوجد فخ على هذا الطريق
+Tuzak yalnızca yola konur::الفخاخ على الطرق فقط
+Girişe tuzak konmaz::لا فخاخ عند المدخل
+Geçersiz tuzak::فخ غير صالح
+Tuzak hakkı::خانات الفخاخ
+Yapı yok::لا مبنى
+Kule yok::لا برج
+En üst seviye::أقصى مستوى
+Oyuncu seviyesi::مستوى اللاعب
+Yükseltme sürüyor::الترقية جارية
+Element uygulanıyor::يطبق العنصر
+Askerler yalnızca Ateş, Buz veya Zehir alır::للجنود: نار أو جليد أو سم فقط
+Savunma elementi yalnızca Duvara uygulanır::عنصر الدفاع للجدران فقط
+Savunma elementi: Ateş, Buz veya Zehir::عنصر الدفاع: نار أو جليد أو سم
+Zaten::بالفعل
+savunması::دفاع
+Kulede iş sürüyor::البرج مشغول
+Can::الصحة
+can::الصحة
+Can + zırh::الصحة + الدرع
+Saldırı hızı::سرعة الهجوم
+Saldırı hasarı::ضرر الهجوم
+Hız + hasar + menzil::السرعة + الضرر + المدى
+Yalnızca Okçu Kulesi::برج الرماة فقط
+Element seç::اختر عنصرا
+Onarılacak hasar yok::لا شيء للإصلاح
+Önce Kışla kur::ابن ثكنة أولا
+Araştırma yok::لا يوجد بحث كهذا
+Demir Kurtlar::ذئاب الحديد
+Altın Kartallar::النسور الذهبية
+Gece Muhafızları::حراس الليل
+Kızıl Kalkan::الترس الأحمر
+Bozkır Atlıları::فرسان السهوب
+Taş Kale::الحصن الحجري
+Yıldız Okçuları::رماة النجوم
+Fırtına Birliği::اتحاد العاصفة
+Ejder Yuvası::عش التنين
+Gümüş Mızrak::رمح الفضة
+Kuzey Rüzgarı::ريح الشمال
+Ulu Çınar::الشجرة العظيمة
+Hazine yetmiyor::الخزينة لا تكفي
+bağışla doldur::املأها بالتبرعات
+Lonca Kulesi::برج النقابة
+Lonca Savaşçısı::بطل النقابة
+oldu::وصل
+Sen (lider)::أنت (القائد)
+Sen::أنت
+loncası kuruldu::تأسست النقابة
+Loncaya katıldın::انضممت إلى النقابة
+bağışladın::تبرعت
+Savaş sürüyor::الحرب جارية
+Savaş saldırın::هجومك الحربي
+yıldız::نجوم
+Lonca savaşı KAZANILDI::ربحتم حرب النقابات
+Lonca savaşı kaybedildi::خسرتم حرب النقابات
+lonca parası::عملات النقابة
+Lonca seviye::مستوى النقابة
+Üye sınırı::حد الأعضاء
+Goblin::غوبلن
+tuzağı::فخ
+Tuzağı::فخ
+Burada bir şey yok::لا شيء هنا
+Bu yol geliştiriliyor, taşınamaz::الطريق قيد التطوير ولا ينقل
+Öğe envanterde değil::ليس في المخزون
+Köy alanının dışı::خارج القرية
+Bu yolda zaten tuzak var::يوجد فخ هنا بالفعل
+Bu yolda duvar var::يوجد جدار على هذا الطريق
+Duvar yolun üzerine konur: bir yola bırak::الجدران على الطرق: ضعه على طريق
+Duvar yolun üzerine konur: bir yola koy::الجدران على الطرق: ضعه على طريق
+Girişe duvar konmaz::لا جدران عند المدخل
+Bu yolda zaten duvar var::يوجد جدار هنا بالفعل
+Yol hakkı seviyeyle artar::تزيد الطرق مع المستوى
+Öğe yok::لا عنصر
+Yapılar satılamaz::المباني لا تباع
+Öğe bulunamadı::العنصر غير موجود
+Önce yapıyı envantere al::انقل المبنى إلى المخزون أولا
+Yalnızca kule ve duvar çevrilebilir::الأبراج والجدران فقط
+Bu yapıda iş sürüyor: bitince çevirebilirsin::المبنى مشغول: حوّله لاحقا
+Giriş yalnızca alt kenarda olabilir::المداخل في الحافة السفلى فقط
+Önce buraya yol koy::ضع طريقا هنا أولا
+Giriş sınırı::حد المداخل
+Girişte tuzak olamaz: önce tuzağı kaldır::لا فخ عند المدخل: أزله أولا
+Girişte duvar olamaz: önce duvarı kaldır::لا جدار عند المدخل: أزله أولا
+Kuzey Kalesi::حصن الشمال
+Gölge Köyü::قرية الظل
+Demirkaya::صخرة الحديد
+Yeşilvadi::الوادي الأخضر
+Kızıltepe::التل الأحمر
+Buzdağı Karakolu::مخفر الجليد
+Altınova::سهل الذهب
+Karaorman::الغابة السوداء
+Tuzlayurt::الملّاحة
+Rüzgârburnu::رأس الريح
+Taşköprü::الجسر الحجري
+Ejderpınarı::نبع التنين
+Sisliada::جزيرة الضباب
+Kervansaray::خان القوافل
+Bozkır Hanı::نزل السهوب
+Çamlıbel::ممر الصنوبر
+Geçersiz sıra::قائمة غير صالحة
+Zafer::نصر
+zafer::نصر
+Savaşçı::محارب
+Yıldız Avcısı::صياد النجوم
+Komutan::قائد
+Mimar::معماري
+Kule Ustası::سيد الأبراج
+Bilge::حكيم
+Yıkıcı::مدمّر
+Görev yok::لا مهمة كهذه
+Zaten alındı::تم استلامها
+Görev aktif değil::المهمة غير نشطة
+Görev tamamlanmadı::المهمة غير مكتملة
+Ekonomi::الاقتصاد
+Savunma::الدفاع
+Askerî::العسكري
+Mimarlık::العمارة
+Köy Gelişimi::القرية
+Köy Gel.::القرية
+Bilim::العلم
+Tamamlandı::مكتمل
+Sürüyor::جار
+Önce::أولا
+Araştırma yuvası dolu::خانات البحث ممتلئة
+Tahta::خشب
+Grid dışı::خارج الشبكة
+Geçersiz tür::نوع غير صالح
+önce mevcut girişi kaldır::أزل المدخل الحالي أولا
+En az 1 giriş karesi koymalısın (alt kenar)::ضع 1 مدخل على الأقل (الحافة السفلى)
+En az 1 kaynak binası gerekli::يلزم 1 مبنى موارد على الأقل
+Giriş::مدخل
+Savunma izleme::مشاهدة الدفاع
+İZLE: baskıncı köyüne saldırıyor — sonuç sayılmaz::إعادة: غارة على قريتك — لا تحتسب
+Önce test ordusuna asker ekle::أضف جنودا للاختبار أولا
+Kendi köyün (test)::قريتك (اختبار)
+TEST: kendi köyüne saldırıyorsun — ordu harcanmaz, ödül yok::اختبار: تهاجم قريتك — بلا خسائر ولا مكافآت
+Önce önceki bölümü kazan::اربح الفصل السابق أولا
+Bölüm::الفصل
+Bölüm tamamlandı!::اكتمل الفصل!
+ödülü::مكافأة
+Sıradaki bölüm açıldı.::فتح الفصل التالي.
+Seferi bitirdin!::أنهيت الحملة!
+Lonca savaşı::حرب النقابات
+Loncana::لنقابتك
+yıldız. Skor::نجوم. النتيجة
+Kalan saldırı hakkın::الهجمات المتبقية
+ZAFER!::نصر!
+ZAFER::نصر
+YIKILDI::دمّر
+SEVİYE::مستوى
+KÖYÜN DÜŞTÜ::سقطت القرية
+SAVUNMA DAYANDI::صمد الدفاع
+YENİLGİ::هزيمة
+Envanter::المخزون
+Tuzak::فخ
+Köy düzeni kaydedildi::حفظ المخطط
+DÜZEN KABUL EDİLMEDİ::رفض المخطط
+KÖY DÜZENİ::المخطط
+Ödenecek::للدفع
+Düzen geçerli — Onayla ile köye aktar::المخطط صالح — أكّد للتطبيق
+Tümünü envantere al::الكل للمخزون
+öğe envantere alındı::عناصر للمخزون
+(geliştirilen yollar yerinde kaldı)::(الطرق قيد التطوير بقيت)
+Alınacak bir şey yok::لا شيء للنقل
+Yerleştir::ضع
+ONAYLA::تأكيد
+İptal::إلغاء
+Değişiklikler atıldı::ألغيت التغييرات
+Giriş: AÇIK::المدخل: مفعّل
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin.::المخزون فارغ. اسحب مبنى إلى هنا أو خذ جديدا من التبويبات.
+Yeni::جديد
+Çevir::حوّل
+yolun üstüne::فوق طريق
+Alt kenardaki yola dokun: giriş aç / kapat::المس طريقا بالحافة السفلى: مدخل تشغيل / إيقاف
+Kartı yukarı, köye sürükle::اسحب البطاقة إلى القرية
+KÖY SAVUNMASI::دفاع القرية
+OYNA::العب
+Ayarlar::الإعدادات
+Gizlilik ve koşullar::الخصوصية والشروط
+Sürüm::الإصدار
+AYARLAR::الإعدادات
+Genel::عام
+Hesap::الحساب
+Yasal::قانوني
+GÖRÜNTÜ VE SES::الصورة والصوت
+Grafik::الرسوميات
+Yüksek::عالية
+Düşük::منخفضة
+Ses::الصوت
+Açık::مفعّل
+Kapalı::متوقف
+Müzik::الموسيقى
+Gün/Gece::نهار/ليل
+Gerçek saat::الوقت الحقيقي
+Hep gündüz::نهار دائم
+Kaydet::حفظ
+Kaydedildi::تم الحفظ
+Başlangıç ekranı::شاشة البداية
+Dil / Language::اللغة / Language
+OYUN::اللعبة
+Savaş::الحرب
+Savaşlar::المعارك
+Yıldız::النجوم
+Araştırma::البحث
+araştırma::بحث
+Kendi köyüne saldır::هاجم قريتك
+Element bilgisi::معلومات العناصر
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir.::جرّب دفاعك: اختر الجنود، بلا مكافآت ولا خسائر. القرى المنافسة وأعضاء النقابة يديرهم الحاسوب.
+SON OLAYLAR::آخر الأحداث
+Henüz olay yok::لا أحداث بعد
+MİSAFİR HESAP::حساب زائر
+Kupa::الكؤوس
+Oyuncu kimliği::معرّف اللاعب
+Adı değiştir::غيّر الاسم
+Adın::اسمك
+Kimliği kopyala::انسخ المعرّف
+Oyuncu kimliği kopyalandı::نسخ المعرّف
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur.::تقدمك محفوظ على هذا الجهاز فقط. يضيع إذا حذفت اللعبة أو غيّرت الجهاز.
+HESAP SİLME::حذف الحساب
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::الاسم والمعرّف والقرية والماس والإعدادات تحذف نهائيا من هذا الجهاز. لا يمكن التراجع.
+Hesabımı ve verilerimi sil::احذف حسابي وبياناتي
+Vazgeç::إلغاء
+EVET, HER ŞEYİ SİL::نعم، احذف كل شيء
+Silme tamamlanamadı, tekrar dene::فشل الحذف، أعد المحاولة
+Verilerin silindi.::حذفت بياناتك.
+Bu cihazda yeni bir köyle baştan başlıyorsun.::تبدأ بقرية جديدة على هذا الجهاز.
+Gizlilik politikası::الخصوصية
+Kullanım koşulları::شروط الاستخدام
+Açık kaynak ve lisanslar::التراخيص
+YASAL::قانوني
+Gizlilik (web)::الخصوصية (ويب)
+Destek::الدعم
+Belge bulunamadı::المستند غير موجود
+Kulelere element (test)::Tower elements (test)
+TEST ARAÇLARI (zaman / kaynak)::TEST TOOLS (time / resources)
+dakika::minute
+(çevrimdışı)::(offline)
+gün::day
+1 gün geçti (günlük görev/baskın)::1 day passed (daily quests/raid)
+Sv 30 yap::Set Lv 30
+Tüm elementleri aç::Unlock all elements
+element araştırması açıldı (test)::element research unlocked (test)
+HIZLI GELİŞTİRME (test)::QUICK PROGRESS (test)
+araştırma bitti::research finished
+Araştırmalar +1 seviye::Research +1 level
+Askerler en üst seviye::Soldiers max level
+Askerler Sv::Soldiers Lv
+Yapılar +1 seviye::Structures +1 level
+yapı yükseldi::structures upgraded
+Yapılar en üst seviye::Structures max level
+yapı Sv::structures Lv
+Kuleler +1 seviye::Towers +1 level
+kule yükseldi::towers upgraded
+Kuleler en üst seviye::Towers max level
+kule Sv::towers Lv
+Süren işleri bitir::Finish running jobs
+Süren iş yoktu::No running jobs
+Depoları doldur::Fill storage
+Depolar dolu::Storage is full
+Yollar +1 basamak::Roads +1 tier
+yol geliştirildi::roads upgraded
+Geliştirilecek yol yok (seviye sınırı)::No road to upgrade (level limit)
+Yollar en üst basamak::Roads max tier
+yol en üst basamakta::roads at top tier
+Elmas::الماس
+Lonca en üst seviye::Guild max level
+Merkez Sv::HQ Lv
+Önce bir lonca kur ya da katıl::أنشئ نقابة أو انضم أولا
+Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce "Sv 30 yap").::For testing only: levels cannot exceed the player level (use "Set Lv 30" first).
+EMİN MİSİN? Tekrar bas: tüm ilerleme silinir::ARE YOU SURE? Press again: all progress is deleted
+Yeni oyun (sil)::New game (delete)
+Üretim::الإنتاج
+ELMAS MAĞAZASI::متجر الماس
+Süre kısaltma::التسريع
+Üretim hızlandırma::الإنتاج
+Çantam::حقيبتي
+Elmas al::شراء الماس
+Çark::العجلة
+sırada::بالانتظار
+Hızlandır::سرّع
+Kullanacağın parşömeni seç (fazla süre yanar)::اختر لفافة (الوقت الزائد يضيع)
+Çantanda süre kısaltma parşömeni yok.::لا لفائف تسريع في حقيبتك.
+Mağazaya git::إلى المتجر
+süre::تسريع
+Çarktaki ödüller ve şansları (her çevirmede yenilenir)::الجوائز والاحتمالات (تتجدد كل دورة)
+Kazandın::ربحت
+Dönüyor...::تدور...
+ÇEVİR (ücretsiz)::أدر (مجانا)
+ÇEVİR::أدر
+Elmas paketleri yakında satışa açılacak. Şu an ödeme alınmıyor.::حزم الماس قريبا. لا مدفوعات الآن.
+Yakında::قريبا
+Elmas satışı henüz açılmadı::بيع الماس لم يفتح بعد
+Yükseltme, araştırma ve eğitim süresini kısaltır. Alınan parşömen Çantam sekmesine gelir.::يختصر الترقيات والبحث والتدريب. المشتريات في حقيبتي.
+Adet::الكمية
+Süre kısaltma parşömeni::لفافة تسريع
+Çantada::في الحقيبة
+Tüm kaynak üretimi iki katına çıkar. Daha düşük artışlar (+%10, +%25, +%50) görevlerden ve çarktan kazanılır.::يضاعف إنتاج الموارد. الزيادات الأقل (+%10, +%25, +%50) من المهام والعجلة.
+Üretim hızlandırma parşömeni::لفافة إنتاج
+Eğitim sırası::قائمة التدريب
+SÜRE KISALTMA: önce işi seç, sonra parşömene dokun::التسريع: اختر مهمة ثم لفافة
+Şu an süren yükseltme, araştırma ya da eğitim yok.::لا ترقية أو بحث أو تدريب جار.
+ÜRETİM HIZLANDIRMA::زيادة الإنتاج
+kalan::متبقي
+çalışıyor::نشط
+KULLAN::استخدم
+eklendi::أضيف
+Çantada üretim parşömeni yok.::لا لفائف إنتاج في الحقيبة.
+Yapı::مبنى
+Yol geliştirme::تطوير الطريق
+Yol Geliştirme::تطوير الطريق
+Kule geliştirmesi::تطوير البرج
+Seviye MAKS::أقصى مستوى
+İşçi::عمال
+işçi::عمال
+Ordu::الجيش
+Tamam::موافق
+daha::أخرى
+SALDIR::هجوم
+Görev::المهام
+Mağaza::المتجر
+Kuleleri onar::أصلح الأبراج
+Kuleler onarıldı::أصلحت الأبراج
+Son baskın::آخر غارة
+kaybettin::خسرت
+savundun::دافعت
+İzle::شاهد
+— KÖY DÜZENİ'nden düzelt::— أصلحه في المخطط
+Saldırı::هجوم
+Depo::المخزن
+yer::خانة
+Köyün inşaat hızı::سرعة البناء
+(her köylü evi seviyesi +%1,5, en çok %50)::(كل مستوى بيت +%1,5، أقصى %50)
+Geliştirme::التطوير
+tek atış::ضربة واحدة
+(DEVRE DIŞI)::(معطّل)
+Onar::إصلاح
+Onarıldı::تم الإصلاح
+Kuleye çevir::حوّل إلى برج
+Duvara çevir::حوّل إلى جدار
+yavaşlatma::إبطاء
+tuzak hasarı::ضرر الفخ
+GİRİŞ::مدخل
+tuzak::فخ
+En üst basamak (Kristal)::أعلى درجة (كريستال)
+Geliştiriliyor::قيد التطوير
+GELİŞTİR::طوّر
+Yol geliştirme başladı::بدأ تطوير الطريق
+Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::فارغ — افتح المخطط للبناء
+Tuzağı değiştir::غيّر الفخ
+Şu an yükseltilemez::لا يمكن التطوير الآن
+YÜKSELT::طوّر
+Her yükseltme::كل تطوير
+Süre::الوقت
+Yükseltme başladı::بدأ التطوير
+Duvara saldıran o elementteki askerler %35 az hasar verir::جنود هذا العنصر يضرون الجدار أقل %35
+Kule ya Element ya Bilim taşır: uygulanan öncekinin yerine geçer::للبرج عنصر أو علم: الجديد يستبدل القديم
+Uygulama::التطبيق
+Araştır::ابحث
+Kalkanı::ترس
+uygulanıyor::يطبق
+2 ok, kritik::2 سهم، حرجة
+Alan + yanma::منطقة + حرق
+Yavaşlatır::يبطئ
+Zehir, zayıflatır::سم، يضعف
+Uçana +%100::الطائرون +%100
+Tek atışta öldürür::يقتل بضربة
+2 askere sıçrar::يقفز إلى 2
+Akademi araştırmasıyla açılır::عبر بحث الأكاديمية
+EĞİT::درّب
+yükselt::طوّر
+kilitli::مقفل
+KIŞLA::الثكنة
+Önce KÖY DÜZENİ'nden Kışla kur::ابن ثكنة في المخطط أولا
+EĞİTİM SIRASI::التدريب
+boş — aşağıdan asker eğit::فارغ — درّب من الأسفل
+asker::جنود
+toplam::المجموع
+İptal edildi::ألغي
+YÜKSELTMELER::الترقيات
+köylü başına::لكل عامل
+iş::مهام
+savunma elementi::عنصر دفاع
+elementi::عنصر
+AKADEMİ::الأكاديمية
+Yükselt::طوّر
+Yükseltilemez — nedeni için dokun::لا يمكن — المس للسبب
+Akademi yükseltmesi başladı::بدأ تطوير الأكاديمية
+sonra Akademi kur::ثم ابن أكاديمية
+Önce Akademi kur::ابن أكاديمية أولا
+Boş araştırma yuvası::خانة بحث فارغة
+TAMAM::تم
+SÜRÜYOR::جار
+AÇIK::مفتوح
+KİLİTLİ::مقفل
+Bir araştırma kartına dokun.::المس بطاقة بحث.
+1. sütun: güçlü bonus (bir önceki seviyeyi ister). Diğer sütunlar: haklar, yeni askerler, elementler.::العمود 1: زيادة قوية (تحتاج المستوى السابق). الباقي: خانات وجنود وعناصر.
+Araştırılıyor::قيد البحث
+Başlatılabilir::جاهز للبدء
+Maliyet::التكلفة
+BAŞLAT::ابدأ
+Araştırma başladı::بدأ البحث
+hakkı::خانة
+yol hakkı::طرق
+tuzak hakkı::خانات الفخاخ
+araştırma yuvası::خانة بحث
+Köy alanı +1 kare (11x11'den 17x17'ye)::القرية +1 خانة (11x11 إلى 17x17)
+Kuleler savunmadan sonra kendiliğinden onarılır::الأبراج تصلح نفسها بعد الدفاع
+Köylü başına +1 sıralı iş::+1 مهمة انتظار لكل عامل
+Yeni asker::جندي جديد
+Asker saldırı elementi::عنصر هجوم الجنود
+Asker savunma elementi::عنصر دفاع الجنود
+Kule hasarı::ضرر الأبراج
+Kule canı::صحة الأبراج
+Asker hasarı::ضرر الجنود
+Asker canı::صحة الجنود
+Bina canı::صحة المباني
+Yükseltme maliyeti::تكلفة التطوير
+Yükseltme süresi::وقت التطوير
+Eğitim süresi::وقت التدريب
+Araştırma süresi::وقت البحث
+Araştırma maliyeti::تكلفة البحث
+Element ustalığı: hasar::إتقان العناصر: الضرر
+Görev tamamlandı::اكتملت المهمة
+— ödülü Görev'den al::— استلمها من المهام
+Köy Birliği::اتحاد القرية
+LONCA::النقابة
+Seviye::المستوى
+seviye::مستوى
+Üye::الأعضاء
+Lider::القائد
+Lonca parası::عملات النقابة
+Hazine::الخزينة
+Lonca XP::خبرة النقابة
+en üst seviye::أقصى مستوى
+kişi::شخصا
+Üyeler::الأعضاء
+Bağış::تبرع
+Merkez::المقر
+LONCA KUR::أنشئ نقابة
+12 kişiyle başlar, seviye başına +2, en çok 24 kişi::تبدأ بـ 12، +2 لكل مستوى، أقصى 24
+Lonca adı::اسم النقابة
+kuruldu!::تأسست!
+LONCA LİSTESİ::قائمة النقابات
+katılmak için yer ve kupa şartı gerekir::يلزم مكان وكؤوس كافية
+Dolu::ممتلئة
+Kupa az::كؤوس قليلة
+KATIL::انضم
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::حتى يتوفر خادم، النقابات والأعضاء لاعبون آليون.
+Katkı::المساهمة
+boş yer::أماكن شاغرة
+Bağışın loncanın::تبرعك يذهب إلى
+hazinesine::الخزينة
+gider (Merkez'deki Lonca Kulesi ve Lonca Savaşçısı bununla geliştirilir), sana::(تطور برج النقابة وبطلها) وتعطيك
+(mağaza) ve loncaya XP kazandırır.::(المتجر) وخبرة للنقابة.
+hazine::الخزينة
+para::عملات
+BAĞIŞLA::تبرّع
+bağışlandı::تم التبرع
+Lonca paran::عملاتك
+(diğer üyeler de saatte hazineye katkı verir)::(الأعضاء الآخرون يساهمون كل ساعة)
+sonraki::التالي
+24 saat::24 ساعة
+sürer. Her üyenin::مدتها. لكل عضو
+savaş saldırısı vardır; kazanılan yıldızlar loncanın puanına eklenir (diğer üyeler de saldırır). Rakip kalenin kuleleri, rakibin Lonca Kulesi kadar güçlüdür.::هجمات؛ النجوم تضاف للنقابة (يهاجم الآخرون أيضا). حصن المنافس بقوة برج نقابته.
+Kazanan lonca::النقابة الفائزة
+loncaya::للنقابة
+Kaybeden::الخاسر
+SAVAŞ BAŞLAT::ابدأ الحرب
+kalan süre::الوقت المتبقي
+rakip Lonca Kulesi::برج النقابة المنافسة
+Biz::نحن
+Rakip::المنافس
+Saldırı hakkın::الهجمات المتبقية
+öndesiniz::أنتم متقدمون
+gerisiniz::أنتم متأخرون
+SAVAŞ SALDIRISI::هجوم الحرب
+(bağış ve lonca savaşından kazanılır)::(من التبرع وحروب النقابات)
+alındı::تم الشراء
+GÖREVLER::المهام
+GÜNLÜK GÖREVLER::المهام اليومية
+KİLOMETRE TAŞLARI::الإنجازات
+TAMAMLANDI::مكتملة
+Ödül::المكافأة
+ÖDÜLÜ AL::استلم
+AL::استلم
+Görev ödülü alındı::استلمت مكافأة المهمة
+Ödül alındı; parşömen Çantam sekmesinde::استلمت المكافأة؛ اللفافة في حقيبتي
+Düşman köyü::قرية العدو
+Ordun::جيشك
+İlk zafer ödülü::مكافأة أول نصر
+Önceki bölümü kazan::اربح الفصل السابق
+Kupan::كؤوسك
+OYUNCULAR::اللاعبون
+SEFER::الحملة
+asker hazır::جنود جاهزون
+kupana yakın rakipler::منافسون قرب كؤوسك
+Oyunu öğreten 10 eğitim saldırısı — ordun harcanmaz::10 هجمات تعليمية — لا يستهلك جيشك
+KOLAY::سهل
+ZOR::صعب
+Keşif yapılıyor...::استطلاع...
+Yağma::الغنيمة
+Hedefleri yenile::جدّد الأهداف
+İpucu: askerleri kırmızı alana dokunarak (basılı tutarak) gönder. Tuzaklar keşifte görünmez. Duvarlar yer askerlerini üstüne çeker (uçanlar geçer); Ateş alan hasarı, Buz yavaşlatma, Zehir zayıflatma, Şimşek zincir vurur. Zafer için %75 (%90: 2 yıldız, %100: 3 yıldız).::نصيحة: المس المنطقة الحمراء (أو اضغط مطولا) لإرسال الجنود. الفخاخ مخفية. الجدران تجذب المشاة؛ النار للمنطقة، الجليد يبطئ، السم يضعف، البرق يقفز. النصر عند %75 (%90: 2 نجوم، %100: 3 نجوم).
+TEST ORDUSU::جيش الاختبار
+Kapasite kadar doldur::املأ السعة
+Temizle::إفراغ
+TEST SALDIRISI::هجوم تجريبي
+KULE SALDIRI ELEMENTLERİ::عناصر هجوم الأبراج
+(Okçu Kulesi; Akademi > Element ağacında araştır, kuleye 90 sn ile uygula)::(برج الرماة؛ الأكاديمية > العنصر، يطبق في 90 ث)
+açık::مفتوح
+SAVUNMA VE ASKER ELEMENTLERİ::عناصر الدفاع والجنود
+Duvar savunma elementi: Ateş/Buz/Zehir Kalkanı (yalnızca Duvara, 90 sn ile uygulanır; Okçu Kulesi savunma elementi almaz)::عنصر الجدار: ترس نار/جليد/سم (للجدران فقط، 90 ث؛ لا للأبراج)
+Asker saldırı elementi: Ateş/Buz/Zehir Silahları — asker savunma elementi: Ateş/Buz/Zehir Zırhı (kışlada asker türüne seçilir)::عنصر الجندي: أسلحة أو درع نار/جليد/سم (حسب النوع في الثكنة)
+KURALLAR::القواعد
+Döngü::الدورة
+Zayıf elementle saldıran::الهجوم بالعنصر الأضعف يسبب
+%40 az::أقل %40
+hasar verir (ör. zehirli asker Ateş savunmalı kuleye). Üstün olana ek hasar yok.::ضررا (مثل جندي سم ضد دفاع نار). لا زيادة للأقوى.
+Direnç: hedefin savunma elementi saldırı elementiyle aynıysa::المقاومة: إذا تطابق عنصر الدفاع والهجوم
+%35 az::أقل %35
+hasar (ör. Ateş Zırhlı asker Ateş kulesinden).::ضررا (مثل درع نار ضد برج نار).
+Ok, Büyü ve Şimşek nötrdür (döngüye girmez).::السهم والسحر والبرق محايدة (خارج الدورة).
+Ayrıca: Ateş yakar, Buz yavaşlatır ve üst üste donma hasarı verir, Zehir zamanla hasar verir ve askerin hasarını %30 düşürür.::أيضا: النار تحرق، الجليد يبطئ ويراكم التجمد، السم يضر مع الوقت ويخفض الضرر %30.
+Geri Çek::انسحاب
+Geri::رجوع
+Hepsini Gönder::أرسل الكل
+Sahada::في الميدان
+[kırmızı alana dokun/basılı tut]::[المس/اضغط المنطقة الحمراء]
+Genel hasar::الضرر الكلي
+(sefer: ödül ilk zaferde)::(الحملة: المكافأة عند أول نصر)
+(test: ödül yok)::(اختبار: بلا مكافأة)
+Ölü::قتلى
+Yaralı::جرحى
+Feda::ضحايا
+Dönen asker::الجنود العائدون
+SEVİYE ATLADIN::مستوى جديد
+Köye Dön::إلى القرية
+Yeni Saldırı::هجوم جديد
+Köyüne hoş geldin!::أهلا بك في قريتك!
+KÖY DÜZENİ düğmesine bas: yapıları envanterden sürükleyip yola bağlı yerlere bırak, sonra ONAYLA. İlk iş Kereste Deposu kur. Sv2'de kule, Sv3'te kışla ve Uzun Kılıç açılır.::المس المخطط: اسحب المباني بجانب الطرق ثم أكّد. ابن مخزن الخشب أولا. الأبراج في المستوى 2 والثكنة والسيّاف في المستوى 3.
+Yeni oyun başladı.::بدأت لعبة جديدة.
+TAMAMLANDI!::اكتمل!
+Toplam ödül::المكافأة الكلية
+Açılan::فتح
+Verimli Üretim::إنتاج فعال
+Geniş Depolar::مخازن واسعة
+Keskin Oklar::سهام حادة
+Sağlam Kuleler::أبراج متينة
+Kule Hakkı::خانة برج
+Tuzak Hakkı::خانة فخ
+Savaş Eğitimi::تدريب قتالي
+Dayanıklılık::التحمل
+Hızlı İnşaat::بناء سريع
+Tasarruflu Yapım::بناء اقتصادي
+Otomatik Tamir::إصلاح تلقائي
+İş Sırası::قائمة المهام
+Güçlü Temeller::أسس قوية
+Hızlı Eğitim::تدريب سريع
+Köy Alanı::مساحة القرية
+Yol Hakkı::الطرق
+Hızlı Araştırma::بحث سريع
+Ucuz Araştırma::بحث رخيص
+Asker Zırhı::درع الجنود
+Kule Zırhı::درع الأبراج
+Paralel Araştırma::بحث متواز
+Element Ustalığı::إتقان العناصر
+Ateş Kalkanı::ترس النار
+Ateş Silahları::أسلحة النار
+Ateş Zırhı::درع النار
+Buz Kalkanı::ترس الجليد
+Buz Silahları::أسلحة الجليد
+Zehir Kalkanı::ترس السم
+Buz Zırhı::درع الجليد
+Zehir Silahları::أسلحة السم
+Zehir Zırhı::درع السم
+Kılıcım uzun, sabrım kısa!::سيفي طويل وصبري قصير!
+Kalkan mı? İki elim de dolu!::ترس؟ يداي مشغولتان!
+Önce saldırırım, sonra düşünürüm.::أهاجم أولا ثم أفكر.
+Hedefi vurdum! ...Hangisiydi?::أصبت! ...أيها كان؟
+Okum bitti, sabrım da.::نفدت سهامي وصبري.
+Rüzgâr benden yana, kafiye benden yana.::الريح معي والقافية أيضا.
+Ateş topu mu? Sıcak servis!::كرة نار؟ تقدم ساخنة!
+Şapkam büyü, sakalım bilgelik.::في قبعتي سحر وفي لحيتي حكمة.
+Abrakadabra... yanlış büyü, pardon.::أبراكادابرا... تعويذة خاطئة، عذرا.
+Altın kokusu alıyorum!::أشم رائحة ذهب!
+Hihihi, depolar benim!::هيهي، المخازن لي!
+Ben küçüğüm ama çuvalım büyük.::أنا صغير وكيسي كبير.
+Atım hızlı, ben daha hızlı!::حصاني سريع وأنا أسرع!
+Dörtnala! Nereye? Bilmiyorum!::عدوا! إلى أين؟ لا أدري!
+At olmasa yürürdüm, ayıp olurdu.::لولا الحصان لمشيت. عيب.
+Mızrağım kalkanımdan uzun, şükür.::رمحي أطول من ترسي.
+Dürt, dürt, kazan!::انخز، انخز، اربح!
+Sıraya gir, mızrak sırası!::في الصف، صف الرماح!
+Pırıl pırıl saldırı geliyor!::هجوم متلألئ قادم!
+Kanatlarım küçük, gönlüm büyük.::أجنحة صغيرة وقلب كبير.
+Bir dilek tut... yok, ben vuruyorum.::تمنّ أمنية... لا، سأضرب.
+BEN... ACIKTIM!::أنا... جائع!
+Kapıyı açmayın, ben açarım.::لا تفتحوا الباب، سأفتحه.
+Küçük kule, büyük tekme.::برج صغير وركلة كبيرة.
+Gıcırt... taş geliyor!::صرير... حجر قادم!
+Ben bir sanat eseriyim. Fırlatan cinsten.::أنا تحفة فنية. من النوع القاذف.
+Yük benden, yıkım senden.::الحمل علي والدمار عليك.
+Ejderim acıktı, köyünüz kebap!::تنيني جائع وقريتكم كباب!
+Yukarıdan selamlar, aşağıdan alevler!::تحية من فوق ولهب من تحت!
+Park yeri yok, iniyorum!::لا موقف، سأهبط!
+Arkama saklanın, yer var.::اختبئوا خلفي، هناك مكان.
+Ok mu? Gıdıklıyor.::سهام؟ تدغدغ.
+Kalkanım parlak, yüzüm daha parlak.::ترسي لامع ووجهي ألمع.
+Beni görmedin. Hiç görmedin.::لم ترني. أبدا.
+Sessizce... HAPŞU! Pardon.::بصمت... عطسة! عذرا.
+Kule mi? Benim kahvaltım.::برج؟ فطوري.
+Yaralanan var mı? Sırada bekleyin.::هل من جرحى؟ انتظروا دوركم.
+Tüylerim ruhumu taşır, kolyem dişini.::ريشي يحمل روحي وقلادتي نابا.
+İyileştir, gülümse, tekrar et.::اشف، ابتسم، كرر.
+Kurulum... kurulum... ATEŞ!::تجهيز... تجهيز... نار!
+Yavaş atarım ama iz bırakırım.::أرمي ببطء لكن أترك أثرا.
+Arbalet doldurmak meditasyondur.::تعبئة القوس تأمل.
+Fitili kim yaktı? ...Ben mi?::من أشعل الفتيل؟ ...أنا؟
+Büyük patlama, küçük adam!::انفجار كبير ورجل صغير!
+Kaçın! Sevgiyle patlıyorum!::اهربوا! أنفجر بحب!

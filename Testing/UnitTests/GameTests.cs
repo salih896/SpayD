@@ -434,15 +434,38 @@ namespace GameCore.Tests
             }
             var en = Keys("en");
             Assert.IsTrue(en.SetEquals(Keys("de")), "de");
-            Assert.IsTrue(en.SetEquals(Keys("fr")), "fr");
+            foreach (var c in new[] { "fr", "es", "ru", "uk", "ar" }) Assert.IsTrue(en.SetEquals(Keys(c)), c);
             var de = new Translator(LangFile("de")); var fr = new Translator(LangFile("fr"));
             Assert.AreEqual("<size=14>Kavallerie St. 5</size>", de.T("<size=14>Atlı Kılıçlı Sv 5</size>"));
             Assert.AreEqual("Sieg III: Gewinne 10 Kämpfe", de.T("Zafer III: 10 savaş kazan"));
             Assert.AreEqual("24 Std. Produktion +100%", de.T("24 saat üretim +%100"));
             Assert.AreEqual("Cavalier Niv. 5", fr.T("Atlı Kılıçlı Sv 5"));
             Assert.AreEqual("Pas assez de Bois: 3200 / 4050", fr.T("Yetersiz Odun: 3200 / 4050"));
-            foreach (var r in ResearchCatalog.All) foreach (var t in new[] { de, fr })
+            var ru = new Translator(LangFile("ru")); var uk = new Translator(LangFile("uk")); var es = new Translator(LangFile("es")); var ar = new Translator(LangFile("ar"));
+            Assert.AreEqual("Не хватает Дерево: 3200 / 4050", ru.T("Yetersiz Odun: 3200 / 4050"));
+            Assert.AreEqual("Вершник Рів. 5", uk.T("Atlı Kılıçlı Sv 5"));
+            Assert.AreEqual("Victoria III: Gana 10 batallas", es.T("Zafer III: 10 savaş kazan"));
+            foreach (var r in ResearchCatalog.All) foreach (var t in new[] { de, fr, es, ru, uk, ar })
                 foreach (char c in t.T(r.Name)) Assert.IsFalse("ğışĞİŞ".IndexOf(c) >= 0, r.Name + " -> " + t.T(r.Name));
+        }
+
+        [Test]
+        public void ArabicText_ShapesAndOrders()
+        {
+            // approved #133: سلام → sağdan sola, birleşik biçimler (seen baş, lam-elif, meem yalın)
+            Assert.AreEqual("\uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام"));
+            // sayı soldan sağa kalır, kelimenin soluna geçer
+            Assert.AreEqual("30 \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام 30"));
+            Assert.AreEqual("12/30 \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام 12/30"));
+            Assert.AreEqual("+25% \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام +25%"));
+            Assert.AreEqual("(5) \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام (5)"));
+            // etiketler dengeli kalır
+            Assert.AreEqual("<b>5</b><size=14> \uFEE1\uFEFC\uFEB3</size>".Length, RtlText.Visual("<size=14>سلام </size><b>5</b>").Length);
+            Assert.AreEqual("abc <b>12</b>", RtlText.Visual("abc <b>12</b>"));
+            // satır bölme: ilk kelimeler üstte
+            Assert.AreEqual("\uFEE1\uFEFC\uFEB3\n1 \uFEE1\uFEFC\uFEB3", RtlText.Wrap("سلام سلام 1", l => l.Length <= 6));
+            Assert.AreEqual("", RtlText.Visual(""));
+            Assert.IsNull(RtlText.Visual(null));
         }
 
         [Test]
