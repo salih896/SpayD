@@ -1,0 +1,953 @@
+# türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~(\d+) sa (\d+) dk::{1}h {2}m
+~(\d+) dk (\d+) sn::{1}m {2}s
+~Hasar (\d+)$::Dég. {1}
+~^Savaş( !)?$::Guerre{1}
+~\(senin için Sv (\d+)'de açılır; testte serbest\)::(pour toi au niv. {1} ; libre en test)
+~Baskınlar Sv ?(\d+)'te başlar::Les raids commencent au niv. {1}
+~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::disponible au niv. {1}
+~'[dt][ea] (?:açılır|inşa edilir)::disponible
+~(\d+) saat üretim \+%(\d+)::{1} h production +{2}%
+~(\d+) (dk|saat) süre kısaltma::{1} {2} d'accélération
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Stockage insuffisant : il faut {1} {2}, capacité {3}. Améliore d'abord {4}.
+~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requiert Académie > Village : Amélioration de route {1} ({2})
+~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requiert Académie > Village : Amélioration de route {1} ({2})
+~Akademi\: (.+) ağacında (\S+) araştırması gerekli::Académie : recherche {2} dans l'arbre {1}
+~Akademi > Element ağacında (\S+) Silahları ya da (\S+) Zırhı gerekli::Requiert Armes ou Armure {1} (Académie > Élément)
+~Akademi\: Element ağacında (\S+) Kalkanı gerekli::Requiert Bouclier {1} (Académie > Élément)
+~Akademi > (.+)\: (.+) araştırması gerekli::Requiert Académie > {1} : {2}
+~Bugün (\d+) savaş kazan::Gagne {1} combats aujourd'hui
+~Bugün (\d+) savaşa katıl::Participe à {1} combats aujourd'hui
+~Bugün (\d+) yıldız topla::Gagne {1} étoiles aujourd'hui
+~Bugün (\d+) asker eğit::Forme {1} soldats aujourd'hui
+~Bugün (\d+) yapı yükselt::Améliore {1} structures aujourd'hui
+~Bugün (\d+) kule yık::Détruis {1} tours aujourd'hui
+~Bugün (\d+) kaynak yağmala::Pille {1} ressources aujourd'hui
+~Bugün (\d+) araştırma tamamla::Termine {1} recherche aujourd'hui
+~(\d+) savaş kazan::Gagne {1} combats
+~(\d+) savaşa katıl::Participe à {1} combats
+~(\d+) yıldız topla::Gagne {1} étoiles
+~(\d+) asker eğit(?!\w)::Forme {1} soldats
+~(\d+) yapı yükselt(?!\w)::Améliore {1} structures
+~(\d+) kule kur(?!\w)::Construis {1} tours
+~(\d+) araştırma tamamla(?!\w)::Termine {1} recherches
+~(\d+) kaynak yağmala::Pille {1} ressources
+~(\d+) kule yık(?!\w)::Détruis {1} tours
+~Ad (\d+)-(\d+) karakter olmalı::Le nom doit avoir {1}-{2} caractères
+~Hoş geldin! (.+) yoktun\.::Bon retour ! Absence {1}
+~Yollar birbirine bağlı değil\: (\d+) yol parçası girişe ulaşmıyor::Routes non reliées : {1} morceaux n'atteignent pas l'entrée
+~(.+) yola bağlı değil::{1} n'est pas à côté d'une route
+~Giriş (.+) kaynak binasına ulaşamıyor::L'entrée {1} n'atteint aucun bâtiment de ressources
+~Tüm yol haklarını kullanmalısın \((\S+)\)::Utilise toutes tes routes ({1})
+~Fazla yol var \((\S+)\)\: (\d+) yol kaldır::Trop de routes ({1}) : retires-en {2}
+~Envanterde yerleştirilmemiş (\d+) yapı \((.+)\) var::{1} structures non placées ({2})
+~Envanterde yerleştirilmemiş (.+) var::Non placé dans l'inventaire : {1}
+~Envanterde (\d+) yol var\: tüm yol haklarını kullanmalısın::{1} routes dans l'inventaire : utilise-les toutes
+~Ordu kapasitesi dolu \((\S+); (.+) (\d+) yer kaplar\)::Armée pleine ({1} ; {2} prend {3} places)
+~Araştırma Sv (\d+)'e kadar::Recherche jusqu'au niv. {1}
+~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::Recherches : toutes (jusqu'au niv. {1})
+~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::Premier tour du jour gratuit, puis {1} diamants.
+~(\d+) adet =::{1} pcs =
+~(.+) kazandın$::Tu as gagné {1}
+~(.+) alındı \(Çantam\)::Acheté : {1} (Mon sac)
+~(.+) kısaltıldı::Réduit de {1}
+~(.+) tuzağı kondu::Piège {1} posé
+~(.+) eğitimi sıraya alındı::{1} ajouté à la formation
+~(.+) loncasına katıldın!::Tu as rejoint {1} !
+~(.+) loncasına savaş açıldı(?:!| \(24 saat\))::Guerre déclarée à {1}
+~(.+) loncaya katıldı::{1} a rejoint la guilde
+~Loncaya (\d+) yeni üye katıldı::{1} nouveaux membres
+~(\d+) kışla; 2\. ve 3\. Akademi araştırmasıyla::{1} casernes ; 2e et 3e via l'Académie
+~Saldıran askerlere \+(\S+) zırh::Attaquants +{1} armure
+~Kuleler %(\S+) daha az hasar alır::Les tours subissent {1}% de dégâts en moins
+~Her saldırına ilk askerinle katılır\: Atlı Kılıçlı Sv (\d+)::Rejoint chaque attaque avec ton premier soldat : Cavalier niv. {1}
+~Lonca Savaşçısı \(Atlı Kılıçlı Sv (\d+)\) ilk askerinle birlikte savaşa girer::Champion de guilde (Cavalier niv. {1}) arrive avec ton premier soldat
+~Köyündeki tüm kulelere \+%(\S+) hasar ve can::Toutes les tours du village : +{1}% dégâts et PV
+~Kendi köyüne saldırı testi\: istediğin askeri seç \(en çok (\d+) asker\)\. Seviyeler senin asker seviyelerin; ordun harcanmaz, ödül yok\.::Attaque test de ton village : choisis les soldats (max {1}). Tes niveaux ; aucune perte, aucune récompense.
+~Canı yarının altındayken hasar \+%(\d+)::Sous la moitié des PV : dégâts +{1}%
+~Duvar (.+) envanterde\: yolun ÜSTÜNE sürükle, sonra ONAYLA::Mur {1} dans l'inventaire : glisse-le SUR une route, puis VALIDER
+~Kule (.+) envanterde\: yolun YANINA sürükle, sonra ONAYLA::Tour {1} dans l'inventaire : glisse-la À CÔTÉ d'une route, puis VALIDER
+~(\d+) işçi::{1} ouvriers
+~, zırh (\d+) puan\)   Saldırmaz; askerleri üstüne çeker::, armure {1} points)   N'attaque pas ; attire les soldats
+~Lonca Merkezi\: hazineyle geliştirilir \(en çok Sv (\d+)\)\.::QG de guilde : amélioré avec le trésor (max niv. {1}).
+~Yeni seviye::Nouveau niveau
+Savaş bitti::Combat terminé
+Gönderim alanı dışı::Hors de la zone de déploiement
+Bu türden asker kalmadı::Plus de soldats de ce type
+Savunmada giriş yok::La défense n'a pas d'entrée
+Uzun Kılıç::Épéiste
+Okçu::Archer
+Uzun::Épée
+Büyücü::Mage
+Atlı Kılıçlı::Cavalier
+Atlı::Cavalier
+Mızraklı::Lancier
+Peri::Fée
+Dev::Géant
+Mancınık::Catapulte
+Ejderha Binicisi::Dragonnier
+Ejderha::Dragon
+Kalkanlı::Bouclier
+Suikastçı::Assassin
+Şifacı::Soigneur
+Arbaletli::Arbalétrier
+Bombacı::Bombardier
+Okçu Kulesi::Tour d'archers
+Büyücü Kulesi::Tour de mage
+Duvar::Mur
+Elf Kulesi::Tour elfe
+Top Kulesi::Tour à canon
+Buz Kulesi::Tour de glace
+Şimşek Kulesi::Tour de foudre
+Orman::Forêt
+Kereste Deposu::Dépôt de bois
+Taş Ocağı::Carrière
+Taş Deposu::Dépôt de pierre
+Altın Madeni::Mine d'or
+Banka::Banque
+Demir Madeni::Mine de fer
+Demir Deposu::Dépôt de fer
+Kışla::Caserne
+Akademi::Académie
+Köylü Evi::Maison
+Ok::Flèche
+Ateş::Feu
+Buz::Glace
+Zehir::Poison
+Büyü::Magie
+Şimşek::Foudre
+Balista::Baliste
+Yok::Aucun
+yok::aucune
+Her atışta 2 ok (iki askere), hızlı atış, %20 kritik (x2)::2 flèches par tir (deux soldats), tir rapide, %20 critique (x2)
+Alan hasarı + yanma; 3 saniyede 1 atış, ağır vuruş::Dégâts de zone + brûlure ; 1 tir toutes les 3 s, coup lourd
+Yavaşlatır; üst üste vurdukça donma hasarı artar::Ralentit ; les coups répétés augmentent le gel
+Zehirler (zamanla hasar), askerin hasarını %30 düşürür::Empoisonne (dégâts dans le temps), réduit les dégâts du soldat de %30
+Uçanlara +%100 hasar, zırhı kısmen deler::+%100 dégâts aux volants, perce en partie l'armure
+Vurduğu askerin yanındaki 2 askere sıçrar::Rebondit sur 2 soldats voisins
+Vurduğu her birimi tek atışta öldürür; %50 uzun menzil, 8 saniyede 1 atış::Tue toute unité en un tir ; portée +%50, 1 tir toutes les 8 s
+Elementsiz okçu::Archer sans élément
+Kalkan::Bouclier
+Gelen hasar::Dégâts subis
+Öfke::Rage
+Girdap::Tourbillon
+Saldırıları çevreye de vurur::Les attaques touchent aussi autour
+Kartal Gözü::Œil d'aigle
+Menzil::Portée
+menzil::portée
+Çift Ok::Double flèche
+Her 3. atış 2 kat::Chaque 3e tir x2
+Kule Avcısı::Chasseur de tours
+Kulelere hasar::Dégâts aux tours
+Kulelere::Aux tours
+kulelere::aux tours
+Geniş Alan::Zone large
+Alan hasarı genişler::Zone de dégâts élargie
+Taş Eritme::Fonte de pierre
+Her 5. büyü 3 kat::Chaque 5e sort x3
+Çevik::Agile
+Hız::Vitesse
+hız::vitesse
+Yağmacı::Pillard
+Yağmacı Goblinler::Gobelins pillards
+Kaynak binalarına hasar::Dégâts aux bâtiments de ressources
+Kaçak::Fuyard
+Hücum::Charge
+İlk saldırı 3 kat::Première attaque x3
+Ağır Zırh::Armure lourde
+Zırh::Armure
+zırh::armure
+Ezici::Écraseur
+Falanks::Phalange
+Delici::Perçant
+Sarsılmaz::Inébranlable
+Yavaşlama ve kapanlar etkilemez::Immunisé aux ralentissements et pièges
+Hızlı Kanat::Ailes rapides
+Şifa::Soin
+2 sn'de bir yakındaki dostları iyileştirir::Soigne les alliés proches toutes les 2 s
+Büyü Kalkanı::Bouclier magique
+Taş Deri::Peau de pierre
+Sarsıntı::Séisme
+Yenilenme::Régénération
+Saniyede canının %1'ini yeniler::Régénère %1 des PV par seconde
+Uzun Kol::Bras long
+Ateş Güllesi::Boulet de feu
+Hasar::Dégâts
+hasar::dégâts
+Çifte Atış::Double tir
+Her 2. atış 2 kat::Chaque 2e tir x2
+Ateş Nefesi::Souffle de feu
+Pul Zırh::Armure d'écailles
+Ejder Öfkesi::Rage du dragon
+Kalkan Duvarı::Mur de boucliers
+Yavaşlama ve kapan işlemez::Immunisé aux ralentissements et pièges
+Kale::Forteresse
+Gölge Adım::Pas de l'ombre
+Sinsi Darbe::Coup sournois
+İlk vuruş 3 kat::Premier coup x3
+Şifalı Eller::Mains guérisseuses
+İyileştirme::Soin
+Kutsal Kalkan::Bouclier sacré
+Toplu Şifa::Soin de masse
+Delici Ok::Flèche perçante
+Uzun Menzil::Longue portée
+Çift Atış::Double tir
+Büyük Fitil::Grosse mèche
+Patlama alanı büyür::Explosion plus large
+Hızlı Koşu::Course rapide
+Yıkım::Démolition
+Çivili::Pointes
+Üstünden geçen askere hasar verir::Blesse les soldats qui passent dessus
+Kaygan::Glissant
+Askeri 3 sn yavaşlatır::Ralentit le soldat 3 s
+Ateşli::Feu
+Askeri 3 sn yakar: zamanla ateş hasarı::Brûle le soldat 3 s : dégâts de feu dans le temps
+Zehirli::Poison
+Askeri 6 sn zehirler: zamanla hasar::Empoisonne le soldat 6 s : dégâts dans le temps
+1,5 sn yerinde dondurur, sonra 3 sn yavaşlatır::Gèle 1,5 s, puis ralentit 3 s
+Patlayıcı::Explosif
+Bir kez patlar: çevresindeki askerlere büyük hasar::Explose une fois : gros dégâts autour
+Kapan::Collet
+Askeri 3 sn yerinde tutar ve hasar verir::Immobilise le soldat 3 s et le blesse
+Hasar verir, yakındaki 2 askere sıçrar::Blesse et rebondit sur 2 soldats proches
+odun::bois
+taş::pierre
+altın::or
+demir::fer
+ücretsiz::gratuit
+Negatif miktar eklenemez::Quantité négative impossible
+henüz açılmadı::pas encore débloqué
+Geçersiz maliyet::Coût invalide
+burada harcanamaz::inutilisable ici
+Yetersiz::Pas assez de
+gerekli::requis
+var::disponible
+Odun::Bois
+Taş::Pierre
+Altın::Or
+Demir::Fer
+İlk Adım::Premier pas
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız.::Touche (ou maintiens) la zone rouge pour envoyer des soldats. %75 détruit = victoire ; %100 = 3 étoiles.
+Okçu Desteği::Appui d'archers
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal.::Les archers frappent de loin mais ont peu de PV. Envoie d'abord les épéistes, puis les archers derrière.
+Goblinler çok hızlıdır, önce kaynak depolarına koşar ve tuzaklardan etkilenmez. Yağma için ideal!::Les gobelins sont très rapides, visent d'abord les dépôts et ignorent les pièges. Idéal pour piller !
+Duvarları Aş::Passer les murs
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun.::Les murs attirent les troupes au sol. Les lanciers sont résistants ; ils occupent le mur, les archers visent les tours.
+Dev Kalkan::Bouclier géant
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder.::Le géant a beaucoup de PV et attire les tours. Mets-le devant, les archers derrière.
+Atlı Akın::Raid de cavalerie
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç.::Les cavaliers sont rapides et visent d'abord les tours. Abats-les vite pour ouvrir la voie.
+Büyü ve Kanat::Magie et ailes
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder.::Les fées volent au-dessus des murs et pièges. Les mages font des dégâts de zone ; vise les bâtiments groupés.
+Gizli Tuzaklar::Pièges cachés
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları.::Les pièges sont invisibles en repérage ! Les assassins les désarment. Envoie-les d'abord, puis boucliers et archers.
+Kuşatma::Siège
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin.::Les catapultes frappent de loin. Les boucliers encaissent, les soigneurs les soignent.
+Büyük Savaş::La grande bataille
+Son sınav: her şeyi birleştir. Devler önde, atlılar kulelere, ejderhalar gökten, okçu ve büyücüler arkadan!::Épreuve finale : combine tout. Géants devant, cavaliers sur les tours, dragons du ciel, archers et mages derrière !
+dk::min
+saat::h
+sn::s
+sa::h
+Geçersiz::Invalide
+Çantada yer yok::Plus de place dans le sac
+Yetersiz elmas::Pas assez de diamants
+Bu parşömenden yok::Tu n'as pas ce parchemin
+Bu artış en çok 30 gün biriktirilir::Ce bonus se cumule jusqu'à 30 jours
+Sıradan::Commun
+Nadir::Rare
+Destansı::Épique
+Efsane::Légende
+elmas::diamants
+süre kısaltma::accélération
+(ücretsiz hak yarın yenilenir)::(tour gratuit demain)
+Bu iş bitti::Cette tâche est finie
+Bu iş sırada bekliyor: başlayınca hızlandırabilirsin::Tâche en attente : accélère-la quand elle démarre
+Bu iş zaten bitiyor::Cette tâche se termine déjà
+Bu araştırma bitti::Cette recherche est finie
+Bu araştırma zaten bitiyor::Cette recherche se termine déjà
+Eğitim sırası boş::File de formation vide
+Önce hızlandırılacak işi seç::Choisis d'abord la tâche
+Köy Reisi::Chef du village
+Adda yalnızca harf, rakam ve tek boşluk olabilir::Lettres, chiffres et espaces simples uniquement
+Zaten bir loncadasın::Tu es déjà dans une guilde
+Lonca::Guilde
+Sv::Niv.
+Lonca adı 3-20 harf olmalı::Le nom de guilde doit avoir 3-20 lettres
+dolu::plein
+Kupa şartı::Trophées requis
+sende::tu as
+Önce bir loncaya katıl::Rejoins d'abord une guilde
+Kaynak Sandığı::Coffre de ressources
+Altın Kesesi::Bourse d'or
+Eğitim Hızlandırma::Bonus de formation
+İnşaat Hızlandırma::Bonus de construction
+Odun ve taş: deponun %25'i::Bois et pierre : %25 du stockage
+Altın: deponun %25'i::Or : %25 du stockage
+Eğitim sırası 30 dk ilerler::Formation avancée de 30 min
+Tüm yükseltmeler 30 dk ilerler::Améliorations avancées de 30 min
+Lonca parası yetmiyor::Pas assez de pièces de guilde
+Altın henüz açılmadı::L'or n'est pas encore débloqué
+Süren yükseltme yok::Aucune amélioration en cours
+Mağazadan alındı::Acheté en boutique
+Şu an lonca savaşı yok::Pas de guerre de guilde
+Bu savaştaki saldırı hakkın bitti::Plus d'attaques dans cette guerre
+Saldırmak için asker eğit::Forme des soldats pour attaquer
+kalesi::forteresse
+araştırması gerekli::recherche requise
+en çok sayıya ulaşıldı::maximum atteint
+Geliştirmek için bir yola dokun::Touche une route pour l'améliorer
+Bu yol zaten en üst seviyede::Cette route est déjà au maximum
+Kristal::Cristal
+Bu yol zaten geliştiriliyor::Cette route est déjà en amélioration
+yol::route
+Yol::Route
+Boşta köylü yok (hepsi çalışıyor)::Aucun ouvrier libre (tous occupés)
+Yol hakkı::Routes
+Yol hakkı doldu::Routes épuisées
+Kaynak::Ressource
+Asker::Soldat
+Kule::Tour
+kule::tours
+Bina::Bâtiment
+Araştırma ağaçları::Arbres de recherche
+asker eğitildi::soldats formés
+Araştırma tamamlandı::Recherche terminée
+Köy alanı büyüdü::Village agrandi
+Yeni günlük görevler::Nouvelles quêtes du jour
+Köyüne saldırıldı!::Ton village a été attaqué !
+(saldırgan kazandı)::(l'attaquant a gagné)
+(savundun)::(défendu)
+Otomatik tamir: kuleler onarıldı::Réparation auto : tours réparées
+Yapı yükseltildi::Structure améliorée
+Kule yükseltildi::Tour améliorée
+Savunma elementi yalnızca Duvarda::Élément de défense pour les murs uniquement
+Duvar savunma elementi::Élément de défense du mur
+Kule bilim geliştirmesi::Science de tour
+Kule elementi::Élément de tour
+Element uygulandı::Élément appliqué
+sınırı::limite
+Hücre dolu::Case occupée
+Bina yola bağlı olmalı::Le bâtiment doit toucher une route
+Kule yola bağlı olmalı::La tour doit toucher une route
+Kule sınırı::Limite de tours
+Bu yolda tuzak var::Il y a un piège sur cette route
+Tuzak yalnızca yola konur::Les pièges vont sur les routes
+Girişe tuzak konmaz::Pas de piège à l'entrée
+Geçersiz tuzak::Piège invalide
+Tuzak hakkı::Emplacements de pièges
+Yapı yok::Aucune structure
+Kule yok::Aucune tour
+En üst seviye::Niveau max
+Oyuncu seviyesi::Niveau de joueur
+Yükseltme sürüyor::Amélioration en cours
+Element uygulanıyor::Application de l'élément
+Askerler yalnızca Ateş, Buz veya Zehir alır::Soldats : Feu, Glace ou Poison uniquement
+Savunma elementi yalnızca Duvara uygulanır::Élément de défense pour les murs uniquement
+Savunma elementi: Ateş, Buz veya Zehir::Élément de défense : Feu, Glace ou Poison
+Zaten::Déjà
+savunması::défense
+Kulede iş sürüyor::La tour est occupée
+Can::PV
+can::PV
+Can + zırh::PV + armure
+Saldırı hızı::Vitesse d'attaque
+Saldırı hasarı::Dégâts d'attaque
+Hız + hasar + menzil::Vitesse + dégâts + portée
+Yalnızca Okçu Kulesi::Tour d'archers uniquement
+Element seç::Choisis un élément
+Onarılacak hasar yok::Rien à réparer
+Önce Kışla kur::Construis d'abord une caserne
+Araştırma yok::Recherche introuvable
+Demir Kurtlar::Loups de fer
+Altın Kartallar::Aigles d'or
+Gece Muhafızları::Gardes de nuit
+Kızıl Kalkan::Bouclier rouge
+Bozkır Atlıları::Cavaliers des steppes
+Taş Kale::Fort de pierre
+Yıldız Okçuları::Archers étoilés
+Fırtına Birliği::Union de l'orage
+Ejder Yuvası::Nid du dragon
+Gümüş Mızrak::Lance d'argent
+Kuzey Rüzgarı::Vent du nord
+Ulu Çınar::Grand platane
+Hazine yetmiyor::Trésor insuffisant
+bağışla doldur::remplis-le par des dons
+Lonca Kulesi::Tour de guilde
+Lonca Savaşçısı::Champion de guilde
+oldu::atteint
+Sen (lider)::Toi (chef)
+Sen::Toi
+loncası kuruldu::guilde fondée
+Loncaya katıldın::Tu as rejoint la guilde
+bağışladın::donné
+Savaş sürüyor::Une guerre est en cours
+Savaş saldırın::Ton attaque de guerre
+yıldız::étoiles
+Lonca savaşı KAZANILDI::Guerre de guilde GAGNÉE
+Lonca savaşı kaybedildi::Guerre de guilde perdue
+lonca parası::pièces de guilde
+Lonca seviye::Niveau de guilde
+Üye sınırı::Limite de membres
+Goblin::Gobelin
+tuzağı::piège
+Tuzağı::Piège
+Burada bir şey yok::Rien ici
+Bu yol geliştiriliyor, taşınamaz::Route en amélioration, non déplaçable
+Öğe envanterde değil::Objet absent de l'inventaire
+Köy alanının dışı::Hors du village
+Bu yolda zaten tuzak var::Il y a déjà un piège ici
+Bu yolda duvar var::Il y a un mur sur cette route
+Duvar yolun üzerine konur: bir yola bırak::Les murs vont sur les routes : dépose-le sur une route
+Duvar yolun üzerine konur: bir yola koy::Les murs vont sur les routes : place-le sur une route
+Girişe duvar konmaz::Pas de mur à l'entrée
+Bu yolda zaten duvar var::Il y a déjà un mur ici
+Yol hakkı seviyeyle artar::Les routes augmentent avec le niveau
+Öğe yok::Aucun objet
+Yapılar satılamaz::Les structures ne se vendent pas
+Öğe bulunamadı::Objet introuvable
+Önce yapıyı envantere al::Mets d'abord la structure dans l'inventaire
+Yalnızca kule ve duvar çevrilebilir::Seuls tours et murs sont convertibles
+Bu yapıda iş sürüyor: bitince çevirebilirsin::Structure occupée : convertis-la ensuite
+Giriş yalnızca alt kenarda olabilir::Entrées uniquement sur le bord bas
+Önce buraya yol koy::Place d'abord une route ici
+Giriş sınırı::Limite d'entrées
+Girişte tuzak olamaz: önce tuzağı kaldır::Pas de piège à l'entrée : retire-le d'abord
+Girişte duvar olamaz: önce duvarı kaldır::Pas de mur à l'entrée : retire-le d'abord
+Kuzey Kalesi::Fort du nord
+Gölge Köyü::Village de l'ombre
+Demirkaya::Roc de fer
+Yeşilvadi::Val vert
+Kızıltepe::Colline rouge
+Buzdağı Karakolu::Poste de l'iceberg
+Altınova::Plaine d'or
+Karaorman::Bois noir
+Tuzlayurt::Lande salée
+Rüzgârburnu::Cap du vent
+Taşköprü::Pont de pierre
+Ejderpınarı::Source du dragon
+Sisliada::Île brumeuse
+Kervansaray::Caravansérail
+Bozkır Hanı::Auberge des steppes
+Çamlıbel::Col des pins
+Geçersiz sıra::File invalide
+Zafer::Victoire
+zafer::victoire
+Savaşçı::Guerrier
+Yıldız Avcısı::Chasseur d'étoiles
+Komutan::Commandant
+Mimar::Architecte
+Kule Ustası::Maître des tours
+Bilge::Sage
+Yıkıcı::Destructeur
+Görev yok::Quête introuvable
+Zaten alındı::Déjà reçu
+Görev aktif değil::Quête inactive
+Görev tamamlanmadı::Quête non terminée
+Ekonomi::Économie
+Savunma::Défense
+Askerî::Militaire
+Mimarlık::Architecture
+Köy Gelişimi::Village
+Köy Gel.::Village
+Bilim::Science
+Tamamlandı::Terminé
+Sürüyor::En cours
+Önce::D'abord
+Araştırma yuvası dolu::Emplacements de recherche pleins
+Tahta::Bois
+Grid dışı::Hors grille
+Geçersiz tür::Type invalide
+önce mevcut girişi kaldır::retire d'abord l'entrée
+En az 1 giriş karesi koymalısın (alt kenar)::Il faut au moins 1 entrée (bord bas)
+En az 1 kaynak binası gerekli::Il faut au moins 1 bâtiment de ressources
+Giriş::Entrée
+Savunma izleme::Revoir la défense
+İZLE: baskıncı köyüne saldırıyor — sonuç sayılmaz::REPLAY : raid sur ton village — sans effet
+Önce test ordusuna asker ekle::Ajoute d'abord des soldats à l'armée test
+Kendi köyün (test)::Ton village (test)
+TEST: kendi köyüne saldırıyorsun — ordu harcanmaz, ödül yok::TEST : attaque de ton village — aucune perte, aucune récompense
+Önce önceki bölümü kazan::Gagne d'abord le chapitre précédent
+Bölüm::Chapitre
+Bölüm tamamlandı!::Chapitre terminé !
+ödülü::récompense
+Sıradaki bölüm açıldı.::Chapitre suivant débloqué.
+Seferi bitirdin!::Campagne terminée !
+Lonca savaşı::Guerre de guilde
+Loncana::À ta guilde
+yıldız. Skor::étoiles. Score
+Kalan saldırı hakkın::Attaques restantes
+ZAFER!::VICTOIRE !
+ZAFER::VICTOIRE
+YIKILDI::DÉTRUIT
+SEVİYE::NIVEAU
+KÖYÜN DÜŞTÜ::VILLAGE TOMBÉ
+SAVUNMA DAYANDI::DÉFENSE TENUE
+YENİLGİ::DÉFAITE
+Envanter::Inventaire
+Tuzak::Piège
+Köy düzeni kaydedildi::Plan du village enregistré
+DÜZEN KABUL EDİLMEDİ::PLAN REFUSÉ
+KÖY DÜZENİ::PLAN
+Ödenecek::À payer
+Düzen geçerli — Onayla ile köye aktar::Plan valide — Valider pour appliquer
+Tümünü envantere al::Tout dans l'inventaire
+öğe envantere alındı::objets mis dans l'inventaire
+(geliştirilen yollar yerinde kaldı)::(les routes en amélioration restent)
+Alınacak bir şey yok::Rien à déplacer
+Yerleştir::Placer
+ONAYLA::VALIDER
+İptal::Annuler
+Değişiklikler atıldı::Modifications annulées
+Giriş: AÇIK::Entrée : ON
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin.::Inventaire vide. Glisse ici une structure du village ou prends-en dans Bâtiment/Tour/Piège.
+Yeni::Nouveau
+Çevir::Convertir
+yolun üstüne::sur une route
+Alt kenardaki yola dokun: giriş aç / kapat::Touche une route du bord bas : entrée on / off
+Kartı yukarı, köye sürükle::Glisse la carte vers le village
+KÖY SAVUNMASI::DÉFENSE DU VILLAGE
+OYNA::JOUER
+Ayarlar::Réglages
+Gizlilik ve koşullar::Confidentialité et conditions
+Sürüm::Version
+AYARLAR::RÉGLAGES
+Genel::Général
+Hesap::Compte
+Yasal::Mentions
+GÖRÜNTÜ VE SES::AFFICHAGE ET SON
+Grafik::Graphismes
+Yüksek::Élevés
+Düşük::Bas
+Ses::Son
+Açık::Oui
+Kapalı::Non
+Müzik::Musique
+Gün/Gece::Jour/Nuit
+Gerçek saat::Heure réelle
+Hep gündüz::Toujours jour
+Kaydet::Enregistrer
+Kaydedildi::Enregistré
+Başlangıç ekranı::Écran titre
+Dil / Language::Langue / Language
+OYUN::JEU
+Savaş::Guerre
+Savaşlar::Combats
+Yıldız::Étoiles
+Araştırma::Recherche
+araştırma::recherche
+Kendi köyüne saldır::Attaquer ton village
+Element bilgisi::Infos éléments
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir.::Teste ta défense : choisis les soldats, sans récompense ni perte. Les villages rivaux et membres de guilde sont gérés par l'ordinateur.
+SON OLAYLAR::ÉVÉNEMENTS RÉCENTS
+Henüz olay yok::Aucun événement
+MİSAFİR HESAP::COMPTE INVITÉ
+Kupa::Trophées
+Oyuncu kimliği::ID de joueur
+Adı değiştir::Changer le nom
+Adın::Ton nom
+Kimliği kopyala::Copier l'ID
+Oyuncu kimliği kopyalandı::ID de joueur copié
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur.::Ta progression est stockée uniquement sur cet appareil. Elle est perdue si tu supprimes le jeu ou changes d'appareil.
+HESAP SİLME::SUPPRESSION DU COMPTE
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::Nom, ID, village, diamants et réglages sont définitivement supprimés de cet appareil. Irréversible.
+Hesabımı ve verilerimi sil::Supprimer mon compte et mes données
+Vazgeç::Annuler
+EVET, HER ŞEYİ SİL::OUI, TOUT SUPPRIMER
+Silme tamamlanamadı, tekrar dene::Suppression échouée, réessaie
+Verilerin silindi.::Tes données ont été supprimées.
+Bu cihazda yeni bir köyle baştan başlıyorsun.::Tu recommences avec un nouveau village sur cet appareil.
+Gizlilik politikası::Confidentialité
+Kullanım koşulları::Conditions d'utilisation
+Açık kaynak ve lisanslar::Open source et licences
+YASAL::MENTIONS LÉGALES
+Gizlilik (web)::Confidentialité (web)
+Destek::Assistance
+Belge bulunamadı::Document introuvable
+Kulelere element (test)::Éléments de tour (test)
+TEST ARAÇLARI (zaman / kaynak)::OUTILS DE TEST (temps / ressources)
+dakika::minute
+(çevrimdışı)::(hors ligne)
+gün::jour
+1 gün geçti (günlük görev/baskın)::1 jour passé (quêtes/raid)
+Sv 30 yap::Niv. 30
+Tüm elementleri aç::Débloquer les éléments
+element araştırması açıldı (test)::recherches d'éléments ouvertes (test)
+HIZLI GELİŞTİRME (test)::PROGRÈS RAPIDE (test)
+araştırma bitti::recherches finies
+Araştırmalar +1 seviye::Recherches +1 niveau
+Askerler en üst seviye::Soldats niveau max
+Askerler Sv::Soldats niv.
+Yapılar +1 seviye::Structures +1 niveau
+yapı yükseldi::structures améliorées
+Yapılar en üst seviye::Structures niveau max
+yapı Sv::structures niv.
+Kuleler +1 seviye::Tours +1 niveau
+kule yükseldi::tours améliorées
+Kuleler en üst seviye::Tours niveau max
+kule Sv::tours niv.
+Süren işleri bitir::Finir les tâches
+Süren iş yoktu::Aucune tâche en cours
+Depoları doldur::Remplir le stockage
+Depolar dolu::Stockage plein
+Yollar +1 basamak::Routes +1 palier
+yol geliştirildi::routes améliorées
+Geliştirilecek yol yok (seviye sınırı)::Aucune route à améliorer (limite)
+Yollar en üst basamak::Routes palier max
+yol en üst basamakta::routes au maximum
+Elmas::Diamants
+Lonca en üst seviye::Guilde niveau max
+Merkez Sv::QG niv.
+Önce bir lonca kur ya da katıl::Crée ou rejoins d'abord une guilde
+Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce "Sv 30 yap").::Pour test : niveaux limités à celui du joueur (d'abord « Niv. 30 »).
+EMİN MİSİN? Tekrar bas: tüm ilerleme silinir::SÛR ? Appuie encore : tout sera supprimé
+Yeni oyun (sil)::Nouvelle partie (effacer)
+Üretim::Production
+ELMAS MAĞAZASI::BOUTIQUE DE DIAMANTS
+Süre kısaltma::Accélérateurs
+Üretim hızlandırma::Production
+Çantam::Mon sac
+Elmas al::Diamants
+Çark::Roue
+sırada::en attente
+Hızlandır::Accélérer
+Kullanacağın parşömeni seç (fazla süre yanar)::Choisis un parchemin (le surplus est perdu)
+Çantanda süre kısaltma parşömeni yok.::Aucun accélérateur dans ton sac.
+Mağazaya git::Aller en boutique
+süre::accél.
+Çarktaki ödüller ve şansları (her çevirmede yenilenir)::Lots et chances (renouvelés à chaque tour)
+Kazandın::Gagné
+Dönüyor...::Ça tourne...
+ÇEVİR (ücretsiz)::TOURNER (gratuit)
+ÇEVİR::TOURNER
+Elmas paketleri yakında satışa açılacak. Şu an ödeme alınmıyor.::Packs de diamants bientôt en vente. Aucun paiement pour l'instant.
+Yakında::Bientôt
+Elmas satışı henüz açılmadı::La vente de diamants n'est pas ouverte
+Yükseltme, araştırma ve eğitim süresini kısaltır. Alınan parşömen Çantam sekmesine gelir.::Raccourcit améliorations, recherches et formation. Les achats vont dans Mon sac.
+Adet::Quantité
+Süre kısaltma parşömeni::Accélérateur
+Çantada::Dans le sac
+Tüm kaynak üretimi iki katına çıkar. Daha düşük artışlar (+%10, +%25, +%50) görevlerden ve çarktan kazanılır.::Double la production de ressources. Les petits bonus (+%10, +%25, +%50) viennent des quêtes et de la roue.
+Üretim hızlandırma parşömeni::Parchemin de production
+Eğitim sırası::File de formation
+SÜRE KISALTMA: önce işi seç, sonra parşömene dokun::ACCÉLÉRER : choisis une tâche, puis un parchemin
+Şu an süren yükseltme, araştırma ya da eğitim yok.::Aucune amélioration, recherche ou formation en cours.
+ÜRETİM HIZLANDIRMA::BONUS DE PRODUCTION
+kalan::restant
+çalışıyor::actif
+KULLAN::UTILISER
+eklendi::ajouté
+Çantada üretim parşömeni yok.::Aucun parchemin de production.
+Yapı::Structure
+Yol geliştirme::Amélioration de route
+Yol Geliştirme::Amélioration de route
+Kule geliştirmesi::Amélioration de tour
+Seviye MAKS::Niveau MAX
+İşçi::Gens
+işçi::ouvriers
+Ordu::Armée
+Tamam::OK
+daha::de plus
+SALDIR::ATTAQUE
+Görev::Quêtes
+Mağaza::Boutique
+Kuleleri onar::Réparer les tours
+Kuleler onarıldı::Tours réparées
+Son baskın::Dernier raid
+kaybettin::perdu
+savundun::défendu
+İzle::Voir
+— KÖY DÜZENİ'nden düzelt::— corrige dans PLAN
+Saldırı::Attaque
+Depo::Stockage
+yer::places
+Köyün inşaat hızı::Vitesse de construction
+(her köylü evi seviyesi +%1,5, en çok %50)::(chaque niveau de maison +%1,5, max %50)
+Geliştirme::Amélioration
+tek atış::un tir
+(DEVRE DIŞI)::(HORS SERVICE)
+Onar::Réparer
+Onarıldı::Réparé
+Kuleye çevir::Changer en tour
+Duvara çevir::Changer en mur
+yavaşlatma::ralentissement
+tuzak hasarı::dégâts de piège
+GİRİŞ::ENTRÉE
+tuzak::piège
+En üst basamak (Kristal)::Palier max (Cristal)
+Geliştiriliyor::En amélioration
+GELİŞTİR::AMÉLIORER
+Yol geliştirme başladı::Amélioration de route lancée
+Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::Vide — ouvre PLAN pour construire
+Tuzağı değiştir::Changer le piège
+Şu an yükseltilemez::Amélioration impossible
+YÜKSELT::AMÉLIORER
+Her yükseltme::Par amélioration
+Süre::Durée
+Yükseltme başladı::Amélioration lancée
+Duvara saldıran o elementteki askerler %35 az hasar verir::Les soldats de cet élément font %35 de dégâts en moins au mur
+Kule ya Element ya Bilim taşır: uygulanan öncekinin yerine geçer::Une tour a un Élément ou une Science : le nouveau remplace l'ancien
+Uygulama::Appliquer
+Araştır::Rechercher
+Kalkanı::Bouclier
+uygulanıyor::en cours d'application
+2 ok, kritik::2 flèches, critique
+Alan + yanma::Zone + brûlure
+Yavaşlatır::Ralentit
+Zehir, zayıflatır::Poison, affaiblit
+Uçana +%100::Volants +%100
+Tek atışta öldürür::Tue en un tir
+2 askere sıçrar::Rebondit sur 2
+Akademi araştırmasıyla açılır::Via recherche de l'Académie
+EĞİT::FORMER
+yükselt::améliorer
+kilitli::verrouillé
+KIŞLA::CASERNE
+Önce KÖY DÜZENİ'nden Kışla kur::Construis d'abord une caserne dans PLAN
+EĞİTİM SIRASI::FORMATION
+boş — aşağıdan asker eğit::vide — forme des soldats ci-dessous
+asker::soldats
+toplam::total
+İptal edildi::Annulé
+YÜKSELTMELER::AMÉLIORATIONS
+köylü başına::par ouvrier
+iş::tâches
+savunma elementi::élément de défense
+elementi::élément
+AKADEMİ::ACADÉMIE
+Yükselt::Améliorer
+Yükseltilemez — nedeni için dokun::Impossible — touche pour la raison
+Akademi yükseltmesi başladı::Amélioration de l'Académie lancée
+sonra Akademi kur::puis construis une Académie
+Önce Akademi kur::Construis d'abord une Académie
+Boş araştırma yuvası::Emplacement de recherche libre
+TAMAM::FAIT
+SÜRÜYOR::EN COURS
+AÇIK::OUVERT
+KİLİTLİ::VERROUILLÉ
+Bir araştırma kartına dokun.::Touche une carte de recherche.
+1. sütun: güçlü bonus (bir önceki seviyeyi ister). Diğer sütunlar: haklar, yeni askerler, elementler.::Colonne 1 : gros bonus (niveau précédent requis). Autres colonnes : emplacements, soldats, éléments.
+Araştırılıyor::Recherche en cours
+Başlatılabilir::Prêt à lancer
+Maliyet::Coût
+BAŞLAT::LANCER
+Araştırma başladı::Recherche lancée
+hakkı::emplacement
+yol hakkı::routes
+tuzak hakkı::emplacements de pièges
+araştırma yuvası::emplacement de recherche
+Köy alanı +1 kare (11x11'den 17x17'ye)::Village +1 case (11x11 à 17x17)
+Kuleler savunmadan sonra kendiliğinden onarılır::Les tours se réparent seules après une défense
+Köylü başına +1 sıralı iş::+1 tâche en file par ouvrier
+Yeni asker::Nouveau soldat
+Asker saldırı elementi::Élément d'attaque des soldats
+Asker savunma elementi::Élément de défense des soldats
+Kule hasarı::Dégâts des tours
+Kule canı::PV des tours
+Asker hasarı::Dégâts des soldats
+Asker canı::PV des soldats
+Bina canı::PV des bâtiments
+Yükseltme maliyeti::Coût d'amélioration
+Yükseltme süresi::Durée d'amélioration
+Eğitim süresi::Durée de formation
+Araştırma süresi::Durée de recherche
+Araştırma maliyeti::Coût de recherche
+Element ustalığı: hasar::Maîtrise élémentaire : dégâts
+Görev tamamlandı::Quête terminée
+— ödülü Görev'den al::— récupère-la dans Quêtes
+Köy Birliği::Union du village
+LONCA::GUILDE
+Seviye::Niveau
+seviye::niveau
+Üye::Membres
+Lider::Chef
+Lonca parası::Pièces de guilde
+Hazine::Trésor
+Lonca XP::XP de guilde
+en üst seviye::niveau max
+kişi::personnes
+Üyeler::Membres
+Bağış::Don
+Merkez::QG
+LONCA KUR::CRÉER UNE GUILDE
+12 kişiyle başlar, seviye başına +2, en çok 24 kişi::commence à 12, +2 par niveau, max 24
+Lonca adı::Nom de guilde
+kuruldu!::créée !
+LONCA LİSTESİ::LISTE DES GUILDES
+katılmak için yer ve kupa şartı gerekir::il faut une place et assez de trophées
+Dolu::Complet
+Kupa az::Trop peu de trophées
+KATIL::REJOINDRE
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::En attendant un serveur, guildes et membres sont gérés par l'ordinateur.
+Katkı::Contribution
+boş yer::places libres
+Bağışın loncanın::Ton don va au
+hazinesine::trésor
+gider (Merkez'deki Lonca Kulesi ve Lonca Savaşçısı bununla geliştirilir), sana::(améliore la Tour et le Champion de guilde) et te donne
+(mağaza) ve loncaya XP kazandırır.::(boutique) et de l'XP pour la guilde.
+hazine::trésor
+para::pièces
+BAĞIŞLA::DONNER
+bağışlandı::donné
+Lonca paran::Tes pièces de guilde
+(diğer üyeler de saatte hazineye katkı verir)::(les autres membres contribuent chaque heure)
+sonraki::suivant
+24 saat::24 h
+sürer. Her üyenin::de durée. Chaque membre a
+savaş saldırısı vardır; kazanılan yıldızlar loncanın puanına eklenir (diğer üyeler de saldırır). Rakip kalenin kuleleri, rakibin Lonca Kulesi kadar güçlüdür.::attaques ; les étoiles comptent pour la guilde (les autres attaquent aussi). La forteresse rivale vaut sa Tour de guilde.
+Kazanan lonca::Guilde gagnante
+loncaya::pour la guilde
+Kaybeden::Perdant
+SAVAŞ BAŞLAT::LANCER LA GUERRE
+kalan süre::temps restant
+rakip Lonca Kulesi::Tour de guilde rivale
+Biz::Nous
+Rakip::Rival
+Saldırı hakkın::Attaques restantes
+öndesiniz::vous menez
+gerisiniz::vous êtes menés
+SAVAŞ SALDIRISI::ATTAQUE DE GUERRE
+(bağış ve lonca savaşından kazanılır)::(gagnées par dons et guerres)
+alındı::acheté
+GÖREVLER::QUÊTES
+GÜNLÜK GÖREVLER::QUÊTES DU JOUR
+KİLOMETRE TAŞLARI::OBJECTIFS
+TAMAMLANDI::TERMINÉ
+Ödül::Récompense
+ÖDÜLÜ AL::RÉCUPÉRER
+AL::PRENDRE
+Görev ödülü alındı::Récompense de quête reçue
+Ödül alındı; parşömen Çantam sekmesinde::Récompense reçue ; parchemin dans Mon sac
+Düşman köyü::Village ennemi
+Ordun::Ton armée
+İlk zafer ödülü::Récompense 1re victoire
+Önceki bölümü kazan::Gagne le chapitre précédent
+Kupan::Tes trophées
+OYUNCULAR::JOUEURS
+SEFER::CAMPAGNE
+asker hazır::soldats prêts
+kupana yakın rakipler::rivaux proches de tes trophées
+Oyunu öğreten 10 eğitim saldırısı — ordun harcanmaz::10 attaques d'apprentissage — sans perte d'armée
+KOLAY::FACILE
+ZOR::DIFFICILE
+Keşif yapılıyor...::Repérage...
+Yağma::Butin
+Hedefleri yenile::Renouveler
+İpucu: askerleri kırmızı alana dokunarak (basılı tutarak) gönder. Tuzaklar keşifte görünmez. Duvarlar yer askerlerini üstüne çeker (uçanlar geçer); Ateş alan hasarı, Buz yavaşlatma, Zehir zayıflatma, Şimşek zincir vurur. Zafer için %75 (%90: 2 yıldız, %100: 3 yıldız).::Astuce : touche (ou maintiens) la zone rouge pour envoyer des soldats. Pièges invisibles. Les murs attirent les troupes au sol ; Feu de zone, Glace ralentit, Poison affaiblit, Foudre rebondit. Victoire à %75 (%90 : 2 étoiles, %100 : 3 étoiles).
+TEST ORDUSU::ARMÉE TEST
+Kapasite kadar doldur::Remplir au max
+Temizle::Vider
+TEST SALDIRISI::ATTAQUE TEST
+KULE SALDIRI ELEMENTLERİ::ÉLÉMENTS D'ATTAQUE DES TOURS
+(Okçu Kulesi; Akademi > Element ağacında araştır, kuleye 90 sn ile uygula)::(Tour d'archers ; recherche Académie > Élément, application en 90 s)
+açık::débloqué
+SAVUNMA VE ASKER ELEMENTLERİ::ÉLÉMENTS DE DÉFENSE ET DE SOLDATS
+Duvar savunma elementi: Ateş/Buz/Zehir Kalkanı (yalnızca Duvara, 90 sn ile uygulanır; Okçu Kulesi savunma elementi almaz)::Élément de mur : Bouclier Feu/Glace/Poison (murs uniquement, 90 s ; pas les tours)
+Asker saldırı elementi: Ateş/Buz/Zehir Silahları — asker savunma elementi: Ateş/Buz/Zehir Zırhı (kışlada asker türüne seçilir)::Élément de soldat : Armes ou Armure Feu/Glace/Poison (choix par type à la caserne)
+KURALLAR::RÈGLES
+Döngü::Cycle
+Zayıf elementle saldıran::Attaquer avec l'élément faible fait
+%40 az::%40 de moins
+hasar verir (ör. zehirli asker Ateş savunmalı kuleye). Üstün olana ek hasar yok.::de dégâts (ex. soldat Poison contre défense Feu). Pas de bonus pour le plus fort.
+Direnç: hedefin savunma elementi saldırı elementiyle aynıysa::Résistance : même élément en défense et attaque,
+%35 az::%35 de moins
+hasar (ör. Ateş Zırhlı asker Ateş kulesinden).::de dégâts (ex. Armure Feu contre tour Feu).
+Ok, Büyü ve Şimşek nötrdür (döngüye girmez).::Flèche, Magie et Foudre sont neutres (hors cycle).
+Ayrıca: Ateş yakar, Buz yavaşlatır ve üst üste donma hasarı verir, Zehir zamanla hasar verir ve askerin hasarını %30 düşürür.::Aussi : Feu brûle, Glace ralentit et cumule le gel, Poison blesse dans le temps et réduit les dégâts de %30.
+Geri Çek::Retraite
+Geri::Retour
+Hepsini Gönder::Tout envoyer
+Sahada::Sur le terrain
+[kırmızı alana dokun/basılı tut]::[touche/maintiens la zone rouge]
+Genel hasar::Dégâts totaux
+(sefer: ödül ilk zaferde)::(campagne : récompense à la 1re victoire)
+(test: ödül yok)::(test : pas de récompense)
+Ölü::Morts
+Yaralı::Blessés
+Feda::Sacrifiés
+Dönen asker::Soldats de retour
+SEVİYE ATLADIN::NIVEAU SUPÉRIEUR
+Köye Dön::Au village
+Yeni Saldırı::Nouvelle attaque
+Köyüne hoş geldin!::Bienvenue dans ton village !
+KÖY DÜZENİ düğmesine bas: yapıları envanterden sürükleyip yola bağlı yerlere bırak, sonra ONAYLA. İlk iş Kereste Deposu kur. Sv2'de kule, Sv3'te kışla ve Uzun Kılıç açılır.::Touche PLAN : glisse les structures de l'inventaire près des routes, puis VALIDER. Construis d'abord un Dépôt de bois. Tours au niv. 2, caserne et Épéiste au niv. 3.
+Yeni oyun başladı.::Nouvelle partie commencée.
+TAMAMLANDI!::TERMINÉ !
+Toplam ödül::Récompense totale
+Açılan::Débloqué
+Verimli Üretim::Production efficace
+Geniş Depolar::Grands dépôts
+Keskin Oklar::Flèches acérées
+Sağlam Kuleler::Tours solides
+Kule Hakkı::Emplacement de tour
+Tuzak Hakkı::Emplacement de piège
+Savaş Eğitimi::Entraînement
+Dayanıklılık::Endurance
+Hızlı İnşaat::Construction rapide
+Tasarruflu Yapım::Construction économe
+Otomatik Tamir::Réparation auto
+İş Sırası::File de tâches
+Güçlü Temeller::Fondations solides
+Hızlı Eğitim::Formation rapide
+Köy Alanı::Zone du village
+Yol Hakkı::Routes
+Hızlı Araştırma::Recherche rapide
+Ucuz Araştırma::Recherche économe
+Asker Zırhı::Armure des soldats
+Kule Zırhı::Armure des tours
+Paralel Araştırma::Recherche parallèle
+Element Ustalığı::Maîtrise élémentaire
+Ateş Kalkanı::Bouclier de feu
+Ateş Silahları::Armes de feu
+Ateş Zırhı::Armure de feu
+Buz Kalkanı::Bouclier de glace
+Buz Silahları::Armes de glace
+Zehir Kalkanı::Bouclier de poison
+Buz Zırhı::Armure de glace
+Zehir Silahları::Armes de poison
+Zehir Zırhı::Armure de poison
+Kılıcım uzun, sabrım kısa!::Longue épée, courte patience !
+Kalkan mı? İki elim de dolu!::Un bouclier ? J'ai les mains prises !
+Önce saldırırım, sonra düşünürüm.::J'attaque d'abord, je réfléchis après.
+Hedefi vurdum! ...Hangisiydi?::Touché ! ...C'était lequel ?
+Okum bitti, sabrım da.::Plus de flèches, plus de patience.
+Rüzgâr benden yana, kafiye benden yana.::Le vent est avec moi, la rime aussi.
+Ateş topu mu? Sıcak servis!::Boule de feu ? Servie chaude !
+Şapkam büyü, sakalım bilgelik.::Magie au chapeau, sagesse à la barbe.
+Abrakadabra... yanlış büyü, pardon.::Abracadabra... mauvais sort, pardon.
+Altın kokusu alıyorum!::Je sens l'or !
+Hihihi, depolar benim!::Hihihi, les dépôts sont à moi !
+Ben küçüğüm ama çuvalım büyük.::Je suis petit, mon sac est grand.
+Atım hızlı, ben daha hızlı!::Mon cheval est rapide, moi plus !
+Dörtnala! Nereye? Bilmiyorum!::Au galop ! Où ça ? Aucune idée !
+At olmasa yürürdüm, ayıp olurdu.::Sans cheval je marcherais. La honte.
+Mızrağım kalkanımdan uzun, şükür.::Ma lance dépasse mon bouclier, ouf.
+Dürt, dürt, kazan!::Pique, pique, gagne !
+Sıraya gir, mızrak sırası!::Fais la queue, file des lances !
+Pırıl pırıl saldırı geliyor!::Une attaque scintillante arrive !
+Kanatlarım küçük, gönlüm büyük.::Petites ailes, grand cœur.
+Bir dilek tut... yok, ben vuruyorum.::Fais un vœu... non, je frappe.
+BEN... ACIKTIM!::MOI... FAIM !
+Kapıyı açmayın, ben açarım.::Laissez la porte, je l'ouvre.
+Küçük kule, büyük tekme.::Petite tour, gros coup de pied.
+Gıcırt... taş geliyor!::Criiic... pierre en approche !
+Ben bir sanat eseriyim. Fırlatan cinsten.::Je suis une œuvre d'art. Qui lance.
+Yük benden, yıkım senden.::La charge pour moi, la ruine pour toi.
+Ejderim acıktı, köyünüz kebap!::Mon dragon a faim, votre village est grillé !
+Yukarıdan selamlar, aşağıdan alevler!::Saluts d'en haut, flammes en bas !
+Park yeri yok, iniyorum!::Pas de parking, j'atterris !
+Arkama saklanın, yer var.::Cachez-vous derrière moi, il y a place.
+Ok mu? Gıdıklıyor.::Des flèches ? Ça chatouille.
+Kalkanım parlak, yüzüm daha parlak.::Mon bouclier brille, mon visage plus.
+Beni görmedin. Hiç görmedin.::Tu ne m'as pas vu. Jamais.
+Sessizce... HAPŞU! Pardon.::En silence... ATCHOUM ! Pardon.
+Kule mi? Benim kahvaltım.::Une tour ? Mon petit-déjeuner.
+Yaralanan var mı? Sırada bekleyin.::Des blessés ? Faites la queue.
+Tüylerim ruhumu taşır, kolyem dişini.::Mes plumes portent mon âme, mon collier une dent.
+İyileştir, gülümse, tekrar et.::Soigner, sourire, recommencer.
+Kurulum... kurulum... ATEŞ!::On arme... on arme... FEU !
+Yavaş atarım ama iz bırakırım.::Je tire lentement mais je marque.
+Arbalet doldurmak meditasyondur.::Charger une arbalète, c'est méditer.
+Fitili kim yaktı? ...Ben mi?::Qui a allumé la mèche ? ...Moi ?
+Büyük patlama, küçük adam!::Gros boum, petit homme !
+Kaçın! Sevgiyle patlıyorum!::Fuyez ! J'explose avec amour !

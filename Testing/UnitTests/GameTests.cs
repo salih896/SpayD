@@ -419,7 +419,31 @@ namespace GameCore.Tests
             Assert.AreEqual(g.TotalXp, h.TotalXp);
         }
 
-        private static Translator English() => new Translator(File.ReadAllText(Path.Combine(Directory.GetCurrentDirectory(), "Assets", "Resources", "Lang", "en.txt")));
+        private static string LangFile(string code) => File.ReadAllText(Path.Combine(Directory.GetCurrentDirectory(), "Assets", "Resources", "Lang", code + ".txt"));
+        private static Translator English() => new Translator(LangFile("en"));
+
+        [Test]
+        public void GermanFrench_SameKeysAsEnglish_AndComposedTexts()
+        {
+            // approved #132: her dil İngilizceyle aynı anahtarlara sahip
+            HashSet<string> Keys(string code)
+            {
+                var set = new HashSet<string>();
+                foreach (var l in LangFile(code).Split('\n')) { int i = l.IndexOf("::", System.StringComparison.Ordinal); if (i > 0 && l[0] != '#') set.Add(l.Substring(0, i)); }
+                return set;
+            }
+            var en = Keys("en");
+            Assert.IsTrue(en.SetEquals(Keys("de")), "de");
+            Assert.IsTrue(en.SetEquals(Keys("fr")), "fr");
+            var de = new Translator(LangFile("de")); var fr = new Translator(LangFile("fr"));
+            Assert.AreEqual("<size=14>Kavallerie St. 5</size>", de.T("<size=14>Atlı Kılıçlı Sv 5</size>"));
+            Assert.AreEqual("Sieg III: Gewinne 10 Kämpfe", de.T("Zafer III: 10 savaş kazan"));
+            Assert.AreEqual("24 Std. Produktion +100%", de.T("24 saat üretim +%100"));
+            Assert.AreEqual("Cavalier Niv. 5", fr.T("Atlı Kılıçlı Sv 5"));
+            Assert.AreEqual("Pas assez de Bois: 3200 / 4050", fr.T("Yetersiz Odun: 3200 / 4050"));
+            foreach (var r in ResearchCatalog.All) foreach (var t in new[] { de, fr })
+                foreach (char c in t.T(r.Name)) Assert.IsFalse("ğışĞİŞ".IndexOf(c) >= 0, r.Name + " -> " + t.T(r.Name));
+        }
 
         [Test]
         public void English_ComposedTexts()

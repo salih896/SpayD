@@ -1,0 +1,14 @@
+POLITIQUE DE CONFIDENTIALITÉ
+Mise à jour : 3 décembre 2026
+
+Défense du village (Köy Savunması) ne collecte, ne partage et ne vend aucune donnée personnelle.
+
+Stocké sur ton appareil : progression, nom de joueur choisi, identifiant de joueur aléatoire et réglages. Ces données restent sur l'appareil et ne sont envoyées à aucun serveur. Si la sauvegarde de l'appareil est active, le système peut sauvegarder les données de l'application sur ton compte.
+
+Non collecté : vrai nom, e-mail, téléphone, position, contacts, photos, identifiant publicitaire ou d'appareil. Le jeu ne contient ni publicité, ni suivi tiers, ni analyse. Il ne demande pas l'accès à la caméra, au micro ou à la position.
+
+Suppression : Réglages > Compte > « Supprimer mon compte et mes données » efface aussitôt toutes les données du jeu. Désinstaller l'application les efface aussi.
+
+Enfants : aucune donnée personnelle n'est collectée, quel que soit l'âge.
+
+Si des comptes en ligne, des achats ou un serveur sont ajoutés, ce texte sera mis à jour avec les données collectées.

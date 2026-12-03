@@ -7,8 +7,8 @@ namespace GameClient
     public static class Lang
     {
         private const string Key = "lang";
-        public static readonly string[] Codes = { "tr", "en" };
-        public static readonly string[] Names = { "Türkçe", "English" };
+        public static readonly string[] Codes = { "tr", "en", "de", "fr" };
+        public static readonly string[] Names = { "Türkçe", "English", "Deutsch", "Français" };
         private static Translator tr;
         private static string code;
 
@@ -16,8 +16,19 @@ namespace GameClient
         {
             get
             {
-                if (code == null) Set(PlayerPrefs.GetString(Key, Application.systemLanguage == SystemLanguage.Turkish ? "tr" : "en"), false);
+                if (code == null) Set(PlayerPrefs.GetString(Key, SystemDefault()), false);
                 return code;
+            }
+        }
+
+        private static string SystemDefault()
+        {
+            switch (Application.systemLanguage)
+            {
+                case SystemLanguage.Turkish: return "tr";
+                case SystemLanguage.German: return "de";
+                case SystemLanguage.French: return "fr";
+                default: return "en";
             }
         }
 

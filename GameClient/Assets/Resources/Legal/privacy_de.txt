@@ -1,0 +1,14 @@
+DATENSCHUTZERKLÄRUNG
+Stand: 3. Dezember 2026
+
+Dorfverteidigung (Köy Savunması) erhebt, teilt und verkauft keine personenbezogenen Daten.
+
+Auf deinem Gerät gespeichert: Spielfortschritt, gewählter Spielername, eine zufällig erzeugte Spieler-ID und Spieleinstellungen. Sie bleiben auf deinem Gerät und werden an keinen Server gesendet. Ist die Gerätesicherung aktiv, kann das Betriebssystem App-Daten in deinem Konto sichern.
+
+Nicht erhoben: echter Name, E-Mail, Telefon, Standort, Kontakte, Fotos, Werbe-ID oder Geräte-ID. Das Spiel enthält keine Werbung, kein Tracking und keine Analysedienste. Es fragt nicht nach Kamera, Mikrofon oder Standort.
+
+Daten löschen: Einstellungen > Konto > "Konto und Daten löschen" entfernt sofort alle Spieldaten vom Gerät. Auch die Deinstallation entfernt sie.
+
+Kinder: Es werden von Nutzern keines Alters personenbezogene Daten erhoben.
+
+Kommen Online-Konten, Käufe oder ein Server hinzu, wird dieser Text aktualisiert und nennt die erhobenen Daten.
