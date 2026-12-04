@@ -90,11 +90,12 @@ app.MapPost("/v1/save/new", async (HttpContext ctx) =>
 app.MapGet("/v1/save", async (HttpContext ctx) =>
 {
     if (Me(ctx) is not Guid me) return Results.Unauthorized();
-    await using var c = db.Source.CreateCommand("SELECT version, data FROM saves WHERE player_id = $1");
-    c.Parameters.AddWithValue(me);
-    await using var r = await c.ExecuteReaderAsync();
-    if (!await r.ReadAsync()) return Results.Ok(new { version = 0, data = (string)null });
-    return Results.Ok(new { version = r.GetInt32(0), data = r.GetString(1) });
+    await using var conn = await db.Source.OpenConnectionAsync();
+    await using var tx = await conn.BeginTransactionAsync();
+    var save = await LockedSave(conn, tx, me, Now(ctx)); // süresi dolan savaş varsa önce sonucu yazılır
+    await tx.CommitAsync();
+    if (save == null) return Results.Ok(new { version = 0, data = (string)null });
+    return Results.Ok(new { version = save.Value.version, data = save.Value.data });
 });
 
 // Yalnızca geliştirme ve testler: istemcinin kaydı doğrudan yazması canlıda kapalıdır (içeriğe güvenilemez).
@@ -125,7 +126,7 @@ app.MapPost("/v1/actions", async (ActionsReq req, HttpContext ctx) =>
     var now = Now(ctx);
     await using var conn = await db.Source.OpenConnectionAsync();
     await using var tx = await conn.BeginTransactionAsync();
-    var save = await LockedSave(conn, tx, me);
+    var save = await LockedSave(conn, tx, me, now);
     if (save == null) return Results.BadRequest(new { error = "Önce yeni oyun aç" });
     if (req?.Id != null && req.Id == save.Value.lastBatch) return Results.Ok(new { version = save.Value.version, data = save.Value.data, already = true });
     // istemci eski kayıt üzerinde çalıştıysa işlemleri sunucunun güncel kaydıyla yeniden kurması gerekir
@@ -148,13 +149,8 @@ app.MapPost("/v1/battle/start", async (StartReq req, HttpContext ctx) =>
     var now = Now(ctx);
     await using var conn = await db.Source.OpenConnectionAsync();
     await using var tx = await conn.BeginTransactionAsync();
-    var save = await LockedSave(conn, tx, me);
+    var save = await LockedSave(conn, tx, me, now);
     if (save == null) return Results.BadRequest(new { error = "Önce kayıt yükle" });
-    await using (var close = new NpgsqlCommand("UPDATE battles SET finished = now(), result = 'expired' WHERE attacker = $1 AND finished IS NULL AND started < $2", conn, tx))
-    {
-        close.Parameters.AddWithValue(me); close.Parameters.AddWithValue(now - GameLogic.BattleWindow);
-        await close.ExecuteNonQueryAsync();
-    }
     if (await OpenBattle(conn, me, now) != null) return Results.Conflict(new { error = "Süren savaş var" });
     var g = GameLogic.LoadAt(save.Value.data, now);
     if (g == null) return Results.BadRequest(new { error = "Kayıt bozuk" });
@@ -177,7 +173,7 @@ app.MapPost("/v1/battle/{id:guid}/finish", async (Guid id, FinishReq req, HttpCo
     var now = Now(ctx);
     await using var conn = await db.Source.OpenConnectionAsync();
     await using var tx = await conn.BeginTransactionAsync();
-    var save = await LockedSave(conn, tx, me);
+    var save = await LockedSave(conn, tx, me, now);
     int tl, diff, ts, seed; string snapshot; DateTimeOffset started;
     await using (var c = new NpgsqlCommand("SELECT target_level, difficulty, target_seed, seed, snapshot, started FROM battles WHERE id = $1 AND attacker = $2 AND finished IS NULL FOR UPDATE", conn, tx))
     {
@@ -215,12 +211,44 @@ app.MapPost("/v1/battle/{id:guid}/finish", async (Guid id, FinishReq req, HttpCo
 
 app.Run();
 
-static async Task<(int version, string data, string lastBatch)?> LockedSave(NpgsqlConnection conn, NpgsqlTransaction tx, Guid me)
+/// <summary>
+/// Oyuncunun kaydını kilitler. Süresi dolan savaşı (uygulama savaşta kapandı) önce komutsuz oynatıp yenilgi olarak yazar
+/// (approved #147): savaş başlatıp çıkarak rakip seçmek bedava olmasın. Savaş açıkken kayıt değişmediği için kopya = kayıt.
+/// </summary>
+static async Task<(int version, string data, string lastBatch)?> LockedSave(NpgsqlConnection conn, NpgsqlTransaction tx, Guid me, DateTimeOffset now)
 {
-    await using var c = new NpgsqlCommand("SELECT version, data, last_batch FROM saves WHERE player_id = $1 FOR UPDATE", conn, tx);
-    c.Parameters.AddWithValue(me);
-    await using var r = await c.ExecuteReaderAsync();
-    return await r.ReadAsync() ? (r.GetInt32(0), r.GetString(1), r.IsDBNull(2) ? null : r.GetString(2)) : null;
+    (int version, string data, string lastBatch) save;
+    await using (var c = new NpgsqlCommand("SELECT version, data, last_batch FROM saves WHERE player_id = $1 FOR UPDATE", conn, tx))
+    {
+        c.Parameters.AddWithValue(me);
+        await using var r = await c.ExecuteReaderAsync();
+        if (!await r.ReadAsync()) return null;
+        save = (r.GetInt32(0), r.GetString(1), r.IsDBNull(2) ? null : r.GetString(2));
+    }
+    var expired = new List<(Guid id, int tl, int diff, int ts, int seed, string snap)>();
+    await using (var c = new NpgsqlCommand("SELECT id, target_level, difficulty, target_seed, seed, snapshot FROM battles WHERE attacker = $1 AND finished IS NULL AND started < $2 ORDER BY started FOR UPDATE", conn, tx))
+    {
+        c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(now - GameLogic.BattleWindow);
+        await using var r = await c.ExecuteReaderAsync();
+        while (await r.ReadAsync()) expired.Add((r.GetGuid(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), r.GetInt32(4), r.GetString(5)));
+    }
+    foreach (var b in expired)
+    {
+        var v = GameLogic.Replay(b.snap, b.tl, b.diff, b.ts, b.seed, "", now, out _);
+        await using (var c = new NpgsqlCommand("UPDATE battles SET finished = $2, commands = '', result = $3 WHERE id = $1", conn, tx))
+        {
+            c.Parameters.AddWithValue(b.id); c.Parameters.AddWithValue(now);
+            c.Parameters.AddWithValue(v == null ? "expired" : "expired " + (v.Victory ? "win " : "loss ") + v.DamagePct + "% " + v.Stars + "*");
+            await c.ExecuteNonQueryAsync();
+        }
+        if (v == null) continue;
+        await using (var c = new NpgsqlCommand("UPDATE saves SET version = version + 1, data = $2, updated = now() WHERE player_id = $1 RETURNING version", conn, tx))
+        {
+            c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(v.Save);
+            save = ((int)await c.ExecuteScalarAsync(), v.Save, save.lastBatch);
+        }
+    }
+    return save;
 }
 
 static async Task<Guid?> OpenBattle(NpgsqlConnection conn, Guid me, DateTimeOffset now)

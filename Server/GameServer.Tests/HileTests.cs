@@ -26,6 +26,7 @@ public class HileTests : IClassFixture<ApiTests.Factory>
             return (c, (await (await c.PostAsync("/v1/save/new", null)).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("version").GetInt32());
         var g = GameState.NewGame(); g.Advance(0, (int)(Now / 86400));
         g.Inventory.Add(SoldierType.Swordsman, swords);
+        g.Trophies = 100;
         var r = await c.PutAsJsonAsync("/v1/save", new { version = 0, data = GameSave.Save(g, Now) });
         return (c, (await r.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("version").GetInt32());
     }
@@ -99,15 +100,29 @@ public class HileTests : IClassFixture<ApiTests.Factory>
     }
 
     [Fact]
-    public async Task Kopma_SavastaUygulamaKapandi_SureDolunca_KoyYenidenAcilir()
+    public async Task Kopma_SavastaUygulamaKapandi_SureDolunca_YenilgiSayilir() // approved #147
     {
         var (c, v) = await Player(10);
-        Assert.Equal(HttpStatusCode.OK, (await c.PostAsJsonAsync("/v1/battle/start", new { difficulty = 0 })).StatusCode);
+        var st = await J(await c.PostAsJsonAsync("/v1/battle/start", new { difficulty = 0 }));
+        string bid = st.GetProperty("battleId").GetString()!;
         f.Clock.Now += TimeSpan.FromMinutes(11);
         try
         {
-            var r = await Send(c, v, "k3", (Now, "login"));
-            Assert.Equal(HttpStatusCode.OK, r.StatusCode);
+            // kayıt istenince önce savaş komutsuz oynatılır: yenilgi, kupa düşer, gönderilmeyen asker kalır
+            var j = await J(await c.GetAsync("/v1/save"));
+            Assert.Equal(v + 1, j.GetProperty("version").GetInt32());
+            var g = GameSave.Load(j.GetProperty("data").GetString(), ResourceConfig.CreateDefault(), out _);
+            Assert.Equal(1, g.BattlesFought);
+            Assert.Equal(94, g.Trophies);
+            Assert.Equal(10, g.Inventory.Get(SoldierType.Swordsman));
+            // geç gelen sonuç savaşı değiştirmez, güncel kayıt döner
+            var late = await J(await c.PostAsJsonAsync($"/v1/battle/{bid}/finish", new { commands = "0,0,0,1" }));
+            Assert.True(late.GetProperty("already").GetBoolean());
+            Assert.Equal(v + 1, late.GetProperty("version").GetInt32());
+            // eski sürümle işlem: istemci sunucunun kaydını almalı; yeni sürümle geçer
+            Assert.Equal(HttpStatusCode.Conflict, (await Send(c, v, "k3", (Now, "login"))).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await Send(c, v + 1, "k4", (Now, "login"))).StatusCode);
+            Assert.Equal(94, GameSave.Load((await J(await c.GetAsync("/v1/save"))).GetProperty("data").GetString(), ResourceConfig.CreateDefault(), out _).Trophies); // ikinci kez düşmez
         }
         finally { f.Clock.Now -= TimeSpan.FromMinutes(11); }
     }

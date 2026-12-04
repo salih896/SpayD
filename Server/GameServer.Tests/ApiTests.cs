@@ -139,7 +139,7 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
         f.Clock.Now += TimeSpan.FromMinutes(11);
         try
         {
-            Assert.Equal(HttpStatusCode.BadRequest, (await a.PostAsJsonAsync($"/v1/battle/{id}/finish", new { commands = "" })).StatusCode);
+            Assert.Equal(HttpStatusCode.OK, (await a.PostAsJsonAsync($"/v1/battle/{id}/finish", new { commands = "" })).StatusCode); // süresi dolmuş: yenilgi yazılmış, güncel kayıt (#147)
             Assert.Equal(HttpStatusCode.OK, (await a.PostAsJsonAsync("/v1/battle/start", new { difficulty = 0 })).StatusCode); // eski savaş kapanır
         }
         finally { f.Clock.Now -= TimeSpan.FromMinutes(11); }

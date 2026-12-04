@@ -114,7 +114,9 @@ namespace GameClient
             yield return Send("GET", "/v1/save", null, (c, x) => { code = c; r = x; });
             if (code == 200 && string.IsNullOrEmpty(r.data)) yield return Send("POST", "/v1/save/new", null, (c, x) => { code = c; r = x; });
             if (code != 200) { Offline(code, r, "Kayıt"); yield break; }
+            int foughtBefore = g.BattlesFought;
             Adopt(r.data, r.version);
+            if (g.BattlesFought > foughtBefore) Notice("Yarım kalan saldırın yenilgi sayıldı (uygulama savaşta kapandı).");
             srvReady = true; srvBusy = false; srvStatus = "Çevrim içi";
         }
 
