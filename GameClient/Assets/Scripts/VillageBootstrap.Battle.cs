@@ -30,12 +30,12 @@ namespace GameClient
         private readonly List<Vector3> soldierSep = new List<Vector3>();   // yakın askerlerden ayrışma (yumuşak, birikimli)
         private readonly List<Vector3> soldierDisp = new List<Vector3>();  // bu karedeki çizim konumu (ayrışma hesabı için)
 
-        private void StartBattle(TargetInfo t)
+        private void StartBattle(TargetInfo t, int seed = -1)
         {
             string err;
-            var s = g.StartAttack(t.Defense, t.Seed * 31 + battleSeed++, out err);
+            var s = g.StartAttack(t.Defense, seed >= 0 ? seed : t.Seed * 31 + battleSeed++, out err);
             if (s == null) { Notice(err); return; }
-            sim = s; curTarget = t;
+            sim = s; curTarget = t; onlineBattleId = null;
             battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; tickAcc = 0f;
             if (sim.ChampionLevel > 0) Toast("Lonca Savaşçısı (Atlı Kılıçlı Sv " + sim.ChampionLevel + ") ilk askerinle birlikte savaşa girer");
             // İlk bulunan stoklu türü seç
@@ -144,6 +144,7 @@ namespace GameClient
 
         private void StartGuildWarBattle()
         {
+            if (online) { Notice("Lonca savaşı saldırısı çevrim içi modda henüz yok"); return; }
             string block = g.GuildWarBlock();
             if (block != null) { Notice(block); return; }
             var t = g.GuildWarTarget();
@@ -235,6 +236,8 @@ namespace GameClient
             if (campaignIndex >= 0)
             {
                 var ups = g.FinishCampaign(campaignIndex, lastResult, out bool first);
+                string cmds = sim.CommandsText();
+                Sync("campaign " + campaignIndex + (cmds.Length > 0 ? " " + cmds : ""));
                 AddLevelUpPopups(ups);
                 if (first) { var lv = Campaign.Levels[campaignIndex]; popups.Add("Bölüm tamamlandı!\n" + lv.Name + " ödülü: " + lv.Reward + " + " + lv.Xp + " XP" + (campaignIndex + 1 < Campaign.Count ? "\nSıradaki bölüm açıldı." : "\nSeferi bitirdin!")); }
                 LastSave();
@@ -242,6 +245,7 @@ namespace GameClient
             }
             if (testBattle) { lastOutcome = null; return; } // test: ordu/yağma/XP işlenmez
             lastOutcome = g.FinishAttack(sim, lastResult, curTarget.Level);
+            if (onlineBattleId != null) { StartCoroutine(OnlineFinish(onlineBattleId, sim.CommandsText(), lastResult)); onlineBattleId = null; }
             AddLevelUpPopups(lastOutcome.LevelUps);
             if (warBattle && g.MyGuild != null)
             {
@@ -267,6 +271,7 @@ namespace GameClient
 
         private void CloseBattle()
         {
+            if (onlineBattleId != null && sim != null && !sim.Finished) { StartCoroutine(OnlineFinish(onlineBattleId, sim.CommandsText(), null)); onlineBattleId = null; } // savaş bitmeden kapandı: sunucu kalan süreyi komutsuz oynatır
             sim = null; battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; testBattle = false; campaignIndex = -1; warBattle = false;
             celebrate = false; floatTexts.Clear(); structPrevHp = null;
             DestroyDyn();

@@ -414,7 +414,7 @@ namespace GameClient
             if (g.DamagedTowerCount() > 0)
             {
                 string e;
-                if (Btn(new Rect(16, h - 182, 200, 40), "Kuleleri onar (" + g.DamagedTowerCount() + ")")) { if (g.TryRepairAll(out e)) { Toast("Kuleler onarıldı"); dirty = true; } else Notice(e); }
+                if (Btn(new Rect(16, h - 182, 200, 40), "Kuleleri onar (" + g.DamagedTowerCount() + ")")) { if (g.TryRepairAll(out e)) { Sync("repairall"); Toast("Kuleler onarıldı"); dirty = true; } else Notice(e); }
             }
             if (tool == Tool.Select && layout.InBounds(selCell)) DrawSelectPanel(w, h);
             else if (guide) DrawGuideBox(w, h);
@@ -534,7 +534,7 @@ namespace GameClient
                     string e;
                     var rb = new Rect(x, r.yMax - 36, 96, 28); // sekmelerle çakışmasın: sol alt
                     uiRects.Add(rb);
-                    if (GUI.Button(rb, "Onar", UiTheme.BtnRed)) { if (g.TryRepair(p, out e)) { Toast("Onarıldı"); dirty = true; } else Notice(e); }
+                    if (GUI.Button(rb, "Onar", UiTheme.BtnRed)) { if (g.TryRepair(p, out e)) { Sync("repair " + Pos(p)); Toast("Onarıldı"); dirty = true; } else Notice(e); }
                 }
                 GUI.Label(new Rect(x, y, iw, 56), "<size=12>" + info + "</size>"); y += 56;
                 { var tj = g.JobAt(p); if (tj != null) DrawJobRow(new Rect(x + 4f, y + 8f, iw - 8f, 42f), tj, 14); else DrawTowerUpgrade(x, y, iw, p, t.Type); }
@@ -565,7 +565,7 @@ namespace GameClient
                 var ub = new Rect(x + iw - 160, y, 160, 50);
                 uiRects.Add(ub);
                 string err;
-                if (UpgradeButton(ub, "GELİŞTİR")) { if (g.TryUpgradeRoad(p, out err)) { Toast("Yol geliştirme başladı"); dirty = true; } else Notice(err); }
+                if (UpgradeButton(ub, "GELİŞTİR")) { if (g.TryUpgradeRoad(p, out err)) { Sync("road " + Pos(p)); Toast("Yol geliştirme başladı"); dirty = true; } else Notice(err); }
             }
             else GUI.Label(new Rect(x, y, iw, 48), "Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir");
         }
@@ -587,7 +587,7 @@ namespace GameClient
                 uiRects.Add(b);
                 if (!GUI.Button(b, "<size=11>" + (open ? d.Name : d.Name + "\nSv" + d.UnlockLevel) + "</size>", open ? UiTheme.BtnGreen : GUI.skin.button)) continue;
                 if (!open) { Notice(d.Name + " tuzağı Sv " + d.UnlockLevel + "'te açılır: " + d.Desc); continue; }
-                if (g.TryToggleTrap(p, t, out var err)) { Toast(d.Name + " tuzağı kondu: " + d.Desc); dirty = true; } else Notice(err);
+                if (g.TryToggleTrap(p, t, out var err)) { Sync("trap " + Pos(p) + " " + (int)t); Toast(d.Name + " tuzağı kondu: " + d.Desc); dirty = true; } else Notice(err);
             }
         }
 
@@ -672,7 +672,7 @@ namespace GameClient
             uiRects.Add(rb);
             string err;
             if (CostButton(rb, info.TargetLevel, info.Cost, info.Block == null, info.Block))
-            { if (g.TryStartTowerUpgrade(p, 0, out err)) Toast("Yükseltme başladı: " + GameState.BranchName(type, 0)); else Notice(err); }
+            { if (g.TryStartTowerUpgrade(p, 0, out err)) { Sync("tup " + Pos(p) + " 0"); Toast("Yükseltme başladı: " + GameState.BranchName(type, 0)); } else Notice(err); }
         }
 
         /// <summary>Element / Bilim / Savunma sekmesi (approved #112): araştırılmış geliştirme kuleye uygulanır (90 sn + kaynak); kilitliyse gereken araştırma yazar.</summary>
@@ -702,7 +702,7 @@ namespace GameClient
                 {
                     string err;
                     bool ok = wall ? g.TryApplyDefElement(p, e, out err) : g.TryApplyElement(p, e, out err);
-                    if (ok) { Toast(ContentCatalog.ElementName(e) + " uygulanıyor"); towerTab = 0; } else Notice(err); // kilitliyse: "Akademi: ... araştırması gerekli"
+                    if (ok) { Sync((wall ? "delem " : "elem ") + Pos(p) + " " + (int)e); Toast(ContentCatalog.ElementName(e) + " uygulanıyor"); towerTab = 0; } else Notice(err); // kilitliyse: "Akademi: ... araştırması gerekli"
                 }
             }
         }
@@ -729,7 +729,7 @@ namespace GameClient
             uiRects.Add(rb);
             string err;
             if (info.Block == "En üst seviye") { GUI.Label(rb, "<size=13>" + info.Block + "</size>", UiTheme.Pill); return y + 60; }
-            if (CostButton(rb, info.TargetLevel, info.Cost, info.Block == null, info.Block)) { if (g.TryStartUpgrade(kind, p, s, out err)) { Toast("Yükseltme başladı"); } else Notice(err); }
+            if (CostButton(rb, info.TargetLevel, info.Cost, info.Block == null, info.Block)) { if (g.TryStartUpgrade(kind, p, s, out err)) { Sync("up " + (int)kind + " " + Pos(p) + " " + (int)s); Toast("Yükseltme başladı"); } else Notice(err); }
             return y + 60;
         }
 
@@ -780,7 +780,7 @@ namespace GameClient
             {
                 var e = opts[(idx + k) % opts.Length];
                 if (!g.SoldierElementUnlocked(e)) continue;
-                if (g.TrySetSoldierElement(t, e, out var err)) LastSave(); else Notice(err);
+                if (g.TrySetSoldierElement(t, e, out var err)) { Sync("selem " + (int)t + " " + (int)e); LastSave(); } else Notice(err);
                 return;
             }
         }
@@ -843,13 +843,13 @@ namespace GameClient
                 int ts = Mathf.Max(5, (int)((long)d.TrainSeconds * (1000 - g.Research.Total(ResearchStat.TrainTime)) / 1000));
                 if (GUI.Button(new Rect(cr.x + 8, y, cr.width - 16, 44), "EĞİT\n<size=12>" + d.Cost + " | " + Dur(ts) + "</size>", UiTheme.BtnGreen))
                 {
-                    if (g.TryTrain(t, out err)) { AddLog(d.Name + " eğitimi sıraya alındı"); PokeSoldier(i); }
+                    if (g.TryTrain(t, out err)) { Sync("train " + (int)t); AddLog(d.Name + " eğitimi sıraya alındı"); PokeSoldier(i); }
                     else Notice(err);
                 }
                 var up = g.PreviewUpgrade(JobKind.Soldier, new GridPos(0, 0), t);
                 GUI.enabled = up.Block == null;
                 if (GUI.Button(new Rect(cr.x + 8, y + 48, cr.width - 16, 32), "<size=12>" + (up.Block == null ? "Sv " + up.TargetLevel + " yükselt | " + Dur(up.Seconds) : up.Block) + "</size>"))
-                { if (g.TryStartUpgrade(JobKind.Soldier, new GridPos(0, 0), t, out err)) { Toast("Yükseltme başladı"); PokeSoldier(i); } else Notice(err); }
+                { if (g.TryStartUpgrade(JobKind.Soldier, new GridPos(0, 0), t, out err)) { Sync("up " + (int)JobKind.Soldier + " 0 0 " + (int)t); Toast("Yükseltme başladı"); PokeSoldier(i); } else Notice(err); }
                 GUI.enabled = true;
                 y += 84;
             }
@@ -928,7 +928,7 @@ namespace GameClient
                     if (GUI.Button(new Rect(cr.xMax - 22, cr.y + 2, 20, 20), "<size=11>X</size>", UiTheme.BtnRed)) cancelIdx = i;
                     qx += qw + 6f;
                 }
-                if (cancelIdx >= 0) { if (g.TryCancelTrain(cancelIdx, out err)) Toast("İptal edildi"); else Notice(err); }
+                if (cancelIdx >= 0) { if (g.TryCancelTrain(cancelIdx, out err)) { Sync("untrain " + cancelIdx); Toast("İptal edildi"); } else Notice(err); }
                 top += qr.height + 8;
             }
             { var area = new Rect(r.x + 12, top, r.width - 24, r.yMax - top - 10); DragScroll(area, ref scrollPos); GUILayout.BeginArea(area); }
@@ -1026,7 +1026,7 @@ namespace GameClient
                 if (Btn(ub, "<size=12>" + (info.Block == null ? "Yükselt Sv " + info.TargetLevel + " | " + Dur(info.Seconds) : "<color=#ffb070>Yükseltilemez — nedeni için dokun</color>") + "</size>"))
                 {
                     if (info.Block != null) Notice(info.Block);
-                    else if (g.TryStartUpgrade(JobKind.Building, upos, SoldierType.Swordsman, out ue)) Toast("Akademi yükseltmesi başladı"); else Notice(ue);
+                    else if (g.TryStartUpgrade(JobKind.Building, upos, SoldierType.Swordsman, out ue)) { Sync("up " + (int)JobKind.Building + " " + Pos(upos) + " 0"); Toast("Akademi yükseltmesi başladı"); } else Notice(ue);
                 }
             }
             else GUI.Label(new Rect(r.x + 16, hy + 26, 300, 22), g.Level < ResearchState.UniversityUnlockLevel ? "<size=12>Sv5'te açılır, sonra Akademi kur</size>" : "<size=12>Önce Akademi kur</size>", UiTheme.Small);
@@ -1157,7 +1157,7 @@ namespace GameClient
                 string err;
                 if (Btn(pr, "<size=18>BAŞLAT</size>"))
                 {
-                    if (g.TryResearch(sel.Id, out err)) { AddLog("Araştırma başladı: " + sel.Name); Toast("Araştırma başladı: " + sel.Name); Sfx.Play(Sfx.Id.Reward, 0.8f, 0f); researchStartFx = Time.unscaledTime; researchStartRect = dr; }
+                    if (g.TryResearch(sel.Id, out err)) { Sync("research " + sel.Id); AddLog("Araştırma başladı: " + sel.Name); Toast("Araştırma başladı: " + sel.Name); Sfx.Play(Sfx.Id.Reward, 0.8f, 0f); researchStartFx = Time.unscaledTime; researchStartRect = dr; }
                     else Notice(err);
                 }
             }
@@ -1289,7 +1289,7 @@ namespace GameClient
             uiRects.Add(cb);
             if (GUI.Button(cb, "LONCA KUR", UiTheme.BtnGreen))
             {
-                if (g.TryCreateGuild(guildNameInput, out var err)) { Toast(g.MyGuild.Name + " kuruldu!"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); guildTab = 0; LastSave(); } else Notice(err);
+                if (g.TryCreateGuild(guildNameInput, out var err)) { Sync("gcreate " + guildNameInput); Toast(g.MyGuild.Name + " kuruldu!"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); guildTab = 0; LastSave(); } else Notice(err);
             }
             y += 104;
             // lonca listesi
@@ -1317,7 +1317,7 @@ namespace GameClient
             GUILayout.EndScrollView();
             GUILayout.EndArea();
             GUI.Label(new Rect(x, r.yMax - 36, iw, 24), "<size=12><color=#9aa6bc>Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.</color></size>");
-            if (join != null) { if (g.TryJoinGuild(join, out var err)) { Toast(join.Name + " loncasına katıldın!"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); guildTab = 0; LastSave(); } else Notice(err); }
+            if (join != null) { int ji = guildList.IndexOf(join); if (g.TryJoinGuild(join, out var err)) { Sync("gjoin " + ji); Toast(join.Name + " loncasına katıldın!"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); guildTab = 0; LastSave(); } else Notice(err); }
         }
 
         private void DrawGuildMembers(Rect area, Guild gu)
@@ -1375,7 +1375,7 @@ namespace GameClient
                 var db = new Rect(br.x + 10, br.yMax - 48, br.width - 20, 40);
                 uiRects.Add(db);
                 GUI.enabled = open;
-                if (GUI.Button(db, "BAĞIŞLA", UiTheme.BtnGreen)) { if (g.TryDonate(t, out var err)) { Toast(amt + " " + ResName(t) + " bağışlandı"); Sfx.Play(Sfx.Id.Reward, 0.6f, 0.1f); } else Notice(err); }
+                if (GUI.Button(db, "BAĞIŞLA", UiTheme.BtnGreen)) { if (g.TryDonate(t, out var err)) { Sync("gdonate " + (int)t); Toast(amt + " " + ResName(t) + " bağışlandı"); Sfx.Play(Sfx.Id.Reward, 0.6f, 0.1f); } else Notice(err); }
                 GUI.enabled = true;
             }
             GUI.Label(new Rect(area.x, by + 166, area.width, 40), "<size=13>Hazine: <color=#9fd0ff>" + gu.Treasury + "</color>    Lonca paran: <color=#ffd560>" + gu.Coins + "</color>    <color=#c8d4e8>(diğer üyeler de saatte hazineye katkı verir)</color></size>");
@@ -1404,7 +1404,7 @@ namespace GameClient
                 bool can = gu.Treasury >= cost;
                 if (can ? UpgradeButton(ub, "YÜKSELT → Sv " + (lv + 1) + "\n<size=12>Hazine " + cost + "</size>") : GUI.Button(ub, "<size=13>YÜKSELT → Sv " + (lv + 1) + "\nHazine " + gu.Treasury + "/" + cost + "</size>"))
                 {
-                    if (gu.TryUpgradeHq(tower, out var err)) { Toast((tower ? "Lonca Kulesi" : "Lonca Savaşçısı") + " Sv " + (lv + 1)); Sfx.Play(Sfx.Id.Reward, 0.8f, 0f); dirty = true; LastSave(); } else Notice(err);
+                    if (gu.TryUpgradeHq(tower, out var err)) { Sync("ghq " + (tower ? 1 : 0)); Toast((tower ? "Lonca Kulesi" : "Lonca Savaşçısı") + " Sv " + (lv + 1)); Sfx.Play(Sfx.Id.Reward, 0.8f, 0f); dirty = true; LastSave(); } else Notice(err);
                 }
             }
         }
@@ -1416,7 +1416,7 @@ namespace GameClient
                 GUI.Label(new Rect(area.x, area.y, area.width, 80), "<size=15>Lonca savaşı <b>24 saat</b> sürer. Her üyenin <b>" + Guild.WarAttacks + "</b> savaş saldırısı vardır; kazanılan yıldızlar loncanın puanına eklenir (diğer üyeler de saldırır). Rakip kalenin kuleleri, rakibin Lonca Kulesi kadar güçlüdür.\nKazanan lonca: <color=#ffd560>+" + Guild.WarWinCoins + " lonca parası</color>, loncaya +" + Guild.WarWinXp + " XP. Kaybeden: +" + Guild.WarLoseCoins + " lonca parası.</size>");
                 var sb2 = new Rect(area.center.x - 130, area.y + 110, 260, 56);
                 uiRects.Add(sb2);
-                if (GUI.Button(sb2, "<size=18>SAVAŞ BAŞLAT</size>", UiTheme.BtnRed)) { if (g.TryStartGuildWar(out var err)) { Toast(gu.RivalName + " loncasına savaş açıldı!"); Sfx.Play(Sfx.Id.Reward, 0.8f, 0f); LastSave(); } else Notice(err); }
+                if (GUI.Button(sb2, "<size=18>SAVAŞ BAŞLAT</size>", UiTheme.BtnRed)) { if (g.TryStartGuildWar(out var err)) { Sync("gwar"); Toast(gu.RivalName + " loncasına savaş açıldı!"); Sfx.Play(Sfx.Id.Reward, 0.8f, 0f); LastSave(); } else Notice(err); }
                 return;
             }
             GUI.Label(new Rect(area.x, area.y, area.width, 30), "<size=18><b>" + gu.Name + "</b>  vs  <b><color=#ff9a8a>" + gu.RivalName + "</color></b></size>   <size=13>kalan süre " + Dur((int)gu.WarRemaining) + "   rakip Lonca Kulesi Sv " + gu.RivalTowerLevel + "</size>");
@@ -1450,7 +1450,7 @@ namespace GameClient
                 bool can = gu.Coins >= GameState.GuildShopCosts[i];
                 GUI.enabled = can;
                 if (GUI.Button(bb, "<size=15>" + GameState.GuildShopCosts[i] + " lonca parası</size>", UiTheme.BtnGreen))
-                { if (g.TryBuyGuildItem(i, out var err)) { Toast(GameState.GuildShopNames[i] + " alındı"); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f); dirty = true; LastSave(); } else Notice(err); }
+                { if (g.TryBuyGuildItem(i, out var err)) { Sync("gbuy " + i); Toast(GameState.GuildShopNames[i] + " alındı"); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f); dirty = true; LastSave(); } else Notice(err); }
                 GUI.enabled = true;
             }
         }
@@ -1478,6 +1478,7 @@ namespace GameClient
                 else if (today && GUI.Button(new Rect(cr.x + 8f, cr.yMax - 28f, cw - 16f, 25f), "<size=13><b>AL</b></size>", UiTheme.BtnGreen))
                 {
                     if (!s.TryClaimLogin(DayIndex, out var p, out var err)) { Notice(err); continue; }
+                    Sync("login");
                     AddLog("Günlük giriş ödülü: " + DiamondShop.PrizeName(p));
                     Toast("Günlük giriş ödülü: " + DiamondShop.PrizeName(p)); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); LastSave();
                 }
@@ -1523,7 +1524,7 @@ namespace GameClient
             if (claimId != null)
             {
                 string err;
-                if (g.TryClaimQuest(claimId, out var ups, out err)) { AddLevelUpPopups(ups); AddLog("Görev ödülü alındı"); Toast("Ödül alındı; parşömen Çantam sekmesinde"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); questSeen.Remove(claimId); dirty = true; }
+                if (g.TryClaimQuest(claimId, out var ups, out err)) { Sync("quest " + claimId); AddLevelUpPopups(ups); AddLog("Görev ödülü alındı"); Toast("Ödül alındı; parşömen Çantam sekmesinde"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); questSeen.Remove(claimId); dirty = true; }
                 else Notice(err);
             }
         }
@@ -1630,7 +1631,7 @@ namespace GameClient
                     "\nYağma: " + t.Pool + "\nXP x" + ((100 + GameState.BattleXpPctPerTargetLevel * (t.Level - 1)) / 100f).ToString("0.00"), dark);
                 var bb = new Rect(cr.x + 12, cr.yMax - 48, cr.width - 24, 40);
                 uiRects.Add(bb);
-                if (GUI.Button(Pressed(bb), "SALDIR", UiTheme.BtnRed)) StartBattle(t);
+                if (GUI.Button(Pressed(bb), "SALDIR", UiTheme.BtnRed)) { if (online) StartCoroutine(OnlineAttack(d)); else StartBattle(t); }
             }
             float by = r.y + 82 + ch + 10;
             if (Btn(new Rect(r.x + 10, by, 180, 34), "Hedefleri yenile")) { targetSeed++; targets = null; }

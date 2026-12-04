@@ -109,7 +109,9 @@ namespace GameClient
                 bool hit = GUI.Button(b, "<size=15><b>" + DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]) + "</b></size>\n<size=12>x" + s.Speed[i] + "</size>", s.Speed[i] > 0 ? UiTheme.BtnGreen : GUI.skin.button);
                 GUI.enabled = true;
                 if (!hit) continue;
+                string sl = SpeedLine(i, speedJob);
                 if (!s.TryUseSpeed(g, i, speedJob, out var err)) { Notice(err); continue; }
+                Sync(sl);
                 Toast(DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]) + " kısaltıldı"); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f);
                 dirty = true; LastSave();
                 if (speedJob.RemainingSeconds <= 1) { speedJob = null; return; }
@@ -190,7 +192,7 @@ namespace GameClient
             if (!spinning && !free) GUI.DrawTexture(new Rect(b.center.x + 8f, b.center.y - 13f, 26f, 26f), UiTheme.GemIcon());
             if (!hit || spinning) return;
             int count = s.SpinCount;
-            if (s.TrySpin(DayIndex, out int slot, out var err)) { spinSlot = slot; spinBoard = count; spinStart = Time.unscaledTime; spinShown = false; LastSave(); } else Notice(err);
+            if (s.TrySpin(DayIndex, out int slot, out var err)) { Sync("spin"); spinSlot = slot; spinBoard = count; spinStart = Time.unscaledTime; spinShown = false; LastSave(); } else Notice(err);
         }
 
         /// <summary>Elmas paketleri (approved #124): ödeme kurulana kadar yalnızca vitrin, elmas vermez.</summary>
@@ -239,7 +241,7 @@ namespace GameClient
                 GUI.Label(new Rect(c.x + 6, c.y + 10, c.width - 12, 30), "<size=19><b>" + name + "</b></size>", UiTheme.Center);
                 GUI.Label(new Rect(c.x + 6, c.y + 42, c.width - 12, 40), "<size=12>" + (shopQty > 1 ? shopQty + " adet = <color=#ffd560>" + BulkTime(DiamondShop.SpeedSeconds[i]) + "</color>" : "Süre kısaltma parşömeni") + "\nÇantada: " + g.Shop.Speed[i] + "</size>", UiTheme.Center);
                 if (!BuyButton(new Rect(c.x + 10, c.yMax - 50, c.width - 20, 42), DiamondShop.SpeedCosts[i] * shopQty)) continue;
-                if (g.Shop.TryBuySpeed(i, out var err, shopQty)) Bought((shopQty > 1 ? shopQty + " x " : "") + name + " süre kısaltma"); else Notice(err);
+                int q = shopQty; if (g.Shop.TryBuySpeed(i, out var err, shopQty)) { Sync("buyspeed " + i + " " + q); Bought((shopQty > 1 ? shopQty + " x " : "") + name + " süre kısaltma"); } else Notice(err);
             }
         }
 
@@ -255,7 +257,7 @@ namespace GameClient
                 GUI.Label(new Rect(c.x + 6, c.y + 10, c.width - 12, 30), "<size=19><b>" + DiamondShop.BoostHours[i] + " saat  <color=#8fe07a>+%" + DiamondShop.BoostPct[DiamondShop.TopBoost] + "</color></b></size>", UiTheme.Center);
                 GUI.Label(new Rect(c.x + 6, c.y + 42, c.width - 12, 40), "<size=12>Üretim hızlandırma parşömeni\nÇantada: " + g.Shop.Boost[idx] + "</size>", UiTheme.Center);
                 if (!BuyButton(new Rect(c.x + 10, c.yMax - 50, c.width - 20, 42), DiamondShop.BoostCost(i))) continue;
-                if (g.Shop.TryBuyBoost(i, out var err)) Bought(DiamondShop.BoostName(idx)); else Notice(err);
+                if (g.Shop.TryBuyBoost(i, out var err)) { Sync("buyboost " + i); Bought(DiamondShop.BoostName(idx)); } else Notice(err);
             }
         }
 
@@ -305,7 +307,7 @@ namespace GameClient
                 {
                     string name = DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]);
                     if (!GUILayout.Button("<size=13>" + name + "  x" + s.Speed[i] + "</size>", s.Speed[i] > 0 && shopWork != null ? UiTheme.BtnGreen : GUI.skin.button, GUILayout.Width(cw / 4f - 6f), GUILayout.Height(40))) continue;
-                    if (s.TryUseSpeed(g, i, shopWork, out var err)) { Toast(name + " kısaltıldı"); dirty = true; LastSave(); } else Notice(err);
+                    string sl = SpeedLine(i, shopWork); if (s.TryUseSpeed(g, i, shopWork, out var err)) { Sync(sl); Toast(name + " kısaltıldı"); dirty = true; LastSave(); } else Notice(err);
                 }
                 GUILayout.EndHorizontal();
             }
@@ -319,7 +321,7 @@ namespace GameClient
                 if (s.Boost[i] <= 0) continue;
                 any = true;
                 if (!GUILayout.Button("<size=13>" + DiamondShop.BoostName(i) + "  x" + s.Boost[i] + "   KULLAN</size>", UiTheme.BtnGreen, GUILayout.Width(Mathf.Min(cw, 420f)), GUILayout.Height(40))) continue;
-                if (s.TryUseBoost(i, out var err)) { Toast(DiamondShop.BoostName(i) + " eklendi"); LastSave(); } else Notice(err);
+                if (s.TryUseBoost(i, out var err)) { Sync("useboost " + i); Toast(DiamondShop.BoostName(i) + " eklendi"); LastSave(); } else Notice(err);
             }
             if (!any) GUILayout.Label("<size=13>Çantada üretim parşömeni yok.</size>");
             GUILayout.EndScrollView();

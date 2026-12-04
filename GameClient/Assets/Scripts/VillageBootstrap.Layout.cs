@@ -105,8 +105,10 @@ namespace GameClient
         private void ConfirmLayout()
         {
             string err;
+            string ops = draft.OpsText;
             if (g.TryApplyLayout(draft, out err))
             {
+                Sync("layout " + ops);
                 ExitLayout();
                 FlushLevelUps();
                 Toast("Köy düzeni kaydedildi");

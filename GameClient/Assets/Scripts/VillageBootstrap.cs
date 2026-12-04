@@ -54,7 +54,7 @@ namespace GameClient
         private Vector2 pressStart;
         private bool dragging;
 
-        private static string SavePath => Path.Combine(Application.persistentDataPath, "save.txt");
+        private static string SavePath => Path.Combine(Application.persistentDataPath, online ? "save-online.txt" : "save.txt"); // çevrim içi köy ayrı (7b)
         private static long NowUnix => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
         private static int DayIndex => (int)(NowUnix / 86400);
 
@@ -104,10 +104,12 @@ namespace GameClient
             cam.farClipPlane = 200f;
             SetupAtmosphere();
 
+            ReadOnlineFlag();
             LoadGame();
             view = g.MakeDefense();
             ResetCamera();
             started = true;
+            OnlineStart();
         }
 
         // ---------- Kayıt ----------
@@ -216,6 +218,7 @@ namespace GameClient
             ProductionPops(); // köyde "+N kaynak" yazıları
             if (sim != null) StepBattle();
             else TickGame();
+            OnlineTick();
             if (dirty) Rebuild();
             UpdateCamera();
             UpdateVillagers();

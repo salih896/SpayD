@@ -86,3 +86,4 @@ Aşağıdakiler KULLANICI OYNAYARAK İNCELEYECEK; tamamı yer tutucu/varsayımd�
 - **Mağaza bilgileri (#130, 03.12.2026):** oyun adı ve paket kimliği (com.gamestudio.koysavunmasi; ilk yayından sonra DEĞİŞMEZ), yayıncı adı, destek e-postası, gizlilik sayfası adresi kullanıcıdan bekleniyor.
 
 - **Aşama 7 sunucu planı (04.12.2026):** onay bekliyor, bkz. docs/asama7-sunucu-plani.md. 7a-7c ücretsiz ve yerel; 7d (barındırma) ücretli, ayrı onay.
+- **7c için not (04.12.2026):** savaş başlatıp uygulamayı kapatan oyuncunun savaşı 10 dk sonra "expired" olur ve askerleri harcanmaz (keşif hilesi). Öneri: süresi dolan savaş komutsuz oynatılıp sonucu yazılsın. Ayrıca çevrim içi "Rehberi geç" sunucuya gitmez (rehber adımı yerelde türetilir).

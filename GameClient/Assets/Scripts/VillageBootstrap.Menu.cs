@@ -139,7 +139,7 @@ namespace GameClient
             GUILayout.Label("<size=14><b>" + g.PlayerName + "</b>    Sv " + g.Level + "    Kupa " + g.Trophies + "\n<size=12>Oyuncu kimliği: " + g.PlayerId + "</size></size>", UiTheme.Card, GUILayout.Width(cw), GUILayout.Height(56));
             GUILayout.BeginHorizontal();
             nameInput = GUILayout.TextField(nameInput ?? g.PlayerName, GameState.MaxNameLength, W, H);
-            if (GUILayout.Button("Adı değiştir", UiTheme.BtnGreen, W, H)) { if (g.TrySetPlayerName(nameInput, out var err)) { nameInput = g.PlayerName; LastSave(); Toast("Adın: " + g.PlayerName); } else Notice(err); }
+            if (GUILayout.Button("Adı değiştir", UiTheme.BtnGreen, W, H)) { if (g.TrySetPlayerName(nameInput, out var err)) { Sync("name " + nameInput); nameInput = g.PlayerName; LastSave(); Toast("Adın: " + g.PlayerName); } else Notice(err); }
             if (GUILayout.Button("Kimliği kopyala", W, H)) { GUIUtility.systemCopyBuffer = g.PlayerId; Toast("Oyuncu kimliği kopyalandı"); }
             GUILayout.EndHorizontal();
             GUILayout.Label("<size=12><color=#c8d4e8>İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur.</color></size>", GUILayout.Width(cw));
@@ -159,8 +159,10 @@ namespace GameClient
             confirmDelete = false;
             try
             {
-                foreach (var f in Directory.GetFiles(Application.persistentDataPath, "save.txt*")) File.Delete(f);
+                if (online) StartCoroutine(DeleteServerAccount());
+                foreach (var f in Directory.GetFiles(Application.persistentDataPath, "save*.txt*")) File.Delete(f);
                 PlayerPrefs.DeleteAll();
+                online = false; srvReady = false; srvToken = null; pending.Clear(); // istek yukarıda anahtarla gönderildi
                 PlayerPrefs.Save();
                 Lang.Reset();
             }
@@ -196,6 +198,7 @@ namespace GameClient
 #if !STORE_BUILD
         private void DrawTestTools(float cw, GUILayoutOption W, GUILayoutOption H)
         {
+            DrawOnlineTools(cw, W, H);
             if (GUILayout.Button((testTowerElements ? "[x]" : "[ ]") + " Kulelere element (test)", testTowerElements ? UiTheme.BtnOn : GUI.skin.button, W, H)) testTowerElements = !testTowerElements;
             UiTheme.SectionHeaderLayout("TEST ARAÇLARI (zaman / kaynak)", cw);
             GUILayout.BeginHorizontal();
@@ -204,7 +207,7 @@ namespace GameClient
             if (GUILayout.Button("+8 saat (çevrimdışı)", W, H)) Step(8 * 3600);
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("+1 gün", W, H)) { g.Advance(86400, DayIndex + 1); FlushLevelUps(); dirty = true; Toast("1 gün geçti (günlük görev/baskın)"); }
+            if (GUILayout.Button("+1 gün", W, H) && !online) { g.Advance(86400, DayIndex + 1); FlushLevelUps(); dirty = true; Toast("1 gün geçti (günlük görev/baskın)"); }
             if (GUILayout.Button("+500 XP", W, H)) { AddLevelUpPopups(g.AddXp(500)); dirty = true; }
             if (GUILayout.Button("Kaynak +5000", W, H)) { foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType))) g.Wallet.TryAdd(t, 5000, g.Level, out _, out _); }
             GUILayout.EndHorizontal();
@@ -249,7 +252,7 @@ namespace GameClient
             GUILayout.Label("<size=12><color=#c8d4e8>Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce \"Sv 30 yap\").</color></size>", GUILayout.Width(cw));
             GUILayout.Space(8);
 
-            if (GUILayout.Button(confirmNew ? "EMİN MİSİN? Tekrar bas: tüm ilerleme silinir" : "Yeni oyun (sil)", UiTheme.BtnRed, GUILayout.Width(Mathf.Min(cw, 420f)), H)) { if (confirmNew) { confirmNew = false; NewGameConfirmed(); } else confirmNew = true; }
+            if (GUILayout.Button(confirmNew ? "EMİN MİSİN? Tekrar bas: tüm ilerleme silinir" : "Yeni oyun (sil)", UiTheme.BtnRed, GUILayout.Width(Mathf.Min(cw, 420f)), H)) { if (online) Notice("Çevrim içi köy sunucuda: silmek için Hesap → Hesabımı sil"); else if (confirmNew) { confirmNew = false; NewGameConfirmed(); } else confirmNew = true; }
         }
 #endif
     }
