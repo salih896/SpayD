@@ -5,7 +5,7 @@
 **Bulunup düzeltilen:** iki seviyede yaklaşık 7.700 kez yolda takılan asker (şimdi 0); yapı ayaktayken 62 kez 3 yıldız (şimdi 0); tuzak yanığının güçlü yanığı ezmesi; yalnız Şifacı kalınca bitmeyen savaş; alan hasarında yanlış zırh; duvarlı yolun yükseltilememesi; savaşta/arka planda sürenin durması; savaşta kapanınca gönderilmemiş askerin kaybı; lonca yıldızının yuvarlanıp kaybolması; Sv4 hedeflerin yaklaşık 10 kat güçlü oluşu.
 **Sağlam çıkan:** 6.960 tekrar aynı sonucu verdi; çökme ve kayıt bozulması yok.
 
-**Hâlâ dengesiz (değiştirilmedi):** botlar arasında Sv1 %100 (kule yok), Sv5-6 saldıran zaferi %15-17; Kalkanlı ve Atlı güçlü, Goblin ve Bombacı zayıf; Balista ve Ateş kulesi en iyi savunma. Kalıcı yıpranmış kule savaş başında hasar yüzdesine sayılıyor; şimşek sıçraması 2. hedefin zırhını görmüyor. Oyundaki üretilen hedeflerde zafer %45-65.
+**Hâlâ dengesiz (değiştirilmedi):** botlar arasında Sv1 %100 (kule yok), Sv5-6 saldıran zaferi %15-17; Kalkanlı ve Atlı güçlü, Goblin ve Bombacı zayıf; Balista ve Ateş kulesi en iyi savunma. Kalıcı yıpranmış kule savaş başında hasar yüzdesine sayılıyor (kullanıcı kararı: böyle kalsın, #142); şimşek sıçraması düzeltildi (#141). Oyundaki üretilen hedeflerde zafer %45-65.
 
 ---
 
