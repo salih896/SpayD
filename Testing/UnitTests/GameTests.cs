@@ -455,6 +455,21 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void NewTexts_TranslatedInEveryLanguage()
+        {
+            // approved #136-138 metinleri: tekrar, özet, giriş ödülü, hava durumu
+            var texts = new[] { "TEKRAR: savaş baştan oynatılıyor, sonuç sayılmaz", "Tekrar İzle", "Köye Dön", "Yeni Saldırı", "Bitir",
+                "En çok hasar: Büyücü (%40)", "Günlük giriş ödülü: 3. gün", "<size=12><color=#8fe07a><b>ALINDI</b></color></size>",
+                "<size=13><b>AL</b></size>", "Hava durumu: Açık", "Hava durumu: Kapalı",
+                "(Sv 5)  |  12 sn / 180  |  Hasar %40 (zafer %75)  |  Sahada 8" };
+            foreach (var c in new[] { "en", "de", "fr", "es", "ru", "uk", "ar", "zh", "ja" })
+            {
+                var t = new Translator(LangFile(c));
+                foreach (var s in texts) foreach (char ch in t.T(s)) Assert.IsFalse("ğışĞİŞ".IndexOf(ch) >= 0, c + ": " + s + " -> " + t.T(s));
+            }
+        }
+
+        [Test]
         public void ArabicText_ShapesAndOrders()
         {
             // approved #133: سلام → sağdan sola, birleşik biçimler (seen baş, lam-elif, meem yalın)
