@@ -23,13 +23,13 @@ namespace GameClient
         private static string ServerUrl => PlayerPrefs.GetString("srv_url", DefaultServerUrl).TrimEnd('/');
 
         [Serializable] private class SrvAct { public long t; public string a; }
-        [Serializable] private class SrvActs { public int version; public SrvAct[] actions; }
+        [Serializable] private class SrvActs { public int version; public string id; public SrvAct[] actions; }
         [Serializable]
         private class SrvResp
         {
             public string error, playerId, secret, token, data, battleId, save;
             public int version, failedAt, targetLevel, difficulty, targetSeed, seed, stars, damagePct;
-            public bool victory;
+            public bool victory, already;
         }
 
         private string srvToken;
@@ -39,6 +39,8 @@ namespace GameClient
         private string srvStatus = "";
         private float srvNextFlush;
         private string onlineBattleId;
+        private static long srvClockOffset; // sunucu saati - telefon saati (sn), her yanıtta güncellenir
+        private string inflightId; private int inflightN; // bağlantı koptuysa aynı paket aynı kimlikle yeniden gider (sunucu ikinci kez işlemez)
         private SrvResp pendingAdopt; // köy düzeni ya da savaş açıkken gelen sunucu kaydı: kapanınca yüklenir
 
         private static void ReadOnlineFlag() { online = PlayerPrefs.GetInt("online", 0) == 1; }
@@ -81,6 +83,7 @@ namespace GameClient
                 if (srvToken != null) req.SetRequestHeader("Authorization", "Bearer " + srvToken);
                 req.timeout = 15;
                 yield return req.SendWebRequest();
+                if (long.TryParse(req.GetResponseHeader("X-Server-Time"), out long st)) srvClockOffset = st - DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 SrvResp r = null;
                 string body = req.downloadHandler.text;
                 if (!string.IsNullOrEmpty(body) && body[0] == '{') try { r = JsonUtility.FromJson<SrvResp>(body); } catch (Exception) { }
@@ -141,11 +144,13 @@ namespace GameClient
         private IEnumerator Flush()
         {
             srvBusy = true;
-            int n = Math.Min(pending.Count, 400); // sunucu sınırı 500 işlem
-            var body = new SrvActs { version = srvVersion, actions = pending.GetRange(0, n).ToArray() };
+            if (inflightId == null) { inflightId = Guid.NewGuid().ToString("N"); inflightN = Math.Min(pending.Count, 400); } // sunucu sınırı 500 işlem
+            int n = inflightN;
+            var body = new SrvActs { version = srvVersion, id = inflightId, actions = pending.GetRange(0, n).ToArray() };
             long code = 0; SrvResp r = null;
             yield return Send("POST", "/v1/actions", JsonUtility.ToJson(body), (c, x) => { code = c; r = x; });
             srvBusy = false;
+            if (code != 0) inflightId = null; // yanıt geldi: paket ya işlendi ya reddedildi
             if (code == 200)
             {
                 pending.RemoveRange(0, n);
@@ -154,7 +159,7 @@ namespace GameClient
             }
             else if ((code == 409 || code == 422) && r.data != null)
             {
-                pending.Clear();
+                pending.Clear(); inflightId = null;
                 Adopt(r.data, r.version);
                 Notice("Sunucu işlemi kabul etmedi: " + (r.error ?? "?") + "\nSunucudaki köyün yüklendi.");
             }
@@ -186,8 +191,15 @@ namespace GameClient
             long code = 0; SrvResp r = null;
             yield return Send("POST", "/v1/battle/" + battleId + "/finish", "{\"commands\":" + J(commands) + "}", (c, x) => { code = c; r = x; });
             srvBusy = false;
-            if (code != 200) { Notice("Savaş sonucu sunucuya yazılamadı: " + (r.error ?? "hata " + code)); yield break; }
-            if (local != null && r.stars != local.Stars || r.damagePct != local.OverallDamagePct)
+            if (code != 200)
+            {
+                // sonuç gitmediyse sunucudaki kayıt esas: savaş ya yazıldı ya 10 dk sonra kapanır
+                Notice("Savaş sonucu sunucuya yazılamadı: " + (r.error ?? (code == 0 ? "bağlantı yok" : "hata " + code)) + "\nSunucudaki köyün yükleniyor.");
+                yield return Send("GET", "/v1/save", null, (c, x) => { code = c; r = x; });
+                if (code == 200 && !string.IsNullOrEmpty(r.data)) Adopt(r.data, r.version);
+                yield break;
+            }
+            if (!r.already && local != null && r.stars != local.Stars || r.damagePct != local.OverallDamagePct)
                 Notice("Sunucu sonucu farklı: " + r.stars + " yıldız, %" + r.damagePct + "\nSunucunun sonucu geçerli.");
             Adopt(r.save, r.version);
         }
@@ -205,7 +217,7 @@ namespace GameClient
             LastSave(); // çıkılan modun köyü kendi dosyasına
             PlayerPrefs.SetInt("online", on ? 1 : 0); PlayerPrefs.Save();
             online = on;
-            pending.Clear(); srvReady = false; srvToken = null; pendingAdopt = null; srvStatus = "";
+            pending.Clear(); inflightId = null; srvReady = false; srvToken = null; pendingAdopt = null; srvStatus = "";
             CloseBattle();
             LoadGame();
             view = g.MakeDefense(); dirty = true;

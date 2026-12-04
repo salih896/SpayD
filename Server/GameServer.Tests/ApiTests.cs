@@ -118,7 +118,9 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
         Assert.Equal(r.Stars, v.GetProperty("stars").GetInt32());
         Assert.Equal(r.OverallDamagePct, v.GetProperty("damagePct").GetInt32());
         Assert.Equal(r.Loot.Get(ResourceType.Wood), v.GetProperty("loot")[0].GetInt32());
-        Assert.Equal(HttpStatusCode.NotFound, (await c.PostAsJsonAsync($"/v1/battle/{id}/finish", new { commands = "" })).StatusCode); // iki kez işlenmez
+        var again = await (await c.PostAsJsonAsync($"/v1/battle/{id}/finish", new { commands = "" })).Content.ReadFromJsonAsync<JsonElement>(); // iki kez işlenmez (7c: güncel kayıt döner)
+        Assert.True(again.GetProperty("already").GetBoolean());
+        Assert.Equal(v.GetProperty("version").GetInt32(), again.GetProperty("version").GetInt32());
         var saved = GameSave.Load((await (await c.GetAsync("/v1/save")).Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetString(), ResourceConfig.CreateDefault(), out _);
         Assert.Equal(1, saved.BattlesFought);
     }

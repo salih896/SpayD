@@ -55,7 +55,7 @@ namespace GameClient
         private bool dragging;
 
         private static string SavePath => Path.Combine(Application.persistentDataPath, online ? "save-online.txt" : "save.txt"); // çevrim içi köy ayrı (7b)
-        private static long NowUnix => DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        private static long NowUnix => DateTimeOffset.UtcNow.ToUnixTimeSeconds() + (online ? srvClockOffset : 0); // çevrim içi: sunucu saati (telefon saati ileri/geri olabilir)
         private static int DayIndex => (int)(NowUnix / 86400);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]

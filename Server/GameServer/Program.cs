@@ -25,6 +25,8 @@ builder.Services.AddRateLimiter(o =>
 });
 var app = builder.Build();
 app.UseRateLimiter();
+// istemci işlem zamanını telefon saatiyle değil sunucu saatiyle damgalar (saati ileri/geri telefonda işlemler reddedilmesin)
+app.Use((ctx, next) => { ctx.Response.Headers["X-Server-Time"] = Now(ctx).ToUnixTimeSeconds().ToString(); return next(); });
 await db.Migrate();
 
 var nameRule = new Regex("^[\\p{L}\\p{N}]{3,16}$");
@@ -78,7 +80,10 @@ app.MapPost("/v1/save/new", async (HttpContext ctx) =>
     g.Advance(0, GameLogic.DayIndex(now));
     await using var c = db.Source.CreateCommand("INSERT INTO saves(player_id, version, data) VALUES ($1, 1, $2) ON CONFLICT (player_id) DO NOTHING RETURNING version");
     c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(GameLogic.Store(g, now));
-    if (await c.ExecuteScalarAsync() == null) return Results.Conflict(new { error = "Kayıt zaten var" });
+    object v;
+    try { v = await c.ExecuteScalarAsync(); }
+    catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.ForeignKeyViolation) { return Results.Unauthorized(); } // hesap silinmiş, anahtar henüz geçerli
+    if (v == null) return Results.Conflict(new { error = "Kayıt zaten var" });
     return Results.Ok(new { version = 1, data = GameLogic.Store(g, now) });
 });
 
@@ -116,18 +121,20 @@ app.MapPut("/v1/save", async (SaveReq req, HttpContext ctx) =>
 app.MapPost("/v1/actions", async (ActionsReq req, HttpContext ctx) =>
 {
     if (Me(ctx) is not Guid me) return Results.Unauthorized();
+    if (req?.Id is { Length: > 64 }) return Results.BadRequest(new { error = "Paket kimliği en çok 64 karakter" });
     var now = Now(ctx);
     await using var conn = await db.Source.OpenConnectionAsync();
     await using var tx = await conn.BeginTransactionAsync();
     var save = await LockedSave(conn, tx, me);
     if (save == null) return Results.BadRequest(new { error = "Önce yeni oyun aç" });
+    if (req?.Id != null && req.Id == save.Value.lastBatch) return Results.Ok(new { version = save.Value.version, data = save.Value.data, already = true });
     // istemci eski kayıt üzerinde çalıştıysa işlemleri sunucunun güncel kaydıyla yeniden kurması gerekir
     if (req == null || req.Version != save.Value.version) return Results.Conflict(new { error = "Kayıt başka yerde değişti", version = save.Value.version, data = save.Value.data });
     if (await OpenBattle(conn, me, now) != null) return Results.Conflict(new { error = "Süren savaş var", version = save.Value.version, data = save.Value.data });
     var next = GameLogic.ApplyActions(save.Value.data, req.Actions, now, out int failedAt, out string err);
     if (next == null) return Results.UnprocessableEntity(new { error = err, failedAt, version = save.Value.version, data = save.Value.data });
-    await using var c = new NpgsqlCommand("UPDATE saves SET version = version + 1, data = $2, updated = now() WHERE player_id = $1 RETURNING version", conn, tx);
-    c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(next);
+    await using var c = new NpgsqlCommand("UPDATE saves SET version = version + 1, data = $2, last_batch = $3, updated = now() WHERE player_id = $1 RETURNING version", conn, tx);
+    c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(next); c.Parameters.AddWithValue((object)req.Id ?? DBNull.Value);
     int version = (int)await c.ExecuteScalarAsync();
     await tx.CommitAsync();
     return Results.Ok(new { version, data = next });
@@ -176,7 +183,15 @@ app.MapPost("/v1/battle/{id:guid}/finish", async (Guid id, FinishReq req, HttpCo
     {
         c.Parameters.AddWithValue(id); c.Parameters.AddWithValue(me);
         await using var r = await c.ExecuteReaderAsync();
-        if (!await r.ReadAsync()) return Results.NotFound(new { error = "Savaş yok ya da bitmiş" });
+        if (!await r.ReadAsync())
+        {
+            await r.CloseAsync();
+            // sonuç yanıtı kaybolup yeniden gönderildi: savaş zaten yazıldı, güncel kayıt döner
+            await using var done = new NpgsqlCommand("SELECT 1 FROM battles WHERE id = $1 AND attacker = $2", conn, tx);
+            done.Parameters.AddWithValue(id); done.Parameters.AddWithValue(me);
+            if (save == null || await done.ExecuteScalarAsync() == null) return Results.NotFound(new { error = "Savaş yok" });
+            return Results.Ok(new { already = true, version = save.Value.version, save = save.Value.data });
+        }
         tl = r.GetInt32(0); diff = r.GetInt32(1); ts = r.GetInt32(2); seed = r.GetInt32(3); snapshot = r.GetString(4); started = r.GetFieldValue<DateTimeOffset>(5);
     }
     if (now - started > GameLogic.BattleWindow) return Results.BadRequest(new { error = "Savaş süresi doldu" });
@@ -200,12 +215,12 @@ app.MapPost("/v1/battle/{id:guid}/finish", async (Guid id, FinishReq req, HttpCo
 
 app.Run();
 
-static async Task<(int version, string data)?> LockedSave(NpgsqlConnection conn, NpgsqlTransaction tx, Guid me)
+static async Task<(int version, string data, string lastBatch)?> LockedSave(NpgsqlConnection conn, NpgsqlTransaction tx, Guid me)
 {
-    await using var c = new NpgsqlCommand("SELECT version, data FROM saves WHERE player_id = $1 FOR UPDATE", conn, tx);
+    await using var c = new NpgsqlCommand("SELECT version, data, last_batch FROM saves WHERE player_id = $1 FOR UPDATE", conn, tx);
     c.Parameters.AddWithValue(me);
     await using var r = await c.ExecuteReaderAsync();
-    return await r.ReadAsync() ? (r.GetInt32(0), r.GetString(1)) : null;
+    return await r.ReadAsync() ? (r.GetInt32(0), r.GetString(1), r.IsDBNull(2) ? null : r.GetString(2)) : null;
 }
 
 static async Task<Guid?> OpenBattle(NpgsqlConnection conn, Guid me, DateTimeOffset now)
@@ -220,5 +235,5 @@ public record LoginReq(string PlayerId, string Secret);
 public record SaveReq(int Version, string Data);
 public record StartReq(int Difficulty);
 public record FinishReq(string Commands);
-public record ActionsReq(int Version, List<GameLogic.Act> Actions);
+public record ActionsReq(int Version, List<GameLogic.Act> Actions, string Id = null); // Id: istemcinin paket kimliği (tekrar gönderimde aynı)
 public partial class Program { }

@@ -162,7 +162,7 @@ namespace GameClient
                 if (online) StartCoroutine(DeleteServerAccount());
                 foreach (var f in Directory.GetFiles(Application.persistentDataPath, "save*.txt*")) File.Delete(f);
                 PlayerPrefs.DeleteAll();
-                online = false; srvReady = false; srvToken = null; pending.Clear(); // istek yukarıda anahtarla gönderildi
+                online = false; srvReady = false; srvToken = null; pending.Clear(); inflightId = null; // istek yukarıda anahtarla gönderildi
                 PlayerPrefs.Save();
                 Lang.Reset();
             }
