@@ -1756,7 +1756,9 @@ namespace GameClient
             int aliveSoldiers = 0;
             foreach (var s in sim.Soldiers) if (s.Alive) aliveSoldiers++;
             var rs = new Rect(6, h - 46, w - 12, 40);
-            string msg = Time.time < toastUntil ? toast : curTarget.Name + " (Sv " + curTarget.Level + ")  |  " + (int)RealSeconds(sim.Tick) + " sn / " + (int)RealSeconds(BattleSim.TimeLimitTicks) + "  |  Hasar %" + LiveDamagePct() + " (zafer %75)  |  Sahada " + aliveSoldiers + (battleOver || sim.IsReplay || Watching ? "" : "   [kırmızı alana dokun/basılı tut]");
+            bool stockLeft = false;
+            for (int i = 0; i < ContentCatalog.SoldierTypeCount && !stockLeft; i++) stockLeft = sim.StockOf((SoldierType)i) > 0;
+            string msg = Time.time < toastUntil ? toast : curTarget.Name + " (Sv " + curTarget.Level + ")  |  " + (int)RealSeconds(sim.Tick) + " sn / " + (int)RealSeconds(BattleSim.TimeLimitTicks) + "  |  Hasar %" + LiveDamagePct() + " (zafer %75)  |  Sahada " + aliveSoldiers + (battleOver || sim.IsReplay || Watching || !stockLeft ? "" : "   [kırmızı alana dokun/basılı tut]");
             GUI.Label(rs, msg, UiTheme.Pill); uiRects.Add(rs);
             if (battleOver && lastResult != null) DrawResult(w, h);
         }

@@ -71,6 +71,24 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void LightningChain_UsesEachTargetsOwnArmor()
+        {
+            // bilinen hata (bot turnuvası 04.12.2026): sıçrama ilk hedefin zırhıyla hesaplanıyordu
+            var sim = new BattleSim(Setup(TowerType.Lightning), new Dictionary<SoldierType, int> { { SoldierType.Archer, 1 }, { SoldierType.Shieldbearer, 1 } }, null, 3);
+            Assert.IsTrue(sim.Deploy(SoldierType.Archer, 5, 1, out _));
+            Assert.IsTrue(sim.Deploy(SoldierType.Shieldbearer, 5, 1, out _));
+            for (int i = 0; i < 300; i++) { sim.Step(); if (sim.Soldiers[0].Hp < sim.Soldiers[0].MaxHp && sim.Soldiers[1].Hp < sim.Soldiers[1].MaxHp) break; }
+            var def = ContentCatalog.Tower(TowerType.Lightning);
+            int Full(SimSoldier s) => CombatMath.TowerDamage(def, 1, s.Flying, s.Mounted, s.ArmorPct);
+            SimSoldier a = sim.Soldiers[0], b = sim.Soldiers[1];
+            int da = a.MaxHp - a.Hp, db = b.MaxHp - b.Hp;
+            Assert.Greater(da, 0); Assert.Greater(db, 0);
+            bool aFirst = da == Full(a) && db == System.Math.Max(1, Full(b) * 70 / 100);
+            bool bFirst = db == Full(b) && da == System.Math.Max(1, Full(a) * 70 / 100);
+            Assert.IsTrue(aFirst || bFirst, "hasarlar " + da + "/" + db + ", beklenen tam " + Full(a) + "/" + Full(b));
+        }
+
+        [Test]
         public void CannonTower_CannotHitFlyers()
         {
             var sim = Start(Setup(TowerType.Cannon), SoldierType.Fairy, 1);

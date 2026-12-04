@@ -320,7 +320,7 @@ namespace GameCore.Combat
                     if (def.OneShotKill) dmg = Math.Max(dmg, tgt.Hp * 4); // Balista: hasar azaltıcılardan sonra da öldürsün (approved #121)
                     Hit(tgt, dmg);
                     ApplyOnHit(tgt, def, dmg);
-                    if (def.ChainCount > 0) Chain(tgt, def, dmg * 70 / 100);
+                    if (def.ChainCount > 0) Chain(t, tgt, def, cyc);
                     if (def.SplashMilli > 0)
                     {
                         long sr2 = (long)def.SplashMilli * def.SplashMilli;
@@ -359,8 +359,9 @@ namespace GameCore.Combat
             }
         }
 
-        /// <summary>Şimşek sıçraması: son vurulandan 2 hücre içindeki en yakın canlı askere (uzaklık, sonra liste sırası; deterministik).</summary>
-        private void Chain(SimSoldier from, TowerDef def, int dmg)
+        /// <summary>Şimşek sıçraması: son vurulandan 2 hücre içindeki en yakın canlı askere (uzaklık, sonra liste sırası; deterministik).
+        /// Hasar her sıçramada vurulan askerin kendi zırhı/elementiyle hesaplanır, %70 (kritik ve buz yığını yalnız ilk hedefte).</summary>
+        private void Chain(SimStructure t, SimSoldier from, TowerDef def, TowerElement cyc)
         {
             var hit = new HashSet<int> { from.Id };
             var cur = from;
@@ -375,6 +376,9 @@ namespace GameCore.Combat
                     if (d < bestD) { bestD = d; next = o; }
                 }
                 if (next == null) return;
+                int dmg = CombatMods.Apply(CombatMath.TowerDamage(def, t.Level, next.Flying, next.Mounted, next.ArmorPct), setup.Mods.TowerDamage) * t.DamagePct / 100;
+                if (t.Element == TowerElement.Fire) dmg = dmg * (100 - next.FireResistPct) / 100;
+                dmg = dmg * CombatMath.ElementPct(cyc, next.DefElement) / 100 * 70 / 100;
                 Hit(next, Math.Max(1, dmg));
                 hit.Add(next.Id);
                 cur = next;

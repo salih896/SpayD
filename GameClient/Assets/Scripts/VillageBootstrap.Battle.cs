@@ -63,7 +63,7 @@ namespace GameClient
             testArmy.Clear();
             var types = new List<SoldierType>();
             for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++)
-                if (ContentCatalog.Soldier((SoldierType)i).UnlockLevel <= g.Level) types.Add((SoldierType)i);
+                if (g.SoldierUnlocked((SoldierType)i)) types.Add((SoldierType)i);
             if (types.Count == 0) types.Add(SoldierType.Swordsman);
             int housing = g.ArmyCapacity > 0 ? g.ArmyCapacity : 40;
             bool any = true;
