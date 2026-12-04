@@ -34,7 +34,7 @@ namespace GameClient
         {
             string err;
             var s = g.StartAttack(t.Defense, t.Seed * 31 + battleSeed++, out err);
-            if (s == null) { Toast(err); return; }
+            if (s == null) { Notice(err); return; }
             sim = s; curTarget = t;
             battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; tickAcc = 0f;
             if (sim.ChampionLevel > 0) Toast("Lonca Savaşçısı (Atlı Kılıçlı Sv " + sim.ChampionLevel + ") ilk askerinle birlikte savaşa girer");
@@ -106,7 +106,7 @@ namespace GameClient
         {
             var stock = new Dictionary<SoldierType, int>();
             foreach (var kv in testArmy) if (kv.Value > 0) stock[kv.Key] = kv.Value;
-            if (stock.Count == 0) { Toast("Önce test ordusuna asker ekle"); return; }
+            if (stock.Count == 0) { Notice("Önce test ordusuna asker ekle"); return; }
             var levels = new Dictionary<SoldierType, int>();
             for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) levels[(SoldierType)i] = g.SoldierLevel((SoldierType)i);
             int seed = 7000 + battleSeed++;
@@ -145,7 +145,7 @@ namespace GameClient
         private void StartGuildWarBattle()
         {
             string block = g.GuildWarBlock();
-            if (block != null) { Toast(block); return; }
+            if (block != null) { Notice(block); return; }
             var t = g.GuildWarTarget();
             StartBattle(t);
             if (sim == null) return;
@@ -159,7 +159,7 @@ namespace GameClient
         /// <summary>Sefer bölümü (approved #105): bölümün sabit ordusu ve köyü; oyuncunun ordusu harcanmaz.</summary>
         private void StartCampaignBattle(int i)
         {
-            if (!g.CampaignUnlocked(i)) { Toast("Önce önceki bölümü kazan"); return; }
+            if (!g.CampaignUnlocked(i)) { Notice("Önce önceki bölümü kazan"); return; }
             var lv = Campaign.Levels[i];
             var stock = new Dictionary<SoldierType, int>(lv.Army);
             var levels = new Dictionary<SoldierType, int>();
