@@ -421,7 +421,7 @@ namespace GameCore.Tests
         }
 
         /// <summary>Bir seviyede rastgele savaş bloğu (matrisle aynı dağılım). Dönen: zafer sayısı.</summary>
-        public static int TrialBlock(int lvl, int trials, int seed)
+        public static int TrialBlock(int lvl, int trials, int seed, int fixedDiff = -1)
         {
             var rng = new System.Random(seed);
             var cfg = ResourceConfig.CreateDefault();
@@ -435,6 +435,7 @@ namespace GameCore.Tests
             for (int t = 0; t < trials; t++)
             {
                 int diff = rng.Next(3);
+                if (fixedDiff >= 0) diff = fixedDiff;
                 var tgt = TargetGenerator.Generate(lvl, diff, rng.Next(1, 1000000));
                 var stock = RandomArmy(rng, types, army, out _);
                 var levels = new Dictionary<SoldierType, int>();
@@ -446,37 +447,44 @@ namespace GameCore.Tests
         }
 
         /// <summary>
-        /// Her seviye için hedef gücü düzeltmesini (‰) ikili aramayla bulur: rastgele savaşlarda ≈ %50 zafer.
-        /// Sv1-2 atlanır (kışla yok). Sonuç tablosu docs/power-calibration.txt'e yazılır; TargetGenerator.LevelPowerPermille'e işlenir.
+        /// Her zorluk ve oyuncu seviyesi için hedef gücü düzeltmesini (‰) ikili aramayla bulur: rastgele savaşlarda
+        /// TargetGenerator.TargetWinPct zaferi (Kolay 65, Normal 45, Zor 25; approved #148). Sv1-2 atlanır (kışla yok).
+        /// Sonuç docs/power-calibration.txt'e yazılır; TargetGenerator.PowerPermille'e elle işlenir.
         /// </summary>
         private const int CalTrials = 400;
 
         [Test, Explicit("Uzun kalibrasyon; elle çalıştırılır")]
         public void CalibrateLevelPower()
         {
-            var saved = (int[])TargetGenerator.LevelPowerPermille.Clone();
-            var outp = new int[31];
-            var sb = new StringBuilder("Sv | düzeltme ‰ | zafer/" + CalTrials + "\n");
-            for (int lvl = 3; lvl <= 30; lvl++)
+            var sb = new StringBuilder("zorluk | Sv | düzeltme ‰ | zafer/" + CalTrials + "\n");
+            var code = new StringBuilder();
+            for (int d = 0; d < 3; d++)
             {
-                int lo = -950, hi = 9000, best = 0, bestGap = 999;
-                for (int it = 0; it < 12; it++)
+                var row = TargetGenerator.PowerPermille[d];
+                var saved = (int[])row.Clone();
+                var outp = new int[31];
+                for (int lvl = 3; lvl <= 30; lvl++)
                 {
-                    int mid = (lo + hi) / 2;
-                    TargetGenerator.LevelPowerPermille[lvl] = mid;
-                    int w = TrialBlock(lvl, CalTrials, 777 + lvl * 31);
-                    int gap = System.Math.Abs(w - CalTrials / 2);
-                    if (gap < bestGap) { bestGap = gap; best = mid; }
-                    if (w > CalTrials / 2) lo = mid; else hi = mid;
+                    int lo = -950, hi = 9000, best = 0, bestGap = int.MaxValue;
+                    for (int it = 0; it < 12; it++)
+                    {
+                        int mid = (lo + hi) / 2;
+                        row[lvl] = mid;
+                        int w = TrialBlock(lvl, CalTrials, 777 + lvl * 31 + d, d);
+                        int gap = System.Math.Abs(w * 100 - TargetGenerator.TargetWinPct[d] * CalTrials);
+                        if (gap < bestGap) { bestGap = gap; best = mid; }
+                        if (w * 100 > TargetGenerator.TargetWinPct[d] * CalTrials) lo = mid; else hi = mid;
+                    }
+                    outp[lvl] = (int)System.Math.Round(best / 25.0) * 25;
+                    row[lvl] = outp[lvl];
+                    sb.Append(d).Append(" | ").Append(lvl).Append(" | ").Append(outp[lvl]).Append(" | ").Append(TrialBlock(lvl, CalTrials, 777 + lvl * 31 + d, d)).Append("\n");
                 }
-                outp[lvl] = (best + 25) / 50 * 50; // 50'lik adımlara yuvarla
-                TargetGenerator.LevelPowerPermille[lvl] = outp[lvl];
-                sb.Append(lvl).Append(" | ").Append(outp[lvl]).Append(" | ").Append(TrialBlock(lvl, CalTrials, 777 + lvl * 31)).Append("\n");
+                code.Append("new[] { 0, 0, 0");
+                for (int lvl = 3; lvl <= 30; lvl++) code.Append(", ").Append(outp[lvl]);
+                code.Append(" },\n");
+                System.Array.Copy(saved, row, 31);
             }
-            sb.Append("\nC#: { 0, 0, 0");
-            for (int lvl = 3; lvl <= 30; lvl++) sb.Append(", ").Append(outp[lvl]);
-            sb.Append(" }\n");
-            TargetGenerator.LevelPowerPermille = saved;
+            sb.Append("\nC#:\n").Append(code);
             string path = Path.Combine(Directory.GetCurrentDirectory(), "..", "docs", "power-calibration.txt");
             try { File.WriteAllText(path, sb.ToString()); } catch { }
             Assert.Pass(sb.ToString());

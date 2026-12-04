@@ -32,10 +32,17 @@ namespace GameCore.Game
         };
 
         /// <summary>
-        /// Seviye başına hedef gücü düzeltmesi (‰; kule hasarı/canı ve bina canı). Rastgele savaş matrisinde her seviyede
-        /// ≈ %50 zafer için otomatik kalibre edilir (BalanceSimTests.CalibrateLevelPower → docs/power-calibration.txt). İndeks = seviye.
+        /// Hedef gücü düzeltmesi (‰; kule hasarı/canı ve bina canı), [zorluk][oyuncu seviyesi]. Rastgele savaş matrisinde saldıran zaferi
+        /// Kolay ≈ %65, Normal ≈ %45, Zor ≈ %25 için kalibre edilir (approved #148; BalanceSimTests.CalibrateLevelPower).
+        /// Oyuncu seviyesine bağlı: eskiden hedef seviyesine bağlıydı, bir değer üç zorluğu birden etkiliyordu.
         /// </summary>
-        public static int[] LevelPowerPermille = { 0, 0, 0, 400, 400, 250, 125, 175, 175, 250, 475, 525, 475, 475, 450, 400, 375, 375, 325, 250, 325, 325, 275, 200, 125, 50, -50, -100, -100, -75, 50 }; // kalibre 04.12.2026 (approved #135): komşu seviyeler arası düzgün eğri; eskisi Sv4 hedefini 10 kat güçlü yapıyordu
+        public static int[][] PowerPermille = // kalibre 04.12.2026, seviye başına 1200 savaş; bağımsız tohumda 65/44/24
+        {
+            new[] { 0, 0, 0, 1400, 950, 950, 925, 1775, 1000, 2075, 2650, 3475, 2625, 4075, 1250, 1375, 975, 1325, 1725, 1550, 3050, 2850, 1725, 1900, 2000, 2225, 1450, 1525, 1350, 1525, 1425 },
+            new[] { 0, 0, 0, 450, 1275, 1150, -125, 325, 75, 375, 450, 1100, 325, 575, 300, 500, 250, 575, 325, 275, 400, 450, 150, 300, 150, 275, -100, -50, -50, -100, -75 },
+            new[] { 0, 0, 0, 175, -325, -350, -475, -250, -700, -475, -500, -375, -525, -375, -500, -375, -700, -550, -725, -800, -450, -500, -750, -725, -725, -675, -800, -800, -750, -500, -275 },
+        };
+        public static readonly int[] TargetWinPct = { 65, 45, 25 };
 
         /// <summary>Kule sayısı çarpanı (%): denge ayarı. Varsayılan 100.</summary>
         public static int TowerScalePct = 100;
@@ -100,7 +107,7 @@ namespace GameCore.Game
             keyed.Sort((a, b) => a.Key.CompareTo(b.Key));
 
             // Savunma araştırması: o seviyedeki tipik oyuncunun kule/bina bonusu kadar (oyuncu saldırırken kendi araştırmasını kullanır)
-            int rp = Math.Max(-700, ExpectedDefenseResearchPermille(level) + LevelPowerPermille[Math.Max(1, Math.Min(30, level))]);
+            int rp = Math.Max(-700, ExpectedDefenseResearchPermille(level) + PowerPermille[Math.Max(0, Math.Min(2, difficulty))][Math.Max(1, Math.Min(30, playerLevel))]);
             var setup = new DefenseSetup(layout) { TrapPowerPct = GameRules.TrapPowerPct(level), Mods = new CombatMods { TowerDamage = rp, TowerHp = rp, BuildingHp = rp } };
             // Kule sayısı: o seviyedeki oyuncunun kule hakkının bir oranı (Kolay %50, Normal %80, Zor %100).
             // Seviyeler: tipik oyuncunun kule seviyesi (GameRules.ExpectedTowerLevel), Kolay -1 / Zor +1.

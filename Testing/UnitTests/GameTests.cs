@@ -458,7 +458,7 @@ namespace GameCore.Tests
         public void Determinism_SameAsServer()
         {
             // Aşama 7: Server/GameServer.Tests/DeterminismTests.Expected ile aynı sayı (Unity Mono = .NET sunucu)
-            Assert.AreEqual(3863098972850485323L, DeterminismProbe.Run());
+            Assert.AreEqual(-4841908669206981746L, DeterminismProbe.Run());
         }
 
         [Test]
