@@ -455,6 +455,13 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void Determinism_SameAsServer()
+        {
+            // Aşama 7: Server/GameServer.Tests/DeterminismTests.Expected ile aynı sayı (Unity Mono = .NET sunucu)
+            Assert.AreEqual(3863098972850485323L, DeterminismProbe.Run());
+        }
+
+        [Test]
         public void NewTexts_TranslatedInEveryLanguage()
         {
             // approved #136-138 metinleri: tekrar, özet, giriş ödülü, hava durumu

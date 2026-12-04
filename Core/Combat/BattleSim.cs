@@ -106,6 +106,50 @@ namespace GameCore.Combat
             script = new List<Command>(script ?? log)
         };
 
+        /// <summary>Sunucuya gidecek komut metni (Aşama 7): "tick,tür,x,satır" veya "tick,R" (geri çekil), ";" ile ayrılır.</summary>
+        public string CommandsText()
+        {
+            var sb = new System.Text.StringBuilder();
+            foreach (var c in log)
+            {
+                if (sb.Length > 0) sb.Append(';');
+                sb.Append(c.Tick).Append(',');
+                if (c.Retreat) sb.Append('R'); else sb.Append((int)c.Type).Append(',').Append(c.X).Append(',').Append(c.Row);
+            }
+            return sb.ToString();
+        }
+
+        public const int MaxCommands = 2000;
+
+        /// <summary>
+        /// Sunucu: güvenilmeyen komut metnini bu (henüz başlamamış) savaşa tekrar olarak yükler. Bozuk, sırasız, süre dışı
+        /// veya çok uzun metin reddedilir. Geçerli biçimdeki ama kurala aykırı komutlar (stokta olmayan asker, yasak alan) Deploy'da zaten düşer.
+        /// </summary>
+        public bool TryLoadCommands(string text, out string error)
+        {
+            error = null;
+            if (Tick != 0 || script != null || log.Count > 0) { error = "Savaş başlamış"; return false; }
+            var list = new List<Command>();
+            if (!string.IsNullOrEmpty(text))
+            {
+                var parts = text.Split(';');
+                if (parts.Length > MaxCommands) { error = "Çok fazla komut"; return false; }
+                int last = 0;
+                foreach (var p in parts)
+                {
+                    var f = p.Split(',');
+                    if (f.Length < 2 || !int.TryParse(f[0], out int tick) || tick < last || tick > TimeLimitTicks) { error = "Bozuk komut"; return false; }
+                    last = tick;
+                    if (f.Length == 2 && f[1] == "R") { list.Add(new Command { Tick = tick, Retreat = true }); continue; }
+                    if (f.Length != 4 || !int.TryParse(f[1], out int ty) || !int.TryParse(f[2], out int x) || !int.TryParse(f[3], out int row)
+                        || ty < 0 || ty >= ContentCatalog.SoldierTypeCount) { error = "Bozuk komut"; return false; }
+                    list.Add(new Command { Tick = tick, Type = (SoldierType)ty, X = x, Row = row });
+                }
+            }
+            script = list;
+            return true;
+        }
+
         private void RunScript()
         {
             for (; script != null && scriptAt < script.Count && script[scriptAt].Tick <= Tick; scriptAt++)

@@ -1,0 +1,14 @@
+# Yalnızca geliştirme: bu bilgisayarda PostgreSQL (dışarıya kapalı, 127.0.0.1). Parola Server/.env dosyasında (depoya girmez).
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: game
+      POSTGRES_PASSWORD: "${GAME_DB_PASSWORD:?Server/.env yok, setup-dev.ps1 calistir}"
+      POSTGRES_DB: game
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - gamedb:/var/lib/postgresql/data
+volumes:
+  gamedb:

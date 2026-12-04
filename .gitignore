@@ -16,3 +16,11 @@ GameClient/.vs/
 **/obj/
 GameClient/.vscode/
 *.slnx
+
+# Sunucu (Aşama 7) proje dosyaları
+!Server/**/*.csproj
+!Server/*.sln
+
+# Sunucu yerel gizli ayarları
+Server/.env
+Server/GameServer/appsettings.Development.json
