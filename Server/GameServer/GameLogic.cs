@@ -25,6 +25,43 @@ public static class GameLogic
 
     public static string Store(GameState g, DateTimeOffset now) => GameSave.Save(g, now.ToUnixTimeSeconds());
 
+    public const int MaxActions = 500, MaxCampaignsPerBatch = 3;
+    public static readonly TimeSpan ClockSkew = TimeSpan.FromSeconds(30);
+
+    public sealed class Act { public long T { get; set; } public string A { get; set; } }
+
+    /// <summary>
+    /// İşlemleri sırayla, her birinin anına kadar köyü ilerleterek uygular (istemcideki kapalı kalma sınırı gibi her aralık en çok
+    /// 24 sa sayılır). Zaman geri gidemez, sunucu saatini geçemez. Bir işlem tutmazsa hiçbiri yazılmaz: failedAt o işlemin sırası.
+    /// </summary>
+    public static string ApplyActions(string save, IReadOnlyList<Act> acts, DateTimeOffset now, out int failedAt, out string error)
+    {
+        failedAt = -1; error = null;
+        if (acts == null || acts.Count == 0 || acts.Count > MaxActions) { error = "1-" + MaxActions + " işlem gönderilmeli"; return null; }
+        // savaş tekrarı pahalı: pakette en çok 3 Sefer savaşı (sunucuyu meşgul etme)
+        if (acts.Count(x => x?.A != null && x.A.StartsWith("campaign")) > MaxCampaignsPerBatch) { error = "Pakette en çok " + MaxCampaignsPerBatch + " Sefer savaşı"; return null; }
+        var g = GameSave.Load(save, ResourceConfig.CreateDefault(), out long cur);
+        if (g == null) { error = "Kayıt bozuk"; return null; }
+        long limit = (now + ClockSkew).ToUnixTimeSeconds();
+        for (int i = 0; i < acts.Count; i++)
+        {
+            failedAt = i;
+            long t = acts[i]?.T ?? 0;
+            if (t < cur || t > limit) { error = "İşlem zamanı geçersiz"; return null; }
+            t = Math.Min(t, now.ToUnixTimeSeconds());
+            if (t < cur) t = cur;
+            int day = (int)(t / 86400);
+            g.Advance((int)Math.Min(t - cur, GameState.MaxOfflineSeconds), day);
+            cur = t;
+            bool ok;
+            try { ok = GameActions.Apply(g, acts[i].A, day, out error); }
+            catch (Exception) { ok = false; error = "Bozuk işlem"; } // güvenilmeyen girdi sunucuyu düşürmesin
+            if (!ok) { error ??= "İşlem geçersiz"; return null; }
+        }
+        failedAt = -1;
+        return GameSave.Save(g, cur);
+    }
+
     public sealed class Verdict
     {
         public bool Victory; public int Stars, DamagePct, Xp, Trophies;

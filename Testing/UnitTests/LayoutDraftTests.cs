@@ -48,6 +48,35 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void Ops_ServerRebuildsSameLayout_AndRejectsTampering()
+        {
+            // Aşama 7: istemcinin taslak adımları sunucuda FromOps ile aynen kurulur
+            var g = Rich(10);
+            var copy = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            string err;
+            var d = new LayoutDraft(g);
+            FillRoads(d);
+            Move(d, P(4, 3), P(4, 8));
+            var tower = d.AddNew(DraftKind.Tower, (int)TowerType.Archer, out err);
+            Assert.IsNotNull(tower, err);
+            Assert.IsTrue(d.Place(tower, P(4, 2), out err), err);
+            var extra = d.AddNew(DraftKind.Tower, (int)TowerType.Archer, out err);
+            Assert.IsTrue(d.CancelPurchase(extra, out err), err);
+            Assert.IsFalse(d.Place(null, P(1, 1), out _), "başarısız adım kaydedilmez");
+
+            var s = LayoutDraft.FromOps(copy, d.OpsText, out err);
+            Assert.IsNotNull(s, err);
+            Assert.IsTrue(g.TryApplyLayout(d, out err), err);
+            Assert.IsTrue(copy.TryApplyLayout(s, out err), err);
+            Assert.AreEqual(GameSave.Save(g, 1), GameSave.Save(copy, 1), "sunucu aynı köyü kurar");
+
+            var fresh = Rich(10);
+            Assert.IsNull(LayoutDraft.FromOps(fresh, "l 999 1 1", out err), "olmayan öğe");
+            Assert.IsNull(LayoutDraft.FromOps(fresh, "p 0 0|p 0 0|x", out err), "bozuk adım");
+            Assert.IsNull(LayoutDraft.FromOps(fresh, "n 1 " + (int)BuildingType.Bank + "|n 1 " + (int)BuildingType.Bank + "|n 1 " + (int)BuildingType.Bank, out err), "sınır aşımı");
+        }
+
+        [Test]
         public void MoveBuilding_KeepsLevelAndUpgradeJob()
         {
             var g = Rich(10);

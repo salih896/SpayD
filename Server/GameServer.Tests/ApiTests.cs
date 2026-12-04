@@ -72,7 +72,7 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
     }
 
     [Fact]
-    public async Task Kayit_SurumKontrolu_BozukReddedilir()
+    public async Task Kayit_SurumKontrolu_BozukReddedilir() // PUT yalnızca geliştirmede açık
     {
         var (c, _, _) = await Guest();
         int v = await Upload(c, Army(4), 0);

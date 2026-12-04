@@ -65,7 +65,45 @@ namespace GameCore.Game
             trapKeys.Sort((a, b) => a.Y != b.Y ? a.Y.CompareTo(b.Y) : a.X.CompareTo(b.X));
             foreach (var p in trapKeys) Traps[p] = new DraftItem { Id = nextId++, Kind = DraftKind.Trap, Trap = g.Traps[p], HasOrigin = true, Origin = p };
             foreach (var e in L.EntrancePositions()) Entrances.Add(e);
-            SyncRoadLimit();
+            AddMissingRoads();
+        }
+
+        /// <summary>Başarılı düzenleme adımları (Aşama 7): sunucu aynı taslağı FromOps ile kurar. Öğeler kimlikle (Id) anılır.</summary>
+        public readonly List<string> Ops = new List<string>();
+        public string OpsText => string.Join("|", Ops);
+        public const int MaxOps = 3000;
+
+        private DraftItem ById(int id) { foreach (var i in All()) if (i.Id == id) return i; return null; }
+
+        /// <summary>Sunucu: güvenilmeyen adım metnini oyuncunun şimdiki köyünden başlayarak tekrar uygular. Bir adım bile tutmazsa reddedilir.</summary>
+        public static LayoutDraft FromOps(GameState g, string text, out string error)
+        {
+            var d = new LayoutDraft(g);
+            error = null;
+            if (string.IsNullOrEmpty(text)) return d;
+            var ops = text.Split('|');
+            if (ops.Length > MaxOps) { error = "Çok fazla düzenleme"; return null; }
+            foreach (var op in ops)
+            {
+                var f = op.Split(' ');
+                int[] n = new int[f.Length - 1];
+                for (int i = 1; i < f.Length; i++) if (!int.TryParse(f[i], out n[i - 1])) { error = "Bozuk düzenleme"; return null; }
+                bool ok;
+                switch (f[0] + n.Length)
+                {
+                    case "p2": ok = d.PickUp(new GridPos(n[0], n[1]), out error) != null; break;
+                    case "a0": d.PickUpAll(); ok = true; break;
+                    case "s0": d.SyncRoadLimit(); ok = true; break;
+                    case "l3": ok = d.Place(d.ById(n[0]), new GridPos(n[1], n[2]), out error); break;
+                    case "n2": ok = n[0] >= 0 && n[0] <= (int)DraftKind.Trap && d.AddNew((DraftKind)n[0], n[1], out error) != null; break;
+                    case "c1": ok = d.CancelPurchase(d.ById(n[0]), out error); break;
+                    case "v1": ok = d.TryConvert(d.ById(n[0]), out error); break;
+                    case "e2": ok = d.ToggleEntrance(new GridPos(n[0], n[1]), out error); break;
+                    default: error = "Bozuk düzenleme"; return null;
+                }
+                if (!ok) { error = error ?? "Düzenleme geçersiz"; return null; }
+            }
+            return d;
         }
 
         // ---------- Sayımlar ----------
@@ -86,6 +124,13 @@ namespace GameCore.Game
 
         /// <summary>Seviye atlayınca artan yol hakkını envantere ekler.</summary>
         public void SyncRoadLimit()
+        {
+            int before = nextId;
+            AddMissingRoads();
+            if (nextId != before) Ops.Add("s");
+        }
+
+        private void AddMissingRoads()
         {
             for (int n = RoadTotal; n < RoadLimit; n++) Inventory.Add(new DraftItem { Id = nextId++, Kind = DraftKind.Road, Tier = RoadTier.Wood });
         }
@@ -129,13 +174,14 @@ namespace GameCore.Game
         public DraftItem PickUp(GridPos p, out string error)
         {
             error = null;
-            if (Traps.TryGetValue(p, out var trap)) { Traps.Remove(p); Inventory.Add(trap); return trap; }
-            if (Walls.TryGetValue(p, out var wall)) { Walls.Remove(p); Inventory.Add(wall); return wall; }
+            if (Traps.TryGetValue(p, out var trap)) { Traps.Remove(p); Inventory.Add(trap); Ops.Add("p " + p.X + " " + p.Y); return trap; }
+            if (Walls.TryGetValue(p, out var wall)) { Walls.Remove(p); Inventory.Add(wall); Ops.Add("p " + p.X + " " + p.Y); return wall; }
             if (!Cells.TryGetValue(p, out var it)) { error = "Burada bir şey yok"; return null; }
             if (it.Locked) { error = "Bu yol geliştiriliyor, taşınamaz"; return null; }
             Cells.Remove(p);
             if (it.Kind == DraftKind.Road) Entrances.Remove(p);
             Inventory.Add(it);
+            Ops.Add("p " + p.X + " " + p.Y);
             return it;
         }
 
@@ -156,6 +202,7 @@ namespace GameCore.Game
                 Inventory.Add(it);
                 n++;
             }
+            Ops.Add("a");
             return n;
         }
 
@@ -173,6 +220,7 @@ namespace GameCore.Game
                 if (Walls.ContainsKey(p)) { error = "Bu yolda duvar var"; return false; }
                 Inventory.Remove(it);
                 Traps[p] = it;
+                Ops.Add("l " + it.Id + " " + p.X + " " + p.Y);
                 return true;
             }
             if (it.Kind == DraftKind.Tower && it.Tower == TowerType.Wall) // duvar yolun üstüne konur ve yolu kapatır
@@ -183,11 +231,13 @@ namespace GameCore.Game
                 if (Walls.ContainsKey(p)) { error = "Bu yolda zaten duvar var"; return false; }
                 Inventory.Remove(it);
                 Walls[p] = it;
+                Ops.Add("l " + it.Id + " " + p.X + " " + p.Y);
                 return true;
             }
             if (Cells.ContainsKey(p)) { error = "Hücre dolu"; return false; }
             Inventory.Remove(it);
             Cells[p] = it;
+            Ops.Add("l " + it.Id + " " + p.X + " " + p.Y);
             return true;
         }
 
@@ -228,6 +278,7 @@ namespace GameCore.Game
             if (!g.Wallet.CanAfford(total, lvl, SpendArea.Building, out error)) return null;
             it.Id = nextId++;
             Inventory.Add(it);
+            Ops.Add("n " + (int)kind + " " + type);
             return it;
         }
 
@@ -243,6 +294,7 @@ namespace GameCore.Game
             if (it == null) { error = "Öğe yok"; return false; }
             if (!it.IsNew) { error = "Yapılar satılamaz"; return false; }
             if (!RemoveEverywhere(it)) { error = "Öğe bulunamadı"; return false; }
+            Ops.Add("c " + it.Id);
             return true;
         }
 
@@ -270,6 +322,7 @@ namespace GameCore.Game
             if (it.HasOrigin && (g.IsUpgrading(JobKind.Tower, it.Origin, SoldierType.Swordsman) || g.IsUpgrading(JobKind.TowerElement, it.Origin, SoldierType.Swordsman)))
             { error = "Bu yapıda iş sürüyor: bitince çevirebilirsin"; return false; }
             it.Tower = to; it.Converted = !it.Converted;
+            Ops.Add("v " + it.Id);
             return true;
         }
 
@@ -279,11 +332,12 @@ namespace GameCore.Game
             error = null;
             if (p.Y != 0 || p.X < 0 || p.X >= Size) { error = "Giriş yalnızca alt kenarda olabilir"; return false; }
             if (!Cells.TryGetValue(p, out var it) || it.Kind != DraftKind.Road) { error = "Önce buraya yol koy"; return false; }
-            if (Entrances.Remove(p)) return true;
+            if (Entrances.Remove(p)) { Ops.Add("e " + p.X + " " + p.Y); return true; }
             if (Entrances.Count >= g.Layout.EntranceLimit) { error = "Giriş sınırı " + g.Layout.EntranceLimit; return false; }
             if (Traps.ContainsKey(p)) { error = "Girişte tuzak olamaz: önce tuzağı kaldır"; return false; }
             if (Walls.ContainsKey(p)) { error = "Girişte duvar olamaz: önce duvarı kaldır"; return false; }
             Entrances.Add(p);
+            Ops.Add("e " + p.X + " " + p.Y);
             return true;
         }
 

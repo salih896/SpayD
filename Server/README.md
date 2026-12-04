@@ -17,10 +17,13 @@ Plan: `docs/asama7-sunucu-plani.md`. Oyun kuralları `Core/` klasöründen derle
 | `POST /v1/auth/guest {name}` | misafir hesap: `playerId`, `secret` (cihazda saklanır), `token` (24 sa) |
 | `POST /v1/auth/login {playerId, secret}` | yeni `token` |
 | `DELETE /v1/account` | hesap ve tüm verisi kalıcı silinir |
-| `GET/PUT /v1/save {version, data}` | bulut kayıt, sürüm kontrolü (eski sürümle yazma 409) |
+| `GET /v1/save` | sunucudaki kayıt ve sürümü |
+| `PUT /v1/save {version, data}` | yalnızca geliştirme/test: kaydı doğrudan yazar (canlıda kapalı) |
+| `POST /v1/save/new` | yeni oyunu sunucu kurar (kayıt yoksa) |
+| `POST /v1/actions {version, actions:[{t, a}]}` | işlemler (`Core/Game/GameActions.cs` satırları) sunucu saatinde sırayla doğrulanır; biri tutmazsa hiçbiri yazılmaz (422 + sunucu kaydı) |
 | `POST /v1/battle/start {difficulty}` | hedef ve tohumları sunucu seçer, saldıranın kaydını dondurur |
 | `POST /v1/battle/{id}/finish {commands}` | komutlar sunucuda tekrar oynatılır; sonuç ve yeni kayıt döner |
 
 ## Henüz yok (sıradaki adımlar)
-- İşlemlerin tek tek sunucuda doğrulanması (şimdilik kayıt içeriğine güveniliyor), gerçek oyunculara saldırı ve eşleştirme, Redis.
+- Gerçek oyunculara saldırı ve eşleştirme, lonca savaşı saldırısı, Redis.
 - İstemci bağlantısı (7b), canlı barındırma ve HTTPS (7d, ücretli, onay gerekir).

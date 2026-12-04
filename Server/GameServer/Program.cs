@@ -19,6 +19,9 @@ builder.Services.AddRateLimiter(o =>
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "?",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+    // oyun uçları: IP başına dakikada 120 (normal oyun birkaç saniyede bir paket gönderir)
+    o.AddPolicy("game", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "?",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) }));
 });
 var app = builder.Build();
 app.UseRateLimiter();
@@ -66,7 +69,19 @@ app.MapDelete("/v1/account", async (HttpContext ctx) =>
 });
 
 // ---------- Kayıt ----------
-// shortcut: kayıt içeriğine şimdilik güveniliyor (istemci yükler); 7a'nın sonraki adımında işlemler tek tek sunucuda doğrulanacak
+// Yeni oyunu sunucu kurar; sonrası yalnızca /v1/actions ve savaş uçlarıyla değişir.
+app.MapPost("/v1/save/new", async (HttpContext ctx) =>
+{
+    if (Me(ctx) is not Guid me) return Results.Unauthorized();
+    var now = Now(ctx);
+    var g = GameState.NewGame();
+    g.Advance(0, GameLogic.DayIndex(now));
+    await using var c = db.Source.CreateCommand("INSERT INTO saves(player_id, version, data) VALUES ($1, 1, $2) ON CONFLICT (player_id) DO NOTHING RETURNING version");
+    c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(GameLogic.Store(g, now));
+    if (await c.ExecuteScalarAsync() == null) return Results.Conflict(new { error = "Kayıt zaten var" });
+    return Results.Ok(new { version = 1, data = GameLogic.Store(g, now) });
+});
+
 app.MapGet("/v1/save", async (HttpContext ctx) =>
 {
     if (Me(ctx) is not Guid me) return Results.Unauthorized();
@@ -77,6 +92,8 @@ app.MapGet("/v1/save", async (HttpContext ctx) =>
     return Results.Ok(new { version = r.GetInt32(0), data = r.GetString(1) });
 });
 
+// Yalnızca geliştirme ve testler: istemcinin kaydı doğrudan yazması canlıda kapalıdır (içeriğe güvenilemez).
+if (app.Environment.IsDevelopment())
 app.MapPut("/v1/save", async (SaveReq req, HttpContext ctx) =>
 {
     if (Me(ctx) is not Guid me) return Results.Unauthorized();
@@ -94,6 +111,27 @@ app.MapPut("/v1/save", async (SaveReq req, HttpContext ctx) =>
     await tx.CommitAsync();
     return Results.Ok(new { version = (int)v });
 });
+
+// ---------- İşlemler ----------
+app.MapPost("/v1/actions", async (ActionsReq req, HttpContext ctx) =>
+{
+    if (Me(ctx) is not Guid me) return Results.Unauthorized();
+    var now = Now(ctx);
+    await using var conn = await db.Source.OpenConnectionAsync();
+    await using var tx = await conn.BeginTransactionAsync();
+    var save = await LockedSave(conn, tx, me);
+    if (save == null) return Results.BadRequest(new { error = "Önce yeni oyun aç" });
+    // istemci eski kayıt üzerinde çalıştıysa işlemleri sunucunun güncel kaydıyla yeniden kurması gerekir
+    if (req == null || req.Version != save.Value.version) return Results.Conflict(new { error = "Kayıt başka yerde değişti", version = save.Value.version, data = save.Value.data });
+    if (await OpenBattle(conn, me, now) != null) return Results.Conflict(new { error = "Süren savaş var", version = save.Value.version, data = save.Value.data });
+    var next = GameLogic.ApplyActions(save.Value.data, req.Actions, now, out int failedAt, out string err);
+    if (next == null) return Results.UnprocessableEntity(new { error = err, failedAt, version = save.Value.version, data = save.Value.data });
+    await using var c = new NpgsqlCommand("UPDATE saves SET version = version + 1, data = $2, updated = now() WHERE player_id = $1 RETURNING version", conn, tx);
+    c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(next);
+    int version = (int)await c.ExecuteScalarAsync();
+    await tx.CommitAsync();
+    return Results.Ok(new { version, data = next });
+}).RequireRateLimiting("game");
 
 // ---------- Savaş (üretilen hedefler) ----------
 app.MapPost("/v1/battle/start", async (StartReq req, HttpContext ctx) =>
@@ -124,7 +162,7 @@ app.MapPost("/v1/battle/start", async (StartReq req, HttpContext ctx) =>
     }
     await tx.CommitAsync();
     return Results.Ok(new { battleId = id, targetLevel = g.Level, difficulty = req.Difficulty, targetSeed, seed });
-});
+}).RequireRateLimiting("game");
 
 app.MapPost("/v1/battle/{id:guid}/finish", async (Guid id, FinishReq req, HttpContext ctx) =>
 {
@@ -158,7 +196,7 @@ app.MapPost("/v1/battle/{id:guid}/finish", async (Guid id, FinishReq req, HttpCo
     }
     await tx.CommitAsync();
     return Results.Ok(new { v.Victory, v.Stars, v.DamagePct, v.Xp, v.Loot, v.Trophies, version, save = v.Save });
-});
+}).RequireRateLimiting("game");
 
 app.Run();
 
@@ -182,4 +220,5 @@ public record LoginReq(string PlayerId, string Secret);
 public record SaveReq(int Version, string Data);
 public record StartReq(int Difficulty);
 public record FinishReq(string Commands);
+public record ActionsReq(int Version, List<GameLogic.Act> Actions);
 public partial class Program { }
