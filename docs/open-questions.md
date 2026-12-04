@@ -84,3 +84,5 @@ Aşağıdakiler KULLANICI OYNAYARAK İNCELEYECEK; tamamı yer tutucu/varsayımd�
 - **Eventler (#125, 02.12.2026):** düşük dereceli parşömenler buradan da gelecek. Türü, süresi ve ödülü kararlaştırılmadı. (Çark #126 ile yapıldı.)
 - **Paralı çark ve yasal kurallar (#128, 02.12.2026):** elmas gerçek parayla satılınca paralı çark "ganimet kutusu" sayılabilir; bazı ülkelerde kısıtlı. Yayından önce ülke ve yaş kuralları kontrol edilmeli.
 - **Mağaza bilgileri (#130, 03.12.2026):** oyun adı ve paket kimliği (com.gamestudio.koysavunmasi; ilk yayından sonra DEĞİŞMEZ), yayıncı adı, destek e-postası, gizlilik sayfası adresi kullanıcıdan bekleniyor.
+
+- **Aşama 7 sunucu planı (04.12.2026):** onay bekliyor, bkz. docs/asama7-sunucu-plani.md. 7a-7c ücretsiz ve yerel; 7d (barındırma) ücretli, ayrı onay.
