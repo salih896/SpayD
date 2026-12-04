@@ -29,6 +29,7 @@ namespace GameCore.Game
             sb.AppendLine("t " + I(unixSeconds));
             sb.AppendLine("xp " + I(g.TotalXp));
             sb.AppendLine("trophy " + g.Trophies);
+            sb.AppendLine("tutorial " + g.TutorialStep);
             sb.AppendLine("camp " + string.Join(" ", g.CampaignStars));
             if (g.MyGuild != null)
             {
@@ -90,6 +91,7 @@ namespace GameCore.Game
             try
             {
                 var g = new GameState(cfg);
+                g.TutorialStep = Tutorial.Done; // satırı olmayan eski kayıt: rehber bitmiş sayılır
                 var lines = text.Split('\n');
                 VillageLayout layout = null;
                 var roadRows = new List<int[]>();
@@ -114,6 +116,7 @@ namespace GameCore.Game
                         case "t": unixSeconds = long.Parse(p[1], CultureInfo.InvariantCulture); break;
                         case "xp": g.TotalXp = long.Parse(p[1], CultureInfo.InvariantCulture); break;
                         case "trophy": g.Trophies = int.Parse(p[1]); break;
+                        case "tutorial": g.TutorialStep = System.Math.Min(Tutorial.Done, System.Math.Max(0, int.Parse(p[1]))); break;
                         case "camp": for (int ci = 1; ci < p.Length && ci <= Campaign.Count; ci++) g.CampaignStars[ci - 1] = int.Parse(p[ci]); break;
                         case "guild":
                             g.MyGuild = new Guild { Xp = int.Parse(p[1]), Seed = int.Parse(p[2]), JoinAcc = long.Parse(p[3], CultureInfo.InvariantCulture), HourAcc = long.Parse(p[4], CultureInfo.InvariantCulture), Name = string.Join(" ", p, 5, p.Length - 5) };

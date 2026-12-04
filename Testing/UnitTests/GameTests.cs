@@ -461,7 +461,11 @@ namespace GameCore.Tests
             var texts = new[] { "TEKRAR: savaş baştan oynatılıyor, sonuç sayılmaz", "Tekrar İzle", "Köye Dön", "Yeni Saldırı", "Bitir",
                 "En çok hasar: Büyücü (%40)", "Günlük giriş ödülü: 3. gün", "<size=12><color=#8fe07a><b>ALINDI</b></color></size>",
                 "<size=13><b>AL</b></size>", "Hava durumu: Açık", "Hava durumu: Kapalı",
-                "(Sv 5)  |  12 sn / 180  |  Hasar %40 (zafer %75)  |  Sahada 8" };
+                "(Sv 5)  |  12 sn / 180  |  Hasar %40 (zafer %75)  |  Sahada 8", "<size=12><b>REHBER 3/6</b></size>", "<size=11>Rehberi geç</size>",
+                "Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin." };
+            var tg = GameState.NewGame(); var tl = new List<string>(texts);
+            for (int i = 0; i < Tutorial.Done; i++) { tg.TutorialStep = i; tl.Add(Tutorial.Text(tg)); }
+            texts = tl.ToArray();
             foreach (var c in new[] { "en", "de", "fr", "es", "ru", "uk", "ar", "zh", "ja" })
             {
                 var t = new Translator(LangFile(c));

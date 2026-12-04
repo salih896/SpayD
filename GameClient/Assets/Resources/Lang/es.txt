@@ -962,3 +962,13 @@ Günlük giriş ödülü::Recompensa diaria
 ALINDI::RECIBIDO
 Bugünün ödülünü aldın; yenisi yarın::Ya tomaste la recompensa de hoy; la próxima, mañana
 ~(\d+)\. gün::Día {1}
+İlk iş: Kereste Deposu kur. KÖY DÜZENİ'ne bas, Bina sekmesinden depoyu yola bağlı bir yere sürükle, sonra ONAYLA.::Primera tarea: construye un Almacén de madera. Toca PLANO, arrastra el almacén desde la pestaña Edificio junto a un camino y luego CONFIRMAR.
+Köyünü koru: KÖY DÜZENİ'nde Kule sekmesinden bir kuleyi yola bitişik yerleştir. Envanterde yol varsa onu da yola ekle, sonra ONAYLA.::Protege tu aldea: en PLANO, coloca una torre desde la pestaña Torre junto a un camino. Si hay un camino en el Inventario, añádelo también y luego CONFIRMAR.
+Saldırmayı öğren: SALDIR'a bas, SEFER sekmesinde ilk bölümü kazan. Ordu bölümden gelir, kendi askerlerin harcanmaz.::Aprende a atacar: toca ATACAR y gana el primer nivel en la pestaña CAMPAÑA. El ejército viene con el nivel; tus soldados no se gastan.
+Yapılarını geliştir, görevleri tamamla ve Sefer bölümlerini kazan: hepsi XP verir.::Mejora tus edificios, completa misiones y gana niveles de Campaña: todo da XP.
+Kışla kur: KÖY DÜZENİ'nde Bina sekmesinden Kışlayı yerleştir ve ONAYLA.::Construye un Cuartel: en PLANO, coloca el Cuartel desde la pestaña Edificio y CONFIRMAR.
+Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::Entrena soldados: toca el cuartel de tu aldea y entrena un Espadachín.
+İlk gerçek saldırın: SALDIR'a bas, OYUNCULAR sekmesinden bir rakip seç. Kazanınca yağma ve kupa alırsın.::Tu primer ataque real: toca ATACAR y elige un rival en la pestaña JUGADORES. Gana para obtener botín y trofeos.
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::La GUÍA de abajo te lleva paso a paso: toca el botón que brilla. Puedes saltarte la guía si quieres.
+REHBER::GUÍA
+Rehberi geç::Saltar guía

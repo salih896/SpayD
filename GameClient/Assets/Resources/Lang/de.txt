@@ -962,3 +962,13 @@ Günlük giriş ödülü::Tägliche Login-Belohnung
 ALINDI::ERHALTEN
 Bugünün ödülünü aldın; yenisi yarın::Heutige Belohnung schon erhalten; die nächste kommt morgen
 ~(\d+)\. gün::Tag {1}
+İlk iş: Kereste Deposu kur. KÖY DÜZENİ'ne bas, Bina sekmesinden depoyu yola bağlı bir yere sürükle, sonra ONAYLA.::Erste Aufgabe: Baue ein Holzlager. Tippe auf DORFPLAN, ziehe das Lager aus dem Reiter Gebäude an eine Straße und tippe auf OK.
+Köyünü koru: KÖY DÜZENİ'nde Kule sekmesinden bir kuleyi yola bitişik yerleştir. Envanterde yol varsa onu da yola ekle, sonra ONAYLA.::Schütze dein Dorf: Setze im DORFPLAN einen Turm aus dem Reiter Turm an eine Straße. Liegt eine Straße im Inventar, setze sie auch an, dann OK.
+Saldırmayı öğren: SALDIR'a bas, SEFER sekmesinde ilk bölümü kazan. Ordu bölümden gelir, kendi askerlerin harcanmaz.::Lerne angreifen: Tippe auf ANGRIFF und gewinne im Reiter FELDZUG das erste Level. Die Armee kommt vom Level, deine Soldaten werden nicht verbraucht.
+Yapılarını geliştir, görevleri tamamla ve Sefer bölümlerini kazan: hepsi XP verir.::Verbessere Gebäude, erfülle Aufgaben und gewinne Feldzug-Level: alles gibt EP.
+Kışla kur: KÖY DÜZENİ'nde Bina sekmesinden Kışlayı yerleştir ve ONAYLA.::Baue eine Kaserne: Setze im DORFPLAN die Kaserne aus dem Reiter Gebäude und tippe auf OK.
+Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::Bilde Soldaten aus: Tippe im Dorf auf die Kaserne und bilde einen Schwertkämpfer aus.
+İlk gerçek saldırın: SALDIR'a bas, OYUNCULAR sekmesinden bir rakip seç. Kazanınca yağma ve kupa alırsın.::Dein erster echter Angriff: Tippe auf ANGRIFF und wähle im Reiter SPIELER einen Gegner. Ein Sieg bringt Beute und Pokale.
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::Der LEITFADEN unten führt dich Schritt für Schritt: Tippe auf die leuchtende Schaltfläche. Du kannst ihn auch überspringen.
+REHBER::LEITFADEN
+Rehberi geç::Leitfaden überspringen

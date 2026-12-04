@@ -962,3 +962,13 @@ Günlük giriş ödülü::Daily login reward
 ALINDI::TAKEN
 Bugünün ödülünü aldın; yenisi yarın::You took today's reward; the next one is tomorrow
 ~(\d+)\. gün::Day {1}
+İlk iş: Kereste Deposu kur. KÖY DÜZENİ'ne bas, Bina sekmesinden depoyu yola bağlı bir yere sürükle, sonra ONAYLA.::First job: build a Lumber Depot. Tap LAYOUT, drag the depot from the Building tab next to a road, then CONFIRM.
+Köyünü koru: KÖY DÜZENİ'nde Kule sekmesinden bir kuleyi yola bitişik yerleştir. Envanterde yol varsa onu da yola ekle, sonra ONAYLA.::Protect your village: in LAYOUT, place a tower from the Tower tab next to a road. If there is a road in the Inventory, add it to the road too, then CONFIRM.
+Saldırmayı öğren: SALDIR'a bas, SEFER sekmesinde ilk bölümü kazan. Ordu bölümden gelir, kendi askerlerin harcanmaz.::Learn to attack: tap ATTACK and win the first level in the CAMPAIGN tab. The army comes with the level; your own soldiers are not used.
+Yapılarını geliştir, görevleri tamamla ve Sefer bölümlerini kazan: hepsi XP verir.::Upgrade your buildings, complete quests and win Campaign levels: all of them give XP.
+Kışla kur: KÖY DÜZENİ'nde Bina sekmesinden Kışlayı yerleştir ve ONAYLA.::Build Barracks: in LAYOUT, place the Barracks from the Building tab and CONFIRM.
+Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::Train soldiers: tap the barracks in your village and train a Swordsman.
+İlk gerçek saldırın: SALDIR'a bas, OYUNCULAR sekmesinden bir rakip seç. Kazanınca yağma ve kupa alırsın.::Your first real attack: tap ATTACK and pick a rival in the PLAYERS tab. Win to get loot and trophies.
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::The GUIDE below leads you step by step: tap the glowing button. You can skip the guide if you like.
+REHBER::GUIDE
+Rehberi geç::Skip guide

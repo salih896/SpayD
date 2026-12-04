@@ -145,7 +145,7 @@ namespace GameClient
             {
                 g = GameState.NewGame();
                 g.Advance(0, DayIndex);
-                popups.Add("Köyüne hoş geldin!\nKÖY DÜZENİ düğmesine bas: yapıları envanterden sürükleyip yola bağlı yerlere bırak, sonra ONAYLA. İlk iş Kereste Deposu kur. Sv2'de kule, Sv3'te kışla ve Uzun Kılıç açılır.");
+                popups.Add("Köyüne hoş geldin!\nAlttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.");
             }
             if (g.PlayerId.Length == 0) g.PlayerId = Guid.NewGuid().ToString("N"); // rastgele; cihaz ya da reklam kimliği değil
             started = true; // yüklenen (ya da yeni) oyun hazır: artık kaydedilebilir

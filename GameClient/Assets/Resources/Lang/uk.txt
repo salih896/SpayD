@@ -962,3 +962,13 @@ Günlük giriş ödülü::Нагорода за вхід
 ALINDI::ОТРИМАНО
 Bugünün ödülünü aldın; yenisi yarın::Сьогоднішню нагороду отримано; наступна завтра
 ~(\d+)\. gün::День {1}
+İlk iş: Kereste Deposu kur. KÖY DÜZENİ'ne bas, Bina sekmesinden depoyu yola bağlı bir yere sürükle, sonra ONAYLA.::Перша справа: збудуйте Склад дерева. Натисніть ПЛАН, перетягніть склад із вкладки Будівля до дороги й натисніть ОК.
+Köyünü koru: KÖY DÜZENİ'nde Kule sekmesinden bir kuleyi yola bitişik yerleştir. Envanterde yol varsa onu da yola ekle, sonra ONAYLA.::Захистіть село: у ПЛАН поставте вежу з вкладки Вежа біля дороги. Якщо в Інвентарі є дорога, теж прокладіть її, потім ОК.
+Saldırmayı öğren: SALDIR'a bas, SEFER sekmesinde ilk bölümü kazan. Ordu bölümden gelir, kendi askerlerin harcanmaz.::Навчіться атакувати: натисніть АТАКА й виграйте перший рівень на вкладці ПОХІД. Армію дає рівень, ваші воїни не витрачаються.
+Yapılarını geliştir, görevleri tamamla ve Sefer bölümlerini kazan: hepsi XP verir.::Покращуйте будівлі, виконуйте завдання й проходьте рівні Походу: усе це дає досвід.
+Kışla kur: KÖY DÜZENİ'nde Bina sekmesinden Kışlayı yerleştir ve ONAYLA.::Збудуйте Казарму: у ПЛАН поставте Казарму з вкладки Будівля й натисніть ОК.
+Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::Навчіть воїнів: натисніть на казарму в селі й навчіть Мечника.
+İlk gerçek saldırın: SALDIR'a bas, OYUNCULAR sekmesinden bir rakip seç. Kazanınca yağma ve kupa alırsın.::Ваша перша справжня атака: натисніть АТАКА й виберіть суперника на вкладці ГРАВЦІ. Перемога дає здобич і кубки.
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::ПІДКАЗКИ внизу ведуть вас крок за кроком: натискайте кнопку, що світиться. Підказки можна пропустити.
+REHBER::ПІДКАЗКИ
+Rehberi geç::Пропустити підказки

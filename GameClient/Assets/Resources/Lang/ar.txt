@@ -962,3 +962,13 @@ Günlük giriş ödülü::مكافأة الدخول اليومية
 ALINDI::تم الاستلام
 Bugünün ödülünü aldın; yenisi yarın::استلمت مكافأة اليوم؛ التالية غدًا
 ~(\d+)\. gün::اليوم {1}
+İlk iş: Kereste Deposu kur. KÖY DÜZENİ'ne bas, Bina sekmesinden depoyu yola bağlı bir yere sürükle, sonra ONAYLA.::المهمة الأولى: ابنِ مخزن الخشب. اضغط المخطط، واسحب المخزن من تبويب مبنى إلى جانب طريق، ثم تأكيد.
+Köyünü koru: KÖY DÜZENİ'nde Kule sekmesinden bir kuleyi yola bitişik yerleştir. Envanterde yol varsa onu da yola ekle, sonra ONAYLA.::احمِ قريتك: في المخطط ضع برجا من تبويب برج بجانب طريق. إن كان في المخزون طريق فأضفه أيضا، ثم تأكيد.
+Saldırmayı öğren: SALDIR'a bas, SEFER sekmesinde ilk bölümü kazan. Ordu bölümden gelir, kendi askerlerin harcanmaz.::تعلّم الهجوم: اضغط هجوم واربح المرحلة الأولى في تبويب الحملة. الجيش يأتي مع المرحلة ولا تُستهلك جنودك.
+Yapılarını geliştir, görevleri tamamla ve Sefer bölümlerini kazan: hepsi XP verir.::طوّر مبانيك وأكمل المهام واربح مراحل الحملة: كلها تمنح خبرة.
+Kışla kur: KÖY DÜZENİ'nde Bina sekmesinden Kışlayı yerleştir ve ONAYLA.::ابنِ ثكنة: في المخطط ضع الثكنة من تبويب مبنى ثم تأكيد.
+Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::درّب الجنود: اضغط على الثكنة في قريتك ودرّب سيّافا.
+İlk gerçek saldırın: SALDIR'a bas, OYUNCULAR sekmesinden bir rakip seç. Kazanınca yağma ve kupa alırsın.::هجومك الحقيقي الأول: اضغط هجوم واختر منافسا من تبويب اللاعبون. الفوز يمنحك غنائم وكؤوسا.
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::الدليل في الأسفل يرشدك خطوة بخطوة: اضغط الزر المضيء. يمكنك تخطي الدليل إن شئت.
+REHBER::الدليل
+Rehberi geç::تخطي الدليل

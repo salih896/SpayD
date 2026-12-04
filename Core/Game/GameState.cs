@@ -96,6 +96,7 @@ namespace GameCore.Game
         public int BattlesFought, BattlesWon, TotalStars;
         /// <summary>Kupa (approved #105): saldırı zaferinde +8 + 4×yıldız, yenilgide -6 (0'ın altına inmez). Rakip eşleştirmesinde kullanılır.</summary>
         public int Trophies;
+        public int TutorialStep; // Tutorial adımı (approved #140); yeni oyunda 0
         /// <summary>Sefer bölümlerinde alınan en iyi yıldız (0 = kazanılmadı).</summary>
         public int[] CampaignStars = new int[Campaign.Count];
 

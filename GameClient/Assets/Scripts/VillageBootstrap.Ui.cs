@@ -362,10 +362,46 @@ namespace GameClient
             if (GUI.Button(new Rect(box.x + box.width * 0.5f - 80, box.y + box.height - 56, 160, 42), popups.Count > 1 ? "Tamam (" + (popups.Count - 1) + " daha)" : "Tamam", UiTheme.BtnGreen)) popups.RemoveAt(0);
         }
 
+        // ---------- Rehber (approved #140) ----------
+        /// <summary>Rehber açıksa hedef düğmenin arkasında yanıp sönen altın hale çizer (düğmelerden önce çağrılır).</summary>
+        private bool DrawGuideHalo(float w, float h)
+        {
+            if (Tutorial.Advance(g)) { Sfx.Play(Sfx.Id.Reward, 0.7f); LastSave(); }
+            if (!Tutorial.Active(g)) return false;
+            Rect t;
+            switch (Tutorial.Target(g))
+            {
+                case TutorialTarget.Layout: t = new Rect(w - 132, h - 136, 116, 116); break;
+                case TutorialTarget.Attack: t = new Rect(16, h - 136, 116, 116); break;
+                case TutorialTarget.Quests: t = new Rect(w - 106, h - 226, 74, 74); break;
+                default: return true;
+            }
+            float p = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 5f), grow = 10f + 8f * p;
+            UiTheme.Dot(new Rect(t.x - grow, t.y - grow, t.width + 2 * grow, t.height + 2 * grow), new Color(1f, 0.85f, 0.25f, 0.35f + 0.4f * p));
+            return true;
+        }
+
+        /// <summary>Alt ortada rehber adımı ve "Rehberi geç".</summary>
+        private void DrawGuideBox(float w, float h)
+        {
+            float bw = Mathf.Min(520f, w - 2 * 250f);
+            if (bw < 280f) return; // dar ekran: yalnız hale kalır
+            var body = new GUIStyle(UiTheme.Small) { wordWrap = true, richText = true, fontSize = 14, normal = { textColor = new Color(0.25f, 0.15f, 0.07f) } };
+            string text = Tutorial.Text(g);
+            float th = body.CalcHeight(new GUIContent(text), bw - 32f);
+            var r = new Rect((w - bw) * 0.5f, h - th - 64f, bw, th + 52f);
+            uiRects.Add(r);
+            GUI.Box(r, "", UiTheme.Parchment);
+            GUI.Label(new Rect(r.x + 16, r.y + 8, bw - 32, 18), "<size=12><b>REHBER " + (g.TutorialStep + 1) + "/" + Tutorial.Done + "</b></size>", body);
+            GUI.Label(new Rect(r.x + 16, r.y + 26, bw - 32, th), text, body);
+            if (GUI.Button(new Rect(r.xMax - 110, r.y + 4, 100, 22), "<size=11>Rehberi geç</size>")) { Tutorial.Skip(g); LastSave(); }
+        }
+
         // ---------- Köy (ana ekran) ----------
         private void DrawVillage(float w, float h)
         {
             DrawFloatTexts(w, h); // üretim yazıları, seviye duyurusu
+            bool guide = DrawGuideHalo(w, h);
             // sol alt: SALDIR
             if (RoundBtn(new Rect(16, h - 136, 116, 116), "SALDIR", new Color(0.85f, 0.25f, 0.15f), false, UiTheme.Icon.Swords)) { tab = Tab.Attack; tool = Tool.Select; selCell = new GridPos(-1, -1); }
             // sağ alt: KÖY DÜZENİ (yapı kurmanın tek yolu) + Görev + Ayar
@@ -381,6 +417,7 @@ namespace GameClient
                 if (Btn(new Rect(16, h - 182, 200, 40), "Kuleleri onar (" + g.DamagedTowerCount() + ")")) { if (g.TryRepairAll(out e)) { Toast("Kuleler onarıldı"); dirty = true; } else Notice(e); }
             }
             if (tool == Tool.Select && layout.InBounds(selCell)) DrawSelectPanel(w, h);
+            else if (guide) DrawGuideBox(w, h);
 
             // son baskın (sol, işçi/ordunun altında)
             if (g.LastRaid != null)

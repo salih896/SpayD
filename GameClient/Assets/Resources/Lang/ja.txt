@@ -962,3 +962,13 @@ Günlük giriş ödülü::ログインボーナス
 ALINDI::受取済み
 Bugünün ödülünü aldın; yenisi yarın::今日の報酬は受取済み。次は明日です
 ~(\d+)\. gün::{1}日目
+İlk iş: Kereste Deposu kur. KÖY DÜZENİ'ne bas, Bina sekmesinden depoyu yola bağlı bir yere sürükle, sonra ONAYLA.::最初の仕事:木材倉庫を建てよう。配置をタップし、建物タブから倉庫を道路の隣にドラッグして確定。
+Köyünü koru: KÖY DÜZENİ'nde Kule sekmesinden bir kuleyi yola bitişik yerleştir. Envanterde yol varsa onu da yola ekle, sonra ONAYLA.::村を守ろう:配置でタワータブからタワーを道路の隣に置く。インベントリに道路があればそれもつなげて確定。
+Saldırmayı öğren: SALDIR'a bas, SEFER sekmesinde ilk bölümü kazan. Ordu bölümden gelir, kendi askerlerin harcanmaz.::攻撃を学ぼう:攻撃をタップし、キャンペーンタブで最初のステージに勝とう。軍はステージから出るので自分の兵士は減らない。
+Yapılarını geliştir, görevleri tamamla ve Sefer bölümlerini kazan: hepsi XP verir.::建物を強化し、クエストを達成し、キャンペーンに勝とう:どれも経験値がもらえる。
+Kışla kur: KÖY DÜZENİ'nde Bina sekmesinden Kışlayı yerleştir ve ONAYLA.::兵舎を建てよう:配置で建物タブから兵舎を置いて確定。
+Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::兵士を訓練しよう:村の兵舎をタップして剣士を訓練。
+İlk gerçek saldırın: SALDIR'a bas, OYUNCULAR sekmesinden bir rakip seç. Kazanınca yağma ve kupa alırsın.::初めての本当の攻撃:攻撃をタップし、プレイヤータブでライバルを選ぼう。勝つと戦利品とトロフィーがもらえる。
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::下のガイドが一歩ずつ案内する:光っているボタンをタップ。ガイドはスキップもできる。
+REHBER::ガイド
+Rehberi geç::ガイドをスキップ

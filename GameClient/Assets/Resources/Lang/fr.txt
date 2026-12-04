@@ -962,3 +962,13 @@ Günlük giriş ödülü::Récompense de connexion
 ALINDI::REÇU
 Bugünün ödülünü aldın; yenisi yarın::Récompense du jour déjà prise ; la suivante demain
 ~(\d+)\. gün::Jour {1}
+İlk iş: Kereste Deposu kur. KÖY DÜZENİ'ne bas, Bina sekmesinden depoyu yola bağlı bir yere sürükle, sonra ONAYLA.::Première tâche : construis un Dépôt de bois. Touche PLAN, fais glisser le dépôt depuis l'onglet Bâtiment près d'une route, puis VALIDER.
+Köyünü koru: KÖY DÜZENİ'nde Kule sekmesinden bir kuleyi yola bitişik yerleştir. Envanterde yol varsa onu da yola ekle, sonra ONAYLA.::Protège ton village : dans PLAN, place une tour depuis l'onglet Tour près d'une route. S'il y a une route dans l'Inventaire, ajoute-la aussi, puis VALIDER.
+Saldırmayı öğren: SALDIR'a bas, SEFER sekmesinde ilk bölümü kazan. Ordu bölümden gelir, kendi askerlerin harcanmaz.::Apprends à attaquer : touche ATTAQUE et gagne le premier niveau dans l'onglet CAMPAGNE. L'armée vient du niveau, tes soldats ne sont pas utilisés.
+Yapılarını geliştir, görevleri tamamla ve Sefer bölümlerini kazan: hepsi XP verir.::Améliore tes bâtiments, termine des quêtes et gagne des niveaux de Campagne : tout donne de l'XP.
+Kışla kur: KÖY DÜZENİ'nde Bina sekmesinden Kışlayı yerleştir ve ONAYLA.::Construis une Caserne : dans PLAN, place la Caserne depuis l'onglet Bâtiment et VALIDER.
+Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::Entraîne des soldats : touche la caserne de ton village et entraîne un Épéiste.
+İlk gerçek saldırın: SALDIR'a bas, OYUNCULAR sekmesinden bir rakip seç. Kazanınca yağma ve kupa alırsın.::Ta première vraie attaque : touche ATTAQUE et choisis un rival dans l'onglet JOUEURS. Gagne pour obtenir du butin et des trophées.
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::Le GUIDE en bas t'accompagne pas à pas : touche le bouton qui brille. Tu peux passer le guide si tu veux.
+REHBER::GUIDE
+Rehberi geç::Passer le guide
