@@ -951,7 +951,8 @@ namespace GameClient
             var root = VillageArt.Group(parent, t.ToString(), pos);
             var g = VillageArt.Group(root, "model", Vector3.zero, 0f, 0.5f);
             float y = 0f;
-            void Stack(string piece, float height) { C(g, piece, new Vector3(0f, y, 0f)); y += height; }
+            // ilk seviyeler (Sv1-4) tahta görünür (kullanıcı isteği 08.12.2026); Sv5'ten sonra taş
+            void Stack(string piece, float height) { var p = C(g, piece, new Vector3(0f, y, 0f)); if (tier == 0 && p != null) Tint(p, new Color(0.6f, 0.4f, 0.22f), 0.85f); y += height; }
             switch (t)
             {
                 case TowerType.Wall:

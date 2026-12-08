@@ -43,6 +43,25 @@ namespace GameClient
         private static long srvClockOffset; // sunucu saati - telefon saati (sn), her yanıtta güncellenir
         private string inflightId; private int inflightN; // bağlantı koptuysa aynı paket aynı kimlikle yeniden gider (sunucu ikinci kez işlemez)
         private SrvResp pendingAdopt; // köy düzeni ya da savaş açıkken gelen sunucu kaydı: kapanınca yüklenir
+        private float srvNextConnect; private bool srvFailNotified; // bağlantı yoksa 15 sn'de bir sessizce yeniden dener
+
+        /// <summary>Gönderilmemiş işlemler diske: uygulama kapanıp açılınca (Android arka planda kapatabilir) kaybolmasın.</summary>
+        private void SaveQueue()
+        {
+            PlayerPrefs.SetString("srv_queue", JsonUtility.ToJson(new SrvActs { version = srvVersion, id = inflightId, actions = pending.ToArray() }));
+            PlayerPrefs.SetInt("srv_qn", inflightN);
+            PlayerPrefs.Save();
+        }
+
+        private void LoadQueue()
+        {
+            pending.Clear(); inflightId = null;
+            var q = JsonUtility.FromJson<SrvActs>(PlayerPrefs.GetString("srv_queue", "{}"));
+            if (q?.actions == null || q.actions.Length == 0) return;
+            pending.AddRange(q.actions); srvVersion = q.version;
+            inflightId = string.IsNullOrEmpty(q.id) ? null : q.id; inflightN = Math.Min(PlayerPrefs.GetInt("srv_qn", 0), pending.Count);
+            if (inflightN <= 0) inflightId = null;
+        }
 
         private static void ReadOnlineFlag() { online = PlayerPrefs.GetInt("online", 0) == 1; }
 
@@ -51,6 +70,7 @@ namespace GameClient
         {
             if (!online) return;
             pending.Add(new SrvAct { t = NowUnix, a = line });
+            SaveQueue();
             srvNextFlush = Mathf.Min(srvNextFlush, Time.unscaledTime + 1f);
         }
 
@@ -65,12 +85,13 @@ namespace GameClient
             return "usespeed " + i + " ?";
         }
 
-        private void OnlineStart() { if (online) StartCoroutine(Connect()); }
+        private void OnlineStart() { if (!online) return; LoadQueue(); StartCoroutine(Connect()); }
 
         /// <summary>Her karede: bekleyen işlemleri birkaç saniyede bir gönderir; savaşta ve köy düzeninde bekler.</summary>
         private void OnlineTick()
         {
-            if (!online || !srvReady || srvBusy) return;
+            if (!online || srvBusy) return;
+            if (!srvReady) { if (Time.unscaledTime >= srvNextConnect) StartCoroutine(Connect()); return; }
             if (pendingAdopt != null && sim == null && draft == null) { var r = pendingAdopt; pendingAdopt = null; Adopt(r.data, r.version); }
             if (pending.Count > 0 && sim == null && Time.unscaledTime >= srvNextFlush) StartCoroutine(Flush());
         }
@@ -97,7 +118,7 @@ namespace GameClient
         /// <summary>Misafir hesap (kimlik + gizli anahtar bu cihazda) → oturum → sunucudaki köy (yoksa yeni köy).</summary>
         private IEnumerator Connect()
         {
-            srvBusy = true; srvStatus = "Sunucuya bağlanıyor...";
+            srvBusy = true; srvStatus = "Sunucuya bağlanıyor..."; srvNextConnect = Time.unscaledTime + 15f;
             long code = 0; SrvResp r = null;
             string id = PlayerPrefs.GetString("srv_id", ""), secret = PlayerPrefs.GetString("srv_secret", "");
             if (id.Length > 0)
@@ -115,6 +136,13 @@ namespace GameClient
             yield return Send("GET", "/v1/save", null, (c, x) => { code = c; r = x; });
             if (code == 200 && string.IsNullOrEmpty(r.data)) yield return Send("POST", "/v1/save/new", null, (c, x) => { code = c; r = x; });
             if (code != 200) { Offline(code, r, "Kayıt"); yield break; }
+            srvFailNotified = false;
+            if (pending.Count > 0)
+            {
+                // gönderilmemiş işlemler önce gider (sürüm tutmazsa sunucu 409 verir, kaydı yüklenir); sunucu kaydı hemen yüklenseydi kaybolurlardı
+                srvReady = true; srvBusy = false; srvStatus = "Bekleyen işlemler gönderiliyor (" + pending.Count + ")"; srvNextFlush = 0f;
+                yield break;
+            }
             int foughtBefore = g.BattlesFought;
             Adopt(r.data, r.version);
             if (g.BattlesFought > foughtBefore) Notice("Yarım kalan saldırın yenilgi sayıldı (uygulama savaşta kapandı).");
@@ -124,7 +152,9 @@ namespace GameClient
         private void Offline(long code, SrvResp r, string what)
         {
             srvBusy = false; srvReady = false;
-            srvStatus = code == 0 ? "Sunucuya ulaşılamadı" : what + " hatası (" + code + ")" + (r.error != null ? ": " + r.error : "");
+            srvStatus = code == 0 ? "Sunucuya ulaşılamadı" + (pending.Count > 0 ? ", işlemler bekliyor (" + pending.Count + ")" : "") : what + " hatası (" + code + ")" + (r.error != null ? ": " + r.error : "");
+            if (srvFailNotified) return; // otomatik yeniden denemede her seferinde uyarma
+            srvFailNotified = true;
             Notice("Çevrim içi: " + srvStatus + "\nKöy bu cihazdaki son kopyayla açık; Ayarlar → Test'ten yeniden bağlan.");
         }
 
@@ -154,6 +184,11 @@ namespace GameClient
             yield return Send("POST", "/v1/actions", JsonUtility.ToJson(body), (c, x) => { code = c; r = x; });
             srvBusy = false;
             if (code != 0) inflightId = null; // yanıt geldi: paket ya işlendi ya reddedildi
+            try { FlushResult(code, r, n); } finally { SaveQueue(); }
+        }
+
+        private void FlushResult(long code, SrvResp r, int n)
+        {
             if (code == 200)
             {
                 pending.RemoveRange(0, n);
@@ -221,6 +256,7 @@ namespace GameClient
             PlayerPrefs.SetInt("online", on ? 1 : 0); PlayerPrefs.Save();
             online = on;
             pending.Clear(); inflightId = null; srvReady = false; srvToken = null; pendingAdopt = null; srvStatus = "";
+            SaveQueue();
             CloseBattle();
             LoadGame();
             view = g.MakeDefense(); dirty = true;

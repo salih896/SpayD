@@ -922,15 +922,15 @@ namespace GameCore.Game
         {
             int lvl = Level;
             var info = new UpgradeInfo();
-            ResourceCost baseCost; int cur;
+            ResourceCost baseCost; int cur; int typePct = 100;
             switch (kind)
             {
                 case JobKind.Building:
                     if (!Buildings.TryGetValue(pos, out var b)) { info.Block = "Yapı yok"; return info; }
-                    cur = b.Level; baseCost = GameRules.BuildCostOf(b.Type); break;
+                    cur = b.Level; baseCost = GameRules.BuildCostOf(b.Type); typePct = GameRules.TimePct(b.Type); break;
                 case JobKind.Tower:
                     if (!Towers.TryGetValue(pos, out var t)) { info.Block = "Kule yok"; return info; }
-                    cur = t.Level; baseCost = ContentCatalog.Tower(t.Type).BuildCost; break;
+                    cur = t.Level; baseCost = ContentCatalog.Tower(t.Type).BuildCost; typePct = GameRules.TimePct(t.Type); break;
                 case JobKind.Road:
                     info.Block = "Yol için TryUpgradeRoad kullanılır"; return info;
                 default:
@@ -941,7 +941,7 @@ namespace GameCore.Game
             info.Seconds = WithBuildSpeed(GameRules.UpgradeSeconds(info.TargetLevel, Research.Total(ResearchStat.BuildTime)));
             // asker türüne göre süre: uzun eğitilen asker daha uzun geliştirilir (eğitim 3 dk = 1x; 2 dk 0,67x … 10 dk 3,3x)
             if (kind == JobKind.Soldier) info.Seconds = (int)Math.Max(5, (long)info.Seconds * Math.Max(120, ContentCatalog.Soldier(soldier).TrainSeconds) / 180);
-            else info.Seconds = (int)Math.Min(int.MaxValue / 2, (long)info.Seconds * GameRules.StructureTimeMultiplier); // yapılar 10 kat uzun (approved #117, #120)
+            else info.Seconds = (int)Math.Max(5, Math.Min(int.MaxValue / 2, (long)info.Seconds * GameRules.StructureTimeMultiplier * GameRules.EarlyLevelTimePct(info.TargetLevel) * typePct / 10000)); // yapılar 10 kat uzun (approved #117, #120), ilk seviyeler kısa ve türe göre farklı (#150)
             if (info.TargetLevel > GameRules.MaxStructureLevel(lvl)) info.Block = info.TargetLevel > GameRules.MaxLevel ? "En üst seviye" : "Oyuncu seviyesi " + info.TargetLevel + " gerekli";
             else if (kind == JobKind.Soldier && BarracksMaxLevel() < info.TargetLevel) info.Block = "Kışla Sv " + info.TargetLevel + " gerekli";
             else if (kind == JobKind.Soldier && !SoldierUnlocked(soldier)) info.Block = SoldierLockReason(soldier);

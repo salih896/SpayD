@@ -176,7 +176,19 @@ namespace GameCore.Tests
             GameCore.Grid.GridPos bp = default;
             foreach (var kv in g.Buildings) { bp = kv.Key; break; }
             int baseSec = g.WithBuildSpeed(GameRules.UpgradeSeconds(2, g.Research.Total(GameCore.Progression.ResearchStat.BuildTime)));
-            Assert.AreEqual(baseSec * GameRules.StructureTimeMultiplier, g.PreviewUpgrade(JobKind.Building, bp, SoldierType.Swordsman).Seconds);
+            int pct = GameRules.EarlyLevelTimePct(2) * GameRules.TimePct(g.Buildings[bp].Type);
+            Assert.AreEqual(baseSec * GameRules.StructureTimeMultiplier * pct / 10000, g.PreviewUpgrade(JobKind.Building, bp, SoldierType.Swordsman).Seconds);
+            // approved #150: ilk yükseltme araştırmasız 3–4 dk, türe göre farklı
+            foreach (BuildingType t in System.Enum.GetValues(typeof(BuildingType)))
+            {
+                int s = GameRules.UpgradeSeconds(2, 0) * GameRules.StructureTimeMultiplier * GameRules.EarlyLevelTimePct(2) * GameRules.TimePct(t) / 10000;
+                Assert.That(s, Is.InRange(175, 240), t.ToString());
+            }
+            foreach (TowerType t in System.Enum.GetValues(typeof(TowerType)))
+            {
+                int s = GameRules.UpgradeSeconds(2, 0) * GameRules.StructureTimeMultiplier * GameRules.EarlyLevelTimePct(2) * GameRules.TimePct(t) / 10000;
+                Assert.That(s, Is.InRange(175, 240), t.ToString());
+            }
             var soldier = g.PreviewUpgrade(JobKind.Soldier, bp, SoldierType.Swordsman).Seconds;
             Assert.Less(soldier, baseSec * GameRules.StructureTimeMultiplier);
         }

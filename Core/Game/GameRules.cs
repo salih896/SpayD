@@ -120,6 +120,36 @@ namespace GameCore.Game
         /// <summary>Yapı (bina, kule, duvar) yükseltme süresi çarpanı (approved #117: 5 kat → #120: 10 kat). Asker yükseltmesi ve araştırma etkilenmez.</summary>
         public const int StructureTimeMultiplier = 10;
 
+        /// <summary>İlk seviyeler kısa sürer (approved #150): Sv2 %35, Sv3 %55, Sv4 %75, Sv5 %90, sonrası %100.</summary>
+        public static int EarlyLevelTimePct(int targetLevel) => targetLevel <= 2 ? 35 : targetLevel == 3 ? 55 : targetLevel == 4 ? 75 : targetLevel == 5 ? 90 : 100;
+
+        /// <summary>Her yapının yükseltme süresi farklı (approved #150), %80–105.</summary>
+        public static int TimePct(BuildingType t)
+        {
+            switch (t)
+            {
+                case BuildingType.Forest: case BuildingType.VillagerHouse: return 80;
+                case BuildingType.LumberDepot: case BuildingType.StoneDepot: return 85;
+                case BuildingType.StoneQuarry: case BuildingType.Bank: return 90;
+                case BuildingType.GoldMine: case BuildingType.IronDepot: return 95;
+                case BuildingType.IronMine: return 100;
+                default: return 105; // Kışla, Üniversite
+            }
+        }
+
+        public static int TimePct(TowerType t)
+        {
+            switch (t)
+            {
+                case TowerType.Wall: return 80;
+                case TowerType.Archer: return 85;
+                case TowerType.Elf: return 90;
+                case TowerType.Mage: return 95;
+                case TowerType.Cannon: case TowerType.Ice: return 100;
+                default: return 105; // Şimşek
+            }
+        }
+
         /// <summary>Yükseltme süresi (sn); Köy Gelişimi araştırması kısaltır.</summary>
         public static int UpgradeSeconds(int targetLevel, int buildTimeReductionPermille)
         {
