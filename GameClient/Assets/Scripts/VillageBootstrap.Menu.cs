@@ -199,6 +199,12 @@ namespace GameClient
         private void DrawTestTools(float cw, GUILayoutOption W, GUILayoutOption H)
         {
             DrawOnlineTools(cw, W, H);
+            if (online)
+            {
+                // hile araçları (XP, kaynak, zaman, hızlı geliştirme) sunucuya gitmez; köy sunucudan ayrışır ve sonraki işlemler reddedilir
+                GUILayout.Label("<size=13><color=#ffb070>Çevrim içi modda test araçları kapalı: sunucu bu değişiklikleri kabul etmez. Kullanmak için çevrim içi modu kapat.</color></size>", GUILayout.Width(cw));
+                return;
+            }
             if (GUILayout.Button((testTowerElements ? "[x]" : "[ ]") + " Kulelere element (test)", testTowerElements ? UiTheme.BtnOn : GUI.skin.button, W, H)) testTowerElements = !testTowerElements;
             UiTheme.SectionHeaderLayout("TEST ARAÇLARI (zaman / kaynak)", cw);
             GUILayout.BeginHorizontal();

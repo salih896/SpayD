@@ -141,7 +141,14 @@ app.MapPost("/v1/actions", async (ActionsReq req, HttpContext ctx) =>
     if (req == null || req.Version != save.Value.version) return Results.Conflict(new { error = "Kayıt başka yerde değişti", version = save.Value.version, data = save.Value.data });
     if (await OpenBattle(conn, me, now) != null) return Results.Conflict(new { error = "Süren savaş var", version = save.Value.version, data = save.Value.data });
     var next = GameLogic.ApplyActions(save.Value.data, req.Actions, now, out int failedAt, out string err);
-    if (next == null) return Results.UnprocessableEntity(new { error = err, failedAt, version = save.Value.version, data = save.Value.data });
+    if (next == null)
+    {
+        // istemciyle sunucunun ayrıştığı yer: yalnızca işlem adları günlüğe (içerik/kişisel veri yok)
+        string Name(GameLogic.Act x) => x?.A == null ? "?" : x.A.Split(' ')[0];
+        app.Logger.LogWarning("İşlem reddedildi {Player}: {At}/{Count} {Name} → {Error} (paket: {Names})", me, failedAt, req.Actions?.Count ?? 0,
+            failedAt >= 0 && failedAt < (req.Actions?.Count ?? 0) ? Name(req.Actions[failedAt]) : "-", err, string.Join(",", req.Actions?.Select(Name) ?? Array.Empty<string>()));
+        return Results.UnprocessableEntity(new { error = err, failedAt, version = save.Value.version, data = save.Value.data });
+    }
     await using var c = new NpgsqlCommand("UPDATE saves SET version = version + 1, data = $2, last_batch = $3, updated = now() WHERE player_id = $1 RETURNING version", conn, tx);
     c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(next); c.Parameters.AddWithValue((object)req.Id ?? DBNull.Value);
     int version = (int)await c.ExecuteScalarAsync();
