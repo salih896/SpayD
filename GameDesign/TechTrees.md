@@ -233,13 +233,13 @@ Amaç: Araştırma süresi ve maliyeti; saldıran askerler ve kuleler için zır
 
 | Seviye | Araştırma 1 | Araştırma 4 | Araştırma 5 | Araştırma 6 |
 |---|---|---|---|---|
-| 1 | Hızlı Araştırma I [ResearchTime:20] | — | — | Ok [TowerAttackElement:1] |
+| 1 | Hızlı Araştırma I [ResearchTime:20] | — | — | — |
 | 2 | Ucuz Araştırma I [ResearchCost:15] | — | — | — |
 | 3 | Hızlı Araştırma II [ResearchTime:20] | — | — | — |
 | 4 | Ucuz Araştırma II [ResearchCost:15] | — | — | — |
 | 5 | Hızlı Araştırma III [ResearchTime:20] | — | — | — |
 | 6 | Ucuz Araştırma III [ResearchCost:15] | Asker Zırhı I [SoldierArmor:3] | — | — |
-| 7 | Hızlı Araştırma IV [ResearchTime:20] | — | — | — |
+| 7 | Hızlı Araştırma IV [ResearchTime:20] | — | — | Ok [TowerAttackElement:1] |
 | 8 | Ucuz Araştırma IV [ResearchCost:15] | — | — | — |
 | 9 | Hızlı Araştırma V [ResearchTime:20] | — | Kule Zırhı I [TowerArmor:5] | Zehir [TowerAttackElement:4] |
 | 10 | Ucuz Araştırma V [ResearchCost:15] | — | — | — |
@@ -275,13 +275,13 @@ Amaç: Kule saldırı ve savunma elementleri, asker saldırı ve savunma element
 |---|---|---|---|---|
 | 1 | Element Ustalığı 1 [ElementMastery:8] | — | — | — |
 | 2 | Element Ustalığı 2 [ElementMastery:8] | — | — | — |
-| 3 | Element Ustalığı 3 [ElementMastery:8] | Ateş [TowerAttackElement:2] | — | — |
+| 3 | Element Ustalığı 3 [ElementMastery:8] | — | — | — |
 | 4 | Element Ustalığı 4 [ElementMastery:8] | — | — | — |
 | 5 | Element Ustalığı 5 [ElementMastery:8] | — | Ateş Kalkanı [TowerDefenseElement:2] | — |
-| 6 | Element Ustalığı 6 [ElementMastery:8] | Buz [TowerAttackElement:3] | — | — |
-| 7 | Element Ustalığı 7 [ElementMastery:8] | — | — | Ateş Silahları [SoldierAttackElement:2] |
+| 6 | Element Ustalığı 6 [ElementMastery:8] | — | — | — |
+| 7 | Element Ustalığı 7 [ElementMastery:8] | Ateş [TowerAttackElement:2] | — | Ateş Silahları [SoldierAttackElement:2] |
 | 8 | Element Ustalığı 8 [ElementMastery:8] | — | — | — |
-| 9 | Element Ustalığı 9 [ElementMastery:8] | — | — | — |
+| 9 | Element Ustalığı 9 [ElementMastery:8] | Buz [TowerAttackElement:3] | — | — |
 | 10 | Element Ustalığı 10 [ElementMastery:8] | — | — | Ateş Zırhı [SoldierDefenseElement:2] |
 | 11 | Element Ustalığı 11 [ElementMastery:8] | — | Buz Kalkanı [TowerDefenseElement:3] | — |
 | 12 | Element Ustalığı 12 [ElementMastery:8] | — | — | — |

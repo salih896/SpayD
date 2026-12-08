@@ -69,6 +69,12 @@ namespace GameCore.Tests
             // eski araştırma kaydı (v3): Element ağacındaki Ok → Bilim ağacındaki Ok
             var v3 = GameSave.Load(GameSave.Save(GameState.NewGame(), 1).Replace("rv " + GameSave.ResearchCatalogVersion, "rv 3") + "rdone 6-01-2\n", ResourceConfig.CreateDefault(), out _);
             Assert.IsTrue(v3.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Arrow).Id));
+            // v4 kaydı: Ok/Ateş/Buz eski yerlerinde araştırılmış → geç seviyedeki yeni yerlerinde de yapılmış sayılır (approved #149)
+            var v4 = GameSave.Load(GameSave.Save(GameState.NewGame(), 1).Replace("rv " + GameSave.ResearchCatalogVersion, "rv 4") + "rdone 5-01-4\nrdone 6-03-2\nrdone 6-06-2\n", ResourceConfig.CreateDefault(), out _);
+            foreach (var e in new[] { TowerElement.Arrow, TowerElement.Fire, TowerElement.Ice })
+                Assert.IsTrue(v4.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)e).Id), e.ToString());
+            Assert.AreEqual(7, ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Arrow).Level);
+            Assert.AreEqual(9, ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Ice).Level);
         }
 
         [Test]

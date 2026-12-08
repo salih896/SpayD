@@ -252,7 +252,7 @@ namespace GameCore.Game
         }
 
         /// <summary>Araştırma kataloğu sürümü (25.11.2026: düşük değerli araştırmalar kaldırıldı, 257 araştırma = 2).</summary>
-        public const int ResearchCatalogVersion = 4; // 3: 30.11.2026 ağaç düzeni (Bilim kilitleri, ayrı depo araştırması, Mimarlık yapım hızı); 4: Ok Bilim'e
+        public const int ResearchCatalogVersion = 5; // 3: 30.11.2026 ağaç düzeni (Bilim kilitleri, ayrı depo araştırması, Mimarlık yapım hızı); 4: Ok Bilim'e; 5: kule elementleri geç (#149)
 
         /// <summary>Kayıttaki araştırma kimliği → güncel kimlik(ler). Sürüm 1: önce LegacyResearch; sürüm 2: V2Map (ada göre üretildi).</summary>
         internal static string[] MapResearch(int version, string id)
@@ -267,9 +267,18 @@ namespace GameCore.Game
                 v3 = V2Map.TryGetValue(v2, out var m) ? m : new[] { v2 };
             }
             var res = new List<string>();
-            foreach (var x in v3) { if (V3Map.TryGetValue(x, out var m3)) res.AddRange(m3); else res.Add(x); }
+            foreach (var x in v3) { if (version < 4 && V3Map.TryGetValue(x, out var m3)) res.AddRange(m3); else res.Add(x); }
+            for (int i = 0; i < res.Count; i++) if (V4Map.TryGetValue(res[i], out var m4)) res[i] = m4;
             return res.ToArray();
         }
+
+        /// <summary>Sürüm 4 → 5: kule elementleri daha geç seviyeye taşındı (approved #149); araştırılmış olan kaybolmaz.</summary>
+        private static readonly Dictionary<string, string> V4Map = new Dictionary<string, string>
+        {
+            { "5-01-4", "5-07-4" }, // Ok
+            { "6-03-2", "6-07-2" }, // Ateş
+            { "6-06-2", "6-09-2" }, // Buz
+        };
 
         private static readonly Dictionary<string, string[]> V3Map = new Dictionary<string, string[]>
         {

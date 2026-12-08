@@ -24,7 +24,7 @@ public class ApiTests : IClassFixture<ApiTests.Factory>
     {
         public readonly Clock Clock = new Clock();
         protected override void ConfigureWebHost(Microsoft.AspNetCore.Hosting.IWebHostBuilder b) =>
-            b.ConfigureServices(s => s.AddSingleton<TimeProvider>(Clock));
+            b.UseSetting("Dev:AllowSaveUpload", "true").ConfigureServices(s => s.AddSingleton<TimeProvider>(Clock));
     }
 
     private readonly Factory f;

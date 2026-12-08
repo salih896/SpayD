@@ -21,7 +21,7 @@ Bu belge yalnızca öneridir; onay gelmeden sunucu kodu yazılmaz, ücretli hizm
 - **Veritabanı:** PostgreSQL. Tablolar: `players`, `villages` (kayıt metni + sürüm), `battles` (tohum, savunma kopyası, komutlar, sonuç), `trophies`, `guilds` (sonra).
 - **Redis:** eşleştirme havuzu, saldırı altındaki köy kilidi, istek sınırı.
 - **İstemci:** her işlem önce yerelde (anında görünür), sonra sunucuya; sunucu reddederse sunucunun kaydına döner. İnternet yoksa yalnızca Sefer ve test saldırısı.
-- **Güvenlik:** kısa ömürlü oturum anahtarı, her istekte tekrar kimliği (aynı istek iki kez işlenmez), istek sınırı, sürümü eski istemci reddi, savaşta süre ve komut sınırı (≤300 asker, 180 sn).
+- **Güvenlik:** kısa ömürlü oturum anahtarı, her istekte tekrar kimliği (aynı istek iki kez işlenmez), istek sınırı, sürümü eski istemci reddi, savaşta süre ve komut sınırı (≤300 asker, 180 sn). Güncel durum ve 7d kontrol listesi: `docs/guvenlik-durumu.md`.
 
 ## Adımlar
 | Adım | İş | Maliyet |

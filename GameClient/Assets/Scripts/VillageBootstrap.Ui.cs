@@ -495,7 +495,7 @@ namespace GameClient
                 var prod = GameRules.ProducedBy(b.Type);
                 if (prod.HasValue) info += "   Üretim " + (int)((long)GameRules.BasePerHour(prod.Value) * ContentCatalog.ScalePct(b.Level) / 100) + " " + ResName(prod.Value) + "/sa";
                 if (d.IsDepot) info += "   Depo +" + GameRules.DepotCapacity(d.Stores, b.Level) + " " + ResName(d.Stores);
-                if (b.Type == BuildingType.Barracks) info += "   Ordu +" + (GameRules.ArmyCapacity(g.BarracksLevelSum()) - GameRules.ArmyCapacity(g.BarracksLevelSum() - b.Level)) + " yer";
+                if (b.Type == BuildingType.Barracks) info += "   Ordu +" + (GameRules.ArmyCapacity(g.BarracksLevelSum(), g.Level) - GameRules.ArmyCapacity(g.BarracksLevelSum() - b.Level, g.Level)) + " yer";
                 if (b.Type == BuildingType.University) info += "   Araştırma Sv " + b.Level + "'e kadar";
                 if (b.Type == BuildingType.VillagerHouse) info += "   +1 işçi   Köyün inşaat hızı +%" + (g.BuildSpeedPermille / 10f).ToString("0.#") + " (her köylü evi seviyesi +%1,5, en çok %50)";
                 GUI.Label(new Rect(x, y, iw, 22), "<size=13>" + info + "</size>"); y += 26;

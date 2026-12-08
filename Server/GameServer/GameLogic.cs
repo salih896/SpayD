@@ -59,7 +59,9 @@ public static class GameLogic
             if (!ok) { error ??= "İşlem geçersiz"; return null; }
         }
         failedAt = -1;
-        return GameSave.Save(g, cur);
+        var text = GameSave.Save(g, cur);
+        if (text.Length > MaxSaveChars) { error = "Kayıt çok büyüdü"; return null; } // açılamayan kayıt yazılmasın
+        return text;
     }
 
     public sealed class Verdict
@@ -71,6 +73,12 @@ public static class GameLogic
 
     /// <summary>Savaşı komutlarla sunucuda baştan oynatır ve sonucu saldırana işler. Hata metni ya da sonuç.</summary>
     public static Verdict Replay(string snapshot, int targetLevel, int difficulty, int targetSeed, int seed, string commands, DateTimeOffset now, out string error)
+    {
+        try { return ReplayCore(snapshot, targetLevel, difficulty, targetSeed, seed, commands, now, out error); }
+        catch (Exception) { error = "Savaş oynatılamadı"; return null; } // Core hatası hesabı kilitlemesin (süresi dolan savaş her istekte oynatılır)
+    }
+
+    private static Verdict ReplayCore(string snapshot, int targetLevel, int difficulty, int targetSeed, int seed, string commands, DateTimeOffset now, out string error)
     {
         error = null;
         var g = LoadAt(snapshot, now);

@@ -36,11 +36,11 @@ namespace GameCore.Game
         /// Kolay ≈ %65, Normal ≈ %45, Zor ≈ %25 için kalibre edilir (approved #148; BalanceSimTests.CalibrateLevelPower).
         /// Oyuncu seviyesine bağlı: eskiden hedef seviyesine bağlıydı, bir değer üç zorluğu birden etkiliyordu.
         /// </summary>
-        public static int[][] PowerPermille = // kalibre 04.12.2026, seviye başına 1200 savaş; bağımsız tohumda 65/44/24
+        public static int[][] PowerPermille = // kalibre 08.12.2026 (#149 sonrası), seviye başına 800 savaş
         {
-            new[] { 0, 0, 0, 1400, 950, 950, 925, 1775, 1000, 2075, 2650, 3475, 2625, 4075, 1250, 1375, 975, 1325, 1725, 1550, 3050, 2850, 1725, 1900, 2000, 2225, 1450, 1525, 1350, 1525, 1425 },
-            new[] { 0, 0, 0, 450, 1275, 1150, -125, 325, 75, 375, 450, 1100, 325, 575, 300, 500, 250, 575, 325, 275, 400, 450, 150, 300, 150, 275, -100, -50, -50, -100, -75 },
-            new[] { 0, 0, 0, 175, -325, -350, -475, -250, -700, -475, -500, -375, -525, -375, -500, -375, -700, -550, -725, -800, -450, -500, -750, -725, -725, -675, -800, -800, -750, -500, -275 },
+            new[] { 0, 0, 0, 1400, 950, 1400, 1375, 2400, 2400, 2950, 3550, 4925, 3500, 5550, 1650, 1850, 1375, 2000, 2325, 2225, 3925, 3675, 2500, 2650, 2900, 3125, 2175, 2450, 2075, 2225, 2125 },
+            new[] { 0, 0, 0, 450, 1300, 1600, 400, 650, 375, 850, 900, 1775, 600, 825, 575, 925, 600, 950, 675, 575, 800, 825, 500, 650, 525, 600, 225, 325, 325, 225, 325 },
+            new[] { 0, 0, 0, 175, -225, -225, -350, 25, -625, -350, -425, -275, -425, -175, -325, -200, -550, -400, -575, -650, -200, -275, -600, -500, -500, -425, -600, -550, -475, -225, 75 },
         };
         public static readonly int[] TargetWinPct = { 65, 45, 25 };
 
@@ -200,7 +200,7 @@ namespace GameCore.Game
             if (playerLevel >= 11) defs.Add(TowerElement.Ice);
             if (playerLevel >= 16) defs.Add(TowerElement.Poison);
             if (t == TowerType.Wall && defs.Count > 0) spec.DefElement = defs[index % defs.Count];
-            if (t != TowerType.Archer || playerLevel < 6) return spec;
+            if (t != TowerType.Archer || playerLevel < 7) return spec; // kule elementi Akademi Sv7 (approved #149)
             // tipik oyuncu: Element (Ateş/Buz/Büyü/Şimşek) ve Bilim (Ok/Zehir/Balista) ayrı yuvalar (approved #111)
             var els = new List<TowerElement> { TowerElement.None, TowerElement.Fire };
             if (playerLevel >= 9) els.Add(TowerElement.Ice);

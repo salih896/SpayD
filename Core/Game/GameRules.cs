@@ -129,8 +129,15 @@ namespace GameCore.Game
 
         public static int Builders(int villagerHouses) => 1 + Math.Min(5, villagerHouses);
 
-        /// <summary>Ordu kapasitesi (yer birimi; asker türüne göre 1-10 yer kaplar). Kışla seviyeleri toplamına bağlı.</summary>
-        public static int ArmyCapacity(int barracksLevelSum) => barracksLevelSum <= 0 ? 0 : 20 + barracksLevelSum * 4; // Sv13 ≈ 40, Sv20 ≈ 92, Sv30 ≈ 224
+        /// <summary>Ordu kapasitesi (yer birimi; asker türüne göre 1-10 yer kaplar). Kışla seviyeleri toplamına bağlı;
+        /// Akademi açılınca (Sv5) %25 artar: savunma araştırmasıyla gelen ek kule/tuzak hakkını dengeler (approved #149).</summary>
+        public static int ArmyCapacity(int barracksLevelSum, int playerLevel)
+        {
+            if (barracksLevelSum <= 0) return 0;
+            int c = 20 + barracksLevelSum * 4;
+            return playerLevel >= ArmyBonusLevel ? c * (100 + ArmyBonusPct) / 100 : c;
+        }
+        public const int ArmyBonusLevel = 5, ArmyBonusPct = 25;
 
         // ---- Üretim ve depo ----
         public static ResourceType? ProducedBy(BuildingType t)

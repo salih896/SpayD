@@ -87,3 +87,4 @@ Aşağıdakiler KULLANICI OYNAYARAK İNCELEYECEK; tamamı yer tutucu/varsayımd�
 
 - **Aşama 7 sunucu planı (04.12.2026):** onay bekliyor, bkz. docs/asama7-sunucu-plani.md. 7a-7c ücretsiz ve yerel; 7d (barındırma) ücretli, ayrı onay.
 - **7c için not (04.12.2026):** yarım kalan saldırı #147 ile yenilgi sayılıyor (çözüldü). Kalan: çevrim içi "Rehberi geç" sunucuya gitmez (rehber adımı yerelde türetilir).
+- **Güvenlik geçişi (08.12.2026):** durum ve 7d öncesi yapılacaklar `docs/guvenlik-durumu.md`. Açık karar: savaş öncesi hesaplama sınırı kabul mü (hedef ve tohum istemciye gidiyor)?

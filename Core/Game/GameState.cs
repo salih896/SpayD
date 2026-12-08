@@ -133,6 +133,8 @@ namespace GameCore.Game
             if (Level < Guild.UnlockLevel) { error = "Lonca Sv " + Guild.UnlockLevel + "'te açılır"; return false; }
             name = (name ?? "").Trim().Replace('\n', ' ').Replace('\r', ' ');
             if (name.Length < 3 || name.Length > 20) { error = "Lonca adı 3-20 harf olmalı"; return false; }
+            for (int i = 0; i < name.Length; i++)
+                if (!char.IsLetterOrDigit(name[i]) && !(name[i] == ' ' && name[i - 1] != ' ')) { error = "Lonca adında yalnızca harf, rakam ve tek boşluk olabilir"; return false; }
             MyGuild = Guild.Create(name, (int)(TotalXp % 100000) + 1, Level, Trophies);
             return true;
         }
@@ -497,7 +499,7 @@ namespace GameCore.Game
         }
 
         /// <summary>Ordu kapasitesi (yer birimi). Asker türüne göre 1-10 yer kaplar (GameRules.Housing).</summary>
-        public int ArmyCapacity => GameRules.ArmyCapacity(BarracksLevelSum());
+        public int ArmyCapacity => GameRules.ArmyCapacity(BarracksLevelSum(), Level);
         /// <summary>Kullanılan yer: hazır askerler + eğitim sırası.</summary>
         public int ArmySize
         {

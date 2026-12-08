@@ -20,9 +20,17 @@ builder.Services.AddRateLimiter(o =>
     o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "?",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
     // oyun uçları: IP başına dakikada 120 (normal oyun birkaç saniyede bir paket gönderir)
-    o.AddPolicy("game", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "?",
+    // oyuncu başına sayılır: vekil sunucu arkasında herkes aynı IP'den görünür
+    o.AddPolicy("game", ctx => RateLimitPartition.GetFixedWindowLimiter(PlayerKey(ctx),
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 120, Window = TimeSpan.FromMinutes(1) }));
 });
+// imzası geçerli anahtar → oyuncu kimliği; yoksa IP (başkasının kimliğiyle onun sınırı tüketilemesin)
+string PlayerKey(HttpContext ctx)
+{
+    string h = ctx.Request.Headers.Authorization;
+    var id = h != null && h.StartsWith("Bearer ") ? tokens.Verify(h.Substring(7), ctx.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow()) : null;
+    return id is Guid g ? "p:" + g : "ip:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "?");
+}
 var app = builder.Build();
 app.UseRateLimiter();
 // istemci işlem zamanını telefon saatiyle değil sunucu saatiyle damgalar (saati ileri/geri telefonda işlemler reddedilmesin)
@@ -99,7 +107,7 @@ app.MapGet("/v1/save", async (HttpContext ctx) =>
 });
 
 // Yalnızca geliştirme ve testler: istemcinin kaydı doğrudan yazması canlıda kapalıdır (içeriğe güvenilemez).
-if (app.Environment.IsDevelopment())
+if (app.Environment.IsDevelopment() && app.Configuration["Dev:AllowSaveUpload"] == "true")
 app.MapPut("/v1/save", async (SaveReq req, HttpContext ctx) =>
 {
     if (Me(ctx) is not Guid me) return Results.Unauthorized();

@@ -184,15 +184,17 @@ namespace GameCore.Tests
             Assert.AreEqual(6, GameRules.Housing(SoldierType.Catapult));
             Assert.AreEqual(20, GameRules.Housing(SoldierType.DragonRider));
             var g = Rich(30);
-            g.AddBuildingDirect(P(6, 1), BuildingType.Barracks, 1); // kapasite 24
+            g.AddBuildingDirect(P(6, 1), BuildingType.Barracks, 1); // kapasite 24, Sv5+ %25 fazla (approved #149)
             string err;
-            Assert.AreEqual(24, g.ArmyCapacity);
+            Assert.AreEqual(30, g.ArmyCapacity);
             Assert.IsTrue(g.TryTrain(SoldierType.DragonRider, out err), err);
             Assert.AreEqual(20, g.ArmySize, "1 ejderha = 20 yer (approved #121)");
             Assert.IsFalse(g.TryTrain(SoldierType.DragonRider, out err), "ikinci ejderha sığmaz");
-            Assert.IsFalse(g.TryTrain(SoldierType.Giant, out err), "5 yer kalmadı (4 boş)");
-            Assert.IsTrue(g.TryTrain(SoldierType.Spearman, out err), err);
-            Assert.IsTrue(g.TryTrain(SoldierType.Spearman, out err), err);
+            Assert.IsTrue(g.TryTrain(SoldierType.Giant, out err), err);           // 25/30
+            Assert.IsTrue(g.TryTrain(SoldierType.Spearman, out err), err);        // 27
+            Assert.IsTrue(g.TryTrain(SoldierType.Spearman, out err), err);        // 29
+            Assert.IsFalse(g.TryTrain(SoldierType.Spearman, out err), "2 yer kalmadı (1 boş)");
+            Assert.IsTrue(g.TryTrain(SoldierType.Swordsman, out err), err);       // 30
             Assert.IsFalse(g.TryTrain(SoldierType.Swordsman, out err), "Dolu");
         }
 
@@ -257,6 +259,17 @@ namespace GameCore.Tests
             var v1 = GameSave.Load(text.Replace("rv " + GameSave.ResearchCatalogVersion, "rv 1") + "rdone 4-15-4\n", ResourceConfig.CreateDefault(), out _);
             Assert.IsTrue(v1.Research.IsDone(TowerR[3]), "eski 4-15-4 → Savunma Kule Hakkı IV");
             Assert.AreEqual(3, old.MaxVillagerHouses);
+        }
+
+        [Test]
+        public void GuildName_OnlyLettersDigitsSingleSpace()
+        {
+            // kayıt satır tabanlı: adda ayraç/denetim karakteri kayda sızmasın (güvenlik geçişi 08.12.2026)
+            string err;
+            Assert.IsFalse(Rich(30).TryCreateGuild("Kurt;gems 999", out err));
+            Assert.IsFalse(Rich(30).TryCreateGuild("Kurt\u0000x", out err));
+            Assert.IsFalse(Rich(30).TryCreateGuild("Kurt  Ok", out err));
+            Assert.IsTrue(Rich(30).TryCreateGuild("Bozkurt Ordusu", out err), err);
         }
     }
 }
