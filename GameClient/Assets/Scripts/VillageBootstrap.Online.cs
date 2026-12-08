@@ -21,6 +21,7 @@ namespace GameClient
         private static bool online; // açılışta PlayerPrefs'ten okunur; değişince oyun yeniden yüklenir
         private const string DefaultServerUrl = "http://127.0.0.1:5007"; // shortcut: yalnızca yerel sunucu; 7d'de gerçek adres + HTTPS
         private static string ServerUrl => PlayerPrefs.GetString("srv_url", DefaultServerUrl).TrimEnd('/');
+        private string srvUrlEdit; // test araçlarında sunucu adresi (telefon → bilgisayardaki deneme sunucusu)
 
         [Serializable] private class SrvAct { public long t; public string a; }
         [Serializable] private class SrvActs { public int version; public string id; public SrvAct[] actions; }
@@ -233,6 +234,19 @@ namespace GameClient
             GUILayout.Label("<size=12><color=#c8d4e8>Sunucu: " + ServerUrl + (online ? "   Durum: " + srvStatus + (pending.Count > 0 ? "   Bekleyen: " + pending.Count : "") : "") +
                 "\nÇevrim içi köy ayrı saklanır; bu cihazdaki köyün değişmez.</color></size>", GUILayout.Width(cw));
             if (online && !srvReady && !srvBusy && GUILayout.Button("Yeniden bağlan", W, H)) StartCoroutine(Connect());
+            srvUrlEdit ??= ServerUrl;
+            GUILayout.Label("<size=12><color=#c8d4e8>Sunucu adresi (ör. http://192.168.1.20:5007):</color></size>", GUILayout.Width(cw));
+            srvUrlEdit = GUILayout.TextField(srvUrlEdit, 64, W, H);
+            if (GUILayout.Button("Adresi kaydet", W, H))
+            {
+                string u = srvUrlEdit.Trim().TrimEnd('/');
+                if (!(u.StartsWith("http://") || u.StartsWith("https://")) || u.Length < 12) Toast("Adres http:// ile başlamalı");
+                else
+                {
+                    PlayerPrefs.SetString("srv_url", u); PlayerPrefs.Save(); srvUrlEdit = u; Toast("Sunucu adresi kaydedildi");
+                    if (online && !srvBusy) StartCoroutine(Connect());
+                }
+            }
         }
     }
 }

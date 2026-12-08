@@ -141,6 +141,7 @@ namespace GameClient.EditorTools
                 locationPathName = path, target = target, targetGroup = BuildPipeline.GetBuildTargetGroup(target),
                 options = BuildOptions.None, extraScriptingDefines = new[] { "STORE_BUILD" }
             });
+            PlayerSettings.insecureHttpOption = InsecureHttpOption.NotAllowed; // mağaza sürümü yalnızca HTTPS
             Debug.Log($"[Store] {target}: {report.summary.result}, {report.summary.totalErrors} hata, {path}");
             if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }
@@ -155,10 +156,18 @@ namespace GameClient.EditorTools
             string dir = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "Builds", "Android"));
             Directory.CreateDirectory(dir);
             string path = Path.Combine(dir, $"KoySavunmasi-{Version}-{VersionCode}.apk");
-            var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+            // test APK: yerel ağdaki deneme sunucusu HTTP (7d'de HTTPS); mağaza sürümünde kapalı
+            PlayerSettings.insecureHttpOption = InsecureHttpOption.AlwaysAllowed;
+            PlayerSettings.Android.forceInternetPermission = true;
+            BuildReport report;
+            try
             {
-                scenes = scenes, locationPathName = path, target = BuildTarget.Android, options = BuildOptions.None
-            });
+                report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+                {
+                    scenes = scenes, locationPathName = path, target = BuildTarget.Android, options = BuildOptions.None
+                });
+            }
+            finally { PlayerSettings.insecureHttpOption = InsecureHttpOption.NotAllowed; }
             var sum = report.summary;
             Debug.Log($"[AndroidBuild] Sonuç: {sum.result}, {sum.totalSize / (1024f * 1024f):F1} MB, {sum.totalTime}, {path}");
             if (Application.isBatchMode) EditorApplication.Exit(sum.result == BuildResult.Succeeded ? 0 : 1);
