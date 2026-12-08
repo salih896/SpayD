@@ -161,8 +161,12 @@ namespace GameClient
             {
                 if (online) StartCoroutine(DeleteServerAccount());
                 foreach (var f in Directory.GetFiles(Application.persistentDataPath, "save*.txt*")) File.Delete(f);
+                string url = PlayerPrefs.GetString("srv_url", "");
                 PlayerPrefs.DeleteAll();
-                online = false; srvReady = false; srvToken = null; pending.Clear(); inflightId = null; // istek yukarıda anahtarla gönderildi
+                // çevrim içi mod ve sunucu adresi kalır: yeni misafir hesapla bağlanılır (kullanıcı testi 09.12.2026)
+                if (url != "") PlayerPrefs.SetString("srv_url", url);
+                if (online) PlayerPrefs.SetInt("online", 1);
+                srvReady = false; srvToken = null; pending.Clear(); inflightId = null; srvNextConnect = 0; // istek yukarıda anahtarla gönderildi
                 PlayerPrefs.Save();
                 Lang.Reset();
             }
