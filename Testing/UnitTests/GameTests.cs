@@ -268,10 +268,11 @@ namespace GameCore.Tests
                 g.Advance(seconds, 0);
                 return g.Wallet.Get(ResourceType.Wood) * 1000L + g.ProdAccumMilli[0];
             }
-            long one = Gain(g => { }, 360);
+            // süreler 10 dk altında: daha uzun tek ilerleme çevrim dışı sayılır, üretim yarı (#153)
+            long one = Gain(g => { }, 240);
             Assert.Greater(one, 0);
-            Assert.AreEqual(one * 3, Gain(g => g.Shop.BoostLeft[3] = 360, 720), 2);
-            Assert.AreEqual(one * 13 / 4, Gain(g => { g.Shop.BoostLeft[3] = 360; g.Shop.BoostLeft[1] = 360; }, 720), 2);
+            Assert.AreEqual(one * 3, Gain(g => g.Shop.BoostLeft[3] = 240, 480), 2);
+            Assert.AreEqual(one * 13 / 4, Gain(g => { g.Shop.BoostLeft[3] = 240; g.Shop.BoostLeft[1] = 240; }, 480), 2);
             var b = GameState.NewGame();
             b.Shop.Diamonds = 1000;
             Assert.IsTrue(b.Shop.TryBuyBoost(0, out var err), err); // 1 saat +%100

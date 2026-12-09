@@ -53,6 +53,8 @@ namespace GameCore.Game
     public sealed class GameState
     {
         public const int MaxOfflineSeconds = 24 * 3600;
+        /// <summary>Tek seferde bundan uzun geçen süre "çevrim dışı" sayılır: o sürede üretim yarıdır (approved #153). Oyun açıkken her kare/her işlem ilerletildiği için süre hep kısadır.</summary>
+        public const int AwayAfterSeconds = 600;
         public const int PlacementXpBuilding = 20, PlacementXpTower = 30, UpgradeXpPerLevel = 8;
         /// <summary>Savaş XP'si hedef seviyesinin her basamağında bu kadar % artar (denge simülasyonuyla ayarlandı).</summary>
         public const int BattleXpPctPerTargetLevel = 6;
@@ -669,7 +671,7 @@ namespace GameCore.Game
             if (MyGuild != null) events.AddRange(MyGuild.Advance(seconds, lvl, Trophies)); // yapay üyeler katılır, katkı verir
 
             // Üretim (kesirler kaybolmasın diye mili birim biriktirilir)
-            long prodPct = (long)seconds * 100 + Shop.ConsumeBoost(seconds); // üretim parşömeni yalnızca kendi süresi kadar ekler (approved #123)
+            long prodPct = (long)seconds * (seconds > AwayAfterSeconds ? 50 : 100) + Shop.ConsumeBoost(seconds); // çevrim dışı üretim yarı (#153); parşömen yalnızca kendi süresi kadar ekler (#123)
             foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
             {
                 if (!ResourceRules.CanProduce(Config, t, lvl)) continue;

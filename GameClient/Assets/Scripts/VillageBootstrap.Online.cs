@@ -69,7 +69,7 @@ namespace GameClient
         private void Sync(string line)
         {
             if (!online) return;
-            pending.Add(new SrvAct { t = NowUnix, a = line });
+            pending.Add(new SrvAct { t = NowUnix, a = line }); lastSyncAt = Time.unscaledTime;
             SaveQueue();
             srvNextFlush = Mathf.Min(srvNextFlush, Time.unscaledTime + 1f);
         }
@@ -100,12 +100,15 @@ namespace GameClient
             if (pendingAdopt != null && sim == null && draft == null) { var r = pendingAdopt; pendingAdopt = null; Adopt(r.data, r.version); }
             if (pending.Count > 0 && sim == null && Time.unscaledTime >= srvNextFlush) StartCoroutine(Flush());
             else if (pending.Count == 0 && Time.unscaledTime >= srvNextPing) StartCoroutine(Ping());
+            // oyun açıkken dakikada bir "buradayım": sunucu araları kısa görür, üretim tam kalır (approved #153)
+            if (sim == null && Time.unscaledTime - lastSyncAt >= 60f) Sync("alive");
         }
 
         /// <summary>Çevrim içi modda sunucu bağlantısı yoksa oyun oynanmaz (approved #151: çevrim dışı oyun yok).</summary>
         private bool Locked => online && !srvReady;
         private float srvNextPing;
         private NetworkReachability lastReach;
+        private float lastSyncAt;
 
         /// <summary>Boştayken 10 sn'de bir sunucu yoklanır: sunucu düşerse oyun kilitlenir.</summary>
         private IEnumerator Ping()

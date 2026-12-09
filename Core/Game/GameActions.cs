@@ -38,6 +38,7 @@ namespace GameCore.Game
                     case "delem": N(3); return g.TryApplyDefElement(P(0), E<TowerElement>(2, ElementCount), out error);
                     case "elem": N(3); return g.TryApplyElement(P(0), E<TowerElement>(2, ElementCount), out error);
                     case "repair": N(2); return g.TryRepair(P(0), out error);
+                    case "alive": N(0); return true; // oyun açık: sunucu bu ana kadar tam üretimle ilerletir (approved #153)
                     case "repairall": N(0); return g.TryRepairAll(out error);
                     case "train": N(1); return g.TryTrain(E<SoldierType>(0, ContentCatalog.SoldierTypeCount), out error);
                     case "untrain": N(1); return g.TryCancelTrain(I(0), out error);
