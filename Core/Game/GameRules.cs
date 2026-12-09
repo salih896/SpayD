@@ -187,7 +187,7 @@ namespace GameCore.Game
         {
             switch (t)
             {
-                case ResourceType.Wood: return 1500;
+                case ResourceType.Wood: return 450; // approved #152: 1500 → 450 (%70 düşük)
                 case ResourceType.Stone: return 900;
                 case ResourceType.Gold: return 500;
                 default: return 300;
