@@ -245,6 +245,7 @@ namespace GameClient
             float w = sa.width / uiScale, h = sa.height / uiScale;
             var baseM = GUI.matrix;
             TrackPress();
+            if (Locked) { DrawLock(w, h); return; } // çevrim içi modda bağlantı yok: oyun kilitli (approved #151)
             if (popups.Count != lastPopupCount) { if (popups.Count > lastPopupCount) popupOpenTime = Time.unscaledTime; lastPopupCount = popups.Count; }
             if (tab != animTab) { animTab = tab; tabOpenTime = Time.unscaledTime; }
 

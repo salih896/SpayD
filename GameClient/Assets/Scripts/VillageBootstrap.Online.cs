@@ -43,7 +43,7 @@ namespace GameClient
         private static long srvClockOffset; // sunucu saati - telefon saati (sn), her yanıtta güncellenir
         private string inflightId; private int inflightN; // bağlantı koptuysa aynı paket aynı kimlikle yeniden gider (sunucu ikinci kez işlemez)
         private SrvResp pendingAdopt; // köy düzeni ya da savaş açıkken gelen sunucu kaydı: kapanınca yüklenir
-        private float srvNextConnect; private bool srvFailNotified; // bağlantı yoksa 15 sn'de bir sessizce yeniden dener
+        private float srvNextConnect; // bağlantı yoksa 5 sn'de bir yeniden dener
 
         /// <summary>Gönderilmemiş işlemler diske: uygulama kapanıp açılınca (Android arka planda kapatabilir) kaybolmasın.</summary>
         private void SaveQueue()
@@ -90,10 +90,28 @@ namespace GameClient
         /// <summary>Her karede: bekleyen işlemleri birkaç saniyede bir gönderir; savaşta ve köy düzeninde bekler.</summary>
         private void OnlineTick()
         {
-            if (!online || srvBusy) return;
-            if (!srvReady) { if (Time.unscaledTime >= srvNextConnect) StartCoroutine(Connect()); return; }
+            if (!online) return;
+            bool noNet = Application.internetReachability == NetworkReachability.NotReachable;
+            if (srvReady && noNet) { srvReady = false; srvStatus = "İnternet bağlantısı yok"; } // oyun hemen kilitlenir (approved #151)
+            if (srvBusy) return;
+            if (!srvReady) { if (!noNet && Time.unscaledTime >= srvNextConnect) StartCoroutine(Connect()); return; }
             if (pendingAdopt != null && sim == null && draft == null) { var r = pendingAdopt; pendingAdopt = null; Adopt(r.data, r.version); }
             if (pending.Count > 0 && sim == null && Time.unscaledTime >= srvNextFlush) StartCoroutine(Flush());
+            else if (pending.Count == 0 && Time.unscaledTime >= srvNextPing) StartCoroutine(Ping());
+        }
+
+        /// <summary>Çevrim içi modda sunucu bağlantısı yoksa oyun oynanmaz (approved #151: çevrim dışı oyun yok).</summary>
+        private bool Locked => online && !srvReady;
+        private float srvNextPing;
+
+        /// <summary>Boştayken 10 sn'de bir sunucu yoklanır: sunucu düşerse oyun kilitlenir.</summary>
+        private IEnumerator Ping()
+        {
+            srvBusy = true; srvNextPing = Time.unscaledTime + 10f;
+            long code = 0;
+            yield return Send("GET", "/v1/health", null, (c, x) => { code = c; });
+            srvBusy = false;
+            if (code != 200 && online) { srvReady = false; srvStatus = "Sunucuya ulaşılamadı"; srvNextConnect = 0f; }
         }
 
         private IEnumerator Send(string method, string path, string json, Action<long, SrvResp> done)
@@ -118,7 +136,7 @@ namespace GameClient
         /// <summary>Misafir hesap (kimlik + gizli anahtar bu cihazda) → oturum → sunucudaki köy (yoksa yeni köy).</summary>
         private IEnumerator Connect()
         {
-            srvBusy = true; srvStatus = "Sunucuya bağlanıyor..."; srvNextConnect = Time.unscaledTime + 15f;
+            srvBusy = true; srvStatus = "Sunucuya bağlanıyor..."; srvNextConnect = Time.unscaledTime + 5f;
             long code = 0; SrvResp r = null;
             string id = PlayerPrefs.GetString("srv_id", ""), secret = PlayerPrefs.GetString("srv_secret", "");
             if (id.Length > 0)
@@ -136,7 +154,6 @@ namespace GameClient
             yield return Send("GET", "/v1/save", null, (c, x) => { code = c; r = x; });
             if (code == 200 && string.IsNullOrEmpty(r.data)) yield return Send("POST", "/v1/save/new", null, (c, x) => { code = c; r = x; });
             if (code != 200) { Offline(code, r, "Kayıt"); yield break; }
-            srvFailNotified = false;
             if (pending.Count > 0)
             {
                 // gönderilmemiş işlemler önce gider (sürüm tutmazsa sunucu 409 verir, kaydı yüklenir); sunucu kaydı hemen yüklenseydi kaybolurlardı
@@ -153,9 +170,21 @@ namespace GameClient
         {
             srvBusy = false; srvReady = false;
             srvStatus = code == 0 ? "Sunucuya ulaşılamadı" + (pending.Count > 0 ? ", işlemler bekliyor (" + pending.Count + ")" : "") : what + " hatası (" + code + ")" + (r.error != null ? ": " + r.error : "");
-            if (srvFailNotified) return; // otomatik yeniden denemede her seferinde uyarma
-            srvFailNotified = true;
-            Notice("Çevrim içi: " + srvStatus + "\nKöy bu cihazdaki son kopyayla açık; Ayarlar → Test'ten yeniden bağlan.");
+            // ayrı bildirim yok: kilit ekranı durumu gösterir (approved #151)
+        }
+
+        /// <summary>Bağlantı yokken her şeyin yerine çizilir; oyun oynanmaz.</summary>
+        private void DrawLock(float w, float h)
+        {
+            RD(new Rect(0, 0, w, h), new Color(0.05f, 0.07f, 0.12f, 0.92f), 0f, 0f);
+            float bw = Mathf.Min(560f, w - 40f), x = (w - bw) * 0.5f, y = h * 0.28f;
+            GUI.Label(new Rect(x, y, bw, 50f), "<size=30><b>BAĞLANTI YOK</b></size>", UiTheme.Title);
+            GUI.Label(new Rect(x, y + 56f, bw, 70f), "<size=16>Oyun yalnızca internete bağlıyken oynanır.\n" + (srvStatus ?? "") + "</size>", UiTheme.Center);
+            bool noNet = Application.internetReachability == NetworkReachability.NotReachable;
+            string btn = srvBusy ? "Bağlanıyor..." : noNet ? "İnterneti aç" : "Yeniden bağlan";
+            if (PressBtn(new Rect(x + bw * 0.2f, y + 140f, bw * 0.6f, 60f), "<size=20><b>" + btn + "</b></size>", UiTheme.BtnUpgrade) && !srvBusy && !noNet) StartCoroutine(Connect());
+            // test sürümü: yanlış adreste kalmamak için çevrim içi mod kapatılabilir (7d'de kalkar)
+            if (PressBtn(new Rect(x + bw * 0.2f, y + 214f, bw * 0.6f, 44f), "Çevrim içi modu kapat (test)", GUI.skin.button)) SetOnline(false);
         }
 
         /// <summary>Sunucunun kaydını yükler; kayıttan bu yana geçen süre her zamanki gibi ilerletilir.</summary>

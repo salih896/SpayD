@@ -211,13 +211,13 @@ namespace GameClient
                 if (!reloadWarned) { reloadWarned = true; Debug.LogWarning("Oynarken kod yeniden derlendi: kaydı korumak için oyun duraklatıldı. Play'i durdurup yeniden başlat."); }
                 return;
             }
-            HandleInput();
+            bool locked = Locked; // bağlantı yokken dokunma, zaman ve savaş durur (approved #151)
+            if (!locked) HandleInput();
             CheckQuestCompletions();
             Sfx.SetBattle(sim != null); // savaşta savaş müziği, köyde köy müziği
             if (DayCycle.NightChanged) { DayCycle.NightChanged = false; dirty = true; } // gece pencere ışıkları
             ProductionPops(); // köyde "+N kaynak" yazıları
-            if (sim != null) StepBattle();
-            else TickGame();
+            if (!locked) { if (sim != null) StepBattle(); else TickGame(); }
             OnlineTick();
             if (dirty) Rebuild();
             UpdateCamera();
