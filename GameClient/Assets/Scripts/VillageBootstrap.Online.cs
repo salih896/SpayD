@@ -91,7 +91,9 @@ namespace GameClient
         private void OnlineTick()
         {
             if (!online) return;
-            bool noNet = Application.internetReachability == NetworkReachability.NotReachable;
+            var reach = Application.internetReachability;
+            bool noNet = reach == NetworkReachability.NotReachable;
+            if (reach != lastReach) { lastReach = reach; srvNextConnect = 0f; srvNextPing = 0f; } // Wi-Fi/mobil değişti: hemen dene
             if (srvReady && noNet) { srvReady = false; srvStatus = "İnternet bağlantısı yok"; } // oyun hemen kilitlenir (approved #151)
             if (srvBusy) return;
             if (!srvReady) { if (!noNet && Time.unscaledTime >= srvNextConnect) StartCoroutine(Connect()); return; }
@@ -103,25 +105,26 @@ namespace GameClient
         /// <summary>Çevrim içi modda sunucu bağlantısı yoksa oyun oynanmaz (approved #151: çevrim dışı oyun yok).</summary>
         private bool Locked => online && !srvReady;
         private float srvNextPing;
+        private NetworkReachability lastReach;
 
         /// <summary>Boştayken 10 sn'de bir sunucu yoklanır: sunucu düşerse oyun kilitlenir.</summary>
         private IEnumerator Ping()
         {
             srvBusy = true; srvNextPing = Time.unscaledTime + 10f;
             long code = 0;
-            yield return Send("GET", "/v1/health", null, (c, x) => { code = c; });
+            yield return Send("GET", "/v1/health", null, (c, x) => { code = c; }, 5);
             srvBusy = false;
             if (code != 200 && online) { srvReady = false; srvStatus = "Sunucuya ulaşılamadı"; srvNextConnect = 0f; }
         }
 
-        private IEnumerator Send(string method, string path, string json, Action<long, SrvResp> done)
+        private IEnumerator Send(string method, string path, string json, Action<long, SrvResp> done, int timeout = 15)
         {
             using (var req = new UnityWebRequest(ServerUrl + path, method))
             {
                 if (json != null) { req.uploadHandler = new UploadHandlerRaw(Encoding.UTF8.GetBytes(json)); req.SetRequestHeader("Content-Type", "application/json"); }
                 req.downloadHandler = new DownloadHandlerBuffer();
                 if (srvToken != null) req.SetRequestHeader("Authorization", "Bearer " + srvToken);
-                req.timeout = 15;
+                req.timeout = timeout;
                 yield return req.SendWebRequest();
                 if (long.TryParse(req.GetResponseHeader("X-Server-Time"), out long st)) srvClockOffset = st - DateTimeOffset.UtcNow.ToUnixTimeSeconds();
                 SrvResp r = null;
@@ -136,22 +139,22 @@ namespace GameClient
         /// <summary>Misafir hesap (kimlik + gizli anahtar bu cihazda) → oturum → sunucudaki köy (yoksa yeni köy).</summary>
         private IEnumerator Connect()
         {
-            srvBusy = true; srvStatus = "Sunucuya bağlanıyor..."; srvNextConnect = Time.unscaledTime + 5f;
+            srvBusy = true; srvStatus = "Sunucuya bağlanıyor..."; srvNextConnect = Time.unscaledTime + 3f;
             long code = 0; SrvResp r = null;
             string id = PlayerPrefs.GetString("srv_id", ""), secret = PlayerPrefs.GetString("srv_secret", "");
             if (id.Length > 0)
             {
-                yield return Send("POST", "/v1/auth/login", "{\"playerId\":" + J(id) + ",\"secret\":" + J(secret) + "}", (c, x) => { code = c; r = x; });
+                yield return Send("POST", "/v1/auth/login", "{\"playerId\":" + J(id) + ",\"secret\":" + J(secret) + "}", (c, x) => { code = c; r = x; }, 5);
                 if (code == 401) id = ""; // sunucuda bu hesap yok (veritabanı sıfırlandı): yeni misafir hesap
             }
             if (id.Length == 0)
             {
-                yield return Send("POST", "/v1/auth/guest", "{\"name\":\"Oyuncu\"}", (c, x) => { code = c; r = x; });
+                yield return Send("POST", "/v1/auth/guest", "{\"name\":\"Oyuncu\"}", (c, x) => { code = c; r = x; }, 5);
                 if (code == 200) { PlayerPrefs.SetString("srv_id", r.playerId); PlayerPrefs.SetString("srv_secret", r.secret); PlayerPrefs.Save(); }
             }
             if (code != 200) { Offline(code, r, "Giriş"); yield break; }
             srvToken = r.token;
-            yield return Send("GET", "/v1/save", null, (c, x) => { code = c; r = x; });
+            yield return Send("GET", "/v1/save", null, (c, x) => { code = c; r = x; }, 8);
             if (code == 200 && string.IsNullOrEmpty(r.data)) yield return Send("POST", "/v1/save/new", null, (c, x) => { code = c; r = x; });
             if (code != 200) { Offline(code, r, "Kayıt"); yield break; }
             if (pending.Count > 0)
