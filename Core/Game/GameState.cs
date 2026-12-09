@@ -794,7 +794,7 @@ namespace GameCore.Game
             }
             if (!Layout.InBounds(p) || Layout.Get(p) != CellKind.Empty) { error = "Hücre dolu"; return false; }
             if (!Layout.HasAdjacentRoad(p)) { error = "Bina yola bağlı olmalı"; return false; }
-            var cost = BuildDiscount(GameRules.Scale(GameRules.BuildCostOf(t), Config, lvl, 100));
+            var cost = BuildDiscount(GameRules.BuildCost(GameRules.BuildCostOf(t), Config, lvl));
             if (!Wallet.CanAfford(cost, lvl, SpendArea.Building, out error)) return false;
             if (!Layout.TryPlace(p, CellKind.Building, out error)) return false;
             Wallet.TrySpend(cost, lvl, SpendArea.Building, out error);
@@ -812,7 +812,7 @@ namespace GameCore.Game
             int lvl = Level;
             if (lvl < def.UnlockLevel) { error = def.Name + " Sv " + def.UnlockLevel + "'de açılır"; return false; }
             if (Towers.Count >= MaxTowers) { error = "Kule sınırı " + MaxTowers + (MaxTowers < GameRules.MaxTowerSlots ? " — " + SlotResearchHint(ResearchStat.TowerSlot) : ""); return false; }
-            var cost = BuildDiscount(GameRules.Scale(def.BuildCost, Config, lvl, 100));
+            var cost = BuildDiscount(GameRules.BuildCost(def.BuildCost, Config, lvl));
             if (!Wallet.CanAfford(cost, lvl, SpendArea.Building, out error)) return false;
             if (t == TowerType.Wall && Traps.ContainsKey(p)) { error = "Bu yolda tuzak var"; return false; }
             if (!(t == TowerType.Wall ? Layout.PlaceWallOnRoad(p, out error) : Layout.TryPlace(p, CellKind.Tower, out error))) return false; // duvar yolun üstüne (approved #106)
@@ -836,7 +836,7 @@ namespace GameCore.Game
             if (lvl < d.UnlockLevel) { error = d.Name + " tuzağı Sv " + d.UnlockLevel + "'te açılır"; return false; }
             if (!Traps.ContainsKey(p) && Traps.Count >= MaxTraps)
             { error = "Tuzak hakkı " + MaxTraps + (MaxTraps < GameRules.ResearchTrapSlots ? " — " + SlotResearchHint(ResearchStat.TrapSlot) : ""); return false; }
-            var cost = GameRules.Scale(d.Cost, Config, lvl, 100);
+            var cost = GameRules.BuildCost(d.Cost, Config, lvl);
             if (!Wallet.TrySpend(cost, lvl, SpendArea.Building, out error)) return false;
             Traps[p] = t;
             error = null;

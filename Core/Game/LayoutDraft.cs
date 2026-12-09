@@ -142,9 +142,9 @@ namespace GameCore.Game
             int lvl = g.Level;
             switch (it.Kind)
             {
-                case DraftKind.Building: return g.BuildDiscount(GameRules.Scale(GameRules.BuildCostOf(it.Building), g.Config, lvl, 100));
-                case DraftKind.Tower: return g.BuildDiscount(GameRules.Scale(ContentCatalog.Tower(it.Tower).BuildCost, g.Config, lvl, 100));
-                case DraftKind.Trap: return GameRules.Scale(TrapCatalog.Get(it.Trap).Cost, g.Config, lvl, 100);
+                case DraftKind.Building: return g.BuildDiscount(GameRules.BuildCost(GameRules.BuildCostOf(it.Building), g.Config, lvl));
+                case DraftKind.Tower: return g.BuildDiscount(GameRules.BuildCost(ContentCatalog.Tower(it.Tower).BuildCost, g.Config, lvl));
+                case DraftKind.Trap: return GameRules.BuildCost(TrapCatalog.Get(it.Trap).Cost, g.Config, lvl);
                 default: return default;
             }
         }

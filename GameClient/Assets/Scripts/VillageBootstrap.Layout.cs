@@ -343,7 +343,7 @@ namespace GameClient
                     int have = draft.CountBuildings(bt), lim = g.MaxCountOf(bt);
                     bool locked = g.Level < d.UnlockLevel;
                     title = d.Name;
-                    sub = locked ? "Sv " + d.UnlockLevel + "'de inşa edilir" : have >= lim ? have + "/" + lim + " dolu" + g.LimitHint(bt) : have + "/" + lim + "\n" + g.BuildDiscount(GameRules.Scale(GameRules.BuildCostOf(bt), g.Config, g.Level, 100));
+                    sub = locked ? "Sv " + d.UnlockLevel + "'de inşa edilir" : have >= lim ? have + "/" + lim + " dolu" + g.LimitHint(bt) : have + "/" + lim + "\n" + g.BuildDiscount(GameRules.BuildCost(GameRules.BuildCostOf(bt), g.Config, g.Level));
                     enabled = !locked && have < lim;
                     col = BuildingColor(bt);
                 }
@@ -354,7 +354,7 @@ namespace GameClient
                     bool locked = g.Level < d.UnlockLevel;
                     title = d.Name;
                     sub = locked ? "Sv " + d.UnlockLevel + "'de inşa edilir" : draft.TowerCount >= g.MaxTowers ? "Kule " + draft.TowerCount + "/" + g.MaxTowers + " dolu — " + g.SlotResearchHint(GameCore.Progression.ResearchStat.TowerSlot)
-                        : "Kule " + draft.TowerCount + "/" + g.MaxTowers + "\n" + g.BuildDiscount(GameRules.Scale(d.BuildCost, g.Config, g.Level, 100)) + (tt == TowerType.Wall ? "\nyolun üstüne" : "");
+                        : "Kule " + draft.TowerCount + "/" + g.MaxTowers + "\n" + g.BuildDiscount(GameRules.BuildCost(d.BuildCost, g.Config, g.Level)) + (tt == TowerType.Wall ? "\nyolun üstüne" : "");
                     enabled = !locked && draft.TowerCount < g.MaxTowers;
                     col = TowerColor(tt);
                 }
@@ -365,7 +365,7 @@ namespace GameClient
                     bool locked = g.Level < d.UnlockLevel;
                     title = d.Name;
                     sub = d.Desc + "\n" + (locked ? "Sv " + d.UnlockLevel + "'de açılır" : draft.TrapCount >= g.MaxTraps ? "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + " dolu — " + g.SlotResearchHint(GameCore.Progression.ResearchStat.TrapSlot)
-                        : "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + "  " + GameRules.Scale(d.Cost, g.Config, g.Level, 100));
+                        : "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + "  " + GameRules.BuildCost(d.Cost, g.Config, g.Level));
                     enabled = !locked && draft.TrapCount < g.MaxTraps;
                     col = TrapColor(tp);
                 }

@@ -114,8 +114,15 @@ namespace GameCore.Game
         public static ResourceCost UpgradeCost(ResourceCost baseCost, int targetLevel, ResourceConfig cfg, int playerLevel, int upgradeCostReductionPermille)
         {
             int pct = (100 * targetLevel * targetLevel / 2 + 100) * (1000 - Math.Min(900, upgradeCostReductionPermille)) / 1000;
-            return Scale(baseCost, cfg, playerLevel, pct);
+            return WoodCut(Scale(baseCost, cfg, playerLevel, pct));
         }
+
+        /// <summary>Kurma ve yükseltmede odun maliyeti %20 düşük (approved #154). Eğitim, araştırma, yol ve onarım değişmez.</summary>
+        public const int WoodCostPct = 80;
+        public static ResourceCost WoodCut(ResourceCost c) => new ResourceCost((int)((long)c.Wood * WoodCostPct / 100), c.Stone, c.Gold, c.Iron);
+
+        /// <summary>Kurma maliyeti: seviye ölçeği + odun indirimi.</summary>
+        public static ResourceCost BuildCost(ResourceCost c, ResourceConfig cfg, int level) => WoodCut(Scale(c, cfg, level, 100));
 
         /// <summary>Yapı (bina, kule, duvar) yükseltme süresi çarpanı (approved #117: 5 kat → #120: 10 kat). Asker yükseltmesi ve araştırma etkilenmez.</summary>
         public const int StructureTimeMultiplier = 10;
