@@ -952,16 +952,7 @@ namespace GameClient
             var g = VillageArt.Group(root, "model", Vector3.zero, 0f, 0.5f);
             float y = 0f;
             // ilk seviyeler (Sv1-4) tahta görünür (kullanıcı isteği 08.12.2026); Sv5'ten sonra taş
-            void Stack(string piece, float height)
-            {
-                var p = C(g, piece, new Vector3(0f, y, 0f));
-                if (tier == 0 && p != null)
-                {
-                    Tint(p, new Color(0.6f, 0.4f, 0.22f), 0.85f);
-                    if (piece.Contains("base") || piece.Contains("mid")) LogWall(g, y, height); // gövde kütüklerle sarılır
-                }
-                y += height;
-            }
+            void Stack(string piece, float height) { var p = C(g, piece, new Vector3(0f, y, 0f)); if (tier == 0 && p != null) Tint(p, new Color(0.6f, 0.4f, 0.22f), 0.85f); y += height; }
             switch (t)
             {
                 case TowerType.Wall:
@@ -1014,28 +1005,6 @@ namespace GameClient
             if (tier >= 2) C(g, "flag", new Vector3(0.3f, y - 0.05f, 0.3f));
             if (damaged) VillageArt.Part(root, VillageArt.Shape.Ball, new Vector3(0.15f, 0.25f, -0.2f), new Vector3(0.18f, 0.1f, 0.15f), VillageArt.StoneDark); // yıkıntı taşı
             return root;
-        }
-
-        /// <summary>Kütük ev duvarı: gövdenin dört yanında üst üste yatay kütükler ve köşe direkleri (Sv1-4 kule, kullanıcı isteği 10.12.2026).
-        /// shortcut: gövde yarı genişliği tüm parçalar için 0,5 kabul edilir (Kenney kulesi ~1 birim); parça ölçüsü değişirse ölç.</summary>
-        private static void LogWall(Transform g, float y0, float height)
-        {
-            const float half = 0.53f, r = 0.11f, step = 0.2f;
-            var log = VillageArt.Mat(VillageArt.Wood, 0.08f);
-            var log2 = VillageArt.Mat(VillageArt.WoodLight, 0.08f);
-            var post = VillageArt.Mat(VillageArt.WoodDark, 0.08f);
-            int rows = Mathf.Max(1, Mathf.FloorToInt(height / step));
-            for (int i = 0; i < rows; i++)
-            {
-                float yy = y0 + r * 0.5f + i * step, len = half * 2f + 0.18f;
-                var m = (i & 1) == 0 ? log : log2; // sıra sıra açık/koyu: kütükler tek tek seçilir
-                VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(0f, yy, half), new Vector3(r, len, r), m, new Vector3(0f, 0f, 90f));
-                VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(0f, yy, -half), new Vector3(r, len, r), m, new Vector3(0f, 0f, 90f));
-                VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(half, yy + step * 0.5f, 0f), new Vector3(r, len, r), m, new Vector3(90f, 0f, 0f));
-                VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(-half, yy + step * 0.5f, 0f), new Vector3(r, len, r), m, new Vector3(90f, 0f, 0f));
-            }
-            for (int k = 0; k < 4; k++)
-                VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3((k & 1) == 0 ? half : -half, y0 + height * 0.5f, (k & 2) == 0 ? half : -half), new Vector3(r * 1.3f, height, r * 1.3f), post);
         }
 
         /// <summary>Kenney modelini renklendirir (MaterialPropertyBlock; ortak materyal değişmez) ve modelin ölçülen tepe yüksekliğini (model uzayı) döndürür.</summary>
