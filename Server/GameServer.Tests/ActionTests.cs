@@ -107,7 +107,8 @@ public class ActionTests : IClassFixture<ApiTests.Factory>
             var r = await Send(c, v, (later, "login"));
             Assert.Equal(HttpStatusCode.OK, r.StatusCode);
             var g = Load((await r.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("data").GetString());
-            Assert.True(g.Wallet.Get(ResourceType.Wood) > wood0, "30 dk üretim işlendi");
+            Assert.True(g.Uncollected[0] > 0, "30 dk üretim işlendi (binada birikir, approved #155)");
+            Assert.Equal(wood0, g.Wallet.Get(ResourceType.Wood));
         }
         finally { f.Clock.Now -= TimeSpan.FromMinutes(30); }
     }
