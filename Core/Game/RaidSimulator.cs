@@ -43,6 +43,8 @@ namespace GameCore.Game
             return new BattleSim(defense, RaiderArmy(level), levels, seed) { AttackerMods = new CombatMods { SoldierDamage = ap, SoldierHp = ap } };
         }
 
+        public const int UncollectedLootPct = 50;
+
         public static RaidReport TryRaid(GameState g, int day)
         {
             int level = g.Level;
@@ -69,6 +71,8 @@ namespace GameCore.Game
                 int g0 = Math.Min(res.Loot.Gold, g.Wallet.Get(ResourceType.Gold) * MaxLootLossPct / 100);
                 int i0 = Math.Min(res.Loot.Iron, g.Wallet.Get(ResourceType.Iron) * MaxLootLossPct / 100);
                 lost = g.Wallet.Plunder(new ResourceCost(w0, s0, g0, i0));
+                var u = g.PlunderUncollected(UncollectedLootPct); // toplanmamış üretimden ayrıca (approved #155)
+                lost = new ResourceCost(lost.Wood + u.Wood, lost.Stone + u.Stone, lost.Gold + u.Gold, lost.Iron + u.Iron);
             }
             return new RaidReport { Day = day, Result = res, LootLost = lost, TowersDamaged = damaged };
         }

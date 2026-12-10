@@ -53,8 +53,6 @@ namespace GameCore.Game
     public sealed class GameState
     {
         public const int MaxOfflineSeconds = 24 * 3600;
-        /// <summary>Tek seferde bundan uzun geçen süre "çevrim dışı" sayılır: o sürede üretim yarıdır (approved #153). Oyun açıkken her kare/her işlem ilerletildiği için süre hep kısadır.</summary>
-        public const int AwayAfterSeconds = 600;
         public const int PlacementXpBuilding = 20, PlacementXpTower = 30, UpgradeXpPerLevel = 8;
         /// <summary>Savaş XP'si hedef seviyesinin her basamağında bu kadar % artar (denge simülasyonuyla ayarlandı).</summary>
         public const int BattleXpPctPerTargetLevel = 6;
@@ -95,6 +93,8 @@ namespace GameCore.Game
         public QuestState Quests = new QuestState();
         public List<UpgradeJob> Jobs = new List<UpgradeJob>();
         public long[] ProdAccumMilli = new long[4];
+        /// <summary>Üretim binalarında biriken, henüz toplanmamış kaynak (approved #155). Toplanınca depoya geçer.</summary>
+        public int[] Uncollected = new int[4];
         public int BattlesFought, BattlesWon, TotalStars;
         /// <summary>Kupa (approved #105): saldırı zaferinde +8 + 4×yıldız, yenilgide -6 (0'ın altına inmez). Rakip eşleştirmesinde kullanılır.</summary>
         public int Trophies;
@@ -567,6 +567,49 @@ namespace GameCore.Game
             return (int)(sum * (1000 + Research.Total(ResearchStat.ProductionPct)) / 1000);
         }
 
+        /// <summary>Üretim binalarının iç deposu: seviyeye göre 3/6/10/14 saatlik üretim (approved #155).</summary>
+        public int UncollectedCap(ResourceType t)
+        {
+            long sum = 0;
+            foreach (var kv in Buildings)
+            {
+                var prod = GameRules.ProducedBy(kv.Value.Type);
+                if (prod.HasValue && prod.Value == t)
+                    sum += (long)GameRules.BasePerHour(t) * ContentCatalog.ScalePct(kv.Value.Level) / 100 * GameRules.FillHours(kv.Value.Level);
+            }
+            return (int)Math.Min(int.MaxValue / 2, sum * (1000 + Research.Total(ResearchStat.ProductionPct)) / 1000);
+        }
+
+        /// <summary>Toplanmamış kaynak depoya geçer; sığmayan binada kalır (approved #155).</summary>
+        public bool TryCollect(out ResourceCost got, out string error)
+        {
+            int lvl = Level; var a = new int[4]; bool any = false;
+            foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
+            {
+                int u = Uncollected[(int)t];
+                if (u <= 0) continue;
+                any = true;
+                Wallet.TryAdd(t, u, lvl, out int added, out _);
+                Uncollected[(int)t] = u - added; a[(int)t] = added; // sığmayan binada kalır
+            }
+            got = new ResourceCost(a[0], a[1], a[2], a[3]);
+            error = !any ? "Toplanacak kaynak yok" : got.Wood + got.Stone + got.Gold + got.Iron == 0 ? "Depo dolu" : null;
+            return error == null;
+        }
+
+        /// <summary>Baskında toplanmamış üretimin bir kısmı yağmalanır (approved #155). Banka yoksa altın yağmalanmaz (#11).</summary>
+        public ResourceCost PlunderUncollected(int pct)
+        {
+            var a = new int[4];
+            foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
+            {
+                if (t == ResourceType.Gold && CountBuildings(BuildingType.Bank) == 0) continue;
+                a[(int)t] = Uncollected[(int)t] * pct / 100;
+                Uncollected[(int)t] -= a[(int)t];
+            }
+            return new ResourceCost(a[0], a[1], a[2], a[3]);
+        }
+
         public int CapacityOf(ResourceType t)
         {
             long cap = GameRules.BaseCapacity(t);
@@ -671,7 +714,7 @@ namespace GameCore.Game
             if (MyGuild != null) events.AddRange(MyGuild.Advance(seconds, lvl, Trophies)); // yapay üyeler katılır, katkı verir
 
             // Üretim (kesirler kaybolmasın diye mili birim biriktirilir)
-            long prodPct = (long)seconds * (seconds > AwayAfterSeconds ? 50 : 100) + Shop.ConsumeBoost(seconds); // çevrim dışı üretim yarı (#153); parşömen yalnızca kendi süresi kadar ekler (#123)
+            long prodPct = (long)seconds * 100 + Shop.ConsumeBoost(seconds); // parşömen yalnızca kendi süresi kadar ekler (#123); #153 kalktı (#155)
             foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
             {
                 if (!ResourceRules.CanProduce(Config, t, lvl)) continue;
@@ -681,7 +724,9 @@ namespace GameCore.Game
                 int whole = (int)(ProdAccumMilli[(int)t] / 1000);
                 if (whole > 0)
                 {
-                    Wallet.TryAdd(t, whole, lvl, out int added, out _);
+                    // üretim binanın iç deposunda birikir; dolunca durur (approved #155)
+                    int added = Math.Min(whole, Math.Max(0, UncollectedCap(t) - Uncollected[(int)t]));
+                    Uncollected[(int)t] += added;
                     ProdAccumMilli[(int)t] %= 1000;
                     if (added < whole) ProdAccumMilli[(int)t] = 0;
                 }

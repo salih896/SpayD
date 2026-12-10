@@ -254,7 +254,7 @@ namespace GameClient
             if (popups.Count > 0 && tab != Tab.Menu) { DrawHud(w, h, false); PopIn(popupOpenTime, w, h, baseM); DrawPopup(w, h); GUI.matrix = baseM; GUI.color = Color.white; return; }
             if (sim != null) { DrawHud(w, h, true); DrawBattleGui(w, h); return; }
             if (speedJob != null && g.JobAt(speedJob.Pos) != speedJob) speedJob = null; // iş bitti
-            if (tab == Tab.Village) DrawJobTimers(w, h);
+            if (tab == Tab.Village) { DrawJobTimers(w, h); DrawCollectBubbles(); }
             DrawHud(w, h, false);
             if (speedJob != null) { DrawSpeedPicker(w, h); return; }
             if (LayoutMode && tab == Tab.Village) { DrawLayoutMode(w, h); return; }
@@ -412,6 +412,8 @@ namespace GameClient
             if (RoundBtn(new Rect(w - 106, h - 406, 74, 74), "Mağaza", new Color(0.10f, 0.25f, 0.50f), g.Shop.FreeSpin(DayIndex), UiTheme.Icon.Gem)) OpenShop();
             if (RoundBtn(new Rect(w - 222, h - 92, 74, 74), "Ayarlar", new Color(0.36f, 0.40f, 0.50f), false, UiTheme.Icon.Gear)) tab = Tab.Menu;
 
+            int unc = g.Uncollected[0] + g.Uncollected[1] + g.Uncollected[2] + g.Uncollected[3];
+            if (unc > 0 && Btn(new Rect(16, h - 230, 200, 40), "Topla (" + unc + ")")) CollectAll(); // approved #155
             if (g.DamagedTowerCount() > 0)
             {
                 string e;
@@ -430,6 +432,41 @@ namespace GameClient
                 if (Btn(new Rect(226, 98, 64, 32), "<size=12>İzle</size>")) StartDefenseWatch(); // baskıncıyı şimdiki köyüne karşı izle
             }
             DrawStatusLine(w, h);
+        }
+
+        /// <summary>Üretim binasının üstünde biriken kaynak; dokununca hepsi toplanır (approved #155).</summary>
+        private void DrawCollectBubbles()
+        {
+            if (cam == null || LayoutMode) return;
+            foreach (var kv in g.Buildings)
+            {
+                var res = GameRules.ProducedBy(kv.Value.Type);
+                if (!res.HasValue) continue;
+                int u = g.Uncollected[(int)res.Value];
+                if (u <= 0 || g.JobAt(kv.Key) != null) continue;
+                var sp = cam.WorldToScreenPoint(new Vector3(kv.Key.X, 1.55f, kv.Key.Y));
+                if (sp.z < 0f) continue;
+                var gp = ScreenToGui(sp);
+                bool full = u >= g.UncollectedCap(res.Value);
+                var r = new Rect(gp.x - 46f, gp.y - 16f, 92f, 32f);
+                uiRects.Add(r);
+                if (GUI.Button(r, "<size=13><b>" + (full ? "DOLU " : "+") + u + "</b></size>", full ? UiTheme.BtnGold : UiTheme.BtnGreen)) CollectAll();
+            }
+        }
+
+        private void CollectAll()
+        {
+            if (!g.TryCollect(out var got, out var err)) { Toast(err); return; }
+            Sync("collect");
+            string s = "";
+            if (got.Wood > 0) s += " +" + got.Wood + " odun";
+            if (got.Stone > 0) s += " +" + got.Stone + " taş";
+            if (got.Gold > 0) s += " +" + got.Gold + " altın";
+            if (got.Iron > 0) s += " +" + got.Iron + " demir";
+            int left = g.Uncollected[0] + g.Uncollected[1] + g.Uncollected[2] + g.Uncollected[3];
+            Toast("Toplandı:" + s + (left > 0 ? "  (depo doldu, " + left + " binada kaldı)" : ""));
+            Sfx.Play(Sfx.Id.Reward, 0.5f);
+            dirty = true; LastSave();
         }
 
         /// <summary>Yükseltilen yapıların üstünde kalan süre (dünya → ekran).</summary>

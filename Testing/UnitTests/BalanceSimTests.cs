@@ -72,6 +72,7 @@ namespace GameCore.Tests
 
         private void Act(int hourOfDay)
         {
+            G.TryCollect(out _, out _); // her girişte üretimi topla (approved #155)
             long x = G.TotalXp;
             ClaimQuests();
             XpQuest += G.TotalXp - x; x = G.TotalXp;

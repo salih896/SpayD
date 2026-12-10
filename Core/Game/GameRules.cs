@@ -206,11 +206,46 @@ namespace GameCore.Game
             switch (t) { case ResourceType.Wood: return 1500; case ResourceType.Stone: return 1000; case ResourceType.Gold: return 600; default: return 350; }
         }
 
+        /// <summary>Depo Sv N, Sv N+1'in en pahalı yükseltmesini %10 payla alır (approved #155): depo ilerlemenin kapısı, oyun tıkanmaz.</summary>
         public static int DepotCapacity(ResourceType t, int depotLevel)
         {
-            int b;
-            switch (t) { case ResourceType.Wood: b = 2500; break; case ResourceType.Stone: b = 1800; break; case ResourceType.Gold: b = 1000; break; default: b = 600; break; }
-            return (int)((long)b * ContentCatalog.ScalePct(depotLevel) / 100);
+            if (depotLevel <= 0) return 0;
+            return Math.Max(0, (int)Math.Min(int.MaxValue / 4, (long)MaxUpgradeCost(t, depotLevel + 1) * 110 / 100) - BaseCapacity(t));
+        }
+
+        /// <summary>Üretim binasının iç deposu kaç saatlik üretim alır (approved #155).</summary>
+        public static int FillHours(int level) => level >= 20 ? 14 : level >= 10 ? 10 : level >= 5 ? 6 : 3;
+
+        private static int[,] maxCostCache;
+
+        /// <summary>Bu seviyeye en pahalı yükseltme (bina, kule, asker; indirimsiz, tüm kaynaklar açık).</summary>
+        public static int MaxUpgradeCost(ResourceType t, int targetLevel)
+        {
+            if (targetLevel < 1) return 0;
+            if (targetLevel > MaxLevel + 1) targetLevel = MaxLevel + 1;
+            if (maxCostCache == null)
+            {
+                var c = new int[4, MaxLevel + 2];
+                var cfg = ResourceConfig.CreateDefault();
+                for (int L = 1; L <= MaxLevel + 1; L++)
+                {
+                    void Take(ResourceCost b)
+                    {
+                        var u = UpgradeCost(b, L, cfg, MaxLevel, 0);
+                        c[0, L] = Math.Max(c[0, L], u.Wood); c[1, L] = Math.Max(c[1, L], u.Stone);
+                        c[2, L] = Math.Max(c[2, L], u.Gold); c[3, L] = Math.Max(c[3, L], u.Iron);
+                    }
+                    foreach (BuildingType b in Enum.GetValues(typeof(BuildingType))) Take(BuildCostOf(b));
+                    foreach (TowerType tw in Enum.GetValues(typeof(TowerType))) Take(ContentCatalog.Tower(tw).BuildCost);
+                    for (int s = 0; s < ContentCatalog.SoldierTypeCount; s++)
+                    {
+                        var sc = ContentCatalog.Soldier((SoldierType)s).Cost;
+                        Take(new ResourceCost(sc.Wood * 8, sc.Stone * 8, sc.Gold * 8, sc.Iron * 8)); // GameState.MulCost ile aynı
+                    }
+                }
+                maxCostCache = c;
+            }
+            return maxCostCache[(int)t, targetLevel];
         }
     }
 }

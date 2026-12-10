@@ -266,9 +266,8 @@ namespace GameCore.Tests
                 g.Wallet.SetAmount(ResourceType.Wood, 0);
                 setup(g);
                 g.Advance(seconds, 0);
-                return g.Wallet.Get(ResourceType.Wood) * 1000L + g.ProdAccumMilli[0];
+                return g.Uncollected[0] * 1000L + g.ProdAccumMilli[0]; // üretim binada birikir (#155)
             }
-            // süreler 10 dk altında: daha uzun tek ilerleme çevrim dışı sayılır, üretim yarı (#153)
             long one = Gain(g => { }, 240);
             Assert.Greater(one, 0);
             Assert.AreEqual(one * 3, Gain(g => g.Shop.BoostLeft[3] = 240, 480), 2);
@@ -697,8 +696,10 @@ namespace GameCore.Tests
             var g = GameState.NewGame();
             int before = g.Wallet.Get(ResourceType.Wood);
             g.Advance(3600, 0);
+            Assert.IsTrue(g.TryCollect(out _, out _)); // üretim binada birikir, toplanınca depoya (#155)
             Assert.Greater(g.Wallet.Get(ResourceType.Wood), before);
             g.Advance(24 * 3600, 0);
+            g.TryCollect(out _, out _);
             Assert.LessOrEqual(g.Wallet.Get(ResourceType.Wood), g.CapacityOf(ResourceType.Wood));
         }
 

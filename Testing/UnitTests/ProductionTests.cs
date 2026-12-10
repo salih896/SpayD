@@ -29,17 +29,40 @@ namespace GameCore.Tests
         }
 
         [Test]
-        public void Away_ProducesHalf_PlayingProducesFull()
+        public void Production_FillsBuilding_StopsWhenFull_CollectMovesToStorage()
         {
-            // approved #153: 10 dk'dan uzun tek ilerleme çevrim dışı sayılır, üretim yarı
-            var a = GameState.NewGame(); var b = GameState.NewGame();
-            a.Wallet.SetAmount(ResourceType.Wood, 0); b.Wallet.SetAmount(ResourceType.Wood, 0);
-            for (int i = 0; i < 1200 / 60; i++) a.Advance(60, 0); // oyun açık: dakikada bir
-            b.Advance(1200, 0);                                   // 20 dk yok
-            int full = a.Wallet.Get(ResourceType.Wood), away = b.Wallet.Get(ResourceType.Wood);
-            Assert.Greater(full, 0);
-            Assert.AreEqual(full / 2, away, 1);
-            Assert.IsTrue(GameActions.Apply(a, "alive", 0, out _));
+            // approved #155: üretim binada birikir (Sv1: 3 saatlik), dolunca durur; toplayınca depoya geçer
+            var g = GameState.NewGame();
+            g.Wallet.SetAmount(ResourceType.Wood, 0);
+            int cap = g.UncollectedCap(ResourceType.Wood);
+            Assert.AreEqual(g.PerHour(ResourceType.Wood) * 3, cap, 1);
+            g.Advance(3600, 0);
+            Assert.AreEqual(0, g.Wallet.Get(ResourceType.Wood), "toplamadan depoya gelmez");
+            Assert.AreEqual(g.PerHour(ResourceType.Wood), g.Uncollected[0], 1);
+            g.Advance(10 * 3600, 0);
+            Assert.AreEqual(cap, g.Uncollected[0], "dolunca durur");
+            Assert.IsTrue(GameActions.Apply(g, "collect", 0, out var err), err);
+            Assert.AreEqual(cap, g.Wallet.Get(ResourceType.Wood));
+            Assert.AreEqual(0, g.Uncollected[0]);
+            Assert.IsFalse(g.TryCollect(out _, out err));
+            // depoya sığmayan binada kalır
+            g.Wallet.SetAmount(ResourceType.Wood, g.CapacityOf(ResourceType.Wood) - 10);
+            g.Advance(3600, 0);
+            Assert.IsTrue(g.TryCollect(out var got, out _));
+            Assert.AreEqual(10, got.Wood);
+            Assert.Greater(g.Uncollected[0], 0);
+            // kayıtta saklanır
+            var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.AreEqual(g.Uncollected[0], h.Uncollected[0]);
+        }
+
+        [Test]
+        public void Depot_HoldsNextLevelsMostExpensiveUpgrade()
+        {
+            // approved #155: depo Sv N, Sv N+1'in en pahalı yükseltmesini alır (oyun tıkanmaz)
+            foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType)))
+                for (int n = 1; n < GameRules.MaxLevel; n++)
+                    Assert.GreaterOrEqual(GameRules.BaseCapacity(t) + GameRules.DepotCapacity(t, n), GameRules.MaxUpgradeCost(t, n + 1), t + " Sv" + n);
         }
 
         [Test]

@@ -42,6 +42,7 @@ namespace GameCore.Game
             }
             sb.AppendLine("w " + g.Wallet.Get(ResourceType.Wood) + " " + g.Wallet.Get(ResourceType.Stone) + " " + g.Wallet.Get(ResourceType.Gold) + " " + g.Wallet.Get(ResourceType.Iron));
             sb.AppendLine("acc " + I(g.ProdAccumMilli[0]) + " " + I(g.ProdAccumMilli[1]) + " " + I(g.ProdAccumMilli[2]) + " " + I(g.ProdAccumMilli[3]));
+            sb.AppendLine("unc " + g.Uncollected[0] + " " + g.Uncollected[1] + " " + g.Uncollected[2] + " " + g.Uncollected[3]); // approved #155
             if (g.PlayerId.Length > 0) sb.AppendLine("pid " + g.PlayerId);
             sb.AppendLine("pname " + g.PlayerName);
             sb.AppendLine("dia " + g.Shop.Diamonds);
@@ -140,6 +141,7 @@ namespace GameCore.Game
                             g.Wallet.SetAmount(ResourceType.Wood, int.Parse(p[1])); g.Wallet.SetAmount(ResourceType.Stone, int.Parse(p[2]));
                             g.Wallet.SetAmount(ResourceType.Gold, int.Parse(p[3])); g.Wallet.SetAmount(ResourceType.Iron, int.Parse(p[4])); break;
                         case "acc": for (int i = 0; i < 4; i++) g.ProdAccumMilli[i] = long.Parse(p[i + 1], CultureInfo.InvariantCulture); break;
+                        case "unc": for (int i = 0; i < 4; i++) g.Uncollected[i] = Math.Max(0, int.Parse(p[i + 1])); break; // eski kayıtta yok: boş başlar
                         case "stats": g.BattlesFought = int.Parse(p[1]); g.BattlesWon = int.Parse(p[2]); g.TotalStars = int.Parse(p[3]); g.LastRaidDay = int.Parse(p[4]); break;
                         case "wheel": g.Shop.LastSpinDay = int.Parse(p[1]); if (p.Length > 2) g.Shop.SpinCount = Math.Max(0, int.Parse(p[2])); break;
                         case "login": g.Shop.LastLoginDay = int.Parse(p[1]); g.Shop.LoginCount = Math.Max(0, int.Parse(p[2])); break;

@@ -1,4 +1,4 @@
-# Ekonomi önerisi: üretim → toplama → depo → harcama (10.12.2026, onay bekliyor)
+# Ekonomi önerisi: üretim → toplama → depo → harcama (10.12.2026, onaylandı ve uygulandı: approved #155)
 
 Kullanıcı isteği: "clash of clans oyununda ki üretim depo ve harcama sistemini incele ve onu benzer bir sistem üretim depolama ve tüketim sistemi oluştur". Bu belge türün (köy kurma + saldırı) ekonomi düzenini özetler ve bizim oyuna uyarlanmış bir öneri sunar. Yalnızca mekanik alınır, isim/görsel/sayı birebir kopyalanmaz.
 
