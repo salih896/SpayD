@@ -210,7 +210,9 @@ namespace GameCore.Game
         public static int DepotCapacity(ResourceType t, int depotLevel)
         {
             if (depotLevel <= 0) return 0;
-            return Math.Max(0, (int)Math.Min(int.MaxValue / 4, (long)MaxUpgradeCost(t, depotLevel + 1) * 110 / 100) - BaseCapacity(t));
+            int cap = Math.Max(0, (int)Math.Min(int.MaxValue / 4, (long)MaxUpgradeCost(t, depotLevel + 1) * 110 / 100) - BaseCapacity(t));
+            // kereste ve taş deposu yarı (kullanıcı kararı 12.12.2026): demir dışı her yükseltme sığar, Demir Madeni/Deposu birkaç seviye geride kalır
+            return t == ResourceType.Wood || t == ResourceType.Stone ? cap / 2 : cap;
         }
 
         /// <summary>Üretim binasının iç deposu kaç saatlik üretim alır (approved #155).</summary>

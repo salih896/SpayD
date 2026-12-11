@@ -74,7 +74,22 @@ namespace GameCore.Tests
             foreach (var e in new[] { TowerElement.Arrow, TowerElement.Fire, TowerElement.Ice })
                 Assert.IsTrue(v4.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)e).Id), e.ToString());
             Assert.AreEqual(7, ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Arrow).Level);
-            Assert.AreEqual(9, ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Ice).Level);
+            // sıra Buz → Ateş → Zehir → Büyü → Şimşek (12.12.2026)
+            int Lv(ResearchStat st, TowerElement e) => ResearchCatalog.FindSpecial(st, (int)e).Level;
+            Assert.AreEqual(5, Lv(ResearchStat.TowerAttackElement, TowerElement.Ice));
+            Assert.AreEqual(6, Lv(ResearchStat.SoldierAttackElement, TowerElement.Ice));
+            Assert.AreEqual(7, Lv(ResearchStat.TowerDefenseElement, TowerElement.Ice));
+            Assert.AreEqual(10, Lv(ResearchStat.TowerAttackElement, TowerElement.Fire));
+            Assert.Less(Lv(ResearchStat.TowerDefenseElement, TowerElement.Fire), Lv(ResearchStat.TowerAttackElement, TowerElement.Poison));
+            Assert.Less(Lv(ResearchStat.TowerAttackElement, TowerElement.Poison), Lv(ResearchStat.TowerAttackElement, TowerElement.Magic));
+            Assert.Less(Lv(ResearchStat.TowerAttackElement, TowerElement.Magic), Lv(ResearchStat.TowerAttackElement, TowerElement.Lightning));
+            // v5 kaydı: eski yerlerde yapılmış element araştırmaları yeni yerlerinde yapılmış sayılır
+            var v5 = GameSave.Load(GameSave.Save(GameState.NewGame(), 1).Replace("rv " + GameSave.ResearchCatalogVersion, "rv 5") + "rdone 6-09-2\nrdone 6-07-4\nrdone 5-09-4\nrdone 6-17-2\n", ResourceConfig.CreateDefault(), out _);
+            Assert.IsTrue(v5.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Ice).Id));
+            Assert.IsTrue(v5.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.SoldierAttackElement, (int)TowerElement.Fire).Id));
+            Assert.IsTrue(v5.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Poison).Id));
+            Assert.IsTrue(v5.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Lightning).Id));
+            Assert.IsFalse(v5.Research.IsDone(ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)TowerElement.Fire).Id), "eski 6-09-2 Ateş değil Buzdu");
         }
 
         [Test]

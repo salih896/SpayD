@@ -265,7 +265,7 @@ namespace GameCore.Game
         }
 
         /// <summary>Araştırma kataloğu sürümü (25.11.2026: düşük değerli araştırmalar kaldırıldı, 257 araştırma = 2).</summary>
-        public const int ResearchCatalogVersion = 5; // 3: 30.11.2026 ağaç düzeni (Bilim kilitleri, ayrı depo araştırması, Mimarlık yapım hızı); 4: Ok Bilim'e; 5: kule elementleri geç (#149)
+        public const int ResearchCatalogVersion = 6; // 6: element sırası Buz → Ateş → Zehir → Büyü → Şimşek (12.12.2026); 3: 30.11.2026 ağaç düzeni (Bilim kilitleri, ayrı depo araştırması, Mimarlık yapım hızı); 4: Ok Bilim'e; 5: kule elementleri geç (#149)
 
         /// <summary>Kayıttaki araştırma kimliği → güncel kimlik(ler). Sürüm 1: önce LegacyResearch; sürüm 2: V2Map (ada göre üretildi).</summary>
         internal static string[] MapResearch(int version, string id)
@@ -282,8 +282,18 @@ namespace GameCore.Game
             var res = new List<string>();
             foreach (var x in v3) { if (version < 4 && V3Map.TryGetValue(x, out var m3)) res.AddRange(m3); else res.Add(x); }
             for (int i = 0; i < res.Count; i++) if (V4Map.TryGetValue(res[i], out var m4)) res[i] = m4;
+            if (version < 6) for (int i = 0; i < res.Count; i++) if (V5Map.TryGetValue(res[i], out var m5)) res[i] = m5;
             return res.ToArray();
         }
+
+        /// <summary>Sürüm 5 → 6: element sırası Buz → Ateş → Zehir → Büyü → Şimşek (kullanıcı kararı 12.12.2026); araştırılmış olan kaybolmaz.</summary>
+        private static readonly Dictionary<string, string> V5Map = new Dictionary<string, string>
+        {
+            { "6-09-2", "6-05-2" }, { "6-14-4", "6-06-4" }, { "6-11-3", "6-07-3" }, { "6-19-4", "6-08-4" }, // Buz: kule, silah, kalkan, zırh
+            { "6-07-2", "6-10-2" }, { "6-07-4", "6-11-4" }, { "6-05-3", "6-12-3" }, { "6-10-4", "6-13-4" }, // Ateş
+            { "5-09-4", "5-15-4" }, { "6-20-4", "6-16-4" }, { "6-16-3", "6-17-3" }, { "6-25-4", "6-18-4" }, // Zehir
+            { "6-13-2", "6-20-2" }, { "6-17-2", "6-23-2" },                                                   // Büyü, Şimşek
+        };
 
         /// <summary>Sürüm 4 → 5: kule elementleri daha geç seviyeye taşındı (approved #149); araştırılmış olan kaybolmaz.</summary>
         private static readonly Dictionary<string, string> V4Map = new Dictionary<string, string>

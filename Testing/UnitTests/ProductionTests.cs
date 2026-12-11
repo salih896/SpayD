@@ -60,9 +60,17 @@ namespace GameCore.Tests
         public void Depot_HoldsNextLevelsMostExpensiveUpgrade()
         {
             // approved #155: depo Sv N, Sv N+1'in en pahalı yükseltmesini alır (oyun tıkanmaz)
+            // kereste ve taş deposu yarı (12.12.2026): en pahalı (Demir Deposu) yerine demir dışı en pahalıyı (Banka) alır
+            var cfg = ResourceConfig.CreateDefault();
             foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType)))
                 for (int n = 1; n < GameRules.MaxLevel; n++)
-                    Assert.GreaterOrEqual(GameRules.BaseCapacity(t) + GameRules.DepotCapacity(t, n), GameRules.MaxUpgradeCost(t, n + 1), t + " Sv" + n);
+                {
+                    int cap = GameRules.BaseCapacity(t) + GameRules.DepotCapacity(t, n);
+                    bool half = t == ResourceType.Wood || t == ResourceType.Stone;
+                    var bank = GameRules.UpgradeCost(GameRules.BuildCostOf(BuildingType.Bank), n + 1, cfg, GameRules.MaxLevel, 0);
+                    Assert.GreaterOrEqual(cap, half ? (t == ResourceType.Wood ? bank.Wood : bank.Stone) : GameRules.MaxUpgradeCost(t, n + 1), t + " Sv" + n);
+                    if (half) Assert.Less(cap, GameRules.MaxUpgradeCost(t, n + 1), "yarı depo " + t + " Sv" + n);
+                }
         }
 
         [Test]

@@ -241,13 +241,13 @@ Amaç: Araştırma süresi ve maliyeti; saldıran askerler ve kuleler için zır
 | 6 | Ucuz Araştırma III [ResearchCost:15] | Asker Zırhı I [SoldierArmor:3] | — | — |
 | 7 | Hızlı Araştırma IV [ResearchTime:20] | — | — | Ok [TowerAttackElement:1] |
 | 8 | Ucuz Araştırma IV [ResearchCost:15] | — | — | — |
-| 9 | Hızlı Araştırma V [ResearchTime:20] | — | Kule Zırhı I [TowerArmor:5] | Zehir [TowerAttackElement:4] |
+| 9 | Hızlı Araştırma V [ResearchTime:20] | — | Kule Zırhı I [TowerArmor:5] | — |
 | 10 | Ucuz Araştırma V [ResearchCost:15] | — | — | — |
 | 11 | Hızlı Araştırma VI [ResearchTime:20] | — | — | — |
 | 12 | Ucuz Araştırma VI [ResearchCost:15] | — | — | — |
 | 13 | Hızlı Araştırma VII [ResearchTime:20] | — | — | — |
 | 14 | Ucuz Araştırma VII [ResearchCost:15] | — | — | — |
-| 15 | Hızlı Araştırma VIII [ResearchTime:20] | Asker Zırhı II [SoldierArmor:3] | — | — |
+| 15 | Hızlı Araştırma VIII [ResearchTime:20] | Asker Zırhı II [SoldierArmor:3] | — | Zehir [TowerAttackElement:4] |
 | 16 | Ucuz Araştırma VIII [ResearchCost:15] | — | — | — |
 | 17 | Hızlı Araştırma IX [ResearchTime:20] | — | — | Mancınık [SoldierUnlock:8] |
 | 18 | Ucuz Araştırma IX [ResearchCost:15] | — | Kule Zırhı II [TowerArmor:5] | — |
@@ -277,27 +277,27 @@ Amaç: Kule saldırı ve savunma elementleri, asker saldırı ve savunma element
 | 2 | Element Ustalığı 2 [ElementMastery:8] | — | — | — |
 | 3 | Element Ustalığı 3 [ElementMastery:8] | — | — | — |
 | 4 | Element Ustalığı 4 [ElementMastery:8] | — | — | — |
-| 5 | Element Ustalığı 5 [ElementMastery:8] | — | Ateş Kalkanı [TowerDefenseElement:2] | — |
-| 6 | Element Ustalığı 6 [ElementMastery:8] | — | — | — |
-| 7 | Element Ustalığı 7 [ElementMastery:8] | Ateş [TowerAttackElement:2] | — | Ateş Silahları [SoldierAttackElement:2] |
-| 8 | Element Ustalığı 8 [ElementMastery:8] | — | — | — |
-| 9 | Element Ustalığı 9 [ElementMastery:8] | Buz [TowerAttackElement:3] | — | — |
-| 10 | Element Ustalığı 10 [ElementMastery:8] | — | — | Ateş Zırhı [SoldierDefenseElement:2] |
-| 11 | Element Ustalığı 11 [ElementMastery:8] | — | Buz Kalkanı [TowerDefenseElement:3] | — |
-| 12 | Element Ustalığı 12 [ElementMastery:8] | — | — | — |
-| 13 | Element Ustalığı 13 [ElementMastery:8] | Büyü [TowerAttackElement:5] | — | — |
-| 14 | Element Ustalığı 14 [ElementMastery:8] | — | — | Buz Silahları [SoldierAttackElement:3] |
+| 5 | Element Ustalığı 5 [ElementMastery:8] | Buz [TowerAttackElement:3] | — | — |
+| 6 | Element Ustalığı 6 [ElementMastery:8] | — | — | Buz Silahları [SoldierAttackElement:3] |
+| 7 | Element Ustalığı 7 [ElementMastery:8] | — | Buz Kalkanı [TowerDefenseElement:3] | — |
+| 8 | Element Ustalığı 8 [ElementMastery:8] | — | — | Buz Zırhı [SoldierDefenseElement:3] |
+| 9 | Element Ustalığı 9 [ElementMastery:8] | — | — | — |
+| 10 | Element Ustalığı 10 [ElementMastery:8] | Ateş [TowerAttackElement:2] | — | — |
+| 11 | Element Ustalığı 11 [ElementMastery:8] | — | — | Ateş Silahları [SoldierAttackElement:2] |
+| 12 | Element Ustalığı 12 [ElementMastery:8] | — | Ateş Kalkanı [TowerDefenseElement:2] | — |
+| 13 | Element Ustalığı 13 [ElementMastery:8] | — | — | Ateş Zırhı [SoldierDefenseElement:2] |
+| 14 | Element Ustalığı 14 [ElementMastery:8] | — | — | — |
 | 15 | Element Ustalığı 15 [ElementMastery:8] | — | — | — |
-| 16 | Element Ustalığı 16 [ElementMastery:8] | — | Zehir Kalkanı [TowerDefenseElement:4] | — |
-| 17 | Element Ustalığı 17 [ElementMastery:8] | Şimşek [TowerAttackElement:6] | — | — |
-| 18 | Element Ustalığı 18 [ElementMastery:8] | — | — | — |
-| 19 | Element Ustalığı 19 [ElementMastery:8] | — | — | Buz Zırhı [SoldierDefenseElement:3] |
-| 20 | Element Ustalığı 20 [ElementMastery:8] | — | — | Zehir Silahları [SoldierAttackElement:4] |
+| 16 | Element Ustalığı 16 [ElementMastery:8] | — | — | Zehir Silahları [SoldierAttackElement:4] |
+| 17 | Element Ustalığı 17 [ElementMastery:8] | — | Zehir Kalkanı [TowerDefenseElement:4] | — |
+| 18 | Element Ustalığı 18 [ElementMastery:8] | — | — | Zehir Zırhı [SoldierDefenseElement:4] |
+| 19 | Element Ustalığı 19 [ElementMastery:8] | — | — | — |
+| 20 | Element Ustalığı 20 [ElementMastery:8] | Büyü [TowerAttackElement:5] | — | — |
 | 21 | Element Ustalığı 21 [ElementMastery:8] | — | — | — |
 | 22 | Element Ustalığı 22 [ElementMastery:8] | — | — | — |
-| 23 | Element Ustalığı 23 [ElementMastery:8] | — | — | — |
+| 23 | Element Ustalığı 23 [ElementMastery:8] | Şimşek [TowerAttackElement:6] | — | — |
 | 24 | Element Ustalığı 24 [ElementMastery:8] | — | — | — |
-| 25 | Element Ustalığı 25 [ElementMastery:8] | — | — | Zehir Zırhı [SoldierDefenseElement:4] |
+| 25 | Element Ustalığı 25 [ElementMastery:8] | — | — | — |
 | 26 | Element Ustalığı 26 [ElementMastery:8] | — | — | — |
 | 27 | Element Ustalığı 27 [ElementMastery:8] | — | — | — |
 | 28 | Element Ustalığı 28 [ElementMastery:8] | — | — | — |
@@ -305,5 +305,6 @@ Amaç: Kule saldırı ve savunma elementleri, asker saldırı ve savunma element
 | 30 | Element Ustalığı 30 [ElementMastery:8] | — | — | — |
 
 - Kule saldırı elementleri (Okçu Kulesine uygulanır): Ok, Ateş, Buz, Zehir, Büyü, Şimşek, Balista.
+- Sıra (kullanıcı kararı 12.12.2026): önce Buz (kule Sv5, silah Sv6, kalkan Sv7, zırh Sv8), sonra Ateş (Sv10/11/12/13), sonra Zehir (kule Bilim Sv15, silah Sv16, kalkan Sv17, zırh Sv18), Büyü Sv20, Şimşek Sv23.
 - Kule savunma elementleri ve asker saldırı/savunma elementleri: Ateş, Buz, Zehir.
 - Döngü: Ateş > Zehir > Buz > Ateş. Zayıf elementle saldıran %40 az hasar verir (üstün olana ek hasar yok). Direnç: bir elemente karşı güçlendirilmiş (aynı savunma elementli) hedef o elementten %35 az hasar alır. Ok, Büyü, Şimşek nötrdür.
