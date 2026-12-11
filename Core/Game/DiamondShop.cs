@@ -5,6 +5,9 @@ namespace GameCore.Game
 {
     public enum WheelKind { Speed, Boost, Diamonds }
 
+    /// <summary>Süre parşömeni türü (kullanıcı isteği 11.12.2026): her tür yalnızca kendi işini kısaltır.</summary>
+    public enum SpeedKind { Build = 0, Train = 1, Research = 2 }
+
     /// <summary>Çark ödülü. Value: süre parşömeni sırası, üretim parşömeni sırası ya da elmas sayısı.</summary>
     public struct WheelPrize { public WheelKind Kind; public int Value; }
 
@@ -27,7 +30,14 @@ namespace GameCore.Game
         public const int MaxCount = 9999, MaxBoostSeconds = 30 * 86400;
 
         public int Diamonds;
+        /// <summary>Yapı/kule/yol/asker yükseltme parşömenleri.</summary>
         public readonly int[] Speed = new int[SpeedSeconds.Length];
+        public readonly int[] TrainSpeed = new int[SpeedSeconds.Length];
+        public readonly int[] ResearchSpeed = new int[SpeedSeconds.Length];
+        public int[] Bag(SpeedKind k) => k == SpeedKind.Train ? TrainSpeed : k == SpeedKind.Research ? ResearchSpeed : Speed;
+        public static string KindName(SpeedKind k) => k == SpeedKind.Train ? "Eğitim" : k == SpeedKind.Research ? "Araştırma" : "Yapı";
+        /// <summary>İşin hangi parşömenle kısaldığı: eğitim sırası, araştırma, ötekiler yapı.</summary>
+        public static SpeedKind KindOf(GameState g, object work) => work != null && ReferenceEquals(work, g.Queue) ? SpeedKind.Train : work is ActiveResearch ? SpeedKind.Research : SpeedKind.Build;
         /// <summary>[saat * 4 + yüzde] parşömen adedi.</summary>
         public readonly int[] Boost = new int[BoostHours.Length * BoostPct.Length];
         public readonly int[] BoostLeft = new int[BoostPct.Length];
@@ -68,10 +78,10 @@ namespace GameCore.Game
         }
 
         /// <summary>Süre parşömeni al; count ile toplu alım (approved #129): ya hepsi alınır ya hiçbiri.</summary>
-        public bool TryBuySpeed(int i, out string error, int count = 1)
+        public bool TryBuySpeed(int i, out string error, int count = 1, SpeedKind kind = SpeedKind.Build)
         {
-            if (i < 0 || i >= Speed.Length) { error = "Geçersiz"; return false; }
-            return Buy(Speed, i, SpeedCosts[i], out error, count);
+            if (i < 0 || i >= Speed.Length || kind < SpeedKind.Build || kind > SpeedKind.Research) { error = "Geçersiz"; return false; }
+            return Buy(Bag(kind), i, SpeedCosts[i], out error, count);
         }
 
         public bool TryBuyBoost(int hour, out string error)
@@ -190,7 +200,8 @@ namespace GameCore.Game
         public bool TryUseSpeed(GameState g, int i, object work, out string error)
         {
             error = null;
-            if (i < 0 || i >= Speed.Length || Speed[i] <= 0) { error = "Bu parşömenden yok"; return false; }
+            var bag = Bag(KindOf(g, work));
+            if (i < 0 || i >= bag.Length || bag[i] <= 0) { error = "Bu işe uyan " + KindName(KindOf(g, work)).ToLowerInvariant() + " parşömenin yok"; return false; }
             int sec = SpeedSeconds[i];
             if (work is UpgradeJob j)
             {
@@ -215,7 +226,7 @@ namespace GameCore.Game
                 if (trained > 0) g.Quests.Report(QuestEvent.SoldiersTrained, trained, g.Level);
             }
             else { error = "Önce hızlandırılacak işi seç"; return false; }
-            Speed[i]--;
+            bag[i]--;
             return true;
         }
     }

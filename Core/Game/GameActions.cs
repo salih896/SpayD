@@ -53,7 +53,7 @@ namespace GameCore.Game
                         }
                     case "spin": N(0); return g.Shop.TrySpin(dayIndex, out _, out error);
                     case "login": N(0); return g.Shop.TryClaimLogin(dayIndex, out _, out error);
-                    case "buyspeed": N(2); return g.Shop.TryBuySpeed(I(0), out error, I(1));
+                    case "buyspeed": if (a.Length == 2) return g.Shop.TryBuySpeed(I(0), out error, I(1)); N(3); return g.Shop.TryBuySpeed(I(0), out error, I(1), (SpeedKind)I(2));
                     case "buyboost": N(1); return g.Shop.TryBuyBoost(I(0), out error);
                     case "useboost": N(1); return g.Shop.TryUseBoost(I(0), out error);
                     case "usespeed": return UseSpeed(g, a, out error);

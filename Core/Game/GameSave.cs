@@ -48,7 +48,12 @@ namespace GameCore.Game
             sb.AppendLine("dia " + g.Shop.Diamonds);
             sb.AppendLine("login " + g.Shop.LastLoginDay + " " + g.Shop.LoginCount);
             sb.AppendLine("wheel " + g.Shop.LastSpinDay + " " + g.Shop.SpinCount);
-            for (int i = 0; i < DiamondShop.SpeedSeconds.Length; i++) if (g.Shop.Speed[i] > 0) sb.AppendLine("dspeed " + DiamondShop.SpeedSeconds[i] + " " + g.Shop.Speed[i]);
+            for (int i = 0; i < DiamondShop.SpeedSeconds.Length; i++)
+            {
+                if (g.Shop.Speed[i] > 0) sb.AppendLine("dspeed " + DiamondShop.SpeedSeconds[i] + " " + g.Shop.Speed[i]);
+                if (g.Shop.TrainSpeed[i] > 0) sb.AppendLine("dspeedt " + DiamondShop.SpeedSeconds[i] + " " + g.Shop.TrainSpeed[i]);
+                if (g.Shop.ResearchSpeed[i] > 0) sb.AppendLine("dspeedr " + DiamondShop.SpeedSeconds[i] + " " + g.Shop.ResearchSpeed[i]);
+            }
             for (int i = 0; i < g.Shop.Boost.Length; i++) if (g.Shop.Boost[i] > 0) sb.AppendLine("dboost " + DiamondShop.BoostHours[i / DiamondShop.BoostPct.Length] + " " + DiamondShop.BoostPct[i % DiamondShop.BoostPct.Length] + " " + g.Shop.Boost[i]);
             for (int i = 0; i < DiamondShop.BoostPct.Length; i++) if (g.Shop.BoostLeft[i] > 0) sb.AppendLine("dleft " + DiamondShop.BoostPct[i] + " " + g.Shop.BoostLeft[i]);
             sb.AppendLine("stats " + g.BattlesFought + " " + g.BattlesWon + " " + g.TotalStars + " " + g.LastRaidDay);
@@ -148,7 +153,13 @@ namespace GameCore.Game
                         case "pid": g.PlayerId = p[1]; break;
                         case "pname": g.TrySetPlayerName(l.Substring(5), out _); break;
                         case "dia": g.Shop.Diamonds = Math.Max(0, int.Parse(p[1])); break;
-                        case "dspeed": { int si = Array.IndexOf(DiamondShop.SpeedSeconds, int.Parse(p[1])); if (si >= 0) g.Shop.Speed[si] = Clamp(int.Parse(p[2]), DiamondShop.MaxCount); break; }
+                        case "dspeed": case "dspeedt": case "dspeedr":
+                            {
+                                int si = Array.IndexOf(DiamondShop.SpeedSeconds, int.Parse(p[1]));
+                                var bag = g.Shop.Bag(p[0] == "dspeedt" ? SpeedKind.Train : p[0] == "dspeedr" ? SpeedKind.Research : SpeedKind.Build);
+                                if (si >= 0) bag[si] = Clamp(int.Parse(p[2]), DiamondShop.MaxCount);
+                                break;
+                            }
                         case "dboost": { int hi = Array.IndexOf(DiamondShop.BoostHours, int.Parse(p[1])), bi = Array.IndexOf(DiamondShop.BoostPct, int.Parse(p[2])); if (hi >= 0 && bi >= 0) g.Shop.Boost[hi * DiamondShop.BoostPct.Length + bi] = Clamp(int.Parse(p[3]), DiamondShop.MaxCount); break; }
                         case "dleft": { int bi = Array.IndexOf(DiamondShop.BoostPct, int.Parse(p[1])); if (bi >= 0) g.Shop.BoostLeft[bi] = Clamp(int.Parse(p[2]), DiamondShop.MaxBoostSeconds); break; }
                         case "layout": layout = new VillageLayout(int.Parse(p[1]), int.Parse(p[2]), int.Parse(p[3])); break;

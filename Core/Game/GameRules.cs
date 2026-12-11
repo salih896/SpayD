@@ -19,7 +19,7 @@ namespace GameCore.Game
         public const int StartTrapSlots = 2, ResearchTrapSlots = 6; // başta 2 tuzak (kullanıcı kararı 30.11.2026), Tuzak Hakkı I-II +2'şer
         /// <summary>Tuzak Ustalığı araştırması (GEÇİCİ): 12 saat; 3000 odun, 1500 taş.</summary>
         /// <summary>Köylü evi: başta 1, Akademi "Köylü Evi I-II" araştırmalarıyla en çok 3.</summary>
-        public const int StartVillagerHouses = 1, MaxVillagerHouses = 3;
+        public const int StartVillagerHouses = 1, MaxVillagerHouses = 4;
 
         /// <summary>Kışla (kullanıcı kararı 25.11.2026): 1. Sv3'te; 2. ve 3. Akademi "Kışla II-III" araştırmasıyla. Akademi: 1. Sv5'te, 2. "Akademi II" ile.</summary>
         public const int MaxBarracksCount = 3, MaxAcademyCount = 2;
@@ -164,7 +164,7 @@ namespace GameCore.Game
             return (int)Math.Max(5, s * (1000 - Math.Min(900, buildTimeReductionPermille)) / 1000);
         }
 
-        public static int Builders(int villagerHouses) => 1 + Math.Min(5, villagerHouses);
+        public static int Builders(int villagerHouses) => Math.Max(1, Math.Min(MaxVillagerHouses, villagerHouses)); // her köylü evi 1 köylü, başta 1 (11.12.2026)
 
         /// <summary>Ordu kapasitesi (yer birimi; asker türüne göre 1-10 yer kaplar). Kışla seviyeleri toplamına bağlı;
         /// Akademi açılınca (Sv5) %25 artar: savunma araştırmasıyla gelen ek kule/tuzak hakkını dengeler (approved #149).</summary>

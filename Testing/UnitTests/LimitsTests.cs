@@ -84,6 +84,7 @@ namespace GameCore.Tests
             var g = Rich(10);
             string err;
             Assert.AreEqual(1, g.MaxVillagerHouses);
+            Assert.AreEqual(1, g.Builders, "oyun 1 köylüyle başlar");
             Assert.IsFalse(g.TryPlaceBuilding(P(6, 1), BuildingType.VillagerHouse, out err));
             StringAssert.Contains("Akademi", err);
             g.Research.ForceComplete(House1);
@@ -92,7 +93,12 @@ namespace GameCore.Tests
             g.Research.ForceComplete(House2);
             Assert.AreEqual(3, g.MaxVillagerHouses);
             Assert.IsTrue(g.TryPlaceBuilding(P(6, 3), BuildingType.VillagerHouse, out err), err);
-            Assert.IsFalse(g.TryPlaceBuilding(P(6, 4), BuildingType.VillagerHouse, out err), "En çok 3");
+            Assert.AreEqual(3, g.Builders, "her köylü evi 1 köylü");
+            g.Research.ForceComplete(ResearchCatalog.MakeId(4, 22, 2)); // Köylü Evi III
+            Assert.AreEqual(4, g.MaxVillagerHouses);
+            Assert.IsTrue(g.TryPlaceBuilding(P(6, 4), BuildingType.VillagerHouse, out err), err);
+            Assert.AreEqual(4, g.Builders);
+            Assert.IsFalse(g.TryPlaceBuilding(P(6, 5), BuildingType.VillagerHouse, out err), "En çok 4");
         }
 
         [Test]

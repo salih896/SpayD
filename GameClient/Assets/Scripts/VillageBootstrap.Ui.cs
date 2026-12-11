@@ -253,7 +253,7 @@ namespace GameClient
             if (showTitle) { DrawTitle(w, h); return; }
             if (popups.Count > 0 && tab != Tab.Menu) { DrawHud(w, h, false); PopIn(popupOpenTime, w, h, baseM); DrawPopup(w, h); GUI.matrix = baseM; GUI.color = Color.white; return; }
             if (sim != null) { DrawHud(w, h, true); DrawBattleGui(w, h); return; }
-            if (speedJob != null && g.JobAt(speedJob.Pos) != speedJob) speedJob = null; // iş bitti
+            if (speedJob != null && !g.Jobs.Contains(speedJob)) speedJob = null; // iş bitti (asker işinin yeri yok: JobAt ile bakılınca pencere hemen kapanıyordu)
             if (tab == Tab.Village) { DrawJobTimers(w, h); DrawCollectBubbles(); }
             DrawHud(w, h, false);
             if (speedJob != null) { DrawSpeedPicker(w, h); return; }
@@ -513,10 +513,38 @@ namespace GameClient
         }
 
 
+        /// <summary>Binanın verilen seviyedeki özellikleri (şimdiki / sonraki seviye karşılaştırması için).</summary>
+        private string BuildingStats(BuildingSpec b, int lv)
+        {
+            var d = ContentCatalog.Building(b.Type);
+            string s = "Can " + CombatMods.Apply(ContentCatalog.Scaled(d.Hp, lv), g.Research.Mods().BuildingHp);
+            var prod = GameRules.ProducedBy(b.Type);
+            if (prod.HasValue) s += "   Üretim " + (int)((long)GameRules.BasePerHour(prod.Value) * ContentCatalog.ScalePct(lv) / 100) + " " + ResName(prod.Value) + "/sa";
+            if (d.IsDepot) s += "   Depo +" + GameRules.DepotCapacity(d.Stores, lv) + " " + ResName(d.Stores);
+            int others = g.BarracksLevelSum() - b.Level;
+            if (b.Type == BuildingType.Barracks) s += "   Ordu +" + (GameRules.ArmyCapacity(others + lv, g.Level) - GameRules.ArmyCapacity(others, g.Level)) + " yer";
+            if (b.Type == BuildingType.University) s += "   Araştırma Sv " + lv + "'e kadar";
+            if (b.Type == BuildingType.VillagerHouse) s += "   +1 işçi   Köyün inşaat hızı +%" + (System.Math.Min(500, g.BuildSpeedPermille + 15 * (lv - b.Level)) / 10f).ToString("0.#");
+            return s;
+        }
+
+        /// <summary>Kulenin (ya da duvarın) özellikleri; sonraki seviye için kopyası verilir.</summary>
+        private string TowerStats(TowerSpec t)
+        {
+            var d = ContentCatalog.TowerFor(t.Type, t.Element, t.Science);
+            var m = g.Research.Mods();
+            bool wall = t.Type == TowerType.Wall;
+            int hp = CombatMods.Apply(ContentCatalog.Scaled(d.Hp, t.Level) * (wall ? t.WallHpPct : 100) / 100, m.TowerHp);
+            if (wall) return "Can " + hp + "   Zırh %" + t.WallArmorPct + "   Saldırmaz; askerleri üstüne çeker";
+            int atk = CombatMods.Apply(ContentCatalog.Scaled(d.Attack, t.Level), m.TowerDamage) * t.DamagePct / 100;
+            return AtkSpeed(System.Math.Max(1, d.IntervalTicks * (t.Element == TowerElement.Fire ? 100 : t.IntervalPct) / 100)) + "   Hasar " + (d.OneShotKill ? "tek atış" : atk.ToString())
+                + "   Menzil " + (d.RangeMilli * t.RangePct / 100000f).ToString("0.0") + "   Can " + hp;
+        }
+
         // ---------- Seçili yapı (alt orta kart) ----------
         private void DrawSelectPanel(float w, float h)
         {
-            float ph = 204f;
+            float ph = 226f;
             var r = new Rect(w * 0.5f - 230f, h - ph - 12f, 460f, ph);
             Panel(r);
             var xr = new Rect(r.xMax - 40f, r.y - 12f, 40f, 40f);
@@ -528,15 +556,11 @@ namespace GameClient
             {
                 var d = ContentCatalog.Building(b.Type);
                 GUI.Label(new Rect(x, y, iw, 26), d.Name + "  <size=14>Sv " + b.Level + "</size>", UiTheme.Header); y += 28;
-                int hp = CombatMods.Apply(ContentCatalog.Scaled(d.Hp, b.Level), g.Research.Mods().BuildingHp);
-                string info = "Can " + hp;
-                var prod = GameRules.ProducedBy(b.Type);
-                if (prod.HasValue) info += "   Üretim " + (int)((long)GameRules.BasePerHour(prod.Value) * ContentCatalog.ScalePct(b.Level) / 100) + " " + ResName(prod.Value) + "/sa";
-                if (d.IsDepot) info += "   Depo +" + GameRules.DepotCapacity(d.Stores, b.Level) + " " + ResName(d.Stores);
-                if (b.Type == BuildingType.Barracks) info += "   Ordu +" + (GameRules.ArmyCapacity(g.BarracksLevelSum(), g.Level) - GameRules.ArmyCapacity(g.BarracksLevelSum() - b.Level, g.Level)) + " yer";
-                if (b.Type == BuildingType.University) info += "   Araştırma Sv " + b.Level + "'e kadar";
-                if (b.Type == BuildingType.VillagerHouse) info += "   +1 işçi   Köyün inşaat hızı +%" + (g.BuildSpeedPermille / 10f).ToString("0.#") + " (her köylü evi seviyesi +%1,5, en çok %50)";
-                GUI.Label(new Rect(x, y, iw, 22), "<size=13>" + info + "</size>"); y += 26;
+                // şimdiki seviye + yükseltince olacak (kullanıcı isteği 11.12.2026)
+                int nextLv = g.JobAt(p) == null ? g.PreviewUpgrade(JobKind.Building, p, SoldierType.Swordsman).TargetLevel : 0;
+                string info = "<color=#c8d4e8>Sv " + b.Level + ":</color> " + BuildingStats(b, b.Level);
+                if (nextLv > b.Level) info += "\n<color=#7dff8a>Sv " + nextLv + ": " + BuildingStats(b, nextLv) + "</color>";
+                GUI.Label(new Rect(x, y, iw, 44), "<size=13>" + info + "</size>"); y += 48;
                 DrawUpgradeRow(x, y, iw, JobKind.Building, p, SoldierType.Swordsman);
             }
             else if (g.Towers.TryGetValue(p, out var t))
@@ -558,14 +582,19 @@ namespace GameClient
                 }
                 y += 34;
                 if (towerTab > 0) { DrawElementMenu(x, y, iw, p, wall, towerTab == 2); return; }
-                var m = g.Research.Mods();
-                int hp = CombatMods.Apply(ContentCatalog.Scaled(d.Hp, t.Level) * (wall ? t.WallHpPct : 100) / 100, m.TowerHp);
-                int atk = CombatMods.Apply(ContentCatalog.Scaled(d.Attack, t.Level), m.TowerDamage) * t.DamagePct / 100;
                 string slots = wall ? "<color=#ffd560>Savunma:</color> " + ContentCatalog.ElementName(t.DefElement) + "\n"
                     : "<color=#ffd560>Geliştirme:</color> " + (t.Element != TowerElement.None ? "Element " + ContentCatalog.ElementName(t.Element) : t.Science != TowerElement.None ? "Bilim " + ContentCatalog.ElementName(t.Science) : "Yok") + "\n";
-                string info = slots + (wall ? "Can " + hp + "   Zırh %" + t.WallArmorPct + "   (can " + t.BranchA + ", zırh " + t.BranchB + " puan)   Saldırmaz; askerleri üstüne çeker"
-                    : "<b><color=#9fe0ff>" + AtkSpeed(System.Math.Max(1, d.IntervalTicks * (t.Element == TowerElement.Fire ? 100 : t.IntervalPct) / 100)) + "   Hasar " + (d.OneShotKill ? "tek atış" : atk.ToString()) + "   Menzil " + (d.RangeMilli * t.RangePct / 100000f).ToString("0.0") + "</color></b>   Can " + hp
-                      + "\n" + ContentCatalog.ElementEffect(t.Element != TowerElement.None ? t.Element : t.Science));
+                string info = slots + "<color=#c8d4e8>Sv " + t.Level + ":</color> " + TowerStats(t);
+                if (g.JobAt(p) == null)
+                {
+                    int nl = g.PreviewUpgrade(JobKind.Tower, p, SoldierType.Swordsman).TargetLevel;
+                    if (nl > t.Level)
+                    {
+                        var n = t.With(t.PermanentDamagePct); n.Level = nl; n.BranchA++; n.BranchB++; if (!wall) n.BranchC++; // GameState tek yükseltmesiyle aynı
+                        info += "\n<color=#7dff8a>Sv " + nl + ": " + TowerStats(n) + "</color>";
+                    }
+                }
+                if (!wall) info += "\n" + ContentCatalog.ElementEffect(t.Element != TowerElement.None ? t.Element : t.Science);
                 if (g.Wears.TryGetValue(p, out var wr) && wr.PermanentDamagePct > 0)
                 {
                     info += "   <color=#ffb070>Hasar %" + wr.PermanentDamagePct + (wr.IsDisabled ? " (DEVRE DIŞI)" : "") + "</color>";
@@ -574,7 +603,7 @@ namespace GameClient
                     uiRects.Add(rb);
                     if (GUI.Button(rb, "Onar", UiTheme.BtnRed)) { if (g.TryRepair(p, out e)) { Sync("repair " + Pos(p)); Toast("Onarıldı"); dirty = true; } else Notice(e); }
                 }
-                GUI.Label(new Rect(x, y, iw, 56), "<size=12>" + info + "</size>"); y += 56;
+                GUI.Label(new Rect(x, y, iw, 72), "<size=12>" + info + "</size>"); y += 74;
                 { var tj = g.JobAt(p); if (tj != null) DrawJobRow(new Rect(x + 4f, y + 8f, iw - 8f, 42f), tj, 14); else DrawTowerUpgrade(x, y, iw, p, t.Type); }
                 // kule ↔ duvar (approved #119): öteki halin kendi seviyesi saklıdır
                 {
@@ -934,7 +963,7 @@ namespace GameClient
         private float queueScroll;
 
         /// <summary>Çantayı açar ve süre kısaltılacak işi (eğitim sırası / araştırma) seçili getirir.</summary>
-        private void OpenBagFor(object work) { OpenShop(); shopTab = 2; shopWork = work; }
+        private void OpenBagFor(object work) { OpenShop(); shopTab = 2; shopWork = work; shopSpeedKind = DiamondShop.KindOf(g, work); }
 
         private void DrawBarracks(float w, float h)
         {

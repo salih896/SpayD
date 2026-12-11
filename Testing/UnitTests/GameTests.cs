@@ -19,7 +19,7 @@ namespace GameCore.Tests
         [Test]
         public void ResearchCatalog_Has474UniqueEntries()
         {
-            Assert.AreEqual(275, ResearchCatalog.All.Count); // + Köy Alanı I-VI (01.12.2026) // + ayrı depo araştırmaları I-IV, Mancınık (30.11.2026) // + Balista (27.11.2026) // + Tuzak Hakkı I-II, Yol Geliştirme I-IV (27.11.2026)
+            Assert.AreEqual(276, ResearchCatalog.All.Count); // + Köylü Evi III (11.12.2026) // + Köy Alanı I-VI (01.12.2026) // + ayrı depo araştırmaları I-IV, Mancınık (30.11.2026) // + Balista (27.11.2026) // + Tuzak Hakkı I-II, Yol Geliştirme I-IV (27.11.2026)
             var ids = new HashSet<string>();
             foreach (var d in ResearchCatalog.All) Assert.IsTrue(ids.Add(d.Id), d.Id);
         }
@@ -247,12 +247,18 @@ namespace GameCore.Tests
             Assert.AreEqual(before - 1, g.Jobs.Count, "bir sonraki saniyede biter");
             // araştırma ve eğitim
             g.Research.ForceActive(ResearchCatalog.All[0].Id, 1000);
+            // her tür yalnızca kendi işini kısaltır (11.12.2026)
             g.Shop.Speed[3] = 2;
+            foreach (var a in g.Research.Active) Assert.IsFalse(g.Shop.TryUseSpeed(g, 3, a, out _), "yapı parşömeni araştırmaya gitmez");
+            g.Shop.ResearchSpeed[3] = 1;
             foreach (var a in g.Research.Active) { Assert.IsTrue(g.Shop.TryUseSpeed(g, 3, a, out err), err); Assert.AreEqual(400, a.RemainingSeconds); break; }
+            Assert.AreEqual(0, g.Shop.ResearchSpeed[3]); Assert.AreEqual(2, g.Shop.Speed[3]);
+            g.Shop.TrainSpeed[3] = 1;
             Assert.IsFalse(g.Shop.TryUseSpeed(g, 3, g.Queue, out _), "eğitim sırası boş");
             g.Queue.RestoreItem(new GameCore.Military.ProductionItem { Type = SoldierType.Swordsman, RemainingSeconds = 500, Started = true });
             int have = g.Inventory.Get(SoldierType.Swordsman);
             Assert.IsTrue(g.Shop.TryUseSpeed(g, 3, g.Queue, out err), err);
+            Assert.AreEqual(0, g.Shop.TrainSpeed[3]);
             Assert.AreEqual(have + 1, g.Inventory.Get(SoldierType.Swordsman));
         }
 
@@ -277,11 +283,16 @@ namespace GameCore.Tests
             Assert.IsTrue(b.Shop.TryBuyBoost(0, out var err), err); // 1 saat +%100
             b.Shop.AddBoost(4);                                     // 2 saat +%10 (mağazada satılmaz)
             Assert.IsTrue(b.Shop.TryBuySpeed(7, out err), err);
+            Assert.IsTrue(b.Shop.TryBuySpeed(1, out err, 2, SpeedKind.Train), err);
+            Assert.IsTrue(b.Shop.TryBuySpeed(2, out err, 3, SpeedKind.Research), err);
             Assert.IsTrue(b.Shop.TryUseBoost(3, out err), err);
             Assert.IsFalse(b.Shop.TryUseBoost(3, out _), "tek parşömen vardı");
             var h = GameSave.Load(GameSave.Save(b, 1), ResourceConfig.CreateDefault(), out _);
             Assert.AreEqual(b.Shop.Diamonds, h.Shop.Diamonds);
             CollectionAssert.AreEqual(b.Shop.Speed, h.Shop.Speed);
+            CollectionAssert.AreEqual(b.Shop.TrainSpeed, h.Shop.TrainSpeed);
+            CollectionAssert.AreEqual(b.Shop.ResearchSpeed, h.Shop.ResearchSpeed);
+            Assert.AreEqual(2, h.Shop.TrainSpeed[1]);
             CollectionAssert.AreEqual(b.Shop.Boost, h.Shop.Boost);
             CollectionAssert.AreEqual(b.Shop.BoostLeft, h.Shop.BoostLeft);
             h.Advance(3600, 0);

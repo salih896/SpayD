@@ -18,6 +18,7 @@ namespace GameClient
 #endif
         private int shopTab;
         private object shopWork; // çantada seçili süren iş
+        private SpeedKind shopSpeedKind; // mağazada gösterilen parşömen türü
 
         private void OpenShop() { tab = Tab.Shop; scrollPos = Vector2.zero; selCell = new GameCore.Grid.GridPos(-1, -1); }
 
@@ -100,7 +101,7 @@ namespace GameClient
             var s = g.Shop;
             int total = 0;
             foreach (var n in s.Speed) total += n;
-            GUI.Label(new Rect(x, r.y + 92f, iw, 22f), total > 0 ? "<size=13>Kullanacağın parşömeni seç (fazla süre yanar):</size>" : "<size=13><color=#ffb070>Çantanda süre kısaltma parşömeni yok.</color></size>");
+            GUI.Label(new Rect(x, r.y + 92f, iw, 22f), total > 0 ? "<size=13>Kullanacağın yapı parşömenini seç (fazla süre yanar):</size>" : "<size=13><color=#ffb070>Çantanda yapı parşömeni yok.</color></size>");
             float bw = (iw - 30f) / 4f;
             for (int i = 0; i < s.Speed.Length; i++)
             {
@@ -116,7 +117,7 @@ namespace GameClient
                 dirty = true; LastSave();
                 if (speedJob.RemainingSeconds <= 1) { speedJob = null; return; }
             }
-            if (Btn(new Rect(r.center.x - 110f, r.yMax - 62f, 220f, 44f), "Mağazaya git")) { speedJob = null; shopTab = 0; OpenShop(); }
+            if (Btn(new Rect(r.center.x - 110f, r.yMax - 62f, 220f, 44f), "Mağazaya git")) { speedJob = null; OpenShop(); shopTab = 0; shopSpeedKind = SpeedKind.Build; }
         }
 
         private float spinStart = -100f;
@@ -223,25 +224,36 @@ namespace GameClient
 
         private void DrawShopSpeed(Rect area)
         {
-            GUI.Label(new Rect(area.x, area.y, area.width, 22), "<size=13><color=#c8d4e8>Yükseltme, araştırma ve eğitim süresini kısaltır. Alınan parşömen Çantam sekmesine gelir.</color></size>");
+            // tür: her parşömen yalnızca kendi işini kısaltır (kullanıcı isteği 11.12.2026)
+            string[] kinds = { "Yapı / yükseltme", "Asker eğitimi", "Araştırma" };
+            float kw = Mathf.Min(170f, (area.width - 260f) / 3f);
+            for (int k = 0; k < 3; k++)
+            {
+                var kr = new Rect(area.x + k * (kw + 6f), area.y, kw, 32f);
+                uiRects.Add(kr);
+                if (SelBtn(kr, "<size=13>" + kinds[k] + "</size>", (int)shopSpeedKind == k)) shopSpeedKind = (SpeedKind)k;
+            }
+            GUI.Label(new Rect(area.x + 3 * (kw + 6f) + 4f, area.y, area.width - 3 * (kw + 6f) - 4f, 32f), "<size=12><color=#c8d4e8>" + (shopSpeedKind == SpeedKind.Train ? "Kışladaki eğitim sırasını kısaltır." : shopSpeedKind == SpeedKind.Research ? "Akademideki araştırmayı kısaltır." : "Yapı, kule, yol ve asker yükseltmesini kısaltır.") + "</color></size>");
+            var bag = g.Shop.Bag(shopSpeedKind);
             // toplu alım: adet seç, kartlardaki fiyat ve toplam süre ona göre (approved #129)
-            GUI.Label(new Rect(area.x, area.y + 30f, 70f, 34f), "<size=14><b>Adet:</b></size>");
+            GUI.Label(new Rect(area.x, area.y + 40f, 70f, 34f), "<size=14><b>Adet:</b></size>");
             for (int q = 0; q < BulkCounts.Length; q++)
             {
-                var qr = new Rect(area.x + 66f + q * 84f, area.y + 26f, 78f, 34f);
+                var qr = new Rect(area.x + 66f + q * 84f, area.y + 38f, 78f, 34f);
                 uiRects.Add(qr);
                 if (SelBtn(qr, "<size=14>x" + BulkCounts[q] + "</size>", shopQty == BulkCounts[q])) shopQty = BulkCounts[q];
             }
-            float cw = (area.width - 36f) / 4f, ch = Mathf.Min(170f, (area.height - 86f) / 2f);
+            float cw = (area.width - 36f) / 4f, ch = Mathf.Min(170f, (area.height - 98f) / 2f);
             for (int i = 0; i < DiamondShop.SpeedSeconds.Length; i++)
             {
-                var c = new Rect(area.x + (i % 4) * (cw + 12f), area.y + 70f + (i / 4) * (ch + 10f), cw, ch);
+                var c = new Rect(area.x + (i % 4) * (cw + 12f), area.y + 82f + (i / 4) * (ch + 10f), cw, ch);
                 string name = DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]);
                 RD(c, new Color(0.12f, 0.16f, 0.26f, 0.72f), 0f, 12f);
                 GUI.Label(new Rect(c.x + 6, c.y + 10, c.width - 12, 30), "<size=19><b>" + name + "</b></size>", UiTheme.Center);
-                GUI.Label(new Rect(c.x + 6, c.y + 42, c.width - 12, 40), "<size=12>" + (shopQty > 1 ? shopQty + " adet = <color=#ffd560>" + BulkTime(DiamondShop.SpeedSeconds[i]) + "</color>" : "Süre kısaltma parşömeni") + "\nÇantada: " + g.Shop.Speed[i] + "</size>", UiTheme.Center);
+                GUI.Label(new Rect(c.x + 6, c.y + 42, c.width - 12, 40), "<size=12>" + (shopQty > 1 ? shopQty + " adet = <color=#ffd560>" + BulkTime(DiamondShop.SpeedSeconds[i]) + "</color>" : DiamondShop.KindName(shopSpeedKind) + " parşömeni") + "\nÇantada: " + bag[i] + "</size>", UiTheme.Center);
                 if (!BuyButton(new Rect(c.x + 10, c.yMax - 50, c.width - 20, 42), DiamondShop.SpeedCosts[i] * shopQty)) continue;
-                int q = shopQty; if (g.Shop.TryBuySpeed(i, out var err, shopQty)) { Sync("buyspeed " + i + " " + q); Bought((shopQty > 1 ? shopQty + " x " : "") + name + " süre kısaltma"); } else Notice(err);
+                int q = shopQty; var sk = shopSpeedKind;
+                if (g.Shop.TryBuySpeed(i, out var err, q, sk)) { Sync("buyspeed " + i + " " + q + " " + (int)sk); Bought((q > 1 ? q + " x " : "") + name + " " + DiamondShop.KindName(sk).ToLowerInvariant() + " parşömeni"); } else Notice(err);
             }
         }
 
@@ -300,13 +312,16 @@ namespace GameClient
                 GUILayout.EndHorizontal();
             }
             GUILayout.Space(6);
-            for (int row = 0; row < s.Speed.Length; row += 4)
+            var kind = DiamondShop.KindOf(g, shopWork); // seçili işe uyan tür; iş seçilmemişse yapı
+            var bag = s.Bag(kind);
+            GUILayout.Label("<size=13><color=#ffd560>" + DiamondShop.KindName(kind) + " parşömenleri</color>" + (shopWork == null ? "  <color=#c8d4e8>(işi seçince ona uyan parşömenler görünür)</color>" : "") + "</size>");
+            for (int row = 0; row < bag.Length; row += 4)
             {
                 GUILayout.BeginHorizontal();
                 for (int i = row; i < row + 4; i++)
                 {
                     string name = DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]);
-                    if (!GUILayout.Button("<size=13>" + name + "  x" + s.Speed[i] + "</size>", s.Speed[i] > 0 && shopWork != null ? UiTheme.BtnGreen : GUI.skin.button, GUILayout.Width(cw / 4f - 6f), GUILayout.Height(40))) continue;
+                    if (!GUILayout.Button("<size=13>" + name + "  x" + bag[i] + "</size>", bag[i] > 0 && shopWork != null ? UiTheme.BtnGreen : GUI.skin.button, GUILayout.Width(cw / 4f - 6f), GUILayout.Height(40))) continue;
                     string sl = SpeedLine(i, shopWork); if (s.TryUseSpeed(g, i, shopWork, out var err)) { Sync(sl); Toast(name + " kısaltıldı"); dirty = true; LastSave(); } else Notice(err);
                 }
                 GUILayout.EndHorizontal();

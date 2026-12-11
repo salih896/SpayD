@@ -184,6 +184,7 @@ namespace GameCore.Progression
             "4|20|1|Hızlı Eğitim X|TrainTime|25",
             "4|21|1|Güçlü Temeller XI|BuildingHp|40",
             "4|22|1|Hızlı Eğitim XI|TrainTime|25",
+            "4|22|2|Köylü Evi III|VillagerHouseSlot|1",
             "4|22|5|Köy Alanı V|VillageSize|1",
             "4|23|1|Güçlü Temeller XII|BuildingHp|40",
             "4|24|1|Hızlı Eğitim XII|TrainTime|25",

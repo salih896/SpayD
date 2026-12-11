@@ -213,7 +213,7 @@ Amaç: İnşa ve eğitim süresi, köylü evi, kışla, Akademi, yol hakları ve
 | 19 | Güçlü Temeller X [BuildingHp:40] | — | — | — | — |
 | 20 | Hızlı Eğitim X [TrainTime:25] | — | — | — | — |
 | 21 | Güçlü Temeller XI [BuildingHp:40] | — | — | — | — |
-| 22 | Hızlı Eğitim XI [TrainTime:25] | — | — | — | Köy Alanı V [VillageSize:1] |
+| 22 | Hızlı Eğitim XI [TrainTime:25] | Köylü Evi III [VillagerHouseSlot:1] | — | — | Köy Alanı V [VillageSize:1] |
 | 23 | Güçlü Temeller XII [BuildingHp:40] | — | — | — | — |
 | 24 | Hızlı Eğitim XII [TrainTime:25] | — | Yol Hakkı IV [RoadSlot:2] | — | — |
 | 25 | Güçlü Temeller XIII [BuildingHp:40] | — | — | Yol Geliştirme III [RoadTier:3] | — |
@@ -223,7 +223,7 @@ Amaç: İnşa ve eğitim süresi, köylü evi, kışla, Akademi, yol hakları ve
 | 29 | Güçlü Temeller XV [BuildingHp:40] | — | — | — | — |
 | 30 | Hızlı Eğitim XV [TrainTime:25] | — | — | — | — |
 
-- Köylü evi: 1 başta + Köylü Evi I (Akademi Sv1 = oyuncu Sv5) + Köylü Evi II (Akademi Sv14) → 3 (kullanıcı kararı 30.11.2026). Kışla: 1. Sv3, + Kışla II-III → 3. Akademi: 1. Sv5, + Akademi II → 2 (2. Akademi +1 araştırma yuvası).
+- Köylü evi: 1 başta + Köylü Evi I (Akademi Sv1 = oyuncu Sv5) + Köylü Evi II (Akademi Sv14) + Köylü Evi III (Akademi Sv22) → 4; her köylü evi 1 köylü, oyun 1 köylüyle başlar (kullanıcı kararı 11.12.2026). Kışla: 1. Sv3, + Kışla II-III → 3. Akademi: 1. Sv5, + Akademi II → 2 (2. Akademi +1 araştırma yuvası).
 - Yol Hakkı I-IV: her biri +2 yol (toplam +8).
 - Yol Geliştirme I-IV: yolları bir üst malzemeye geliştirme izni — I Taş (Sv5), II Altın+Tahta (Sv15), III Demir (Sv25), IV Kristal (Sv28); eski tek yol araştırmasının yerine (kullanıcı kararı 27.11.2026).
 
