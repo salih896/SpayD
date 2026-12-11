@@ -282,7 +282,7 @@ namespace GameClient
         // ---------- Çizim yardımcıları ----------
         public static void Dot(Rect r, Color c)
         {
-            var old = GUI.color; GUI.color = c;
+            var old = GUI.color; GUI.color = new Color(c.r, c.g, c.b, c.a * old.a); // belirme animasyonunda o anki saydamlığa uyar
             GUI.DrawTexture(r, Circle);
             GUI.color = old;
         }

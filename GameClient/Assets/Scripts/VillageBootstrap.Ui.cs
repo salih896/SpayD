@@ -47,17 +47,20 @@ namespace GameClient
             else if (e.type == EventType.MouseUp) uiPressing = false;
         }
 
-        /// <summary>Pencere açılışı: 0,2 sn içinde hafif büyüyerek ve belirerek gelir.</summary>
+        /// <summary>Pencere açılışı (12.12.2026): 0,3 sn içinde alttan hafif yükselip yaylanarak büyür (az taşar, yerine oturur) ve belirir.</summary>
         private void PopIn(float openTime, float w, float h, Matrix4x4 baseM)
         {
-            float k = Mathf.Clamp01((Time.unscaledTime - openTime) / 0.2f);
-            float ease = 1f - (1f - k) * (1f - k) * (1f - k);
-            if (ease >= 1f) return;
-            float sc = 0.9f + 0.1f * ease;
+            float k = Mathf.Clamp01((Time.unscaledTime - openTime) / 0.3f);
+            if (k >= 1f) return;
+            float sc = 0.86f + 0.14f * EaseOutBack(k);
+            float rise = (1f - (1f - k) * (1f - k)) - 1f; // -1 → 0
             var c = new Vector3(w * 0.5f, h * 0.5f, 0f);
-            GUI.matrix = baseM * Matrix4x4.TRS(c, Quaternion.identity, Vector3.one) * Matrix4x4.Scale(new Vector3(sc, sc, 1f)) * Matrix4x4.TRS(-c, Quaternion.identity, Vector3.one);
-            GUI.color = new Color(1f, 1f, 1f, ease);
+            GUI.matrix = baseM * Matrix4x4.TRS(c + new Vector3(0f, -rise * 26f, 0f), Quaternion.identity, Vector3.one) * Matrix4x4.Scale(new Vector3(sc, sc, 1f)) * Matrix4x4.TRS(-c, Quaternion.identity, Vector3.one);
+            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(k / 0.45f));
         }
+
+        /// <summary>Açılıştan "delay" sn sonra başlayan 0-1 ilerleme (başlık ve kapat düğmesi sırayla gelsin).</summary>
+        private float Since(float openTime, float delay, float dur) => Mathf.Clamp01((Time.unscaledTime - openTime - delay) / dur);
 
         /// <summary>Seçili durumu altın renkle gösteren düğme.</summary>
         private bool SelBtn(Rect r, string text, bool on)
@@ -176,17 +179,24 @@ namespace GameClient
         private void Modal(Rect r, string title)
         {
             uiRects.Add(new Rect(0, 0, 10000, 10000));
-            GUI.DrawTexture(new Rect(0, 0, 10000, 10000), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.02f, 0.01f, 0f, 0.5f), 0f, 0f);
+            // açılışta ölçek/kayma kenarda boşluk bırakmasın; karartma da yavaşça gelsin
+            GUI.DrawTexture(new Rect(-5000, -5000, 20000, 20000), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.02f, 0.01f, 0f, 0.5f * GUI.color.a), 0f, 0f);
             DrawMenuFaces(r, false); // yanlarda, kutunun arkasında
             GUI.Box(r, "");
             DrawMenuFaces(r, true);  // kutunun içinde soluk
             if (ribbonStyle == null) ribbonStyle = new GUIStyle(UiTheme.RibbonText) { normal = { background = UiTheme.Ribbon, textColor = new Color(0.27f, 0.15f, 0.05f) }, border = new RectOffset(24, 24, 10, 10), padding = new RectOffset(30, 30, 0, 3), alignment = TextAnchor.MiddleCenter, fontSize = 19 };
             float tw = Mathf.Clamp(ribbonStyle.CalcSize(new GUIContent(title)).x + 40f, 260f, r.width - 140f);
-            GUI.Label(new Rect(r.center.x - tw * 0.5f, r.y - 24f, tw, 46f), title, ribbonStyle);
-            // yuvarlak kırmızı kapat düğmesi
+            // kurdele yukarıdan düşer, kapat düğmesi ardından "pop" ile gelir (12.12.2026)
+            float rk = Since(tabOpenTime, 0.06f, 0.28f), drop = (1f - EaseOutBack(rk)) * -34f;
+            var c0 = GUI.color;
+            GUI.color = new Color(c0.r, c0.g, c0.b, c0.a * Mathf.Clamp01(rk * 3f));
+            GUI.Label(new Rect(r.center.x - tw * 0.5f, r.y - 24f + drop, tw, 46f), title, ribbonStyle);
+            GUI.color = c0;
             var cr = new Rect(r.xMax - 34f, r.y - 18f, 46f, 46f);
             uiRects.Add(cr);
+            float pk = EaseOutBack(Since(tabOpenTime, 0.14f, 0.24f));
             var cp = Pressed(cr);
+            cp = new Rect(cp.center.x - cp.width * pk * 0.5f, cp.center.y - cp.height * pk * 0.5f, cp.width * pk, cp.height * pk);
             UiTheme.Dot(new Rect(cp.x - 1, cp.y + 3, cp.width + 2, cp.height + 2), new Color(0f, 0f, 0f, 0.45f));
             UiTheme.Dot(new Rect(cp.x - 3, cp.y - 3, cp.width + 6, cp.height + 6), new Color(0.98f, 0.80f, 0.40f));
             UiTheme.Dot(cp, new Color(0.80f, 0.22f, 0.16f));
@@ -419,8 +429,14 @@ namespace GameClient
                 string e;
                 if (Btn(new Rect(16, h - 182, 200, 40), "Kuleleri onar (" + g.DamagedTowerCount() + ")")) { if (g.TryRepairAll(out e)) { Sync("repairall"); Toast("Kuleler onarıldı"); dirty = true; } else Notice(e); }
             }
-            if (tool == Tool.Select && layout.InBounds(selCell)) DrawSelectPanel(w, h);
-            else if (guide) DrawGuideBox(w, h);
+            TrackSelAnim();
+            if (tool == Tool.Select && layout.InBounds(selCell)) DrawSelectPanel(w, h, selCell, false);
+            else
+            {
+                // kapanış animasyonu yalnızca çizilir, dokunuş almaz
+                if (Event.current.type == EventType.Repaint && layout.InBounds(selCloseCell) && Time.unscaledTime - selCloseAt < SelCloseDur) DrawSelectPanel(w, h, selCloseCell, true);
+                if (guide) DrawGuideBox(w, h);
+            }
 
             // son baskın (sol, işçi/ordunun altında)
             if (g.LastRaid != null)
@@ -484,7 +500,7 @@ namespace GameClient
                 DrawJobBox(box, j, 12);
                 // Hızlandır: kutunun yanında; alttaki/sağdaki düğmelerin ve panelin üstüne gelirse çizilmez (dokunuşu çalmasın)
                 var sb = new Rect(box.xMax + 6f, box.y - 3f, 44f, 32f);
-                bool free = speedJob == null && !LayoutMode && g.IsRunning(j) && sb.y > 100f && sb.yMax < h - (selCell.X >= 0 ? 230f : 150f) && sb.xMax < w - 130f && (sb.x > 330f || sb.y > 140f);
+                bool free = speedJob == null && !LayoutMode && g.IsRunning(j) && sb.y > 100f && sb.yMax < h - (selCell.X >= 0 ? selPanelH + 24f : 150f) && sb.xMax < w - 130f && (sb.x > 330f || sb.y > 140f);
                 if (!free) continue;
                 uiRects.Add(sb);
                 if (GUI.Button(sb, "<size=14><b>>></b></size>", UiTheme.BtnGreen)) OpenSpeed(j);
@@ -513,104 +529,219 @@ namespace GameClient
         }
 
 
-        /// <summary>Binanın verilen seviyedeki özellikleri (şimdiki / sonraki seviye karşılaştırması için).</summary>
-        private string BuildingStats(BuildingSpec b, int lv)
+        // ---------- Seçili yapı kartı (yeni tasarım, kullanıcı isteği 12.12.2026: "menü ve menü animasyonlarını geliştir görsel olarak güzel ve kolay anlaşılır olsun") ----------
+        private struct Stat { public string Name, Val; public Stat(string n, string v) { Name = n; Val = v; } }
+
+        /// <summary>Binanın verilen seviyedeki özellikleri; şimdiki ve sonraki seviye aynı sırayla döner (kartlar yan yana karşılaştırılır).</summary>
+        private List<Stat> BuildingStatList(BuildingSpec b, int lv)
         {
             var d = ContentCatalog.Building(b.Type);
-            string s = "Can " + CombatMods.Apply(ContentCatalog.Scaled(d.Hp, lv), g.Research.Mods().BuildingHp);
+            var s = new List<Stat> { new Stat("Can", CombatMods.Apply(ContentCatalog.Scaled(d.Hp, lv), g.Research.Mods().BuildingHp).ToString()) };
             var prod = GameRules.ProducedBy(b.Type);
-            if (prod.HasValue) s += "   Üretim " + (int)((long)GameRules.BasePerHour(prod.Value) * ContentCatalog.ScalePct(lv) / 100) + " " + ResName(prod.Value) + "/sa";
-            if (d.IsDepot) s += "   Depo +" + GameRules.DepotCapacity(d.Stores, lv) + " " + ResName(d.Stores);
+            if (prod.HasValue) s.Add(new Stat("Üretim", (int)((long)GameRules.BasePerHour(prod.Value) * ContentCatalog.ScalePct(lv) / 100) + " " + ResName(prod.Value) + "/sa"));
+            if (d.IsDepot) s.Add(new Stat("Depo", "+" + GameRules.DepotCapacity(d.Stores, lv) + " " + ResName(d.Stores)));
             int others = g.BarracksLevelSum() - b.Level;
-            if (b.Type == BuildingType.Barracks) s += "   Ordu +" + (GameRules.ArmyCapacity(others + lv, g.Level) - GameRules.ArmyCapacity(others, g.Level)) + " yer";
-            if (b.Type == BuildingType.University) s += "   Araştırma Sv " + lv + "'e kadar";
-            if (b.Type == BuildingType.VillagerHouse) s += "   +1 işçi   Köyün inşaat hızı +%" + (System.Math.Min(500, g.BuildSpeedPermille + 15 * (lv - b.Level)) / 10f).ToString("0.#");
+            if (b.Type == BuildingType.Barracks) s.Add(new Stat("Ordu yeri", "+" + (GameRules.ArmyCapacity(others + lv, g.Level) - GameRules.ArmyCapacity(others, g.Level))));
+            if (b.Type == BuildingType.University) s.Add(new Stat("Araştırma", "Sv " + lv + "'e kadar"));
+            if (b.Type == BuildingType.VillagerHouse)
+            {
+                s.Add(new Stat("Köylü", "+1"));
+                s.Add(new Stat("İnşaat hızı", "+%" + (System.Math.Min(500, g.BuildSpeedPermille + 15 * (lv - b.Level)) / 10f).ToString("0.#")));
+            }
             return s;
         }
 
         /// <summary>Kulenin (ya da duvarın) özellikleri; sonraki seviye için kopyası verilir.</summary>
-        private string TowerStats(TowerSpec t)
+        private List<Stat> TowerStatList(TowerSpec t)
         {
             var d = ContentCatalog.TowerFor(t.Type, t.Element, t.Science);
             var m = g.Research.Mods();
             bool wall = t.Type == TowerType.Wall;
             int hp = CombatMods.Apply(ContentCatalog.Scaled(d.Hp, t.Level) * (wall ? t.WallHpPct : 100) / 100, m.TowerHp);
-            if (wall) return "Can " + hp + "   Zırh %" + t.WallArmorPct + "   Saldırmaz; askerleri üstüne çeker";
+            if (wall) return new List<Stat> { new Stat("Can", hp.ToString()), new Stat("Zırh", "%" + t.WallArmorPct) };
             int atk = CombatMods.Apply(ContentCatalog.Scaled(d.Attack, t.Level), m.TowerDamage) * t.DamagePct / 100;
-            return AtkSpeed(System.Math.Max(1, d.IntervalTicks * (t.Element == TowerElement.Fire ? 100 : t.IntervalPct) / 100)) + "   Hasar " + (d.OneShotKill ? "tek atış" : atk.ToString())
-                + "   Menzil " + (d.RangeMilli * t.RangePct / 100000f).ToString("0.0") + "   Can " + hp;
+            float sec = RealSeconds(System.Math.Max(1, d.IntervalTicks * (t.Element == TowerElement.Fire ? 100 : t.IntervalPct) / 100));
+            return new List<Stat>
+            {
+                new Stat("Saldırı arası", sec.ToString("0.0") + " sn"), new Stat("Hasar", d.OneShotKill ? "tek atış" : atk.ToString()),
+                new Stat("Menzil", (d.RangeMilli * t.RangePct / 100000f).ToString("0.0")), new Stat("Can", hp.ToString())
+            };
         }
 
-        // ---------- Seçili yapı (alt orta kart) ----------
-        private void DrawSelectPanel(float w, float h)
+        private static string BuildingRole(BuildingType t)
         {
-            float ph = 226f;
-            var r = new Rect(w * 0.5f - 230f, h - ph - 12f, 460f, ph);
+            var d = ContentCatalog.Building(t);
+            var prod = GameRules.ProducedBy(t);
+            if (prod.HasValue) return ResName(prod.Value) + " üretir, toplayınca depoya geçer";
+            if (d.IsDepot) return ResName(d.Stores) + " saklar";
+            switch (t)
+            {
+                case BuildingType.Barracks: return "Asker eğitir, ordu yeri verir";
+                case BuildingType.University: return "Akademi: araştırma yapılır";
+                case BuildingType.VillagerHouse: return "Köylü (işçi) verir, inşaatı hızlandırır";
+                default: return null;
+            }
+        }
+
+        private static GUIStyle stName, stVal;
+        private const float StatH = 40f, StatGap = 6f, SelCloseDur = 0.16f;
+
+        /// <summary>Özellik kartları (2 sütun): ad üstte, değer altta; yükseltince değişen değer "→ yeni" yeşil ve kart kenarı yeşil.</summary>
+        private float DrawStatGrid(float x, float y, float iw, List<Stat> cur, List<Stat> next)
+        {
+            if (stName == null)
+            {
+                stName = new GUIStyle(UiTheme.Skin.label) { fontSize = 11, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = UiTheme.Muted } };
+                stVal = new GUIStyle(UiTheme.Skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = Color.white } };
+            }
+            float cw = (iw - StatGap) / 2f;
+            for (int i = 0; i < cur.Count; i++)
+            {
+                var c = new Rect(x + (i % 2) * (cw + StatGap), y + (i / 2) * (StatH + StatGap), cw, StatH);
+                bool up = next != null && i < next.Count && next[i].Val != cur[i].Val;
+                RD(c, new Color(0.05f, 0.08f, 0.15f, 0.80f), 0f, 8f);
+                RD(new Rect(c.x + 3f, c.y + 6f, 3f, c.height - 12f), up ? new Color(0.45f, 0.95f, 0.45f) : new Color(0.95f, 0.75f, 0.30f), 0f, 1.5f);
+                GUI.Label(new Rect(c.x + 11f, c.y + 2f, c.width - 14f, 16f), cur[i].Name, stName);
+                string v = cur[i].Val + (up ? "  <color=#9aa6bb>→</color>  <color=#7dff8a>" + next[i].Val + "</color>" : "");
+                stVal.fontSize = 15; // sığmazsa küçült (taşma/kesilme olmasın)
+                while (stVal.fontSize > 10 && stVal.CalcSize(new GUIContent(v)).x > c.width - 14f) stVal.fontSize--;
+                GUI.Label(new Rect(c.x + 11f, c.y + 16f, c.width - 14f, 22f), v, stVal);
+            }
+            return y + ((cur.Count + 1) / 2) * (StatH + StatGap);
+        }
+
+        private static float GridH(int n) => ((n + 1) / 2) * (StatH + StatGap);
+
+        /// <summary>Kart başlığı: altın halkalı seviye rozeti, ad, ne işe yaradığı; sonraki seviye varsa yeşil açıklama.</summary>
+        private void DrawCardHeader(Rect r, string name, int level, string sub, int nextLv, float rightPad)
+        {
+            var hr = new Rect(r.x + 6f, r.y + 6f, r.width - 12f, 42f);
+            RD(hr, new Color(0.04f, 0.06f, 0.12f, 0.55f), 0f, 10f);
+            var br = new Rect(hr.x + 4f, hr.y - 1f, 44f, 44f);
+            UiTheme.Dot(new Rect(br.x - 2f, br.y - 2f, br.width + 4f, br.height + 4f), new Color(0.98f, 0.80f, 0.40f));
+            UiTheme.Dot(br, new Color(0.16f, 0.32f, 0.66f));
+            UiTheme.Dot(new Rect(br.x + 8f, br.y + 3f, br.width - 16f, br.height * 0.4f), new Color(1f, 1f, 1f, 0.18f));
+            GUI.Label(new Rect(br.x, br.y + 2f, br.width, 14f), "<size=9><b>SV</b></size>", UiTheme.Center);
+            GUI.Label(new Rect(br.x, br.y + 12f, br.width, 28f), "<size=19><b>" + level + "</b></size>", UiTheme.Center);
+            float tx = br.xMax + 10f, tw = hr.xMax - tx - rightPad;
+            GUI.Label(new Rect(tx, hr.y, tw, 24f), name, UiTheme.Header);
+            string s = sub ?? "";
+            if (nextLv > level) s += (s.Length > 0 ? "   " : "") + "<color=#7dff8a>yeşil = Sv " + nextLv + "</color>";
+            if (s.Length > 0) GUI.Label(new Rect(tx, hr.y + 22f, tw, 18f), "<size=12><color=#c8d4e8>" + s + "</color></size>", stName ?? UiTheme.Small);
+        }
+
+        /// <summary>Yükseltme süresi: büyük ve okunaklı; engel varsa altında turuncu.</summary>
+        private void DrawUpgradeTime(Rect r, int seconds, string block)
+        {
+            GUI.Label(new Rect(r.x, r.y + 2f, r.width, 18f), "<size=12><color=#c8d4e8>Yükseltme süresi</color></size>");
+            GUI.Label(new Rect(r.x, r.y + 18f, r.width, 24f), "<size=" + (block != null ? 16 : 19) + "><b>" + Dur(seconds) + "</b></size>");
+            if (block != null) GUI.Label(new Rect(r.x, r.y + 38f, r.width, 34f), "<size=12><color=#ffb070>" + block + "</color></size>");
+        }
+
+        // açılış/kapanış animasyonu: dokunulunca kart alttan yaylanarak gelir, kapanınca aşağı kayıp söner
+        private GridPos selAnimCell = new GridPos(-1, -1), selCloseCell = new GridPos(-1, -1);
+        private float selOpenAt = -10f, selCloseAt = -10f, selPanelH = 226f;
+
+        private void TrackSelAnim()
+        {
+            var cur = tool == Tool.Select && layout.InBounds(selCell) ? selCell : new GridPos(-1, -1);
+            if (cur.X == selAnimCell.X && cur.Y == selAnimCell.Y) return;
+            if (cur.X < 0 && layout.InBounds(selAnimCell)) { selCloseCell = selAnimCell; selCloseAt = Time.unscaledTime; }
+            if (cur.X >= 0) { selOpenAt = Time.unscaledTime; towerTab = 0; }
+            selAnimCell = cur;
+        }
+
+        private static float EaseOutBack(float k) { const float c1 = 1.70158f, c3 = c1 + 1f; float t = k - 1f; return 1f + c3 * t * t * t + c1 * t * t; }
+
+        private void DrawSelectPanel(float w, float h, GridPos p, bool closing)
+        {
+            var m0 = GUI.matrix; var c0 = GUI.color;
+            float off, a;
+            if (closing) { float k = Mathf.Clamp01((Time.unscaledTime - selCloseAt) / SelCloseDur); off = k * k * 80f; a = 1f - k; }
+            else { float k = Mathf.Clamp01((Time.unscaledTime - selOpenAt) / 0.32f); off = (1f - EaseOutBack(k)) * 90f; a = Mathf.Clamp01(k * 4f); }
+            if (off != 0f) GUI.matrix = m0 * Matrix4x4.Translate(new Vector3(0f, off, 0f));
+            GUI.color = new Color(c0.r, c0.g, c0.b, c0.a * a);
+            DrawSelectBody(w, h, p);
+            GUI.matrix = m0; GUI.color = c0;
+        }
+
+        private void DrawSelectBody(float w, float h, GridPos p)
+        {
+            const float pw = 480f;
+            g.Buildings.TryGetValue(p, out var b);
+            TowerSpec t = null;
+            bool isTower = b == null && g.Towers.TryGetValue(p, out t);
+            // sonraki seviye (yükseltme sürerken ya da en üstteyken yok)
+            List<Stat> cur = null, next = null;
+            int nextLv = 0;
+            if (b != null)
+            {
+                cur = BuildingStatList(b, b.Level);
+                if (g.JobAt(p) == null) nextLv = g.PreviewUpgrade(JobKind.Building, p, SoldierType.Swordsman).TargetLevel;
+                if (nextLv > b.Level) next = BuildingStatList(b, nextLv);
+            }
+            else if (isTower)
+            {
+                cur = TowerStatList(t);
+                if (g.JobAt(p) == null) nextLv = g.PreviewUpgrade(JobKind.Tower, p, SoldierType.Swordsman).TargetLevel;
+                if (nextLv > t.Level)
+                {
+                    var n = t.With(t.PermanentDamagePct); n.Level = nextLv; n.BranchA++; n.BranchB++; if (t.Type != TowerType.Wall) n.BranchC++; // GameState tek yükseltmesiyle aynı
+                    next = TowerStatList(n);
+                }
+            }
+            float ph = b != null ? 56f + GridH(cur.Count) + 70f
+                : isTower ? 56f + GridH(cur.Count) + (t.Type == TowerType.Wall ? 0f : 24f) + 70f + 38f
+                : 226f;
+            selPanelH = ph;
+            var r = new Rect(w * 0.5f - pw * 0.5f, h - ph - 12f, pw, ph);
             Panel(r);
             var xr = new Rect(r.xMax - 40f, r.y - 12f, 40f, 40f);
             uiRects.Add(xr);
             if (PressBtn(xr, "X", UiTheme.BtnRed)) { selCell = new GridPos(-1, -1); dirty = true; return; }
             float x = r.x + 14, y = r.y + 10, iw = r.width - 28;
-            var p = selCell;
-            if (g.Buildings.TryGetValue(p, out var b))
+            if (b != null)
             {
-                var d = ContentCatalog.Building(b.Type);
-                GUI.Label(new Rect(x, y, iw, 26), d.Name + "  <size=14>Sv " + b.Level + "</size>", UiTheme.Header); y += 28;
-                // şimdiki seviye + yükseltince olacak (kullanıcı isteği 11.12.2026)
-                int nextLv = g.JobAt(p) == null ? g.PreviewUpgrade(JobKind.Building, p, SoldierType.Swordsman).TargetLevel : 0;
-                string info = "<color=#c8d4e8>Sv " + b.Level + ":</color> " + BuildingStats(b, b.Level);
-                if (nextLv > b.Level) info += "\n<color=#7dff8a>Sv " + nextLv + ": " + BuildingStats(b, nextLv) + "</color>";
-                GUI.Label(new Rect(x, y, iw, 44), "<size=13>" + info + "</size>"); y += 48;
+                DrawCardHeader(r, ContentCatalog.Building(b.Type).Name, b.Level, BuildingRole(b.Type), nextLv, 30f);
+                y = DrawStatGrid(x, r.y + 56f, iw, cur, next) + 2f;
                 DrawUpgradeRow(x, y, iw, JobKind.Building, p, SoldierType.Swordsman);
             }
-            else if (g.Towers.TryGetValue(p, out var t))
+            else if (isTower)
             {
-                var d = ContentCatalog.TowerFor(t.Type, t.Element, t.Science);
                 bool wall = t.Type == TowerType.Wall;
-                GUI.Label(new Rect(x, y, iw - 250, 26), ContentCatalog.Tower(t.Type).Name + "  <size=14>Sv " + t.Level + "</size>", UiTheme.Header);
+                string slot = wall ? "Savunma: " + ContentCatalog.ElementName(t.DefElement)
+                    : "Geliştirme: " + (t.Element != TowerElement.None ? "Element " + ContentCatalog.ElementName(t.Element) : t.Science != TowerElement.None ? "Bilim " + ContentCatalog.ElementName(t.Science) : "yok");
+                string[] tabs = wall ? new[] { "Savunma" } : new[] { "Element", "Bilim" };
+                float tbw = 78f, tx = r.xMax - 46f - tabs.Length * (tbw + 4f);
+                DrawCardHeader(r, ContentCatalog.Tower(t.Type).Name, t.Level, slot, nextLv, r.xMax - tx + 4f);
                 // sekmeler: Element | Bilim (Duvar: Savunma); seçili sekmeye tekrar dokununca yükseltme görünümüne döner (kullanıcı isteği 30.11.2026)
+                if (towerTab > tabs.Length) towerTab = 0;
+                for (int ti = 0; ti < tabs.Length; ti++)
                 {
-                    string[] tabs = wall ? new[] { "Savunma" } : new[] { "Element", "Bilim" };
-                    float tw = 82f, tx = r.xMax - 46f - tabs.Length * (tw + 4f);
-                    if (towerTab > tabs.Length) towerTab = 0;
-                    for (int ti = 0; ti < tabs.Length; ti++)
-                    {
-                        var tr = new Rect(tx + ti * (tw + 4f), r.y + 8, tw, 30);
-                        uiRects.Add(tr);
-                        if (SelBtn(tr, "<size=12>" + tabs[ti] + "</size>", towerTab == ti + 1)) towerTab = towerTab == ti + 1 ? 0 : ti + 1;
-                    }
+                    var tr = new Rect(tx + ti * (tbw + 4f), r.y + 12f, tbw, 30f);
+                    if (SelBtn(tr, "<size=12>" + tabs[ti] + "</size>", towerTab == ti + 1)) towerTab = towerTab == ti + 1 ? 0 : ti + 1;
                 }
-                y += 34;
-                if (towerTab > 0) { DrawElementMenu(x, y, iw, p, wall, towerTab == 2); return; }
-                string slots = wall ? "<color=#ffd560>Savunma:</color> " + ContentCatalog.ElementName(t.DefElement) + "\n"
-                    : "<color=#ffd560>Geliştirme:</color> " + (t.Element != TowerElement.None ? "Element " + ContentCatalog.ElementName(t.Element) : t.Science != TowerElement.None ? "Bilim " + ContentCatalog.ElementName(t.Science) : "Yok") + "\n";
-                string info = slots + "<color=#c8d4e8>Sv " + t.Level + ":</color> " + TowerStats(t);
-                if (g.JobAt(p) == null)
+                y = r.y + 56f;
+                if (towerTab > 0) DrawElementMenu(x, y, iw, p, wall, towerTab == 2);
+                else
                 {
-                    int nl = g.PreviewUpgrade(JobKind.Tower, p, SoldierType.Swordsman).TargetLevel;
-                    if (nl > t.Level)
-                    {
-                        var n = t.With(t.PermanentDamagePct); n.Level = nl; n.BranchA++; n.BranchB++; if (!wall) n.BranchC++; // GameState tek yükseltmesiyle aynı
-                        info += "\n<color=#7dff8a>Sv " + nl + ": " + TowerStats(n) + "</color>";
-                    }
+                    y = DrawStatGrid(x, y, iw, cur, next);
+                    if (!wall) { GUI.Label(new Rect(x + 2f, y - 2f, iw, 22f), "<size=12><color=#ffd560>Etki:</color> " + ContentCatalog.ElementEffect(t.Element != TowerElement.None ? t.Element : t.Science) + "</size>"); y += 24f; }
+                    var tj = g.JobAt(p);
+                    if (tj != null) DrawJobRow(new Rect(x + 4f, y + 8f, iw - 8f, 42f), tj, 14); else DrawTowerUpgrade(x, y, iw, p, t.Type);
                 }
-                if (!wall) info += "\n" + ContentCatalog.ElementEffect(t.Element != TowerElement.None ? t.Element : t.Science);
+                // alt sıra: onar (hasarlıysa) + kule ↔ duvar (approved #119): öteki halin kendi seviyesi saklıdır
+                float by = r.yMax - 36f, bx = x;
                 if (g.Wears.TryGetValue(p, out var wr) && wr.PermanentDamagePct > 0)
                 {
-                    info += "   <color=#ffb070>Hasar %" + wr.PermanentDamagePct + (wr.IsDisabled ? " (DEVRE DIŞI)" : "") + "</color>";
-                    string e;
-                    var rb = new Rect(x, r.yMax - 36, 96, 28); // sekmelerle çakışmasın: sol alt
+                    var rb = new Rect(bx, by, 150f, 28f);
                     uiRects.Add(rb);
-                    if (GUI.Button(rb, "Onar", UiTheme.BtnRed)) { if (g.TryRepair(p, out e)) { Sync("repair " + Pos(p)); Toast("Onarıldı"); dirty = true; } else Notice(e); }
+                    if (GUI.Button(rb, "<size=12>Onar  (hasar %" + wr.PermanentDamagePct + (wr.IsDisabled ? ", KAPALI" : "") + ")</size>", UiTheme.BtnRed)) { if (g.TryRepair(p, out var e)) { Sync("repair " + Pos(p)); Toast("Onarıldı"); dirty = true; } else Notice(e); }
+                    bx += 158f;
                 }
-                GUI.Label(new Rect(x, y, iw, 72), "<size=12>" + info + "</size>"); y += 74;
-                { var tj = g.JobAt(p); if (tj != null) DrawJobRow(new Rect(x + 4f, y + 8f, iw - 8f, 42f), tj, 14); else DrawTowerUpgrade(x, y, iw, p, t.Type); }
-                // kule ↔ duvar (approved #119): öteki halin kendi seviyesi saklıdır
-                {
-                    var cvb = new Rect(x + 104, r.yMax - 36, 200, 28);
-                    uiRects.Add(cvb);
-                    if (GUI.Button(cvb, "<size=12>" + (wall ? "Kuleye çevir (Sv " + t.AltLevel + ")" : "Duvara çevir (Sv " + t.AltLevel + ")") + "</size>")) ConvertFromVillage(p);
-                }
+                var cvb = new Rect(bx, by, 190f, 28f);
+                uiRects.Add(cvb);
+                if (GUI.Button(cvb, "<size=12>" + (wall ? "Kuleye çevir (Sv " + t.AltLevel + ")" : "Duvara çevir (Sv " + t.AltLevel + ")") + "</size>")) ConvertFromVillage(p);
             }
             else if (layout.Get(p) == CellKind.Road)
             {
@@ -733,8 +864,7 @@ namespace GameClient
             if (info.Block != null && info.TargetLevel == 0) { GUI.Label(new Rect(x, y, iw, 24), info.Block); return; }
             const float bw = 240f;
             float bx0 = x + iw - bw;
-            string gain = type == TowerType.Wall ? "can +%4 · zırh +%1,5" : "hız +%2 · hasar +%3 · menzil +%1";
-            GUI.Label(new Rect(x, y, bx0 - x - 8f, 60), "<size=12>Her yükseltme: " + gain + "\nSüre: " + Dur(info.Seconds) + (info.Block != null ? "\n<color=#ffb070>" + info.Block + "</color>" : "") + "</size>");
+            DrawUpgradeTime(new Rect(x + 2f, y, bx0 - x - 10f, 60f), info.Seconds, info.Block); // kazanç kartlarda yeşil görünür
             var rb = new Rect(bx0, y + 2, bw, 56);
             uiRects.Add(rb);
             string err;
@@ -791,11 +921,11 @@ namespace GameClient
             var info = g.PreviewUpgrade(kind, p, s);
             if (info.Block != null && info.TargetLevel == 0) { GUI.Label(new Rect(x, y, iw, 24), info.Block); return y + 24; }
             const float bw = 240f;
-            GUI.Label(new Rect(x, y, iw - bw - 10f, 60), "<size=13>Süre: " + Dur(info.Seconds) + (info.Block != null ? "\n<color=#ffb070>" + info.Block + "</color>" : "") + "</size>");
             var rb = new Rect(x + iw - bw, y + 2, bw, 56);
             uiRects.Add(rb);
             string err;
             if (info.Block == "En üst seviye") { GUI.Label(rb, "<size=13>" + info.Block + "</size>", UiTheme.Pill); return y + 60; }
+            DrawUpgradeTime(new Rect(x + 2f, y, iw - bw - 12f, 60f), info.Seconds, info.Block);
             if (CostButton(rb, info.TargetLevel, info.Cost, info.Block == null, info.Block)) { if (g.TryStartUpgrade(kind, p, s, out err)) { Sync("up " + (int)kind + " " + Pos(p) + " " + (int)s); Toast("Yükseltme başladı"); } else Notice(err); }
             return y + 60;
         }
@@ -1070,6 +1200,7 @@ namespace GameClient
         /// <summary>Yuvarlak dolgu/kenar çizer; renk doğrusal renk uzayı için düzeltilir (IMGUI koyu tonları iki kez karartıyordu).</summary>
         private static void RD(Rect r, Color c, float border, float radius)
         {
+            c.a *= GUI.color.a; // pencere/kart belirirken zemin de yazıyla birlikte belirsin
             if (QualitySettings.activeColorSpace == ColorSpace.Linear) c = new Color(Mathf.LinearToGammaSpace(c.r), Mathf.LinearToGammaSpace(c.g), Mathf.LinearToGammaSpace(c.b), c.a);
             GUI.DrawTexture(r, UiTheme.White, ScaleMode.StretchToFill, true, 0f, c, border, radius);
         }
