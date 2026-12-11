@@ -266,6 +266,62 @@ namespace GameClient
 
         private static readonly string[] AnimFiles = { "Rig_Medium_General", "Rig_Medium_MovementBasic", "Rig_Medium_CombatMelee", "Rig_Medium_CombatRanged" };
 
+        /// <summary>
+        /// Elementli asker (approved #158): eldeki silah ve kalkan elementten yapılmış gibi parlar, üstünde efekt çıkar
+        /// (ateş kılıcı/oku/asası, buz kılıcı, zehirli asa); perinin kanatları ve atın/ejderhanın gövdesi de elemente bürünür.
+        /// Parça bulunamazsa false: çağıran eski tüm gövde boyamasını kullanır.
+        /// </summary>
+        public static bool ElementGear(Transform root, SoldierType t, TowerElement e)
+        {
+            if (root == null || e == TowerElement.None) return false;
+            var gc = e == TowerElement.Fire ? new Color(1f, 0.45f, 0.1f) : e == TowerElement.Ice ? new Color(0.72f, 0.93f, 1f) : new Color(0.42f, 0.92f, 0.22f);
+            var gear = VillageArt.Mat(gc, 0.9f, e == TowerElement.Ice ? 0.45f : 1.1f);
+            bool any = false;
+            foreach (var tr in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (tr.name != "handslot.r" && tr.name != "handslot.l" && tr.name != "wing") continue;
+                foreach (var r in tr.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r is ParticleSystemRenderer) continue;
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++) mats[i] = gear;
+                    r.sharedMaterials = mats;
+                    FxKit.GearFx(r.transform, r.bounds.center, e, Mathf.Clamp(r.bounds.size.magnitude * 0.35f, 0.06f, 0.18f));
+                    any = true;
+                }
+            }
+            var mount = root.Find("mount"); // Atlı Kılıçlı: buz/ateş/zehir at; Ejderha Binicisi: elementli ejderha
+            if (mount != null)
+            {
+                var mc = e == TowerElement.Fire ? new Color(0.45f, 0.1f, 0.04f) : e == TowerElement.Ice ? new Color(0.8f, 0.94f, 1f) : new Color(0.32f, 0.62f, 0.16f);
+                Bounds b = default; bool hb = false;
+                foreach (var r in mount.GetComponentsInChildren<Renderer>(true))
+                {
+                    if (r is ParticleSystemRenderer) continue;
+                    var mats = r.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++)
+                    {
+                        var c = mats[i] != null ? mats[i].color : Color.gray;
+                        mats[i] = VillageArt.Mat(Color.Lerp(c, mc, 0.75f), e == TowerElement.Ice ? 0.9f : 0.3f, e == TowerElement.Fire ? 0.5f : 0.25f);
+                    }
+                    r.sharedMaterials = mats;
+                    if (hb) b.Encapsulate(r.bounds); else { b = r.bounds; hb = true; }
+                }
+                if (hb) { FxKit.GearFx(mount, b.center, e, Mathf.Clamp(b.size.y * 0.5f, 0.15f, 0.5f)); any = true; }
+            }
+            return any;
+        }
+
+        /// <summary>Zehir elementli büyücünün attığı şişe: yeşil parlayan cam gövde, boyun, mantar tıpa.</summary>
+        public static Transform PoisonFlask(Transform parent)
+        {
+            var g = VillageArt.Group(parent, "flask", Vector3.zero);
+            VillageArt.Part(g, VillageArt.Shape.Ball, Vector3.zero, new Vector3(0.14f, 0.14f, 0.14f), VillageArt.Mat(new Color(0.4f, 0.95f, 0.25f), 0.95f, 0.9f));
+            VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(0f, 0.09f, 0f), new Vector3(0.05f, 0.04f, 0.05f), VillageArt.Mat(new Color(0.75f, 0.9f, 0.8f), 0.95f, 0.2f));
+            VillageArt.Part(g, VillageArt.Shape.Box, new Vector3(0f, 0.14f, 0f), new Vector3(0.045f, 0.035f, 0.045f), VillageArt.Mat(new Color(0.5f, 0.33f, 0.18f)));
+            return g;
+        }
+
         public static Transform TryBuildSoldier(Transform parent, SoldierType t, int level)
         {
             if (!ModelLibrary.Available) return null;

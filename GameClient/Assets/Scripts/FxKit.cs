@@ -319,6 +319,21 @@ namespace GameClient
             return t;
         }
 
+        /// <summary>Elementli asker parçası (silah, kanat, binek) üstünde sürekli efekt: alev dilleri, buz kıvılcımı, zehir damlası (approved #158). size: dünya birimi.</summary>
+        public static void GearFx(Transform part, Vector3 worldPos, TowerElement e, float size)
+        {
+            if (e == TowerElement.None) return;
+            var c = Colors(e);
+            bool fire = e == TowerElement.Fire, ice = e == TowerElement.Ice;
+            var p = PS(part, worldPos, "gear", Mat(ice ? Star : Glow, true), true, 1f, 18);
+            var ls = part.lossyScale; // kemik ölçeği ne olursa olsun boyut dünya biriminde kalsın
+            p.transform.localScale = new Vector3(1f / Mathf.Max(ls.x, 1e-5f), 1f / Mathf.Max(ls.y, 1e-5f), 1f / Mathf.Max(ls.z, 1e-5f));
+            Life(p, fire ? 0.25f : 0.4f, fire ? 0.45f : 0.75f, size * 0.25f, size * 0.5f);
+            Rate(p, fire ? 16f : 8f); Sphere(p, size * 0.5f);
+            if (fire) Up(p, 0.3f, 0.65f); else if (e == TowerElement.Poison) Gravity(p, 0.35f); else { Up(p, -0.04f, 0.06f); Spin(p, 140f); }
+            ColorLife(p, Grad(c.Core, c.Mid, c.Outer, 0.1f)); SizeLife(p, Curve(0f, 1f, 1f, 0f)); Go(p);
+        }
+
         /// <summary>İzi mermiden ayırır, yayımı durdurur; kalan parçacıklar sönünce nesne silinir.</summary>
         public static void TrailStop(ParticleSystem t)
         {

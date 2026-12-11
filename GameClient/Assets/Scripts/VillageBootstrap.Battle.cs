@@ -468,9 +468,10 @@ namespace GameClient
                 {
                     case SoldierType.Archer: t = PxShot("arrow", 95f, () => VillageArt.Arrow(DynRoot()), atint); cellsPerSec = 4.5f; arc = 0.35f; hit = new Color(1f, 0.85f, 0.5f); hitSize = 0.12f; h = 0.45f; break;
                     case SoldierType.Crossbowman: t = PxShot("arrow", 85f, () => VillageArt.Arrow(DynRoot()), atint); cellsPerSec = 8f; arc = 0.08f; hit = new Color(1f, 0.8f, 0.4f); hitSize = 0.2f; h = 0.45f; break; // arbalet oku: düz, hızlı
+                    case SoldierType.Mage when ae == TowerElement.Poison: t = ModelArt.PoisonFlask(DynRoot()); cellsPerSec = 2.6f; arc = 0.55f; hit = new Color(0.45f, 0.95f, 0.25f); hitSize = 0.42f; h = 0.55f; spin = true; break; // zehir şişesi fırlatır (approved #158)
                     case SoldierType.Mage: t = PxShot(mageSheet, 120f, () => VillageArt.Fireball(DynRoot(), 0.2f)); cellsPerSec = 3f; arc = 0.12f; hit = new Color(1f, 0.55f, 0.12f); hitSize = 0.42f; h = 0.55f; trail = new Color(1f, 0.5f, 0.1f); break; // normal boy alev topu
                     case SoldierType.Fairy: t = PxShot("arcane-orb", 190f, () => VillageArt.MagicOrb(DynRoot(), new Color(1f, 0.5f, 0.85f), 0.14f), new Color(1f, 0.65f, 0.95f)); cellsPerSec = 3.2f; arc = 0.05f; hit = new Color(1f, 0.6f, 0.9f); hitSize = 0.25f; break;
-                    case SoldierType.DragonRider: t = PxShot("fireball", 62f, () => VillageArt.Fireball(DynRoot(), 0.42f)); cellsPerSec = 2.6f; arc = 0.05f; hit = new Color(1f, 0.45f, 0.1f); hitSize = 0.85f; h = 0.75f; trail = new Color(1f, 0.4f, 0.05f); break; // büyük ateş topu
+                    case SoldierType.DragonRider: t = PxShot(ae == TowerElement.None ? "fireball" : mageSheet, 62f, () => VillageArt.Fireball(DynRoot(), 0.42f)); cellsPerSec = 2.6f; arc = 0.05f; hit = new Color(1f, 0.45f, 0.1f); hitSize = 0.85f; h = 0.75f; trail = new Color(1f, 0.4f, 0.05f); break; // büyük ateş topu
                     default: t = VillageArt.Projectile(DynRoot(), TowerType.Cannon); cellsPerSec = 3.5f; arc = 0.9f; hit = new Color(0.65f, 0.55f, 0.45f); hitSize = 0.45f; spin = true; h = 0.4f; break; // mancınık taşı
                 }
                 var a = from + new Vector3(0f, h, 0f);
@@ -484,7 +485,9 @@ namespace GameClient
                     var hc = hit; float hs = hitSize;
                     onHit = q => { SpawnSpark(q, hc, hs); ElementHit(he, q, ppu); };
                 }
-                shots.Add(new Shot { T = t, A = a, B = center, T0 = Time.time + delay, Dur = Mathf.Max(0.32f, dist / cellsPerSec) / spd, Arc = arc, HitColor = hit, HitSize = hitSize, Spin = spin, Trail = trail, TrailSize = hitSize * 0.35f, OnHit = onHit, Px = t.GetComponent<PixelFxPlayer>() });
+                if (ae != TowerElement.None) hit = VillageArt.ElementColor(ae);
+                shots.Add(new Shot { T = t, A = a, B = center, T0 = Time.time + delay, Dur = Mathf.Max(0.32f, dist / cellsPerSec) / spd, Arc = arc, HitColor = hit, HitSize = hitSize, Spin = spin, Trail = trail, TrailSize = hitSize * 0.35f, OnHit = onHit, Px = t.GetComponent<PixelFxPlayer>(),
+                    TrailPs = ae != TowerElement.None && s.Type != SoldierType.Catapult ? FxKit.Trail(t, ae, 0.6f) : null }); // ateşli ok alev izi, buz oku kıvılcım, zehir damlası
                 t.position = a;
                 t.gameObject.SetActive(false);
             }
@@ -532,7 +535,7 @@ namespace GameClient
                 var st = sim.Soldiers[soldierViews.Count];
                 var tr = VillageArt.BuildSoldier(root, st.Type, st.Level);
                 if (soldierViews.Count < 12 || soldierViews.Count % 4 == 0) FxKit.DeployPuff(root, new Vector3(st.X / 1000f, 0.05f, st.Y / 1000f)); // toplu gönderimde her 4 askerde bir
-                if (st.AtkElement != TowerElement.None) { VillageArt.TintElement(tr, st.AtkElement); FxKit.SoldierAura(tr, st.AtkElement, st.Flying ? 0.45f : 0.28f); } // approved #121
+                if (st.AtkElement != TowerElement.None) { if (!ModelArt.ElementGear(tr, st.Type, st.AtkElement)) VillageArt.TintElement(tr, st.AtkElement); FxKit.SoldierAura(tr, st.AtkElement, st.Flying ? 0.45f : 0.28f); } // approved #121
                 soldierViews.Add(tr);
                 // asker can çubuğu (kameraya bakar, küçük)
                 var sb = VillageArt.Group(root, "sbar", Vector3.zero, 45f);
