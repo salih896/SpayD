@@ -218,7 +218,7 @@ namespace GameCore.Game
 
         private static int[,] maxCostCache;
 
-        /// <summary>Bu seviyeye en pahalı yükseltme (bina, kule, asker; indirimsiz, tüm kaynaklar açık).</summary>
+        /// <summary>Bu seviyeye en pahalı bina/kule yükseltmesi (indirimsiz, tüm kaynaklar açık; askerler hariç, #157).</summary>
         public static int MaxUpgradeCost(ResourceType t, int targetLevel)
         {
             if (targetLevel < 1) return 0;
@@ -236,12 +236,8 @@ namespace GameCore.Game
                         c[2, L] = Math.Max(c[2, L], u.Gold); c[3, L] = Math.Max(c[3, L], u.Iron);
                     }
                     foreach (BuildingType b in Enum.GetValues(typeof(BuildingType))) Take(BuildCostOf(b));
-                    foreach (TowerType tw in Enum.GetValues(typeof(TowerType))) Take(ContentCatalog.Tower(tw).BuildCost);
-                    for (int s = 0; s < ContentCatalog.SoldierTypeCount; s++)
-                    {
-                        var sc = ContentCatalog.Soldier((SoldierType)s).Cost;
-                        Take(new ResourceCost(sc.Wood * 8, sc.Stone * 8, sc.Gold * 8, sc.Iron * 8)); // GameState.MulCost ile aynı
-                    }
+                    // asker geliştirmeleri ve oyundan kalkmış kuleler sayılmaz: depo küçük kalsın (approved #157)
+                    foreach (TowerType tw in Enum.GetValues(typeof(TowerType))) if (ContentCatalog.Tower(tw).UnlockLevel < ContentCatalog.Removed) Take(ContentCatalog.Tower(tw).BuildCost);
                 }
                 maxCostCache = c;
             }
