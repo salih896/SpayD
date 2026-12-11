@@ -146,6 +146,8 @@ namespace GameClient
                                     if (el != TowerElement.None) VillageArt.ElementAura(viewRoot, c, el, ModelLibrary.WorldHeight(towerT) + 0.18f); // model yoksa eski aura
                                 }
                                 towerViews[p] = towerT;
+                                // köyde baskın hasarı kalan kule tüter, %50 ve üstünde yanar (onarılınca söner)
+                                if (sim == null && dmg && towerT != null) FxKit.DamageSmoke(viewRoot, c, ts.PermanentDamagePct >= 50, Mathf.Max(0.6f, ModelLibrary.WorldHeight(towerT) * 0.8f));
                                 if (ts != null && (sim != null || p.Equals(selCell)) && draft == null)
                                 {
                                     var tdef = ContentCatalog.TowerFor(ts.Type, ts.Element, ts.Science);

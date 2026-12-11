@@ -118,6 +118,14 @@ namespace GameClient
             var p = new Vector3(st.Pos.X, 0f, st.Pos.Y);
             bool tower = st.Kind == StructKind.Tower;
             FxKit.Collapse(DynRoot(), p, tower ? 1.2f : 1f, Mathf.Max(1f, speed));
+            // kule devrilir: modelin kopyası yana yatıp yere gömülür, yerinde moloz kalır
+            if (tower && towerViews.TryGetValue(st.Pos, out var tv) && tv != null)
+            {
+                var ghost = Instantiate(tv.gameObject, DynRoot());
+                ghost.transform.SetPositionAndRotation(tv.position, tv.rotation);
+                foreach (var k in ghost.GetComponentsInChildren<KickAnim>()) Destroy(k);
+                ghost.AddComponent<Topple>().Speed = Mathf.Max(1f, speed);
+            }
             Shake(tower ? 0.22f : 0.16f, 0.35f);
             PopText(p + Vector3.up * 1.1f, "YIKILDI", new Color(1f, 0.45f, 0.3f), 20f, 1.2f);
         }
@@ -266,6 +274,24 @@ namespace GameClient
     /// Balista kulesinin hedef alma ve atış animasyonu (yalnızca görsel): hedefe doğru döner (hedef yoksa yavaşça tarar);
     /// Fire ile kollar ileri fırlar, ok kaybolur, gövde geri teper; sonra kollar yeniden gerilir ve yeni ok yuvasına kayar.
     /// </summary>
+    /// <summary>Yıkılan kule: 1 sn'de yana devrilir ve yere gömülür, sonra kaybolur.</summary>
+    public sealed class Topple : MonoBehaviour
+    {
+        public float Speed = 1f;
+        private float t;
+        private Vector3 axis, start;
+        private Quaternion rot0;
+        private void Start() { start = transform.position; rot0 = transform.rotation; axis = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.right; }
+        private void Update()
+        {
+            t += Time.deltaTime * Speed;
+            float f = Mathf.Clamp01(t / 1.1f), fall = f * f; // yavaş başlar, hızlanarak düşer
+            transform.rotation = Quaternion.AngleAxis(fall * 80f, axis) * rot0;
+            transform.position = start + Vector3.down * Mathf.Max(0f, f - 0.5f) * 1.6f;
+            if (f >= 1f) Destroy(gameObject);
+        }
+    }
+
     public sealed class BallistaAim : MonoBehaviour
     {
         public Transform Body, ArmL, ArmR, StringT, Bolt;

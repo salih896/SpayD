@@ -80,9 +80,10 @@ namespace GameCore.Tests
         {
             var w = Funded(5);
             var q = new ProductionQueue(); var inv = new SoldierInventory();
-            q.TryEnqueue(SoldierType.Swordsman, w, 5, out _);   // 120 sn
-            q.TryEnqueue(SoldierType.Goblin, w, 5, out _);      // 120 sn
-            Assert.AreEqual(0, q.Advance(119, inv));
+            q.TryEnqueue(SoldierType.Swordsman, w, 5, out _);   // 20 sn (katalog 120 / 6, #156)
+            q.TryEnqueue(SoldierType.Goblin, w, 5, out _);      // 20 sn
+            Assert.AreEqual(20, q.Items[0].RemainingSeconds);
+            Assert.AreEqual(0, q.Advance(19, inv));
             Assert.AreEqual(1, q.Advance(1, inv));
             Assert.AreEqual(1, inv.Get(SoldierType.Swordsman));
             Assert.AreEqual(0, inv.Get(SoldierType.Goblin));

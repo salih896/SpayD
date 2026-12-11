@@ -878,17 +878,23 @@ namespace GameClient
             }
             else
             {
-                int ts = Mathf.Max(5, (int)((long)d.TrainSeconds * (1000 - g.Research.Total(ResearchStat.TrainTime)) / 1000));
+                int ts = Mathf.Max(5, (int)((long)d.TrainTime * (1000 - g.Research.Total(ResearchStat.TrainTime)) / 1000));
                 if (GUI.Button(new Rect(cr.x + 8, y, cr.width - 16, 44), "EĞİT\n<size=12>" + d.Cost + " | " + Dur(ts) + "</size>", UiTheme.BtnGreen))
                 {
                     if (g.TryTrain(t, out err)) { Sync("train " + (int)t); AddLog(d.Name + " eğitimi sıraya alındı"); PokeSoldier(i); }
                     else Notice(err);
                 }
-                var up = g.PreviewUpgrade(JobKind.Soldier, new GridPos(0, 0), t);
-                GUI.enabled = up.Block == null;
-                if (GUI.Button(new Rect(cr.x + 8, y + 48, cr.width - 16, 32), "<size=12>" + (up.Block == null ? "Sv " + up.TargetLevel + " yükselt | " + Dur(up.Seconds) : up.Block) + "</size>"))
-                { if (g.TryStartUpgrade(JobKind.Soldier, new GridPos(0, 0), t, out err)) { Sync("up " + (int)JobKind.Soldier + " 0 0 " + (int)t); Toast("Yükseltme başladı"); PokeSoldier(i); } else Notice(err); }
-                GUI.enabled = true;
+                UpgradeJob sj = null;
+                foreach (var j in g.Jobs) if (j.Kind == JobKind.Soldier && j.Soldier == t) { sj = j; break; }
+                if (sj != null) DrawJobRow(new Rect(cr.x + 8, y + 48, cr.width - 16, 32), sj, 12); // geliştirme geri sayımı + Hızlandır
+                else
+                {
+                    var up = g.PreviewUpgrade(JobKind.Soldier, new GridPos(0, 0), t);
+                    GUI.enabled = up.Block == null;
+                    if (GUI.Button(new Rect(cr.x + 8, y + 48, cr.width - 16, 32), "<size=12>" + (up.Block == null ? "Sv " + up.TargetLevel + " yükselt | " + Dur(up.Seconds) : up.Block) + "</size>"))
+                    { if (g.TryStartUpgrade(JobKind.Soldier, new GridPos(0, 0), t, out err)) { Sync("up " + (int)JobKind.Soldier + " 0 0 " + (int)t); Toast("Yükseltme başladı"); PokeSoldier(i); } else Notice(err); }
+                    GUI.enabled = true;
+                }
                 y += 84;
             }
 
@@ -925,6 +931,11 @@ namespace GameClient
             }
         }
 
+        private float queueScroll;
+
+        /// <summary>Çantayı açar ve süre kısaltılacak işi (eğitim sırası / araştırma) seçili getirir.</summary>
+        private void OpenBagFor(object work) { OpenShop(); shopTab = 2; shopWork = work; }
+
         private void DrawBarracks(float w, float h)
         {
             var r = ModalRect(w, h);
@@ -947,25 +958,41 @@ namespace GameClient
                 RD(qr, new Color(0.07f, 0.10f, 0.17f, 0.88f), 0f, 12f);
                 RD(qr, new Color(0.85f, 0.70f, 0.38f), 1.5f, 12f);
                 int qn = g.Queue.Items.Count;
-                GUI.Label(new Rect(qr.x + 12, qr.y + 6, 150, 40), "<size=14><b>EĞİTİM SIRASI</b></size>\n<size=12><color=#c8d4e8>" + (qn == 0 ? "boş — aşağıdan asker eğit" : qn + " asker, toplam " + Dur(g.Queue.TotalSecondsRemaining)) + "</color></size>");
-                float qw = 74f, qx = qr.x + 160f;
-                int fit = Mathf.Max(1, (int)((qr.xMax - qx - 8f) / (qw + 6f))), cancelIdx = -1;
-                for (int i = 0; i < qn && i < fit; i++)
+                GUI.Label(new Rect(qr.x + 12, qr.y + 4, 150, 22), "<size=14><b>EĞİTİM SIRASI</b></size>");
+                GUI.Label(new Rect(qr.x + 12, qr.y + 24, 150, 22), qn == 0 ? "<size=12><color=#c8d4e8>boş — aşağıdan asker eğit</color></size>" : "<size=12><color=#c8d4e8>" + qn + " asker, toplam</color></size>");
+                if (qn > 0)
+                {
+                    GUI.Label(new Rect(qr.x + 12, qr.y + 42, 150, 26), "<size=19><b><color=#ffd560>" + Dur(g.Queue.TotalSecondsRemaining) + "</color></b></size>");
+                    var sb = new Rect(qr.x + 12, qr.yMax - 32, 136, 26);
+                    if (GUI.Button(sb, "<size=12><b>Hızlandır</b></size>", UiTheme.BtnGreen)) OpenBagFor(g.Queue);
+                }
+                // sıra yana kayar (kullanıcı isteği 11.12.2026): parmakla sürükle
+                float qw = 74f, qx0 = qr.x + 160f;
+                var qview = new Rect(qx0, qr.y, qr.xMax - qx0 - 6f, qr.height);
+                var e0 = Event.current;
+                if (e0.type == EventType.MouseDrag && qview.Contains(e0.mousePosition)) { queueScroll = Mathf.Max(0f, queueScroll - e0.delta.x); e0.Use(); }
+                queueScroll = Mathf.Min(queueScroll, Mathf.Max(0f, qn * (qw + 6f) - qview.width));
+                GUI.BeginGroup(qview);
+                float qx = -queueScroll;
+                int cancelIdx = -1;
+                for (int i = 0; i < qn; i++)
                 {
                     var it = g.Queue.Items[i];
-                    if (i == fit - 1 && qn > fit) { GUI.Label(new Rect(qx, qr.y + 30, qw, 40), "<size=16><b>+" + (qn - fit + 1) + "</b></size>", UiTheme.Center); break; }
-                    var cr = new Rect(qx, qr.y + 6, qw, qr.height - 12);
+                    if (qx + qw < 0f) { qx += qw + 6f; continue; }
+                    if (qx > qview.width) break;
+                    var cr = new Rect(qx, 6, qw, qr.height - 12);
                     RD(cr, i == 0 ? new Color(0.20f, 0.30f, 0.20f, 0.95f) : new Color(0.17f, 0.22f, 0.33f, 0.95f), 0f, 10f);
                     var pv = PreviewIcons.Soldier(it.Type, g.SoldierLevel(it.Type));
                     if (pv != null) GUI.DrawTexture(new Rect(cr.x + 7, cr.y + 4, cr.width - 14, cr.width - 14), pv, ScaleMode.ScaleToFit);
                     var nb = new Rect(cr.x + 3, cr.y + 3, 22, 22);
                     UiTheme.Dot(nb, i == 0 ? new Color(0.45f, 0.85f, 0.4f) : new Color(0.95f, 0.75f, 0.3f));
                     GUI.Label(nb, "<size=12><b>" + (i + 1) + "</b></size>", UiTheme.Center);
-                    if (i == 0) UiTheme.Bar(new Rect(cr.x + 5, cr.yMax - 26, cr.width - 10, 6), 1f - Mathf.Clamp01(it.RemainingSeconds / (float)Mathf.Max(1, ContentCatalog.Soldier(it.Type).TrainSeconds)), new Color(0.45f, 0.85f, 0.4f));
+                    if (i == 0) UiTheme.Bar(new Rect(cr.x + 5, cr.yMax - 26, cr.width - 10, 6), 1f - Mathf.Clamp01(it.RemainingSeconds / (float)Mathf.Max(1, ContentCatalog.Soldier(it.Type).TrainTime)), new Color(0.45f, 0.85f, 0.4f));
                     GUI.Label(new Rect(cr.x, cr.yMax - 20, cr.width, 18), "<size=12>" + Dur(it.RemainingSeconds) + "</size>", UiTheme.Center);
                     if (GUI.Button(new Rect(cr.xMax - 22, cr.y + 2, 20, 20), "<size=11>X</size>", UiTheme.BtnRed)) cancelIdx = i;
                     qx += qw + 6f;
                 }
+                GUI.EndGroup();
                 if (cancelIdx >= 0) { if (g.TryCancelTrain(cancelIdx, out err)) { Sync("untrain " + cancelIdx); Toast("İptal edildi"); } else Notice(err); }
                 top += qr.height + 8;
             }
@@ -1079,12 +1106,14 @@ namespace GameClient
                     var a = g.Research.Active[k];
                     var ad = ResearchCatalog.Get(a.Id);
                     float total = Mathf.Max(1, g.Research.SecondsFor(ad)), f = Mathf.Clamp01(1f - a.RemainingSeconds / total);
-                    GUI.Label(new Rect(sr.x + 10, sr.y + 4, sr.width - 20, 20), ad.Name, rsName);
+                    GUI.Label(new Rect(sr.x + 10, sr.y + 4, sr.width - 112, 20), ad.Name, rsName);
                     var pb = new Rect(sr.x + 10, sr.y + 28, sr.width - 20, 12);
                     UiTheme.Bar(pb, f, new Color(0.45f, 0.75f, 1f));
                     float sh = Mathf.Repeat(Time.unscaledTime * 0.6f, 1.4f) - 0.2f; // ilerleme çubuğunda kayan parıltı
                     if (sh > 0f && sh < f) RD(new Rect(pb.x + pb.width * sh - 8f, pb.y + 2, 16f, pb.height - 4), new Color(1f, 1f, 1f, 0.35f), 0f, 4f);
                     GUI.Label(new Rect(sr.x + 10, sr.y + 38, sr.width - 20, 16), "<size=11>kalan " + Dur(a.RemainingSeconds) + "</size>", rsStat);
+                    var spb = new Rect(sr.xMax - 98, sr.y + 2, 90, 24);
+                    if (GUI.Button(spb, "<size=11><b>Hızlandır</b></size>", UiTheme.BtnGreen)) OpenBagFor(a);
                 }
                 else GUI.Label(sr, "<size=13><color=#c4d0e4>Boş araştırma yuvası</color></size>", UiTheme.Center);
             }

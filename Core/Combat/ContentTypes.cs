@@ -25,7 +25,9 @@ namespace GameCore.Combat
         public int Hp, Attack, IntervalTicks, RangeMilli, SpeedMilli;
         public int ArmorPct, FireResistPct, SplashMilli;
         public bool Flying, Mounted;
-        public int TrainSeconds, UnlockLevel;
+        public int TrainSeconds, UnlockLevel; // TrainSeconds: katalog değeri, asker geliştirme süresi buna göre
+        /// <summary>Gerçek eğitim süresi: katalogun 1/6'sı (2 dk → 20 sn, approved #156).</summary>
+        public int TrainTime => System.Math.Max(5, TrainSeconds / 6);
         public ResourceCost Cost;
     }
 

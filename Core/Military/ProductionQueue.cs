@@ -36,7 +36,7 @@ namespace GameCore.Military
             var def = ContentCatalog.Soldier(type);
             if (playerLevel < def.UnlockLevel) { error = def.Name + " Sv " + def.UnlockLevel + "'da açılır"; return false; }
             if (!wallet.TrySpend(def.Cost, playerLevel, SpendArea.Training, out error)) return false;
-            items.Add(new ProductionItem { Type = type, RemainingSeconds = def.TrainSeconds, Cost = def.Cost });
+            items.Add(new ProductionItem { Type = type, RemainingSeconds = def.TrainTime, Cost = def.Cost });
             return true;
         }
 
