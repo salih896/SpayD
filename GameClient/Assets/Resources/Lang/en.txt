@@ -9,6 +9,7 @@
 ~'[dt][ea] (?:açılır|inşa edilir)::unlocks
 ~(\d+) saat üretim \+%(\d+)::{1} h production +{2}%
 ~(\d+) (dk|saat) süre kısaltma::{1} {2} speed-up
+~(\d+) (dk|saat) eğitim parşömeni::{1} {2} training scroll
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Not enough storage: {1} {2} needed but you can hold only {3}. Upgrade {4} first.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requires Academy > Village Growth: Road Upgrade {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requires Academy > Village Growth: Road Upgrade {1} ({2})
@@ -972,3 +973,22 @@ Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::Train soldiers: tap
 Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::The GUIDE below leads you step by step: tap the glowing button. You can skip the guide if you like.
 REHBER::GUIDE
 Rehberi geç::Skip guide
+Koçbaşı::Battering Ram
+Demir Uç::Iron Tip
+Duvarlara::To walls
+Islak Deri::Wet Hide
+Ağır Gövde::Heavy Frame
+Yavaşlatılamaz, tuzakta durmaz::Cannot be slowed, traps don't stop it
+Tak tak! Kim o? KOÇBAŞI!::Knock knock! Who's there? THE RAM!
+Duvar mı? Biraz bekle.::A wall? Give me a moment.
+Yavaşım ama kapı tanımam.::I'm slow, but no gate stops me.
+eğitim::training
+Askeri 3 sn yavaşlatır, az hasar verir::Slows the soldier for 3 s, light damage
+Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::Deals damage, freezes 1.5 s, then slows 3 s
+yer eğitimde::space in training
+DOLU::FULL
+beklemeden hazır::ready instantly
+Eğitim 1 dk kısaldı::Training cut by 1 min
+1 dakikalık eğitim parşömenin yok: mağazadan ya da çarktan alabilirsin::No 1-minute training scroll: get one from the shop or the wheel
+kısaltıldı::shortened
+sıraya alındı::queued

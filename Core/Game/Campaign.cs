@@ -38,11 +38,11 @@ namespace GameCore.Game
         {
             L(0, "İlk Adım", "Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız.", A((SoldierType.Swordsman, 18))),
             L(1, "Okçu Desteği", "Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal.", A((SoldierType.Swordsman, 6), (SoldierType.Archer, 8))),
-            L(2, "Yağmacı Goblinler", "Goblinler çok hızlıdır, önce kaynak depolarına koşar ve tuzaklardan etkilenmez. Yağma için ideal!", A((SoldierType.Goblin, 14), (SoldierType.Swordsman, 4))),
+            L(2, "Yağmacı Goblinler", "Goblinler çok hızlıdır, önce kaynak depolarına koşar ve tuzaklardan etkilenmez. Yağma için ideal!", A((SoldierType.Goblin, 20), (SoldierType.Swordsman, 9))),
             L(3, "Duvarları Aş", "Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun.", A((SoldierType.Spearman, 9), (SoldierType.Archer, 12))),
             L(4, "Dev Kalkan", "Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder.", A((SoldierType.Giant, 3), (SoldierType.Archer, 12))),
             L(5, "Atlı Akın", "Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç.", A((SoldierType.Cavalry, 5), (SoldierType.Archer, 6))),
-            L(6, "Büyü ve Kanat", "Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder.", A((SoldierType.Mage, 4), (SoldierType.Fairy, 6), (SoldierType.Swordsman, 4))),
+            L(6, "Büyü ve Kanat", "Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder.", A((SoldierType.Mage, 7), (SoldierType.Fairy, 10), (SoldierType.Swordsman, 10))),
             L(7, "Gizli Tuzaklar", "Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları.", A((SoldierType.Assassin, 5), (SoldierType.Shieldbearer, 6), (SoldierType.Archer, 10))),
             L(8, "Kuşatma", "Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin.", A((SoldierType.Catapult, 2), (SoldierType.Shieldbearer, 4), (SoldierType.Healer, 2), (SoldierType.Archer, 6))),
             L(9, "Büyük Savaş", "Son sınav: her şeyi birleştir. Devler önde, atlılar kulelere, ejderhalar gökten, okçu ve büyücüler arkadan!", A((SoldierType.Giant, 3), (SoldierType.Cavalry, 6), (SoldierType.Archer, 10), (SoldierType.Mage, 4), (SoldierType.DragonRider, 3))),

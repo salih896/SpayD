@@ -139,7 +139,7 @@ namespace GameCore.Tests
             var sim = new BattleSim(setup, new Dictionary<SoldierType, int> { { SoldierType.Swordsman, 1 } }, null, 1);
             sim.Deploy(SoldierType.Swordsman, 5, 1, out _);
             for (int i = 0; i < 60; i++) sim.Step();
-            Assert.AreEqual(61 - 18, sim.Soldiers[0].Hp);                     // Kılıçlı 61 can (denge 30.11.2026); 20 hasar (TrapCatalog), zırh %10
+            Assert.AreEqual(61 - 31, sim.Soldiers[0].Hp);                     // Kılıçlı 61 can (denge 30.11.2026); 35 hasar (TrapCatalog, 12.12.2026), zırh %10
         }
 
         [Test]
@@ -169,8 +169,9 @@ namespace GameCore.Tests
         {
             var setup = Basic();
             setup.Traps[P(5, 0)] = TrapType.Fire;
-            var sim = new BattleSim(setup, new Dictionary<SoldierType, int> { { SoldierType.Swordsman, 1 } }, null, 1);
-            sim.Deploy(SoldierType.Swordsman, 5, 1, out _);
+            // Dev: yanık (4 x 30 = 120, 12.12.2026) Sv1 kılıçlıyı (61 can) öldürür; burada yalnız yandığına bakılır
+            var sim = new BattleSim(setup, new Dictionary<SoldierType, int> { { SoldierType.Giant, 1 } }, null, 1);
+            sim.Deploy(SoldierType.Giant, 5, 1, out _);
             for (int i = 0; i < 80; i++) sim.Step();
             Assert.Less(sim.Soldiers[0].Hp, sim.Soldiers[0].MaxHp);
             Assert.Greater(sim.Soldiers[0].Hp, 0);

@@ -3,7 +3,7 @@ using GameCore.Progression;
 
 namespace GameCore.Game
 {
-    public enum WheelKind { Speed, Boost, Diamonds }
+    public enum WheelKind { Speed, Boost, Diamonds, TrainSpeed } // TrainSpeed: eğitim parşömeni (12.12.2026)
 
     /// <summary>Süre parşömeni türü (kullanıcı isteği 11.12.2026): her tür yalnızca kendi işini kısaltır.</summary>
     public enum SpeedKind { Build = 0, Train = 1, Research = 2 }
@@ -121,12 +121,13 @@ namespace GameCore.Game
         /// <summary>Ödül havuzu, seviyeye göre. +%100 üretim yalnızca mağazada (approved #125). En çok elmas çıksa bile ortalama bedelin altında kalır.</summary>
         private static readonly WheelPrize[][] WheelPool =
         {
-            new[] { S(0), S(1), S(2), P(0, 0), P(1, 0), D(2), D(3) },
-            new[] { S(3), P(0, 1), P(1, 1), P(2, 0), D(10) },
-            new[] { S(4), P(0, 2), P(1, 2), P(2, 1), D(25) },
+            new[] { S(0), S(1), S(2), T(0), P(0, 0), P(1, 0), D(2), D(3) },
+            new[] { S(3), T(2), P(0, 1), P(1, 1), P(2, 0), D(10) },
+            new[] { S(4), T(4), P(0, 2), P(1, 2), P(2, 1), D(25) },
             new[] { S(5), P(3, 2), P(4, 1), D(100) },
         };
         private static WheelPrize S(int i) => new WheelPrize { Kind = WheelKind.Speed, Value = i };
+        private static WheelPrize T(int i) => new WheelPrize { Kind = WheelKind.TrainSpeed, Value = i };
         private static WheelPrize P(int hour, int pct) => new WheelPrize { Kind = WheelKind.Boost, Value = BoostIndex(hour, pct) };
         private static WheelPrize D(int n) => new WheelPrize { Kind = WheelKind.Diamonds, Value = n };
 
@@ -135,7 +136,8 @@ namespace GameCore.Game
         public int SpinCount;
 
         public static string PrizeName(WheelPrize p) =>
-            p.Kind == WheelKind.Diamonds ? p.Value + " elmas" : p.Kind == WheelKind.Speed ? TimeName(SpeedSeconds[p.Value]) + " süre kısaltma" : BoostName(p.Value);
+            p.Kind == WheelKind.Diamonds ? p.Value + " elmas" : p.Kind == WheelKind.Speed ? TimeName(SpeedSeconds[p.Value]) + " süre kısaltma"
+            : p.Kind == WheelKind.TrainSpeed ? TimeName(SpeedSeconds[p.Value]) + " eğitim parşömeni" : BoostName(p.Value);
 
         /// <summary>Çarkın o anki 8 dilimi: her çevirmeden sonra yenilenir, aynı ödül iki dilimde olmaz.</summary>
         public static WheelPrize[] WheelBoard(int spinCount)
@@ -193,6 +195,7 @@ namespace GameCore.Game
         {
             if (p.Kind == WheelKind.Diamonds) Diamonds += p.Value;
             else if (p.Kind == WheelKind.Speed) Speed[p.Value] = Math.Min(MaxCount, Speed[p.Value] + 1);
+            else if (p.Kind == WheelKind.TrainSpeed) TrainSpeed[p.Value] = Math.Min(MaxCount, TrainSpeed[p.Value] + 1);
             else AddBoost(p.Value);
         }
 

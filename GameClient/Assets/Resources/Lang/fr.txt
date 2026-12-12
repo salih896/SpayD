@@ -9,6 +9,7 @@
 ~'[dt][ea] (?:açılır|inşa edilir)::disponible
 ~(\d+) saat üretim \+%(\d+)::{1} h production +{2}%
 ~(\d+) (dk|saat) süre kısaltma::{1} {2} d'accélération
+~(\d+) (dk|saat) eğitim parşömeni::Parchemin d'entraînement {1} {2}
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Stockage insuffisant : il faut {1} {2}, capacité {3}. Améliore d'abord {4}.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requiert Académie > Village : Amélioration de route {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requiert Académie > Village : Amélioration de route {1} ({2})
@@ -972,3 +973,22 @@ Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::Entraîne des solda
 Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::Le GUIDE en bas t'accompagne pas à pas : touche le bouton qui brille. Tu peux passer le guide si tu veux.
 REHBER::GUIDE
 Rehberi geç::Passer le guide
+Koçbaşı::Bélier
+Demir Uç::Pointe de fer
+Duvarlara::Contre les murs
+Islak Deri::Peau mouillée
+Ağır Gövde::Châssis lourd
+Yavaşlatılamaz, tuzakta durmaz::Ne peut être ralenti, les pièges ne l'arrêtent pas
+Tak tak! Kim o? KOÇBAŞI!::Toc toc ! Qui est là ? LE BÉLIER !
+Duvar mı? Biraz bekle.::Un mur ? Une petite minute.
+Yavaşım ama kapı tanımam.::Je suis lent, mais aucune porte ne m'arrête.
+eğitim::entraîn.
+Askeri 3 sn yavaşlatır, az hasar verir::Ralentit le soldat 3 s, dégâts légers
+Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::Inflige des dégâts, gèle 1,5 s, puis ralentit 3 s
+yer eğitimde::place en formation
+DOLU::PLEIN
+beklemeden hazır::prêts aussitôt
+Eğitim 1 dk kısaldı::Formation réduite de 1 min
+1 dakikalık eğitim parşömenin yok: mağazadan ya da çarktan alabilirsin::Aucun parchemin de formation de 1 min : achète-le en boutique ou gagne-le à la roue
+kısaltıldı::raccourci
+sıraya alındı::en file

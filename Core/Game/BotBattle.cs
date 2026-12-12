@@ -13,7 +13,7 @@ namespace GameCore.Game
         private static readonly SoldierType[] Order =
         {
             // önde dayanıklılar, arkada uzaktan vuranlar; yeni türler de gönderilir (30.11.2026: Kalkanlı/Suikastçı/Bombacı/Arbaletli/Şifacı hiç gönderilmiyordu)
-            SoldierType.Giant, SoldierType.Shieldbearer, SoldierType.Spearman, SoldierType.Swordsman, SoldierType.Cavalry, SoldierType.Assassin, SoldierType.Bomber,
+            SoldierType.Ram, SoldierType.Giant, SoldierType.Shieldbearer, SoldierType.Spearman, SoldierType.Swordsman, SoldierType.Cavalry, SoldierType.Assassin, SoldierType.Bomber,
             SoldierType.Archer, SoldierType.Crossbowman, SoldierType.Mage, SoldierType.Healer, SoldierType.Catapult, SoldierType.Fairy, SoldierType.DragonRider, SoldierType.Goblin
         };
 

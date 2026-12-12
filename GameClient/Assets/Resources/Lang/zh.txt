@@ -9,6 +9,7 @@
 ~'[dt][ea] (?:açılır|inşa edilir)::解锁
 ~(\d+) saat üretim \+%(\d+)::{1}小时产量 +{2}%
 ~(\d+) (dk|saat) süre kısaltma::{1}{2}加速
+~(\d+) (dk|saat) eğitim parşömeni::{1}{2}训练卷轴
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::仓库不足:需要 {1} {2},但上限只有 {3}。请先升级{4}。
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::需要研究:学院 > 村庄发展:道路升级 {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::需要研究:学院 > 村庄发展:道路升级 {1} ({2})
@@ -972,3 +973,22 @@ Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::训练士兵:点击
 Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::下方的引导会一步步带你:点击发光的按钮。你也可以跳过引导。
 REHBER::引导
 Rehberi geç::跳过引导
+Koçbaşı::攻城槌
+Demir Uç::铁尖
+Duvarlara::对城墙
+Islak Deri::湿皮
+Ağır Gövde::重型车身
+Yavaşlatılamaz, tuzakta durmaz::无法减速，陷阱也挡不住
+Tak tak! Kim o? KOÇBAŞI!::咚咚！谁呀？攻城槌！
+Duvar mı? Biraz bekle.::城墙？稍等一下。
+Yavaşım ama kapı tanımam.::我很慢，但没有门能挡住我。
+eğitim::训练
+Askeri 3 sn yavaşlatır, az hasar verir::使士兵减速 3 秒,造成少量伤害
+Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::造成伤害,冻结 1.5 秒,然后减速 3 秒
+yer eğitimde::训练中占位
+DOLU::已满
+beklemeden hazır::立即就绪
+Eğitim 1 dk kısaldı::训练缩短 1 分钟
+1 dakikalık eğitim parşömenin yok: mağazadan ya da çarktan alabilirsin::没有 1 分钟训练卷轴:可在商店或转盘获得
+kısaltıldı::已缩短
+sıraya alındı::已加入队列

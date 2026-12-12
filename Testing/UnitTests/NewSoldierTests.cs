@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using NUnit.Framework;
 using GameCore.Combat;
 using GameCore.Economy;
@@ -45,6 +46,26 @@ namespace GameCore.Tests
             Assert.IsFalse(sim.Soldiers[0].Alive, "patlayınca ölür");
             var depot = sim.Structures[0];
             Assert.Less(depot.Hp, depot.MaxHp);
+        }
+
+        [Test]
+        public void Ram_GoesForWallFirst_AndHitsWallsHard()
+        {
+            // koçbaşı (12.12.2026): yoldaki duvara gider, duvara 6 kat vurur; öteki yapılara yarı
+            var d = Setup(false);
+            Assert.IsTrue(d.Layout.PlaceWallOnRoad(P(5, 4), out _));
+            d.Towers[P(5, 4)] = new TowerSpec(TowerType.Wall);
+            var sim = Start(d, (SoldierType.Ram, 1));
+            var wall = sim.Structures.First(x => x.Kind == StructKind.Tower);
+            var depot = sim.Structures.First(x => x.Kind != StructKind.Tower);
+            int hp0 = wall.Hp;
+            for (int i = 0; i < 600 && sim.Soldiers[0].AttackCount == 0; i++) sim.Step();
+            Assert.AreEqual(1, sim.Soldiers[0].AttackCount);
+            Assert.AreEqual(depot.MaxHp, depot.Hp, "önce duvar");
+            Assert.GreaterOrEqual(hp0 - wall.Hp, ContentCatalog.Soldier(SoldierType.Ram).Attack * 5, "duvara çok kat hasar");
+            Assert.AreEqual(4, GameRules.Housing(SoldierType.Ram));
+            Assert.Less(ContentCatalog.Soldier(SoldierType.Ram).FireResistPct, 0, "ahşap: ateşe zayıf");
+            Assert.IsNotNull(ResearchCatalog.FindSpecial(ResearchStat.SoldierUnlock, (int)SoldierType.Ram), "Askerî ağacında araştırılır");
         }
 
         [Test]

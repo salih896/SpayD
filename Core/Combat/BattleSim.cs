@@ -479,7 +479,9 @@ namespace GameCore.Combat
         {
             var pk = s.Perks;
             int pct = 100;
-            if (target.Kind == StructKind.Tower) pct += pk.VsTowerPct;
+            bool wallHit = target.Kind == StructKind.Tower && target.TowerType == TowerType.Wall;
+            if (target.Kind == StructKind.Tower && !wallHit) pct += pk.VsTowerPct;
+            if (wallHit) pct += pk.VsWallPct; else if (s.Type == SoldierType.Ram) pct -= 50; // koçbaşı: duvar dışına yarı hasar
             if (target.IsResource) pct += pk.VsResourcePct;
             if (s.Hp * 2 < s.MaxHp) pct += pk.LowHpAtkPct;
             if (Tick < s.WeakUntil) pct -= s.WeakPct; // zehir: zayıflatma
@@ -635,7 +637,7 @@ namespace GameCore.Combat
         private readonly Dictionary<GridPos, int[]> laneUse = new Dictionary<GridPos, int[]>();
 
         /// <summary>Askerin yolda kapladığı şerit: Dev ve Mancınık 2, diğerleri 1.</summary>
-        public static int RoadSlots(SoldierType t) => t == SoldierType.Giant || t == SoldierType.Catapult ? 2 : 1;
+        public static int RoadSlots(SoldierType t) => t == SoldierType.Giant || t == SoldierType.Catapult || t == SoldierType.Ram ? 2 : 1;
 
         private static readonly int[] LaneOrderFresh = { 1, 0, 2 };
 
@@ -709,6 +711,7 @@ namespace GameCore.Combat
 
         private int PriorityClass(SimSoldier s, SimStructure st)
         {
+            if (s.Type == SoldierType.Ram) return st.Kind == StructKind.Tower && st.TowerType == TowerType.Wall ? -2 : 0; // koçbaşı önce duvar
             // Duvar: yakındaki yer askerlerini üstüne çeker (en yüksek öncelik)
             if (!s.Flying && st.Kind == StructKind.Tower)
             {

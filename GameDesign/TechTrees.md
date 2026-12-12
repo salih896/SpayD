@@ -117,7 +117,7 @@ Amaç: Asker hasarı, asker canı ve yeni askerler.
 | 2 | Dayanıklılık I [SoldierHp:25] | — |
 | 3 | Savaş Eğitimi II [SoldierDamage:25] | — |
 | 4 | Dayanıklılık II [SoldierHp:25] | Suikastçı [SoldierUnlock:11] |
-| 5 | Savaş Eğitimi III [SoldierDamage:25] | — |
+| 5 | Savaş Eğitimi III [SoldierDamage:25] | Koçbaşı [SoldierUnlock:15] |
 | 6 | Dayanıklılık III [SoldierHp:25] | — |
 | 7 | Savaş Eğitimi IV [SoldierDamage:25] | — |
 | 8 | Dayanıklılık IV [SoldierHp:25] | — |
@@ -144,7 +144,7 @@ Amaç: Asker hasarı, asker canı ve yeni askerler.
 | 29 | Savaş Eğitimi XV [SoldierDamage:25] | — |
 | 30 | Dayanıklılık XV [SoldierHp:25] | — |
 
-- Yeni askerler (kışlada eğitilir): Kalkanlı (zırhlı, kule ateşini üstüne çeker), Suikastçı (çok hızlı, kulelere büyük hasar, az can), Şifacı (saldırmaz, yakındaki askerleri iyileştirir), Arbaletli (uzun menzil, kulelere bonus), Bombacı (yapıya ulaşınca patlar: büyük alan hasarı, kendisi ölür).
+- Yeni askerler (kışlada eğitilir): Kalkanlı (zırhlı, kule ateşini üstüne çeker), Suikastçı (çok hızlı, kulelere büyük hasar, az can), Şifacı (saldırmaz, yakındaki askerleri iyileştirir), Arbaletli (uzun menzil, kulelere bonus), Bombacı (yapıya ulaşınca patlar: büyük alan hasarı, kendisi ölür). Koçbaşı (Sv5; önce duvarlara gider ve duvara 6 kat vurur; yavaş, zırhlı, ateşe zayıf, öteki yapılara yarı hasar; 4 yer).
 
 # 4. MİMARLIK AĞACI
 

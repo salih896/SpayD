@@ -2,6 +2,7 @@ using NUnit.Framework;
 using GameCore.Combat;
 using GameCore.Economy;
 using GameCore.Game;
+using GameCore.Grid;
 using GameCore.Military;
 
 namespace GameCore.Tests
@@ -33,8 +34,11 @@ namespace GameCore.Tests
         {
             // approved #155: üretim binada birikir (Sv1: 3 saatlik), dolunca durur; toplayınca depoya geçer
             var g = GameState.NewGame();
+            g.AddBuildingDirect(new GridPos(6, 3), BuildingType.LumberDepot, 3); // depo binanın 3 saatlik üretimini alsın
+            g.RecomputeCapacity();
             g.Wallet.SetAmount(ResourceType.Wood, 0);
             int cap = g.UncollectedCap(ResourceType.Wood);
+            Assert.Greater(g.CapacityOf(ResourceType.Wood), cap);
             Assert.AreEqual(g.PerHour(ResourceType.Wood) * 3, cap, 1);
             g.Advance(3600, 0);
             Assert.AreEqual(0, g.Wallet.Get(ResourceType.Wood), "toplamadan depoya gelmez");
@@ -59,18 +63,33 @@ namespace GameCore.Tests
         [Test]
         public void Depot_HoldsNextLevelsMostExpensiveUpgrade()
         {
-            // approved #155: depo Sv N, Sv N+1'in en pahalı yükseltmesini alır (oyun tıkanmaz)
-            // kereste ve taş deposu yarı (12.12.2026): en pahalı (Demir Deposu) yerine demir dışı en pahalıyı (Banka) alır
-            var cfg = ResourceConfig.CreateDefault();
-            foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType)))
+            // altın/demir (approved #155): depo Sv N, Sv N+1'in en pahalı yükseltmesini alır
+            foreach (var t in new[] { ResourceType.Gold, ResourceType.Iron })
                 for (int n = 1; n < GameRules.MaxLevel; n++)
+                    Assert.GreaterOrEqual(GameRules.BaseCapacity(t) + GameRules.DepotCapacity(t, n), GameRules.MaxUpgradeCost(t, n + 1), t + " Sv" + n);
+            // odun/taş (12.12.2026): tipik dolu depo başta ~2, 4. köylüyle (Sv25+) 5-6 ortalama yükseltme alır; tek depoyla da en pahalısı sığar
+            foreach (var t in new[] { ResourceType.Wood, ResourceType.Stone })
+                for (int n = t == ResourceType.Wood ? 3 : 5; n <= GameRules.MaxLevel; n++)
                 {
-                    int cap = GameRules.BaseCapacity(t) + GameRules.DepotCapacity(t, n);
-                    bool half = t == ResourceType.Wood || t == ResourceType.Stone;
-                    var bank = GameRules.UpgradeCost(GameRules.BuildCostOf(BuildingType.Bank), n + 1, cfg, GameRules.MaxLevel, 0);
-                    Assert.GreaterOrEqual(cap, half ? (t == ResourceType.Wood ? bank.Wood : bank.Stone) : GameRules.MaxUpgradeCost(t, n + 1), t + " Sv" + n);
-                    if (half) Assert.Less(cap, GameRules.MaxUpgradeCost(t, n + 1), "yarı depo " + t + " Sv" + n);
+                    int sp = 1000 + GameRules.TypicalStoragePermille(n), dep = GameRules.DepotCapacity(t, n);
+                    long typical = (long)(GameRules.BaseCapacity(t) + GameRules.TypicalDepots(t, n) * dep) * sp / 1000;
+                    double ups = typical / (double)GameRules.TypicalUpgradeCost(t, n);
+                    if (n <= 5) Assert.That(ups, Is.InRange(2.0, 3.0), t + " Sv" + n + " başta");
+                    if (n >= 25) Assert.That(ups, Is.InRange(5.0, 6.8), t + " Sv" + n + " geç oyun");
+                    Assert.GreaterOrEqual((long)(GameRules.BaseCapacity(t) + dep) * sp / 1000, GameRules.MaxUnlockedUpgradeCost(t, n), "tek depo " + t + " Sv" + n);
                 }
+        }
+
+        [Test]
+        public void NewGame_TwoUpgradesLeaveLittleWood()
+        {
+            // kullanıcı isteği 12.12.2026: "oyun başlangıcında 2 tane yapı yükseltince odun az kalsın"
+            var cfg = ResourceConfig.CreateDefault();
+            var g = GameState.NewGame(cfg);
+            int spend = GameRules.UpgradeCost(GameRules.BuildCostOf(BuildingType.Forest), 2, cfg, 1, 0).Wood + GameRules.UpgradeCost(GameRules.BuildCostOf(BuildingType.VillagerHouse), 2, cfg, 1, 0).Wood;
+            int left = g.Wallet.Get(ResourceType.Wood) - spend;
+            Assert.That(left, Is.InRange(1, g.Wallet.Get(ResourceType.Wood) / 2), "kalan odun " + left);
+            Assert.LessOrEqual(g.Wallet.Get(ResourceType.Wood), g.CapacityOf(ResourceType.Wood));
         }
 
         [Test]

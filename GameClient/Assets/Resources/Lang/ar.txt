@@ -9,6 +9,7 @@
 ~'[dt][ea] (?:açılır|inşa edilir)::يفتح
 ~(\d+) saat üretim \+%(\d+)::إنتاج {1} ساعة +{2}%
 ~(\d+) (dk|saat) süre kısaltma::تسريع {1} {2}
+~(\d+) (dk|saat) eğitim parşömeni::لفافة تدريب {1} {2}
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::المخزن غير كاف: تحتاج {1} {2} والسعة {3}. طوّر {4} أولا.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::يتطلب الأكاديمية > القرية: تطوير الطرق {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::يتطلب الأكاديمية > القرية: تطوير الطرق {1} ({2})
@@ -972,3 +973,22 @@ Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::درّب الجنو
 Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::الدليل في الأسفل يرشدك خطوة بخطوة: اضغط الزر المضيء. يمكنك تخطي الدليل إن شئت.
 REHBER::الدليل
 Rehberi geç::تخطي الدليل
+Koçbaşı::كبش الحصار
+Demir Uç::رأس حديدي
+Duvarlara::على الأسوار
+Islak Deri::جلد مبلل
+Ağır Gövde::هيكل ثقيل
+Yavaşlatılamaz, tuzakta durmaz::لا يتباطأ ولا توقفه الفخاخ
+Tak tak! Kim o? KOÇBAŞI!::طق طق! من هناك؟ الكبش!
+Duvar mı? Biraz bekle.::سور؟ لحظة من فضلك.
+Yavaşım ama kapı tanımam.::أنا بطيء لكن لا باب يوقفني.
+eğitim::تدريب
+Askeri 3 sn yavaşlatır, az hasar verir::يبطئ الجندي 3 ث ويسبب ضررًا خفيفًا
+Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::يسبب ضررًا، يجمّد 1,5 ث ثم يبطئ 3 ث
+yer eğitimde::مكان قيد التدريب
+DOLU::ممتلئ
+beklemeden hazır::جاهزون فورًا
+Eğitim 1 dk kısaldı::قصر التدريب دقيقة
+1 dakikalık eğitim parşömenin yok: mağazadan ya da çarktan alabilirsin::لا تملك لفافة تدريب لدقيقة: احصل عليها من المتجر أو العجلة
+kısaltıldı::تم التقصير
+sıraya alındı::أضيف إلى الطابور

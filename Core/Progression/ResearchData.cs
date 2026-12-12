@@ -87,6 +87,7 @@ namespace GameCore.Progression
             "2|4|1|Dayanıklılık II|SoldierHp|25",
             "2|4|2|Suikastçı|SoldierUnlock|11",
             "2|5|1|Savaş Eğitimi III|SoldierDamage|25",
+            "2|5|2|Koçbaşı|SoldierUnlock|15",
             "2|6|1|Dayanıklılık III|SoldierHp|25",
             "2|7|1|Savaş Eğitimi IV|SoldierDamage|25",
             "2|8|1|Dayanıklılık IV|SoldierHp|25",

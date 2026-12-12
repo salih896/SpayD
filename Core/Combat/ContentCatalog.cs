@@ -45,6 +45,9 @@ namespace GameCore.Combat
             new SoldierDef { Type = SoldierType.Crossbowman, Name = "Arbaletli", Hp = 76, Attack = 20, IntervalTicks = 36, RangeMilli = 3000, SpeedMilli = 60, TrainSeconds = 360, UnlockLevel = 19, Cost = new ResourceCost(150, 90, 40) },
             // Bombacı: yapıya ulaşınca patlar (büyük alan hasarı), kendisi ölür
             new SoldierDef { Type = SoldierType.Bomber, Name = "Bombacı", Hp = 150, Attack = 270, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 110, SplashMilli = 1500, TrainSeconds = 360, UnlockLevel = 9, Cost = new ResourceCost(160, 100, 50) },
+            // Koçbaşı (kullanıcı isteği 12.12.2026): önce duvarlara gider, duvara 6 kat hasar; ağır ve zırhlı ama yavaş, ahşap olduğu için ateşe zayıf
+            // (ateş hasarı +%50), duvar dışındaki yapılara yarı hasar. Askerî ağacı Sv5'te araştırılır.
+            new SoldierDef { Type = SoldierType.Ram, Name = "Koçbaşı", Hp = 1000, Attack = 40, IntervalTicks = 15, RangeMilli = 1500, SpeedMilli = 35, ArmorPct = 30, FireResistPct = -25, TrainSeconds = 480, UnlockLevel = 5, Cost = new ResourceCost(110, 70) },
         };
 
         // Kule hakkı 5-10 (GDD Bölüm 9): az ama güçlü kuleler. Can/hasar denge turu 2'de ×2,5 (13.11.2026).
@@ -96,13 +99,13 @@ namespace GameCore.Combat
             var d = new TowerDef[8];
             d[0] = a;
             d[1] = E(TowerElement.Arrow, "Okçu Kulesi (Ok)", 50, 4); d[1].CritPct = 20; d[1].CritMultPct = 200; d[1].ExtraArrows = 1; // 2 ok               // yüksek hasar, kritik, hızlı
-            d[2] = E(TowerElement.Fire, "Okçu Kulesi (Ateş)", 193, FireIntervalTicks); d[2].SplashMilli = 1200; d[2].BurnTicks = 30; d[2].BurnPermille = 40; // alan + yanma, çok yavaş // 3 sn'de 1 atış (approved #121), vuruş hasarı orantılı
-            d[3] = E(TowerElement.Ice, "Okçu Kulesi (Buz)", 150, 7); d[3].SlowTicks = 25; d[3].FreezeStackPct = 15; d[3].FreezeMaxStacks = 5;  // yavaşlatma + birikerek donma
-            d[4] = E(TowerElement.Poison, "Okçu Kulesi (Zehir)", 180, 8); d[4].PoisonTicks = 40; d[4].PoisonPermille = 30; d[4].WeakenPct = 30; // zayıflatma + zamanla hasar
-            d[5] = E(TowerElement.Magic, "Okçu Kulesi (Büyü)", 230, 9); d[5].BonusVsAirPct = 100; d[5].ArmorPiercePct = 30;      // uçanlara büyük bonus
+            d[2] = E(TowerElement.Fire, "Okçu Kulesi (Ateş)", 165, FireIntervalTicks); d[2].SplashMilli = 1200; d[2].BurnTicks = 30; d[2].BurnPermille = 30; // alan + yanma, çok yavaş // 3 sn'de 1 atış (approved #121), vuruş hasarı orantılı
+            d[3] = E(TowerElement.Ice, "Okçu Kulesi (Buz)", 190, 7); d[3].SlowTicks = 25; d[3].FreezeStackPct = 15; d[3].FreezeMaxStacks = 5;  // yavaşlatma + birikerek donma
+            d[4] = E(TowerElement.Poison, "Okçu Kulesi (Zehir)", 220, 8); d[4].PoisonTicks = 40; d[4].PoisonPermille = 40; d[4].WeakenPct = 30; // zayıflatma + zamanla hasar
+            d[5] = E(TowerElement.Magic, "Okçu Kulesi (Büyü)", 260, 9); d[5].BonusVsAirPct = 100; d[5].ArmorPiercePct = 30;      // uçanlara büyük bonus
             d[6] = E(TowerElement.Lightning, "Okçu Kulesi (Şimşek)", 130, 12); d[6].ChainCount = 2;                             // 2 askere sıçrar
             // Balista (kullanıcı kararı 27.11.2026, approved #101): çok yüksek hasar ve menzil, çok yavaş atış
-            d[7] = E(TowerElement.Ballista, "Okçu Kulesi (Balista)", 660, 48); /* 8 sn'de 1 atış (approved #122) */ d[7].RangeMilli = a.RangeMilli * 150 / 100; d[7].ArmorPiercePct = 40; d[7].OneShotKill = true; // tek atışta öldürür (approved #121)
+            d[7] = E(TowerElement.Ballista, "Okçu Kulesi (Balista)", 660, 26); /* 4,3 sn'de 1 atış (12.12.2026 denge; eskiden 8 sn, #122) */ d[7].RangeMilli = a.RangeMilli * 150 / 100; d[7].ArmorPiercePct = 40; d[7].OneShotKill = true; // tek atışta öldürür (approved #121)
             return d;
         }
 

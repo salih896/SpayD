@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using GameCore.Combat;
 using GameCore.Economy;
 using GameCore.Grid;
+using GameCore.Progression;
 using GameCore.Village;
 
 namespace GameCore.Game
@@ -36,11 +37,11 @@ namespace GameCore.Game
         /// Kolay ≈ %65, Normal ≈ %45, Zor ≈ %25 için kalibre edilir (approved #148; BalanceSimTests.CalibrateLevelPower).
         /// Oyuncu seviyesine bağlı: eskiden hedef seviyesine bağlıydı, bir değer üç zorluğu birden etkiliyordu.
         /// </summary>
-        public static int[][] PowerPermille = // kalibre 08.12.2026 (#149 sonrası), seviye başına 800 savaş
+        public static int[][] PowerPermille = // kalibre 12.12.2026 (koçbaşı, asker yerleri, ağaçla aynı araştırma + Bilim zırhı, araştırma sıralı elementler, tam güçte tuzak), seviye başına 300 savaş × 12
         {
-            new[] { 0, 0, 0, 1400, 950, 1400, 1375, 2400, 2400, 2950, 3550, 4925, 3500, 5550, 1650, 1850, 1375, 2000, 2325, 2225, 3925, 3675, 2500, 2650, 2900, 3125, 2175, 2450, 2075, 2225, 2125 },
-            new[] { 0, 0, 0, 450, 1300, 1600, 400, 650, 375, 850, 900, 1775, 600, 825, 575, 925, 600, 950, 675, 575, 800, 825, 500, 650, 525, 600, 225, 325, 325, 225, 325 },
-            new[] { 0, 0, 0, 175, -225, -225, -350, 25, -625, -350, -425, -275, -425, -175, -325, -200, -550, -400, -575, -650, -200, -275, -600, -500, -500, -425, -600, -550, -475, -225, 75 },
+            new[] { 0, 0, 0, 2325, 1925, 3025, 3125, 4175, 3625, 5275, 6600, 8975, 6675, 8925, 4425, 3625, 4100, 3550, 4275, 6025, 9000, 8850, 7425, 8000, 7800, 8375, 7900, 9000, 8925, 8950, 9000 },
+            new[] { 0, 0, 0, 1100, 2175, 3375, 1375, 2175, 1500, 1600, 1625, 3325, 2450, 2150, 1450, 1675, 2375, 2075, 1875, 2450, 2675, 2775, 2950, 3175, 2900, 3075, 3100, 4250, 4000, 3800, 4550 },
+            new[] { 0, 0, 0, 675, 225, 750, 350, 575, -275, -50, 150, 225, -25, 100, -75, 225, 250, 100, -175, 100, 825, 875, 700, 1075, 1025, 1175, 1500, 1925, 2250, 2750, 4000 },
         };
         public static readonly int[] TargetWinPct = { 65, 45, 25 };
 
@@ -108,7 +109,8 @@ namespace GameCore.Game
 
             // Savunma araştırması: o seviyedeki tipik oyuncunun kule/bina bonusu kadar (oyuncu saldırırken kendi araştırmasını kullanır)
             int rp = Math.Max(-700, ExpectedDefenseResearchPermille(level) + PowerPermille[Math.Max(0, Math.Min(2, difficulty))][Math.Max(1, Math.Min(30, playerLevel))]);
-            var setup = new DefenseSetup(layout) { TrapPowerPct = GameRules.TrapPowerPct(level), Mods = new CombatMods { TowerDamage = rp, TowerHp = rp, BuildingHp = rp } };
+            int bp = rp + (600 - 375) * ExpectedResearchShare(level) / 1000; // Mimarlık ağacı bina canı %60, kule %37,5
+            var setup = new DefenseSetup(layout) { TrapPowerPct = GameRules.TrapPowerPct(level), Mods = new CombatMods { TowerDamage = rp, TowerHp = rp, BuildingHp = bp, TowerArmor = ExpectedArmor(level, ResearchStat.TowerArmor) } };
             // Kule sayısı: o seviyedeki oyuncunun kule hakkının bir oranı (Kolay %50, Normal %80, Zor %100).
             // Seviyeler: tipik oyuncunun kule seviyesi (GameRules.ExpectedTowerLevel), Kolay -1 / Zor +1.
             int countPct = difficulty == 0 ? 50 : (difficulty == 2 ? 100 : 80);
@@ -121,7 +123,7 @@ namespace GameCore.Game
             foreach (BuildingType t in Enum.GetValues(typeof(BuildingType))) if (ContentCatalog.Building(t).UnlockLevel <= level) bldTypes.Add(t);
             int bldTarget = 4 + level / 2;
 
-            int towers = 0, blds = 0, ti = 0, bi = 0;
+            int towers = 0, blds = 0, ti = 0, bi = 0, archers = 0, walls = 0;
             // Önce yola komşu hücrelere kule, kalanlara bina
             foreach (var kv in keyed)
             {
@@ -134,9 +136,9 @@ namespace GameCore.Game
                         var rs = layout.CellsOf(CellKind.Road).FindAll(q => q.Y >= 2 && !layout.IsEntrance(q));
                         if (rs.Count == 0) continue;
                         var at = rs[rng.Next(rs.Count)];
-                        if (layout.PlaceWallOnRoad(at, out e)) { setup.Towers[at] = TargetTower(tt, structLevel, level, towers); towers++; }
+                        if (layout.PlaceWallOnRoad(at, out e)) { setup.Towers[at] = TargetTower(tt, structLevel, level, walls++); towers++; }
                     }
-                    else if (layout.TryPlace(p, CellKind.Tower, out e)) { setup.Towers[p] = TargetTower(tt, structLevel, level, towers); towers++; }
+                    else if (layout.TryPlace(p, CellKind.Tower, out e)) { setup.Towers[p] = TargetTower(tt, structLevel, level, archers++); towers++; }
                 }
             }
             foreach (var kv in keyed)
@@ -171,11 +173,32 @@ namespace GameCore.Game
             return new TargetInfo { Name = Names[rng.Next(Names.Length)], Level = level, Difficulty = difficulty, Defense = setup, Pool = pool, Seed = seed };
         }
 
-        /// <summary>Tipik oyuncunun o seviyedeki savunma araştırma bonusu (‰). Sv10≈%3, Sv20≈%13, Sv30≈%30 (simülasyondan kaba tahmin).</summary>
-        public static int ExpectedDefenseResearchPermille(int level) => level * level; // geç oyun zorluğu (Sv30 ≈ +%90; 25.11.2026 yeni araştırma kataloğuyla)
+        /// <summary>Tipik oyuncunun savunma araştırma bonusu (‰): Savunma ağacının bitirilen payı kadar (Sv10 ≈ %8,6, Sv20 ≈ %23, Sv30 = %37,5).</summary>
+        public static int ExpectedDefenseResearchPermille(int level) => 375 * ExpectedResearchShare(level) / 1000; // Savunma ağacı: kule hasarı ve canı en çok %37,5
+
+        /// <summary>Tipik oyuncunun bitirdiği araştırma payı (‰): Akademi oyuncudan ~4 seviye geride, ağaç Sv30'da biter (12.12.2026: iki taraf da ağaçla aynı).</summary>
+        public static int ExpectedResearchShare(int level) => 1000 * Math.Max(0, Math.Min(26, level - 4)) / 26;
 
         /// <summary>Tipik oyuncunun saldırı araştırma bonusu (‰): baskıncı askerleri bunu alır.</summary>
-        public static int ExpectedAttackResearchPermille(int level) => level * level / 3;
+        public static int ExpectedAttackResearchPermille(int level) => 375 * ExpectedResearchShare(level) / 1000; // Askerî ağacı: asker hasarı ve canı en çok %37,5
+
+        /// <summary>Tipik oyuncunun her araştırma ağacında ulaştığı seviye (0-30): araştırma payıyla doğru orantılı.</summary>
+        public static int ExpectedTreeLevel(int level) => 30 * ExpectedResearchShare(level) / 1000;
+
+        /// <summary>Tipik oyuncunun Bilim ağacından aldığı zırh (Kule Zırhı / Asker Zırhı): ağaçta ulaştığı seviyeye kadarki araştırmaların toplamı.</summary>
+        public static int ExpectedArmor(int level, ResearchStat stat)
+        {
+            int tree = ExpectedTreeLevel(level), sum = 0;
+            foreach (var d in ResearchCatalog.All) if (d.Stat == stat && d.Level <= tree) sum += d.Permille;
+            return sum;
+        }
+
+        /// <summary>Tipik saldırganın araştırması: Askerî ağacı hasar/can + Bilim ağacı asker zırhı (denge simülasyonları ve bot).</summary>
+        public static CombatMods ExpectedAttackMods(int level)
+        {
+            int ap = ExpectedAttackResearchPermille(level);
+            return new CombatMods { SoldierDamage = ap, SoldierHp = ap, SoldierArmor = ExpectedArmor(level, ResearchStat.SoldierArmor) };
+        }
 
         private static bool RoadNeighbour(VillageLayout l, GridPos p)
         {
@@ -185,36 +208,43 @@ namespace GameCore.Game
 
         /// <summary>Yola bağlı mı (sağ/sol/üst/alt; oyuncu köyüyle aynı kural).</summary>
         /// <summary>
-        /// Hedef köy kulesi: tipik oyuncu gibi geliştirme dalları eşit, Okçu kulelerine seviyeyle açılan elementler sırayla
-        /// (Sv6 Ok/Ateş, Sv9 Buz, Sv12 Zehir, Sv15 Büyü, Sv18 Şimşek; ilk kule elementsiz kalabilir).
+        /// Hedef köy kulesi: tipik oyuncu gibi tek yükseltme; elementler tipik oyuncunun Akademi'de ulaştığı ağaç seviyesine kadar araştırılmış olanlar,
+        /// araştırma sırasıyla (approved #163: Buz → Ateş → Zehir → Büyü → Şimşek; Bilim: Ok → Zehir → Balista). Duvar savunma elementi alır,
+        /// okçu kuleleri sırayla bir element ya da bir bilim (approved #121). ordinal: o türün köydeki sırası.
         /// </summary>
-        private static TowerSpec TargetTower(TowerType t, int structLevel, int playerLevel, int index)
+        private static TowerSpec TargetTower(TowerType t, int structLevel, int playerLevel, int ordinal)
         {
-            var spec = new TowerSpec(t, structLevel, 0) { BranchA = (structLevel - 1) / 2 };
-            spec.BranchB = structLevel - 1 - spec.BranchA;
+            var spec = new TowerSpec(t, structLevel, 0);
             spec.BranchA = spec.BranchB = structLevel - 1; // tek yükseltme (approved #107, #112)
             if (t != TowerType.Wall) spec.BranchC = structLevel - 1;
-            // savunma elementi yalnızca Duvarda: Ateş Sv5, Buz Sv11, Zehir Sv16 (tipik oyuncunun araştırdığı kadar), sırayla
-            var defs = new List<TowerElement>();
-            if (playerLevel >= 5) defs.Add(TowerElement.Fire);
-            if (playerLevel >= 11) defs.Add(TowerElement.Ice);
-            if (playerLevel >= 16) defs.Add(TowerElement.Poison);
-            if (t == TowerType.Wall && defs.Count > 0) spec.DefElement = defs[index % defs.Count];
-            if (t != TowerType.Archer || playerLevel < 7) return spec; // kule elementi Akademi Sv7 (approved #149)
-            // tipik oyuncu: Element (Ateş/Buz/Büyü/Şimşek) ve Bilim (Ok/Zehir/Balista) ayrı yuvalar (approved #111)
-            var els = new List<TowerElement> { TowerElement.None, TowerElement.Fire };
-            if (playerLevel >= 9) els.Add(TowerElement.Ice);
-            if (playerLevel >= 15) els.Add(TowerElement.Magic);
-            if (playerLevel >= 18) els.Add(TowerElement.Lightning);
-            if (playerLevel >= 12) els.Remove(TowerElement.None);
-            var scs = new List<TowerElement> { TowerElement.None, TowerElement.Arrow };
-            if (playerLevel >= 12) scs.Add(TowerElement.Poison);
-            if (playerLevel >= 22) scs.Add(TowerElement.Ballista);
-            if (playerLevel >= 20) scs.Remove(TowerElement.None);
-            // ya element ya bilim (approved #121): sırayla, seçilen boşsa öteki
-            var el = els[index % els.Count]; var sc = scs[(index + 1) % scs.Count];
-            if (el == TowerElement.None || (index % 2 == 1 && sc != TowerElement.None)) spec.Science = sc; else spec.Element = el;
+            int tree = ExpectedTreeLevel(playerLevel);
+            if (t == TowerType.Wall) // savunma elementi yalnızca Duvarda (approved #97)
+            {
+                var defs = Researched(ResearchStat.TowerDefenseElement, tree);
+                if (defs.Count > 0) spec.DefElement = defs[ordinal % defs.Count];
+                return spec;
+            }
+            if (t != TowerType.Archer) return spec;
+            var atk = Researched(ResearchStat.TowerAttackElement, tree);
+            var els = atk.FindAll(e => !ContentCatalog.IsScience(e)); var scs = atk.FindAll(ContentCatalog.IsScience);
+            if (els.Count < 2) els.Insert(0, TowerElement.None); // az element varken bazı kuleler boş kalır
+            if (scs.Count < 2) scs.Insert(0, TowerElement.None);
+            var el = els[ordinal / 2 % els.Count]; var sc = scs[ordinal / 2 % scs.Count];
+            bool useSc = ordinal % 2 == 1; // sırayla element / bilim; seçilen boşsa öteki
+            if (useSc ? sc == TowerElement.None : el == TowerElement.None) useSc = !useSc;
+            if (useSc) spec.Science = sc; else spec.Element = el;
             return spec;
+        }
+
+        /// <summary>Ağaç seviyesine kadar araştırılmış elementler (araştırma seviyesi sırasıyla).</summary>
+        private static List<TowerElement> Researched(ResearchStat stat, int tree)
+        {
+            var found = new List<KeyValuePair<int, TowerElement>>();
+            foreach (var d in ResearchCatalog.All) if (d.Stat == stat && d.Level <= tree) found.Add(new KeyValuePair<int, TowerElement>(d.Level * 16 + d.Permille, (TowerElement)d.Permille));
+            found.Sort((a, b) => a.Key.CompareTo(b.Key));
+            var r = new List<TowerElement>();
+            foreach (var kv in found) if (!r.Contains(kv.Value)) r.Add(kv.Value);
+            return r;
         }
 
         private static bool AdjacentRoad(VillageLayout l, GridPos p) => l.HasAdjacentRoad(p);

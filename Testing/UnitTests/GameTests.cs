@@ -19,7 +19,7 @@ namespace GameCore.Tests
         [Test]
         public void ResearchCatalog_Has474UniqueEntries()
         {
-            Assert.AreEqual(276, ResearchCatalog.All.Count); // + Köylü Evi III (11.12.2026) // + Köy Alanı I-VI (01.12.2026) // + ayrı depo araştırmaları I-IV, Mancınık (30.11.2026) // + Balista (27.11.2026) // + Tuzak Hakkı I-II, Yol Geliştirme I-IV (27.11.2026)
+            Assert.AreEqual(277, ResearchCatalog.All.Count); // + Koçbaşı (12.12.2026) // + Köylü Evi III (11.12.2026) // + Köy Alanı I-VI (01.12.2026) // + ayrı depo araştırmaları I-IV, Mancınık (30.11.2026) // + Balista (27.11.2026) // + Tuzak Hakkı I-II, Yol Geliştirme I-IV (27.11.2026)
             var ids = new HashSet<string>();
             foreach (var d in ResearchCatalog.All) Assert.IsTrue(ids.Add(d.Id), d.Id);
         }
@@ -263,6 +263,28 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void TrainScroll_OneMinute_ProducesQueueInstantly_RemainderKeepsTicking()
+        {
+            // kullanıcı örneği 12.12.2026: 5 Uzun Kılıç (10 sn) + 1 Okçu (20 sn), 1 dk eğitim parşömeni → 5 kılıç hemen hazır, okçu 10 sn bekler
+            var g = GameState.NewGame(ResourceConfig.CreateDefault());
+            for (int i = 0; i < 5; i++) g.Queue.RestoreItem(new GameCore.Military.ProductionItem { Type = SoldierType.Swordsman, RemainingSeconds = 10, Started = i == 0 });
+            g.Queue.RestoreItem(new GameCore.Military.ProductionItem { Type = SoldierType.Archer, RemainingSeconds = 20 });
+            int sw = g.Inventory.Get(SoldierType.Swordsman), ar = g.Inventory.Get(SoldierType.Archer);
+            g.Shop.TrainSpeed[0] = 1;
+            Assert.AreEqual(60, DiamondShop.SpeedSeconds[0]);
+            Assert.IsTrue(g.Shop.TryUseSpeed(g, 0, g.Queue, out var err), err);
+            Assert.AreEqual(sw + 5, g.Inventory.Get(SoldierType.Swordsman));
+            Assert.AreEqual(ar, g.Inventory.Get(SoldierType.Archer));
+            Assert.AreEqual(1, g.Queue.Items.Count);
+            Assert.AreEqual(10, g.Queue.Items[0].RemainingSeconds);
+            Assert.AreEqual(0, g.Shop.TrainSpeed[0]);
+            // çarkta eğitim parşömeni var ve kazanılınca eğitim çantasına girer
+            bool onWheel = false;
+            for (int b = 0; b < 50; b++) foreach (var p in DiamondShop.WheelBoard(b)) if (p.Kind == WheelKind.TrainSpeed) onWheel = true;
+            Assert.IsTrue(onWheel, "çarkta eğitim parşömeni yok");
+        }
+
+        [Test]
         public void DiamondShop_ProductionBoost_OnlyForItsDuration_HighestFirst_AndSaves()
         {
             // approved #123: 2 saatte 1 saatlik +%100 → 3 saatlik üretim; düşük artış bekler
@@ -481,7 +503,7 @@ namespace GameCore.Tests
         public void Determinism_SameAsServer()
         {
             // Aşama 7: Server/GameServer.Tests/DeterminismTests.Expected ile aynı sayı (Unity Mono = .NET sunucu)
-            Assert.AreEqual(-1307820539613520158L, DeterminismProbe.Run());
+            Assert.AreEqual(1652308365593689108L, DeterminismProbe.Run());
         }
 
         [Test]

@@ -10,6 +10,7 @@ namespace GameCore.Combat
         public int DmgTakenPermille;   // gelen hasar azaltma (‰)
         public int RangePct, SpeedPct, ArmorAdd, SplashAdd;
         public int VsTowerPct, VsResourcePct;
+        public int VsWallPct;          // duvara ek hasar (%)
         public int LowHpAtkPct;        // canı %50 altındayken saldırı +%
         public int EveryN, EveryMultPct; // her N. saldırı ×(Mult/100)
         public int FirstHitMultPct;    // ilk saldırı ×(Mult/100)
@@ -21,7 +22,7 @@ namespace GameCore.Combat
     /// <summary>Askerin seviyesine göre etkin yeteneklerin toplamı (BattleSim'de kullanılır).</summary>
     public sealed class SoldierPerks
     {
-        public int DmgTakenPermille, RangePct, SpeedPct, ArmorAdd, SplashAdd, VsTowerPct, VsResourcePct, LowHpAtkPct, EveryN, EveryMultPct, FirstHitMultPct, HealPermille, RegenPermille;
+        public int DmgTakenPermille, RangePct, SpeedPct, ArmorAdd, SplashAdd, VsTowerPct, VsResourcePct, VsWallPct, LowHpAtkPct, EveryN, EveryMultPct, FirstHitMultPct, HealPermille, RegenPermille;
         public bool ImmuneSlow;
     }
 
@@ -94,6 +95,10 @@ namespace GameCore.Combat
                 Set(A("Büyük Fitil", "Patlama alanı büyür", 2), x => x.SplashAdd = 500),
                 Set(A("Hızlı Koşu", "Hız +%15", 3), x => x.SpeedPct = 15),
                 Set(A("Yıkım", "Kulelere +%50", 8), x => x.VsTowerPct = 50) } },
+            { SoldierType.Ram, new[] {
+                Set(A("Demir Uç", "Duvarlara +%100", 2), x => x.VsWallPct = 100),
+                Set(A("Islak Deri", "Gelen hasar -%20", 3), x => x.DmgTakenPermille = 200),
+                Set(A("Ağır Gövde", "Yavaşlatılamaz, tuzakta durmaz", 8), x => x.ImmuneSlow = true) } },
         };
 
         private static AbilityDef Set(AbilityDef a, System.Action<AbilityDef> f) { f(a); return a; }
@@ -107,11 +112,12 @@ namespace GameCore.Combat
             // taban özellikler (yetenek değil): Şifacı iyileştirir, Arbaletli kulelere +%40
             if (t == SoldierType.Healer) p.HealPermille = 50;
             if (t == SoldierType.Crossbowman) p.VsTowerPct = 40;
+            if (t == SoldierType.Ram) p.VsWallPct = 500; // duvara 6 kat
             foreach (var a in Table[t])
             {
                 if (level < a.Level) continue;
                 p.DmgTakenPermille += a.DmgTakenPermille; p.RangePct += a.RangePct; p.SpeedPct += a.SpeedPct; p.ArmorAdd += a.ArmorAdd;
-                p.SplashAdd += a.SplashAdd; p.VsTowerPct += a.VsTowerPct; p.VsResourcePct += a.VsResourcePct; p.LowHpAtkPct += a.LowHpAtkPct;
+                p.SplashAdd += a.SplashAdd; p.VsTowerPct += a.VsTowerPct; p.VsResourcePct += a.VsResourcePct; p.VsWallPct += a.VsWallPct; p.LowHpAtkPct += a.LowHpAtkPct;
                 if (a.EveryN > 0) { p.EveryN = a.EveryN; p.EveryMultPct = a.EveryMultPct; }
                 if (a.FirstHitMultPct > 0) p.FirstHitMultPct = a.FirstHitMultPct;
                 p.HealPermille += a.HealPermille; p.RegenPermille += a.RegenPermille;

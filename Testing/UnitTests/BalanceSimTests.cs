@@ -355,7 +355,7 @@ namespace GameCore.Tests
                     soldiers += count;
                     var levels = new Dictionary<SoldierType, int>();
                     foreach (var st in types) { int sl = System.Math.Max(1, baseLv + rng.Next(-1, 2)); levels[st] = sl; lvSum += sl; }
-                    var sim = BotBattle.Run(tgt.Defense, stock, levels, new CombatMods { SoldierDamage = ap, SoldierHp = ap }, rng.Next(1, 1000000));
+                    var sim = BotBattle.Run(tgt.Defense, stock, levels, TargetGenerator.ExpectedAttackMods(lvl), rng.Next(1, 1000000));
                     var res = sim.Result(tgt.Pool, cfg, tgt.Level);
                     dN[diff]++;
                     if (res.Victory) { wins++; dW[diff]++; }
@@ -441,7 +441,7 @@ namespace GameCore.Tests
                 var stock = RandomArmy(rng, types, army, out _);
                 var levels = new Dictionary<SoldierType, int>();
                 foreach (var st in types) levels[st] = System.Math.Max(1, baseLv + rng.Next(-1, 2));
-                var sim = BotBattle.Run(tgt.Defense, stock, levels, new CombatMods { SoldierDamage = ap, SoldierHp = ap }, rng.Next(1, 1000000));
+                var sim = BotBattle.Run(tgt.Defense, stock, levels, TargetGenerator.ExpectedAttackMods(lvl), rng.Next(1, 1000000));
                 if (sim.Result(tgt.Pool, cfg, tgt.Level).Victory) wins++;
             }
             return wins;
@@ -532,7 +532,7 @@ namespace GameCore.Tests
                     for (int k = 0; k < 30; k++)
                     {
                         var tgt = TargetGenerator.Generate(lvl, 1, rng.Next(1, 1000000));
-                        var sim = BotBattle.Run(tgt.Defense, new Dictionary<SoldierType, int> { { t, n } }, new Dictionary<SoldierType, int> { { t, baseLv } }, new CombatMods { SoldierDamage = ap, SoldierHp = ap }, rng.Next(1, 1000000));
+                        var sim = BotBattle.Run(tgt.Defense, new Dictionary<SoldierType, int> { { t, n } }, new Dictionary<SoldierType, int> { { t, baseLv } }, TargetGenerator.ExpectedAttackMods(lvl), rng.Next(1, 1000000));
                         var res = sim.Result(tgt.Pool, cfg, tgt.Level);
                         if (res.Victory) wins++;
                         dmg += res.OverallDamagePct;
@@ -577,7 +577,7 @@ namespace GameCore.Tests
                         var stock = RandomArmy(rng, types, army, out _);
                         var levels = new Dictionary<SoldierType, int>();
                         foreach (var st in types) levels[st] = baseLv;
-                        var res = BotBattle.Run(tgt.Defense, stock, levels, new CombatMods { SoldierDamage = ap, SoldierHp = ap }, rng.Next(1, 1000000)).Result(tgt.Pool, cfg, tgt.Level);
+                        var res = BotBattle.Run(tgt.Defense, stock, levels, TargetGenerator.ExpectedAttackMods(lvl), rng.Next(1, 1000000)).Result(tgt.Pool, cfg, tgt.Level);
                         if (res.Victory) wins++;
                         dmg += res.OverallDamagePct;
                     }

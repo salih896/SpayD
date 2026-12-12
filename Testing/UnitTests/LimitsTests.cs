@@ -186,21 +186,21 @@ namespace GameCore.Tests
             Assert.AreEqual(1, GameRules.Housing(SoldierType.Swordsman));
             Assert.AreEqual(2, GameRules.Housing(SoldierType.Spearman));
             Assert.AreEqual(3, GameRules.Housing(SoldierType.Cavalry));
-            Assert.AreEqual(5, GameRules.Housing(SoldierType.Giant));
-            Assert.AreEqual(6, GameRules.Housing(SoldierType.Catapult));
-            Assert.AreEqual(20, GameRules.Housing(SoldierType.DragonRider));
+            Assert.AreEqual(4, GameRules.Housing(SoldierType.Giant));
+            Assert.AreEqual(4, GameRules.Housing(SoldierType.Catapult));
+            Assert.AreEqual(4, GameRules.Housing(SoldierType.Ram));
+            Assert.AreEqual(12, GameRules.Housing(SoldierType.DragonRider)); // güce göre (12.12.2026)
             var g = Rich(30);
             g.AddBuildingDirect(P(6, 1), BuildingType.Barracks, 1); // kapasite 24, Sv5+ %25 fazla (approved #149)
             string err;
             Assert.AreEqual(30, g.ArmyCapacity);
             Assert.IsTrue(g.TryTrain(SoldierType.DragonRider, out err), err);
-            Assert.AreEqual(20, g.ArmySize, "1 ejderha = 20 yer (approved #121)");
-            Assert.IsFalse(g.TryTrain(SoldierType.DragonRider, out err), "ikinci ejderha sığmaz");
-            Assert.IsTrue(g.TryTrain(SoldierType.Giant, out err), err);           // 25/30
-            Assert.IsTrue(g.TryTrain(SoldierType.Spearman, out err), err);        // 27
-            Assert.IsTrue(g.TryTrain(SoldierType.Spearman, out err), err);        // 29
-            Assert.IsFalse(g.TryTrain(SoldierType.Spearman, out err), "2 yer kalmadı (1 boş)");
-            Assert.IsTrue(g.TryTrain(SoldierType.Swordsman, out err), err);       // 30
+            Assert.AreEqual(12, g.ArmySize, "1 ejderha = 12 yer");
+            Assert.IsTrue(g.TryTrain(SoldierType.DragonRider, out err), err);     // 24
+            Assert.IsFalse(g.TryTrain(SoldierType.DragonRider, out err), "üçüncü ejderha sığmaz");
+            Assert.IsTrue(g.TryTrain(SoldierType.Giant, out err), err);           // 28/30
+            Assert.IsTrue(g.TryTrain(SoldierType.Spearman, out err), err);        // 30
+            Assert.IsFalse(g.TryTrain(SoldierType.Spearman, out err), "Dolu");
             Assert.IsFalse(g.TryTrain(SoldierType.Swordsman, out err), "Dolu");
         }
 

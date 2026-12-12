@@ -9,6 +9,7 @@
 ~'[dt][ea] (?:açılır|inşa edilir)::verfügbar
 ~(\d+) saat üretim \+%(\d+)::{1} Std. Produktion +{2}%
 ~(\d+) (dk|saat) süre kısaltma::{1} {2} Beschleunigung
+~(\d+) (dk|saat) eğitim parşömeni::{1} {2} Trainingsrolle
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Lager zu klein: {1} {2} nötig, aber nur Platz für {3}. Werte zuerst {4} auf.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Benötigt Akademie > Dorfausbau: Straßenausbau {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Benötigt Akademie > Dorfausbau: Straßenausbau {1} ({2})
@@ -972,3 +973,22 @@ Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::Bilde Soldaten aus:
 Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::Der LEITFADEN unten führt dich Schritt für Schritt: Tippe auf die leuchtende Schaltfläche. Du kannst ihn auch überspringen.
 REHBER::LEITFADEN
 Rehberi geç::Leitfaden überspringen
+Koçbaşı::Rammbock
+Demir Uç::Eisenspitze
+Duvarlara::Gegen Mauern
+Islak Deri::Nasse Haut
+Ağır Gövde::Schwerer Rahmen
+Yavaşlatılamaz, tuzakta durmaz::Nicht verlangsambar, Fallen halten es nicht auf
+Tak tak! Kim o? KOÇBAŞI!::Klopf klopf! Wer da? DER RAMMBOCK!
+Duvar mı? Biraz bekle.::Eine Mauer? Moment mal.
+Yavaşım ama kapı tanımam.::Ich bin langsam, aber kein Tor hält mich auf.
+eğitim::Training
+Askeri 3 sn yavaşlatır, az hasar verir::Verlangsamt den Soldaten 3 s, leichter Schaden
+Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::Schaden, friert 1,5 s ein, verlangsamt dann 3 s
+yer eğitimde::Platz im Training
+DOLU::VOLL
+beklemeden hazır::sofort bereit
+Eğitim 1 dk kısaldı::Training 1 Min. kürzer
+1 dakikalık eğitim parşömenin yok: mağazadan ya da çarktan alabilirsin::Keine 1-Minuten-Trainingsrolle: im Shop oder am Glücksrad holen
+kısaltıldı::verkürzt
+sıraya alındı::in Warteschlange
