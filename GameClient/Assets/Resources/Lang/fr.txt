@@ -1418,3 +1418,4 @@ GOBLİNLER GELİYOR!::LES GOBELINS ARRIVENT !
 Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Touche la carte : lance le météore sur les gobelins !
 Komşu köyü kurtardın!::Tu as sauvé le village voisin !
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::C'est au tour de ton village. Les gobelins te connaissent aussi : construis des tours, forme ton armée
+Topla::Récolter

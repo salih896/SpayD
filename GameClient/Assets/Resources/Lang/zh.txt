@@ -1418,3 +1418,4 @@ GOBLİNLER GELİYOR!::哥布林来了!
 Haritaya dokun: göktaşını goblinlerin üstüne düşür!::点击地图:把陨石砸向哥布林!
 Komşu köyü kurtardın!::你救下了邻村!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::现在轮到你的村庄了。哥布林也知道你了:建塔并训练军队
+Topla::收集

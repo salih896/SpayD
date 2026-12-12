@@ -1418,3 +1418,4 @@ GOBLİNLER GELİYOR!::¡VIENEN LOS GOBLINS!
 Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Toca el mapa: ¡lanza el meteoro sobre los goblins!
 Komşu köyü kurtardın!::¡Salvaste la aldea vecina!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Ahora le toca a tu aldea. Los goblins ya te conocen: levanta torres y entrena tu ejército
+Topla::Recoger

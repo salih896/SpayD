@@ -1418,3 +1418,4 @@ GOBLİNLER GELİYOR!::ГОБЛІНИ ЙДУТЬ!
 Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Торкнись мапи: впусти метеор на гоблінів!
 Komşu köyü kurtardın!::Сусіднє село врятовано!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Тепер черга твого села. Гобліни знають і про тебе: будуй вежі й навчай військо
+Topla::Зібрати

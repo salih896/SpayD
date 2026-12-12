@@ -1418,3 +1418,4 @@ GOBLİNLER GELİYOR!::ゴブリンが来る!
 Haritaya dokun: göktaşını goblinlerin üstüne düşür!::地図をタップ:ゴブリンに隕石を落とそう!
 Komşu köyü kurtardın!::隣の村を救いました!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::次はあなたの村の番です。ゴブリンに知られました:タワーを建て、軍を訓練しましょう
+Topla::回収

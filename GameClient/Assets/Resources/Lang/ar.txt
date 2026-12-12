@@ -1418,3 +1418,4 @@ GOBLİNLER GELİYOR!::الغوبلن قادمون!
 Haritaya dokun: göktaşını goblinlerin üstüne düşür!::المس الخريطة: أسقط النيزك على الغوبلن!
 Komşu köyü kurtardın!::لقد أنقذت القرية المجاورة!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::والآن دور قريتك. الغوبلن يعرفونك أيضا: ابن الأبراج ودرب جيشك
+Topla::اجمع

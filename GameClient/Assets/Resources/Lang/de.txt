@@ -1418,3 +1418,4 @@ GOBLİNLER GELİYOR!::GOBLINS GREIFEN AN!
 Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Tippe auf die Karte: wirf den Meteor auf die Goblins!
 Komşu köyü kurtardın!::Du hast das Nachbardorf gerettet!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Jetzt ist dein Dorf dran. Die Goblins kennen dich nun auch: baue Türme und bilde eine Armee aus
+Topla::Sammeln
