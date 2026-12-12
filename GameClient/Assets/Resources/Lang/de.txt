@@ -1149,7 +1149,7 @@ Savaş kodu ile izle::Per Kampfcode ansehen
 Arkadaşının gönderdiği kodu yapıştır::Füge den Code deines Freundes ein
 Yapıştır::Einfügen
 İZLE::ZUSEHEN
-Önerilen Sv::Empfohlen Lv
+Önerilen Sv::Empfohlen St.
 Önce önceki bossu yen::Besiege zuerst den vorigen Boss
 Gücü::Kraft
 elmas / yıldız::Diamanten pro Stern
@@ -1192,7 +1192,7 @@ Köyün düştü::Dorf gefallen
 Savundun::Verteidigt
 Son günlerde saldırı yok::Zuletzt keine Angriffe
 Davet kodun::Dein Einladungscode
-Arkadaşın Sv 3'te kodu girince ikiniz de parşömen alırsınız. Davet ettiklerin::Gibt dein Freund den Code ab Lv 3 ein, bekommt ihr beide Schriftrollen. Eingeladen
+Arkadaşın Sv 3'te kodu girince ikiniz de parşömen alırsınız. Davet ettiklerin::Gibt dein Freund den Code ab St. 3 ein, bekommt ihr beide Schriftrollen. Eingeladen
 Kodu kullan::Code nutzen
 Paylaş::Teilen
 Panoya kopyalandı::In die Zwischenablage kopiert
@@ -1216,7 +1216,7 @@ Yıkılan Kara Kale::Dunkle Festen zerstört
 Kâşif::Entdecker
 Keşfedilen bölge::Erkundete Regionen
 Büyük Komutan::Großkommandant
-Sv 10 asker türü::Soldatentypen auf Lv 10
+Sv 10 asker türü::Soldatentypen auf St. 10
 Element Ustası::Elementmeister
 Bilge Kâtip::Weiser Schreiber
 Ansiklopedi kaydı::Kodex-Einträge
@@ -1260,7 +1260,7 @@ Tahtın üstünde bir not: Kül Beyi yalnızca bir kukladır::Eine Notiz auf dem
 Kapının ardında Kül Beyi'ni yöneten el bekliyor::Hinter dem Tor wartet die Hand, die den Aschefürsten lenkt
 Keşif ekibi yolda::Kundschafter sind unterwegs
 Tüm harita keşfedildi::Die ganze Karte ist erkundet
-Bu bölge Sv::Diese Region braucht Lv
+Bu bölge Sv::Diese Region braucht St.
 Keşif tamamlandı::Erkundung abgeschlossen
 Tüccarla bugün zaten takas yaptın::Du hast heute schon mit dem Händler getauscht
 Ansiklopedi tamamlanmadı::Der Kodex ist nicht vollständig
@@ -1282,7 +1282,7 @@ Zümrüt::Smaragd
 7 gün giriş yap::Melde dich 7 Tage an
 Kızıl::Karmesin
 Safir::Saphir
-Sv 20'ye ulaş::Erreiche Lv 20
+Sv 20'ye ulaş::Erreiche St. 20
 Çit::Zaun
 Heykel::Statue
 Çiçek Bahçesi::Blumengarten
@@ -1337,12 +1337,12 @@ Haritanın altındaki harita doğruydu. Dağ sandığın şey uyuyordu, artık u
 Uçar, çağırır, kükrer::Fliegt, ruft, brüllt
 Bu bölüm yok::Dieses Kapitel gibt es nicht
 Önce bir kule kur::Baue zuerst einen Turm
-Kara Kale Sv 5'te açılır::Die Dunkle Feste öffnet ab Lv 5
+Kara Kale Sv 5'te açılır::Die Dunkle Feste öffnet ab St. 5
 Bu haftanın Kara Kale'si yıkıldı::Die Dunkle Feste dieser Woche ist gefallen
 İntikam alınacak baskın yok::Kein Überfall zu rächen
-Merdiven Sv 4'te açılır::Die Leiter öffnet ab Lv 4
+Merdiven Sv 4'te açılır::Die Leiter öffnet ab St. 4
 Merdiven yarın yeniden açılır::Die Leiter öffnet morgen wieder
-Meydan okuma Sv 6'da açılır::Das Duell öffnet ab Lv 6
+Meydan okuma Sv 6'da açılır::Das Duell öffnet ab St. 6
 Bu yer henüz keşfedilmedi::Dieser Ort ist noch nicht erkundet
 Burası fethedildi::Dieser Ort ist erobert
 Kara Kale::Dunkle Feste
@@ -1377,4 +1377,5 @@ Savaş kodu bozuk::Der Kampfcode ist beschädigt
 Hazine Köyü::Schatzdorf
 Element Tapınağı::Elementtempel
 Tuzaklı Köy::Fallendorf
+
 

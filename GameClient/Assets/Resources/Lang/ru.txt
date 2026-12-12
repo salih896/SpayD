@@ -993,388 +993,389 @@ Eğitim 1 dk kısaldı::Обучение короче на 1 мин
 1 dakikalık eğitim parşömenin yok: mağazadan ya da çarktan alabilirsin::Нет свитка обучения на 1 мин: купи в магазине или выиграй в колесе
 kısaltıldı::сокращено
 sıraya alındı::в очереди
-Bugün::Today
-Harita::Map
-Sezon::Season
-Başarım::Feats
-Kitap::Codex
-Görünüm::Look
-Oyuncular::Players
-Giriş ödülün hazır::Your login reward is ready
-Görev ödülün hazır::A quest reward is ready
-Sezon yolu ödülün hazır::A season path reward is ready
-Başarım ödülün hazır::A feat reward is ready
-Ansiklopedi tamamlandı::Codex completed
-Ücretsiz çark hazır::Free wheel spin is ready
-Toplanacak kaynak::Resources to collect
-Baskıncıdan intikam alabilirsin::You can take revenge on the raider
-Merdiven seni bekliyor::The Ladder awaits you
-Kara Kale bu hafta ayakta::The Dark Keep still stands this week
-Gezgin tüccar köyde::The merchant is in the village
-Keşif ekibi gönderebilirsin::You can send explorers
-Depoların çok dolu: baskına daha çok goblin gelir. Harcayarak korun::Your depots are very full: more goblins will raid you. Spend to stay safe
-İşçin boş: bir yapı yükselt::A builder is idle: upgrade something
-Araştırma başlatabilirsin::You can start a research
-Ordunda yer var: asker eğit::Your army has room: train soldiers
-MACERA::ADVENTURE
-Macera::Adventure
-Açık hava::Clear sky
-Fırtına::Storm
-Kar::Snow
-Kuraklık::Drought
-Tutulma::Eclipse
-Bugün kulelere hava etkisi yok::No weather effect on towers today
-Şimşek kuleleri %20 güçlü::Lightning towers 20% stronger
-Buz kuleleri %20 güçlü::Ice towers 20% stronger
-Ateş kuleleri %20 güçlü::Fire towers 20% stronger
-Kulelerin menzili %10 kısa::Tower range 10% shorter
-Komşu köyün lideri sana meydan okudu. Kabul edersen kupan iki katına oynar::The neighbour chief challenges you. Accept and play for double trophies
-Lonca üyen yazdı: "Dün gece iki kulem yandı, sen olmasan köy düşerdi."::A guild member writes: "Two of my towers burned last night. Without you the village would have fallen."
-Haberci: "Kuzeyde sis inceliyor. Keşif ekibi için iyi bir gün."::Messenger: "The fog thins in the north. A good day for explorers."
-Köy demircisi: "Koçbaşının ucunu yeniledim. Kapılar düşünsün."::Blacksmith: "I renewed the ram's head. Let the gates worry."
-İmzasız mektup: "Kül Beyi'nin kalesinde geceleri iki gölge yürüyor."::Unsigned letter: "Two shadows walk the Ash Lord's keep at night."
-Çocuklar meydanda senin son zaferini oynuyor. Rolün için kura çekmişler::Children act out your last victory in the square. They drew lots to play you
-Çiftçiler: "Depolar doldukça goblinler yaklaşıyor. Harca ya da yükselt."::Farmers: "The fuller the depots, the closer the goblins. Spend or upgrade."
-Eski bir savaşçı: "Donmuş düşmana şimşek düşerse taş gibi kırılır."::An old warrior: "Strike a frozen foe with lightning and it shatters like stone."
-Tüccar haber saldı: "Bugün yolum köyünden geçiyor."::The merchant sends word: "My road passes your village today."
-Etkinlik::Event
-SENİN İÇİN HAZIR::READY FOR YOU
-Her şey yolunda. Birazdan yeni işler biter::All is well. New tasks will finish soon
-MEKTUPLAR::LETTERS
-KABUL ET::ACCEPT
-GEZGİN TÜCCAR::TRAVELLING MERCHANT
-Bugünkü takasını yaptın. Yarın yine gelir::You traded today. The merchant returns tomorrow
-Tüccar köyde. Günde bir takas::The merchant is here. One trade a day
-Bugün köyde olacağı saat::In the village today at
-TAKAS::TRADE
-Bilinmeyen bölge::Unknown region
-FETHEDİLDİ::CONQUERED
-Bulunan::Found
-deponun::up to
-kadarı kaynak::of depot in resources
-Sisin ardında ne var? Keşif ekibi gider, döndüğünde anlatır::What lies behind the fog? Explorers will go and tell
-Yolculuk::Journey
-Ekip yolda::On the way
-KEŞFET::EXPLORE
-Keşif ekibi yola çıktı::Explorers set out
-Sisli bölge::Foggy region
-Önce önceki bölgeyi keşfet::Explore the previous region first
-En üst ligdesin::You are in the top league
-Sonraki lig::Next league
-Sezon sonu ödülü::Season end reward
-Sezonun bitmesine kalan gün::Days left in the season
-Sezon bitince 500 üstü kupanın yarısı silinir, ödül yolu yenilenir ve köyün mevsimi değişir::When the season ends, half of your trophies above 500 are removed, the path resets and your village changes season
-ÜCRETSİZ SEZON YOLU::FREE SEASON PATH
-Puanın::Your points
-puan::points
-Puan: günlük görev::Points: daily quest
-haftalık görev::weekly quest
-özel savaş zaferi::special battle win
-Unvanı çıkar::Remove title
-Unvanı tak::Wear title
-GİZLİ BONUSLAR::HIDDEN BONUSES
-Unvan çıkarıldı::Title removed
-Yeni unvanın::Your new title
-Ansiklopedi::Codex
-Karşılaştıkların açılır, görmediklerin siluet kalır::What you meet is revealed, the rest stay silhouettes
-Tamamlama ödülü::Completion reward
-Bunu henüz görmedin. Saldırılarda karşına çıkabilir::You have not seen this yet. You may meet it in attacks
-Yer::Space
-Kırılgan::Brittle
-Buz ve Şimşek birlikte: donmuş askere şimşek 2 kat vurur. Kendi savunmanda iki kuleyi yan yana kur::Ice with Lightning: lightning hits frozen soldiers twice as hard. Build both towers side by side
-Bayrak::Flag
-Arma::Crest
-Zemin::Ground
-Çatı::Roof
-Köyünün adı::Village name
-Görünüm savaş gücünü değiştirmez::Looks do not change battle power
-Unvanın::Your title
-Takılı::In use
-Sahipsin::Owned
-Satın al::Buy
-takıldı::equipped
-Köy süsleri::Village decorations
-Seç, sonra köyde boş bir kareye dokun::Pick one, then tap an empty tile
-Kaldır::Remove
-Burada süs yok::No decoration here
-Kaldırmak için bir süse dokun::Tap a decoration to remove it
-boş bir kareye dokun::tap an empty tile
-Bitti::Done
-2 kat yağma::Double loot
-Element Festivali::Element Festival
-Boss Günü::Boss Day
-Kışla Günü::Barracks Day
-Ustalar Günü::Builders Day
-Bütün saldırılarda yağma 2 kat::Double loot in all attacks
-Kule elementi yarı fiyat::Tower elements at half price
-Günün ilk boss zaferi ek parşömen verir::First boss win of the day gives an extra scroll
-Asker eğitimi yarı sürede biter::Soldiers train in half the time
-Yapı yükseltmeleri %25 daha kısa::Upgrades take 25% less time
-Yarın Boss Günü: bosslar ek ödül verir::Tomorrow is Boss Day: bosses give extra rewards
-Boss kalan can::Boss health left
-devrildi::is defeated
-Az kalmıştı!::So close!
-Az kalmıştı! Zafere::So close! To victory
-kaldı::left
-2 yıldız: köy hasarı %50 altı, 3 yıldız: %20 altı::2 stars: village damage under 50%, 3 stars: under 20%
-Galibiyet serisi::Win streak
-Elementi doğru tahmin ettin: ek yağma::You guessed the element: extra loot
-SANDIK::CHEST
-Şans: sıradan::Odds: common
-nadir::rare
-epik::epic
-efsane::legendary
-Uçar: duvarları ve tuzakları aşar::Flies over walls and traps
-Uzaktan vurur: önünde dayanıklı asker olsun::Hits from afar: keep tough soldiers in front
-Atlı: hızlı yürür::Mounted: moves fast
-Yakın dövüşür: kule ateşini üstüne çeker::Melee: draws tower fire
-KARA KALE::DARK KEEP
-BOSS GELİYOR::BOSS INCOMING
-Paylaşılan savaş::Shared battle
-İZLE: paylaşılan savaş oynatılıyor::WATCH: playing the shared battle
-İNTİKAM::REVENGE
-MERDİVEN::LADDER
-MEYDAN OKUMA::CHALLENGE
-ÖZEL::SPECIAL
-BOSSLAR::BOSSES
-Ordun harcanmaz::Your army is not spent
-Haftanın kalesi. Yarısı yıkılınca uyuyan kuleler uyanır::Keep of the week. Sleeping towers wake when half of it falls
-Köyüne son baskını yapana karşı saldır::Strike back at your last raider
-5 basamak. İstediğin an çıkıp ödülü al; yenilirsen kaybolur::5 steps. Cash out any time; lose and it is gone
-Elindeki ödül::Current prize
-Son ödül::Final prize
-Ortaya kaynak koy: kazanırsan yağma ve kupa 2 kat::Stake resources: win for double loot and trophies
-Bahis::Stake
-Savaş kodu ile izle::Watch by battle code
-Arkadaşının gönderdiği kodu yapıştır::Paste the code your friend sent
-Yapıştır::Paste
-İZLE::WATCH
-Önerilen Sv::Suggested Lv
-Önce önceki bossu yen::Beat the previous boss first
-Gücü::Power
-elmas / yıldız::diamonds per star
-Boss köyüne yürür, kulelerin ateş eder. Sen güçleri haritaya dokunarak kullan. Köyün zarar görmez::The boss walks to your village and your towers fire. Tap the map to use powers. Your village takes no lasting damage
-SAVUN::DEFEND
-GÖKTAŞI::METEOR
-AYAZ::FROST
-ONARIM::REPAIR
-ÖFKELİ::ENRAGED
-Boss geliyor::Boss arrives in
-Kalan süre::Time left
-Köy hasarı::Village damage
-Güç::Power
-haritaya dokun::tap the map
-doluyor::charging
-Güç doluyor::Power is charging
-BOSS ÖFKELENDİ::BOSS IS ENRAGED
-Boss kükredi: kuleler 2 sn sustu::The boss roared: towers silent for 2 s
-UYUYAN KULELER UYANDI::SLEEPING TOWERS AWAKE
-KULELER SUSTU!::TOWERS FELL SILENT!
-KULELER HIRSLANDI!::TOWERS ARE RAGING!
-BOSS YENİLDİ!::BOSS DEFEATED!
-BOSS KAZANDI::THE BOSS WON
-köyün zarar görmedi::no lasting damage
-Sıradaki boss::Next boss
-Tekrar dene::Try again
-Kodu paylaş::Share code
-Aynı köye tekrar::Same village again
-bonus::bonus
-NADİR::RARE
-Davet ödülü::Invite reward
-1 saatlik yapı ve eğitim parşömeni çantanda::1 hour building and training scrolls are in your bag
-Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır::Real players, ranking and invites open in online mode
-Ayarlar > Test araçları > Çevrim içi mod::Settings > Test tools > Online mode
-SIRALAMA::RANKING
-Senin sıran::Your rank
-GERÇEK RAKİBE SALDIR::ATTACK A REAL RIVAL
-KÖYÜNE SALDIRANLAR::WHO ATTACKED YOU
-Köyün düştü::Village fell
-Savundun::Defended
-Son günlerde saldırı yok::No attacks lately
-Davet kodun::Your invite code
-Arkadaşın Sv 3'te kodu girince ikiniz de parşömen alırsınız. Davet ettiklerin::When your friend enters the code at Lv 3 you both get scrolls. Invited
-Kodu kullan::Use code
-Paylaş::Share
-Panoya kopyalandı::Copied to clipboard
-ALTIN DİLİM!::GOLDEN SLICE!
-HAFTALIK GÖREVLER::WEEKLY QUESTS
-Ordun eğitimde. Çıkmak için bir daha bas::Your army is training. Press again to quit
-Çıkmak için bir daha bas::Press again to quit
-KÖY PLANI::VILLAGE PLAN
-Rakip köy okunamadı::Could not read the rival village
-Yıkılan kule::Towers destroyed
-Kusursuz::Flawless
-3 yıldızlı zafer::3-star wins
-Yenilmez::Unbeatable
-En uzun zafer serisi::Longest win streak
-Kale Muhafızı::Keep Warden
-Savunulan baskın::Raids defended
-Şampiyon::Champion
-En yüksek kupa::Highest trophies
-Kara Kale Fatihi::Dark Keep Conqueror
-Yıkılan Kara Kale::Dark Keeps destroyed
-Kâşif::Explorer
-Keşfedilen bölge::Regions explored
-Büyük Komutan::Grand Commander
-Sv 10 asker türü::Lv 10 soldier types
-Element Ustası::Element Master
-Bilge Kâtip::Wise Scribe
-Ansiklopedi kaydı::Codex entries
-Köy Beyi::Village Lord
-Başarım henüz tamamlanmadı::This feat is not complete yet
-Bu unvan için başarımın 3. basamağını al::Claim the third tier of the feat for this title
-Buz Kırıcı::Ice Breaker
-Soğuğun kulelerini 50 kez devir::Topple the towers of cold 50 times
-Ejder Yemini::Dragon Oath
-Haritada kanatların uyuduğu yeri fethet::Conquer the place where wings sleep
-Eski Temeller::Old Foundations
-Köyün 40 baskına dayansın::Let your village withstand 40 raids
-Sezon puanı yetersiz::Not enough season points
-Yıkık Tapınak::Ruined Temple
-Terk Edilmiş Kule::Abandoned Tower
-Ejderha Yuvası::Dragon's Nest
-Kül Kapısı::Ash Gate
-Yalnızca yakın dövüş askerleri girebilir::Only melee soldiers may enter
-Yalnızca uzaktan vuran askerler girebilir::Only ranged soldiers may enter
-Yalnızca uçan askerler girebilir::Only flying soldiers may enter
-Kural yok: en güçlü ordunla gel::No rules: bring your strongest army
-Sisli Çayır::Misty Meadow
-Sisin içinde eski bir araba bulundu. İçinde köyüne yetecek erzak vardı::An old cart stood in the fog, with supplies enough for your village
-Fısıltı Korusu::Whisper Grove
-Ağaçlar isimleri fısıldıyor. Biri senin adını söyledi::The trees whisper names. One of them said yours
-Taş kapının ardında nöbet tutan birileri var::Someone keeps watch behind the stone door
-Tuz Gölü::Salt Lake
-Gölün dibinde batık bir kasa parlıyordu::A sunken chest gleamed on the lake bed
-Kuzgun Geçidi::Raven Pass
-Kuzgunlar bir haritanın yarısını bıraktı. Öteki yarısı Kül Beyi'nde::The ravens dropped half a map. The Ash Lord has the other half
-Kulenin ışığı her gece yanıyor, ama içeride kimse yok::The tower light burns every night, yet no one is inside
-Çan Vadisi::Bell Valley
-Rüzgâr esince gömülü çanlar çalıyor. Köylüler ganimeti taşıdı::Buried bells ring in the wind. Villagers carried the treasure home
-Cam Çölü::Glass Desert
-Yıldırım kumu cama çevirmiş. Camın içinde bir parşömen vardı::Lightning turned the sand to glass. A scroll lay within
-Yuva boş değil. Yalnızca kanatlılar yaklaşabilir::The nest is not empty. Only the winged can come near
-Unutulmuş Liman::Forgotten Harbour
-Son gemi yüz yıl önce demir almış, yükünü bırakarak::The last ship sailed a hundred years ago and left its cargo
-Sessiz Saray::Silent Palace
-Tahtın üstünde bir not: Kül Beyi yalnızca bir kukladır::A note on the throne: the Ash Lord is only a puppet
-Kapının ardında Kül Beyi'ni yöneten el bekliyor::Behind the gate waits the hand that moves the Ash Lord
-Keşif ekibi yolda::Explorers are on their way
-Tüm harita keşfedildi::The whole map is explored
-Bu bölge Sv::This region needs Lv
-Keşif tamamlandı::Exploration complete
-Tüccarla bugün zaten takas yaptın::You already traded with the merchant today
-Ansiklopedi tamamlanmadı::The codex is not complete
-Kırmızı::Red
-Mavi::Blue
-Yeşil::Green
-Mor::Purple
-Altın Lig'e ulaş::Reach Gold League
-Kılıç::Sword
-Çekiç::Hammer
-Mücevher::Jewel
-Parşömen::Scroll
-Mevsim::Season
-Sonbahar::Autumn
-Çöl::Desert
-Klasik::Classic
-Gece::Night
-Zümrüt::Emerald
-7 gün giriş yap::Log in for 7 days
-Kızıl::Crimson
-Safir::Sapphire
-Sv 20'ye ulaş::Reach Lv 20
-Çit::Fence
-Heykel::Statue
-Çiçek Bahçesi::Flower Garden
-Kuyu::Well
-Dekor sınırı::Decoration limit
-Hoş geldin geri! Hediyen: 10 dk yapı ve eğitim parşömeni::Welcome back! Your gift: 10 min building and training scrolls
-Sezon bitti! Ligin::Season over! Your league
-ödülün::your reward
-Bir köylü tarlada hazine sandığı buldu::A villager found a treasure chest in the field
-Köy kuyusu taştı: 8 saat üretim +%10::The village well overflowed: +10% production for 8 hours
-Emekli bir komutan köye uğradı: 1 dk eğitim parşömeni bıraktı::A retired commander stopped by and left a 1 min training scroll
-Bronz::Bronze
-Gümüş::Silver
-Altın Lig::Gold League
-Platin::Platinum
-Elmas Lig::Diamond League
-Goblin Kral Vızık::Goblin King Vizik
-Tepelerden teneke sesleri geliyor. Kendine taç yapmış bir goblin, köyünü ilan ettiği krallığa katmak istiyor::Tin pots rattle on the hills. A goblin with a homemade crown wants your village for his kingdom
-Adam çağırır::Summons helpers
-Dev Grumm::Giant Grumm
-Yer üç kez sarsıldı. Grumm kahvaltısını arıyor ve değirmenin kokusunu aldı::The ground shook three times. Grumm seeks breakfast and has smelled your mill
-Çok dayanıklı::Very tough
-Demir Boynuz::Iron Horn
-Eski kalenin kapılarını kıran koçbaşı yeniden yürüyor. Bu kez içinde kimse yok::The ram that broke the old keep walks again. This time no one is inside
-Zırhlı, duvarları ezer::Armored, crushes walls
-Ayaz Cadı::Frost Witch
-Kuyular yaz ortasında dondu. Cadı, adını unutan köyleri buza yazıyor::The wells froze in midsummer. The witch writes forgetful villages in ice
-Kuleleri 2 sn susturur::Silences towers for 2 s
-Kızıl Kanat::Crimson Wing
-Gölgesi tarlaları geçti, sonra güneşi kapattı. Duvarlar ona engel değil::Its shadow crossed the fields, then hid the sun. Walls cannot stop it
-Uçar, duvarları aşar::Flies over walls
-Bataklık Ana::Mother Mire
-Batık köyün ahalisi geri döndü. Onlara yol gösteren şey artık insan değil::The people of the sunken village returned. What leads them is no longer human
-Durmadan adam çağırır::Keeps summoning
-Taş Muhafız::Stone Warden
-Yıkık kalenin bekçisi yerinden kalktı. Emri veren kral yüz yıl önce öldü::The ruined keep's guard has risen. The king who gave the order died a century ago
-Kalın taş zırh::Thick stone armor
-Kül Beyi::Ash Lord
-Seferde devirdiğin kukla, ipleri olmadan geri geldi. Bu kez öfkesi kendisine ait::The puppet you toppled is back without strings. This time the rage is his own
-Hızlı, kuleleri susturur::Fast, silences towers
-Gece Avcısı::Night Stalker
-Nöbetçiler sabaha bir adım sesi bile duymadıklarını yazdı. Yalnızca mumlar sönmüştü::The guards wrote that they heard not one step all night. Only the candles had gone out
-Tuzakları bozar, avcı çağırır::Breaks traps, summons stalkers
-Fırtına Şahı::Storm Shah
-Dağın tepesindeki fırtına üç yüz yıldır dinmedi. Şimdi yön değiştirdi::The storm on the peak has raged for three hundred years. Now it has turned
-Uçar, şimşeğiyle kuleleri susturur::Flies, silences towers with lightning
-Gölge Kraliçe::Shadow Queen
-Seni buraya getiren haberci, son mektubu kendi elleriyle getiriyor: "Köyün artık benim."::The messenger who led you here brings the last letter in person: "Your village is mine now."
-Çağırır, susturur, zehirler::Summons, silences, poisons
-İlk Ejderha::First Dragon
-Haritanın altındaki harita doğruydu. Dağ sandığın şey uyuyordu, artık uyumuyor::The map beneath the map was right. What you took for a mountain was asleep. Not anymore
-Uçar, çağırır, kükrer::Flies, summons, roars
-Bu bölüm yok::No such chapter
-Önce bir kule kur::Build a tower first
-Kara Kale Sv 5'te açılır::The Dark Keep opens at Lv 5
-Bu haftanın Kara Kale'si yıkıldı::This week's Dark Keep has fallen
-İntikam alınacak baskın yok::No raid to avenge
-Merdiven Sv 4'te açılır::The Ladder opens at Lv 4
-Merdiven yarın yeniden açılır::The Ladder reopens tomorrow
-Meydan okuma Sv 6'da açılır::The Challenge opens at Lv 6
-Bu yer henüz keşfedilmedi::This place is not explored yet
-Burası fethedildi::This place is conquered
-Kara Kale::Dark Keep
-İntikam::Revenge
-Merdiven::Ladder
-Meydan Okuma::Challenge
-Alınacak merdiven ödülü yok::No ladder prize to claim
-Küllerin İzi::Trail of Ashes
-Kül Beyi kaçarken arkasında tuzaklar bıraktı. Suikastçılar yolu açsın, ordu arkadan gelsin::The Ash Lord left traps as he fled. Let assassins clear the way, then the army
-Donmuş Geçit::Frozen Pass
-Buz kuleleri üst üste vurdukça hasarı artar. Askerleri dağınık ve dalga dalga gönder::Ice towers hit harder with each strike. Send soldiers spread out, wave by wave
-Koçbaşı Günü::Day of the Ram
-Koçbaşı önce duvarlara ve kulelere yürür. Onu koruyacak askerleri önden gönder::The ram goes for walls and towers first. Send soldiers ahead to protect it
-Ejderha Göğü::Dragon Sky
-Ejderhalar yoldan gitmez. Onları tek bir köşeye topla, kuleleri sırayla düşür::Dragons ignore roads. Gather them in one corner and drop the towers one by one
-Kül Beyi'nin ipini tutan el burada. Elindeki her askeri doğru anda kullan::The hand that holds the Ash Lord's strings is here. Use every soldier at the right moment
-Bir gece ufuk kızıl yandı. Haberci nefes nefese geldi: "Kül Beyi köyleri tek tek yakıyor. Sıra bizde."::One night the horizon burned red. A breathless messenger came: "The Ash Lord burns villages one by one. We are next."
-Esir bir asker fısıldadı: "Bey hiç uyumaz. Geceleri birinden emir alır."::A captured soldier whispered: "The Lord never sleeps. At night he takes orders from someone."
-Kül Beyi'nin kalesi karşında. Kapının üstünde senin köyünün adı yazılı::The Ash Lord's keep stands before you. Your village's name is carved above the gate
-Kale düştü, ama taht boştu. Yerde kesilmiş ipler vardı: Kül Beyi bir kuklaydı::The keep fell, but the throne was empty. Cut strings lay on the floor: the Ash Lord was a puppet
-İplerin ucu eski bir dosta çıkıyor. Sana ilk haritayı veren habercinin mührü bu::The strings lead to an old friend. This is the seal of the messenger who gave you your first map
-Haberci pelerinini çıkardı. Gölge Kraliçe gülümsedi: "Seni buraya ben getirdim."::The messenger dropped the cloak. The Shadow Queen smiled: "It was I who brought you here."
-Bu hafta 12 savaş kazan::Win 12 battles this week
-Bu hafta 25 yıldız topla::Collect 25 stars this week
-Bu hafta 30 kule yık::Destroy 30 towers this week
-Bu hafta 12 yapı yükselt::Upgrade 12 structures this week
-Bu hafta 80 asker eğit::Train 80 soldiers this week
-Bu hafta 4 araştırma tamamla::Complete 4 research this week
-Bu bir savaş kodu değil::This is not a battle code
-Bu kod oyunun başka bir sürümünden::This code is from another version of the game
-Savaş kodu bozuk::The battle code is damaged
-Hazine Köyü::Treasure Village
-Element Tapınağı::Element Temple
-Tuzaklı Köy::Trapped Village
+Bugün::Сегодня
+Harita::Карта
+Sezon::Сезон
+Başarım::Подвиги
+Kitap::Книга
+Görünüm::Облик
+Oyuncular::Игроки
+Giriş ödülün hazır::Награда за вход готова
+Görev ödülün hazır::Награда за задание готова
+Sezon yolu ödülün hazır::Награда сезонного пути готова
+Başarım ödülün hazır::Награда за подвиг готова
+Ansiklopedi tamamlandı::Книга заполнена
+Ücretsiz çark hazır::Бесплатное вращение готово
+Toplanacak kaynak::Ресурсы к сбору
+Baskıncıdan intikam alabilirsin::Можно отомстить налётчику
+Merdiven seni bekliyor::Лестница ждёт тебя
+Kara Kale bu hafta ayakta::Тёмная крепость на этой неделе ещё стоит
+Gezgin tüccar köyde::Торговец в деревне
+Keşif ekibi gönderebilirsin::Можно отправить разведчиков
+Depoların çok dolu: baskına daha çok goblin gelir. Harcayarak korun::Склады переполнены: гоблинов придёт больше. Трать, чтобы защититься
+İşçin boş: bir yapı yükselt::Строитель свободен: улучши что-нибудь
+Araştırma başlatabilirsin::Можно начать исследование
+Ordunda yer var: asker eğit::В армии есть место: обучи солдат
+MACERA::ПРИКЛЮЧЕНИЕ
+Macera::Приключение
+Açık hava::Ясно
+Fırtına::Гроза
+Kar::Снег
+Kuraklık::Засуха
+Tutulma::Затмение
+Bugün kulelere hava etkisi yok::Сегодня погода не влияет на башни
+Şimşek kuleleri %20 güçlü::Башни молнии сильнее на 20%
+Buz kuleleri %20 güçlü::Ледяные башни сильнее на 20%
+Ateş kuleleri %20 güçlü::Огненные башни сильнее на 20%
+Kulelerin menzili %10 kısa::Дальность башен меньше на 10%
+Komşu köyün lideri sana meydan okudu. Kabul edersen kupan iki katına oynar::Вождь соседей бросил тебе вызов. Прими его и играй на двойные трофеи
+Lonca üyen yazdı: "Dün gece iki kulem yandı, sen olmasan köy düşerdi."::Член гильдии пишет: "Ночью сгорели две мои башни. Без тебя деревня бы пала."
+Haberci: "Kuzeyde sis inceliyor. Keşif ekibi için iyi bir gün."::Гонец: "Туман на севере редеет. Хороший день для разведки."
+Köy demircisi: "Koçbaşının ucunu yeniledim. Kapılar düşünsün."::Кузнец: "Я обновил голову тарана. Пусть ворота боятся."
+İmzasız mektup: "Kül Beyi'nin kalesinde geceleri iki gölge yürüyor."::Письмо без подписи: "По ночам в замке Пепельного лорда бродят две тени."
+Çocuklar meydanda senin son zaferini oynuyor. Rolün için kura çekmişler::Дети на площади играют в твою последнюю победу. Твою роль разыграли по жребию
+Çiftçiler: "Depolar doldukça goblinler yaklaşıyor. Harca ya da yükselt."::Крестьяне: "Чем полнее склады, тем ближе гоблины. Трать или улучшай."
+Eski bir savaşçı: "Donmuş düşmana şimşek düşerse taş gibi kırılır."::Старый воин: "Ударь молнией по замёрзшему врагу, и он расколется как камень."
+Tüccar haber saldı: "Bugün yolum köyünden geçiyor."::Торговец передал: "Сегодня мой путь лежит через твою деревню."
+Etkinlik::Событие
+SENİN İÇİN HAZIR::ГОТОВО ДЛЯ ТЕБЯ
+Her şey yolunda. Birazdan yeni işler biter::Всё в порядке. Скоро закончатся новые дела
+MEKTUPLAR::ПИСЬМА
+KABUL ET::ПРИНЯТЬ
+GEZGİN TÜCCAR::СТРАНСТВУЮЩИЙ ТОРГОВЕЦ
+Bugünkü takasını yaptın. Yarın yine gelir::Сегодня обмен уже был. Торговец вернётся завтра
+Tüccar köyde. Günde bir takas::Торговец здесь. Один обмен в день
+Bugün köyde olacağı saat::Сегодня в деревне в
+TAKAS::ОБМЕН
+Bilinmeyen bölge::Неизвестный край
+FETHEDİLDİ::ЗАХВАЧЕНО
+Bulunan::Найдено
+deponun::до
+kadarı kaynak::склада ресурсами
+Sisin ardında ne var? Keşif ekibi gider, döndüğünde anlatır::Что за туманом? Разведчики сходят и расскажут
+Yolculuk::Путь
+Ekip yolda::В дороге
+KEŞFET::РАЗВЕДАТЬ
+Keşif ekibi yola çıktı::Разведчики вышли
+Sisli bölge::Туманный край
+Önce önceki bölgeyi keşfet::Сначала разведай предыдущий край
+En üst ligdesin::Ты в высшей лиге
+Sonraki lig::Следующая лига
+Sezon sonu ödülü::Награда в конце сезона
+Sezonun bitmesine kalan gün::Дней до конца сезона
+Sezon bitince 500 üstü kupanın yarısı silinir, ödül yolu yenilenir ve köyün mevsimi değişir::В конце сезона снимается половина трофеев сверх 500, путь начинается заново, а в деревне меняется время года
+ÜCRETSİZ SEZON YOLU::БЕСПЛАТНЫЙ СЕЗОННЫЙ ПУТЬ
+Puanın::Твои очки
+puan::очков
+Puan: günlük görev::Очки: ежедневное задание
+haftalık görev::еженедельное задание
+özel savaş zaferi::победа в особом бою
+Unvanı çıkar::Снять титул
+Unvanı tak::Надеть титул
+GİZLİ BONUSLAR::СКРЫТЫЕ БОНУСЫ
+Unvan çıkarıldı::Титул снят
+Yeni unvanın::Твой новый титул
+Ansiklopedi::Книга
+Karşılaştıkların açılır, görmediklerin siluet kalır::Встреченное открывается, остальное остаётся силуэтом
+Tamamlama ödülü::Награда за заполнение
+Bunu henüz görmedin. Saldırılarda karşına çıkabilir::Ты ещё этого не видел. Может встретиться в атаках
+Yer::Место
+Kırılgan::Хрупкость
+Buz ve Şimşek birlikte: donmuş askere şimşek 2 kat vurur. Kendi savunmanda iki kuleyi yan yana kur::Лёд и молния: молния бьёт замёрзших вдвое сильнее. Строй обе башни рядом
+Bayrak::Флаг
+Arma::Герб
+Zemin::Земля
+Çatı::Крыша
+Köyünün adı::Название деревни
+Görünüm savaş gücünü değiştirmez::Облик не меняет силу в бою
+Unvanın::Твой титул
+Takılı::Надето
+Sahipsin::Есть
+Satın al::Купить
+takıldı::надето
+Köy süsleri::Украшения деревни
+Seç, sonra köyde boş bir kareye dokun::Выбери украшение и нажми на пустую клетку
+Kaldır::Убрать
+Burada süs yok::Здесь нет украшения
+Kaldırmak için bir süse dokun::Нажми на украшение, чтобы убрать его
+boş bir kareye dokun::нажми на пустую клетку
+Bitti::Готово
+2 kat yağma::Двойная добыча
+Element Festivali::Праздник стихий
+Boss Günü::День босса
+Kışla Günü::День казарм
+Ustalar Günü::День мастеров
+Bütün saldırılarda yağma 2 kat::Двойная добыча во всех атаках
+Kule elementi yarı fiyat::Стихии башен за полцены
+Günün ilk boss zaferi ek parşömen verir::Первая победа над боссом за день даёт ещё один свиток
+Asker eğitimi yarı sürede biter::Солдаты обучаются вдвое быстрее
+Yapı yükseltmeleri %25 daha kısa::Улучшения идут на 25% быстрее
+Yarın Boss Günü: bosslar ek ödül verir::Завтра День босса: боссы дают больше наград
+Boss kalan can::Осталось здоровья босса
+devrildi::повержен
+Az kalmıştı!::Почти получилось!
+Az kalmıştı! Zafere::Почти получилось! До победы
+kaldı::осталось
+2 yıldız: köy hasarı %50 altı, 3 yıldız: %20 altı::2 звезды: урон деревне меньше 50%, 3 звезды: меньше 20%
+Galibiyet serisi::Серия побед
+Elementi doğru tahmin ettin: ek yağma::Стихия угадана: добыча больше
+SANDIK::СУНДУК
+Şans: sıradan::Шансы: обычный
+nadir::редкий
+epik::эпический
+efsane::легендарный
+Uçar: duvarları ve tuzakları aşar::Летит над стенами и ловушками
+Uzaktan vurur: önünde dayanıklı asker olsun::Бьёт издалека: ставь вперёд крепких солдат
+Atlı: hızlı yürür::Всадник: движется быстро
+Yakın dövüşür: kule ateşini üstüne çeker::Ближний бой: принимает огонь башен
+KARA KALE::ТЁМНАЯ КРЕПОСТЬ
+BOSS GELİYOR::БОСС ИДЁТ
+Paylaşılan savaş::Бой друга
+İZLE: paylaşılan savaş oynatılıyor::ПРОСМОТР: идёт запись боя
+İNTİKAM::МЕСТЬ
+MERDİVEN::ЛЕСТНИЦА
+MEYDAN OKUMA::ВЫЗОВ
+ÖZEL::ОСОБОЕ
+BOSSLAR::БОССЫ
+Ordun harcanmaz::Армия не тратится
+Haftanın kalesi. Yarısı yıkılınca uyuyan kuleler uyanır::Крепость недели. Когда падёт половина, проснутся спящие башни
+Köyüne son baskını yapana karşı saldır::Ударь в ответ по последнему налётчику
+5 basamak. İstediğin an çıkıp ödülü al; yenilirsen kaybolur::5 ступеней. Забери награду когда угодно; проиграешь, и она пропадёт
+Elindeki ödül::Текущая награда
+Son ödül::Главная награда
+Ortaya kaynak koy: kazanırsan yağma ve kupa 2 kat::Поставь ресурсы: победа удвоит добычу и трофеи
+Bahis::Ставка
+Savaş kodu ile izle::Смотреть по коду боя
+Arkadaşının gönderdiği kodu yapıştır::Вставь код, который прислал друг
+Yapıştır::Вставить
+İZLE::СМОТРЕТЬ
+Önerilen Sv::Советуем Ур.
+Önce önceki bossu yen::Сначала победи предыдущего босса
+Gücü::Сила
+elmas / yıldız::алмазов за звезду
+Boss köyüne yürür, kulelerin ateş eder. Sen güçleri haritaya dokunarak kullan. Köyün zarar görmez::Босс идёт к деревне, твои башни стреляют. Нажимай на карту, чтобы применять силы. Деревня не получит настоящего урона
+SAVUN::ЗАЩИЩАТЬ
+GÖKTAŞI::МЕТЕОР
+AYAZ::МОРОЗ
+ONARIM::РЕМОНТ
+ÖFKELİ::В ЯРОСТИ
+Boss geliyor::Босс придёт через
+Kalan süre::Осталось времени
+Köy hasarı::Урон деревне
+Güç::Сила
+haritaya dokun::нажми на карту
+doluyor::копится
+Güç doluyor::Сила ещё копится
+BOSS ÖFKELENDİ::БОСС В ЯРОСТИ
+Boss kükredi: kuleler 2 sn sustu::Босс взревел: башни молчат 2 с
+UYUYAN KULELER UYANDI::СПЯЩИЕ БАШНИ ПРОСНУЛИСЬ
+KULELER SUSTU!::БАШНИ УМОЛКЛИ!
+KULELER HIRSLANDI!::БАШНИ В ЯРОСТИ!
+BOSS YENİLDİ!::БОСС ПОБЕЖДЁН!
+BOSS KAZANDI::БОСС ПОБЕДИЛ
+köyün zarar görmedi::деревня не пострадала
+Sıradaki boss::Следующий босс
+Tekrar dene::Ещё раз
+Kodu paylaş::Отправить код
+Aynı köye tekrar::Та же деревня ещё раз
+bonus::бонус
+NADİR::РЕДКАЯ
+Davet ödülü::Награда за приглашение
+1 saatlik yapı ve eğitim parşömeni çantanda::Свитки стройки и обучения на 1 час у тебя в сумке
+Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır::Настоящие игроки, рейтинг и приглашения доступны в онлайн-режиме
+Ayarlar > Test araçları > Çevrim içi mod::Настройки > Инструменты проверки > Онлайн-режим
+SIRALAMA::РЕЙТИНГ
+Senin sıran::Твоё место
+GERÇEK RAKİBE SALDIR::АТАКОВАТЬ ЖИВОГО СОПЕРНИКА
+KÖYÜNE SALDIRANLAR::КТО НАПАДАЛ НА ТЕБЯ
+Köyün düştü::Деревня пала
+Savundun::Защищена
+Son günlerde saldırı yok::Нападений не было
+Davet kodun::Твой код приглашения
+Arkadaşın Sv 3'te kodu girince ikiniz de parşömen alırsınız. Davet ettiklerin::Когда друг введёт код на Ур. 3, вы оба получите свитки. Приглашено
+Kodu kullan::Применить код
+Paylaş::Поделиться
+Panoya kopyalandı::Скопировано
+ALTIN DİLİM!::ЗОЛОТОЙ СЕКТОР!
+HAFTALIK GÖREVLER::ЗАДАНИЯ НЕДЕЛИ
+Ordun eğitimde. Çıkmak için bir daha bas::Армия обучается. Нажми ещё раз, чтобы выйти
+Çıkmak için bir daha bas::Нажми ещё раз, чтобы выйти
+KÖY PLANI::ПЛАН ДЕРЕВНИ
+Rakip köy okunamadı::Не удалось прочитать деревню соперника
+Yıkılan kule::Разрушено башен
+Kusursuz::Безупречно
+3 yıldızlı zafer::Победы на 3 звезды
+Yenilmez::Непобедимый
+En uzun zafer serisi::Самая длинная серия побед
+Kale Muhafızı::Страж замка
+Savunulan baskın::Отбито налётов
+Şampiyon::Чемпион
+En yüksek kupa::Рекорд трофеев
+Kara Kale Fatihi::Покоритель Тёмной крепости
+Yıkılan Kara Kale::Разрушено Тёмных крепостей
+Kâşif::Исследователь
+Keşfedilen bölge::Разведано краёв
+Büyük Komutan::Великий полководец
+Sv 10 asker türü::Видов солдат на Ур. 10
+Element Ustası::Мастер стихий
+Bilge Kâtip::Мудрый писарь
+Ansiklopedi kaydı::Записей в книге
+Köy Beyi::Хозяин деревни
+Başarım henüz tamamlanmadı::Этот подвиг ещё не завершён
+Bu unvan için başarımın 3. basamağını al::Получи третью ступень подвига, чтобы носить этот титул
+Buz Kırıcı::Ледокол
+Soğuğun kulelerini 50 kez devir::Свали башни холода 50 раз
+Ejder Yemini::Клятва дракона
+Haritada kanatların uyuduğu yeri fethet::Захвати место, где спят крылья
+Eski Temeller::Старые основы
+Köyün 40 baskına dayansın::Пусть деревня выдержит 40 налётов
+Sezon puanı yetersiz::Не хватает очков сезона
+Yıkık Tapınak::Разрушенный храм
+Terk Edilmiş Kule::Покинутая башня
+Ejderha Yuvası::Гнездо дракона
+Kül Kapısı::Пепельные врата
+Yalnızca yakın dövüş askerleri girebilir::Войти могут только бойцы ближнего боя
+Yalnızca uzaktan vuran askerler girebilir::Войти могут только стрелки
+Yalnızca uçan askerler girebilir::Войти могут только летающие солдаты
+Kural yok: en güçlü ordunla gel::Правил нет: приходи с сильнейшей армией
+Sisli Çayır::Туманный луг
+Sisin içinde eski bir araba bulundu. İçinde köyüne yetecek erzak vardı::В тумане стояла старая телега с припасами для всей деревни
+Fısıltı Korusu::Роща шёпота
+Ağaçlar isimleri fısıldıyor. Biri senin adını söyledi::Деревья шепчут имена. Одно из них твоё
+Taş kapının ardında nöbet tutan birileri var::За каменной дверью кто-то стоит на страже
+Tuz Gölü::Солёное озеро
+Gölün dibinde batık bir kasa parlıyordu::На дне озера блестел затонувший сундук
+Kuzgun Geçidi::Перевал воронов
+Kuzgunlar bir haritanın yarısını bıraktı. Öteki yarısı Kül Beyi'nde::Вороны бросили половину карты. Вторая у Пепельного лорда
+Kulenin ışığı her gece yanıyor, ama içeride kimse yok::Свет в башне горит каждую ночь, но внутри никого нет
+Çan Vadisi::Долина колоколов
+Rüzgâr esince gömülü çanlar çalıyor. Köylüler ganimeti taşıdı::Под ветром звенят зарытые колокола. Крестьяне принесли сокровище домой
+Cam Çölü::Стеклянная пустыня
+Yıldırım kumu cama çevirmiş. Camın içinde bir parşömen vardı::Молния превратила песок в стекло. Внутри лежал свиток
+Yuva boş değil. Yalnızca kanatlılar yaklaşabilir::Гнездо не пустует. Приблизиться могут только крылатые
+Unutulmuş Liman::Забытая гавань
+Son gemi yüz yıl önce demir almış, yükünü bırakarak::Последний корабль ушёл сто лет назад и оставил свой груз
+Sessiz Saray::Безмолвный дворец
+Tahtın üstünde bir not: Kül Beyi yalnızca bir kukladır::Записка на троне: Пепельный лорд всего лишь марионетка
+Kapının ardında Kül Beyi'ni yöneten el bekliyor::За вратами ждёт рука, что водит Пепельным лордом
+Keşif ekibi yolda::Разведчики в пути
+Tüm harita keşfedildi::Вся карта разведана
+Bu bölge Sv::Для этого края нужен Ур.
+Keşif tamamlandı::Разведка завершена
+Tüccarla bugün zaten takas yaptın::Сегодня обмен с торговцем уже был
+Ansiklopedi tamamlanmadı::Книга ещё не заполнена
+Kırmızı::Красный
+Mavi::Синий
+Yeşil::Зелёный
+Mor::Фиолетовый
+Altın Lig'e ulaş::Дойди до Золотой лиги
+Kılıç::Меч
+Çekiç::Молот
+Mücevher::Самоцвет
+Parşömen::Свиток
+Mevsim::Время года
+Sonbahar::Осень
+Çöl::Пустыня
+Klasik::Обычный
+Gece::Ночь
+Zümrüt::Изумруд
+7 gün giriş yap::Заходи 7 дней
+Kızıl::Багровый
+Safir::Сапфир
+Sv 20'ye ulaş::Достигни Ур. 20
+Çit::Забор
+Heykel::Статуя
+Çiçek Bahçesi::Цветник
+Kuyu::Колодец
+Dekor sınırı::Предел украшений
+Hoş geldin geri! Hediyen: 10 dk yapı ve eğitim parşömeni::С возвращением! Подарок: свитки стройки и обучения на 10 мин
+Sezon bitti! Ligin::Сезон окончен! Твоя лига
+ödülün::твоя награда
+Bir köylü tarlada hazine sandığı buldu::Крестьянин нашёл в поле сундук с сокровищем
+Köy kuyusu taştı: 8 saat üretim +%10::Колодец переполнился: +10% к добыче на 8 часов
+Emekli bir komutan köye uğradı: 1 dk eğitim parşömeni bıraktı::Старый командир зашёл в деревню и оставил свиток обучения на 1 мин
+Bronz::Бронза
+Gümüş::Серебро
+Altın Lig::Золотая лига
+Platin::Платина
+Elmas Lig::Алмазная лига
+Goblin Kral Vızık::Король гоблинов Визик
+Tepelerden teneke sesleri geliyor. Kendine taç yapmış bir goblin, köyünü ilan ettiği krallığa katmak istiyor::На холмах гремят жестянки. Гоблин в самодельной короне хочет твою деревню в своё королевство
+Adam çağırır::Зовёт подмогу
+Dev Grumm::Великан Грумм
+Yer üç kez sarsıldı. Grumm kahvaltısını arıyor ve değirmenin kokusunu aldı::Земля вздрогнула трижды. Грумм ищет завтрак и почуял твою мельницу
+Çok dayanıklı::Очень живучий
+Demir Boynuz::Железный рог
+Eski kalenin kapılarını kıran koçbaşı yeniden yürüyor. Bu kez içinde kimse yok::Таран, сломавший старую крепость, снова идёт. На этот раз внутри никого
+Zırhlı, duvarları ezer::В броне, крушит стены
+Ayaz Cadı::Ледяная ведьма
+Kuyular yaz ortasında dondu. Cadı, adını unutan köyleri buza yazıyor::Колодцы замёрзли посреди лета. Ведьма пишет во льду имена забывчивых деревень
+Kuleleri 2 sn susturur::Глушит башни на 2 с
+Kızıl Kanat::Багровое крыло
+Gölgesi tarlaları geçti, sonra güneşi kapattı. Duvarlar ona engel değil::Его тень прошла по полям, а потом закрыла солнце. Стены ему не помеха
+Uçar, duvarları aşar::Летит над стенами
+Bataklık Ana::Болотная мать
+Batık köyün ahalisi geri döndü. Onlara yol gösteren şey artık insan değil::Жители утонувшей деревни вернулись. То, что их ведёт, уже не человек
+Durmadan adam çağırır::Постоянно зовёт подмогу
+Taş Muhafız::Каменный страж
+Yıkık kalenin bekçisi yerinden kalktı. Emri veren kral yüz yıl önce öldü::Страж разрушенной крепости поднялся. Король, отдавший приказ, умер сто лет назад
+Kalın taş zırh::Толстая каменная броня
+Kül Beyi::Пепельный лорд
+Seferde devirdiğin kukla, ipleri olmadan geri geldi. Bu kez öfkesi kendisine ait::Поваленная марионетка вернулась без нитей. Теперь ярость её собственная
+Hızlı, kuleleri susturur::Быстрый, глушит башни
+Gece Avcısı::Ночной охотник
+Nöbetçiler sabaha bir adım sesi bile duymadıklarını yazdı. Yalnızca mumlar sönmüştü::Стража записала, что за ночь не слышала ни шага. Только свечи погасли
+Tuzakları bozar, avcı çağırır::Ломает ловушки, зовёт охотников
+Fırtına Şahı::Шах бурь
+Dağın tepesindeki fırtına üç yüz yıldır dinmedi. Şimdi yön değiştirdi::Буря на вершине бушует триста лет. Теперь она повернула
+Uçar, şimşeğiyle kuleleri susturur::Летит, глушит башни молнией
+Gölge Kraliçe::Королева теней
+Seni buraya getiren haberci, son mektubu kendi elleriyle getiriyor: "Köyün artık benim."::Гонец, приведший тебя сюда, сам несёт последнее письмо: "Теперь твоя деревня моя."
+Çağırır, susturur, zehirler::Зовёт, глушит, травит
+İlk Ejderha::Первый дракон
+Haritanın altındaki harita doğruydu. Dağ sandığın şey uyuyordu, artık uyumuyor::Карта под картой не лгала. То, что ты считал горой, спало. Больше не спит
+Uçar, çağırır, kükrer::Летит, зовёт, ревёт
+Bu bölüm yok::Такой главы нет
+Önce bir kule kur::Сначала построй башню
+Kara Kale Sv 5'te açılır::Тёмная крепость открывается на Ур. 5
+Bu haftanın Kara Kale'si yıkıldı::Тёмная крепость этой недели пала
+İntikam alınacak baskın yok::Мстить некому
+Merdiven Sv 4'te açılır::Лестница открывается на Ур. 4
+Merdiven yarın yeniden açılır::Лестница откроется завтра
+Meydan okuma Sv 6'da açılır::Вызов открывается на Ур. 6
+Bu yer henüz keşfedilmedi::Это место ещё не разведано
+Burası fethedildi::Это место захвачено
+Kara Kale::Тёмная крепость
+İntikam::Месть
+Merdiven::Лестница
+Meydan Okuma::Вызов
+Alınacak merdiven ödülü yok::Награды Лестницы пока нет
+Küllerin İzi::След пепла
+Kül Beyi kaçarken arkasında tuzaklar bıraktı. Suikastçılar yolu açsın, ordu arkadan gelsin::Отступая, Пепельный лорд оставил ловушки. Пусть ассасины расчистят путь, а армия пойдёт следом
+Donmuş Geçit::Ледяной перевал
+Buz kuleleri üst üste vurdukça hasarı artar. Askerleri dağınık ve dalga dalga gönder::Ледяные башни бьют всё сильнее с каждым ударом. Отправляй солдат врозь, волна за волной
+Koçbaşı Günü::День тарана
+Koçbaşı önce duvarlara ve kulelere yürür. Onu koruyacak askerleri önden gönder::Таран сначала идёт на стены и башни. Пошли солдат вперёд, чтобы прикрыть его
+Ejderha Göğü::Небо драконов
+Ejderhalar yoldan gitmez. Onları tek bir köşeye topla, kuleleri sırayla düşür::Драконам не нужны дороги. Собери их в одном углу и роняй башни одну за другой
+Kül Beyi'nin ipini tutan el burada. Elindeki her askeri doğru anda kullan::Здесь рука, что держит нити Пепельного лорда. Используй каждого солдата вовремя
+Bir gece ufuk kızıl yandı. Haberci nefes nefese geldi: "Kül Beyi köyleri tek tek yakıyor. Sıra bizde."::Однажды ночью горизонт загорелся красным. Прибежал гонец: "Пепельный лорд жжёт деревни одну за другой. Мы следующие."
+Esir bir asker fısıldadı: "Bey hiç uyumaz. Geceleri birinden emir alır."::Пленный солдат прошептал: "Лорд никогда не спит. По ночам кто-то отдаёт ему приказы."
+Kül Beyi'nin kalesi karşında. Kapının üstünde senin köyünün adı yazılı::Перед тобой замок Пепельного лорда. Над воротами вырезано имя твоей деревни
+Kale düştü, ama taht boştu. Yerde kesilmiş ipler vardı: Kül Beyi bir kuklaydı::Замок пал, но трон был пуст. На полу лежали обрезанные нити: Пепельный лорд был марионеткой
+İplerin ucu eski bir dosta çıkıyor. Sana ilk haritayı veren habercinin mührü bu::Нити ведут к старому другу. Это печать гонца, который дал тебе первую карту
+Haberci pelerinini çıkardı. Gölge Kraliçe gülümsedi: "Seni buraya ben getirdim."::Гонец сбросил плащ. Королева теней улыбнулась: "Это я привела тебя сюда."
+Bu hafta 12 savaş kazan::Выиграй 12 боёв за неделю
+Bu hafta 25 yıldız topla::Собери 25 звёзд за неделю
+Bu hafta 30 kule yık::Разрушь 30 башен за неделю
+Bu hafta 12 yapı yükselt::Улучши 12 построек за неделю
+Bu hafta 80 asker eğit::Обучи 80 солдат за неделю
+Bu hafta 4 araştırma tamamla::Заверши 4 исследования за неделю
+Bu bir savaş kodu değil::Это не код боя
+Bu kod oyunun başka bir sürümünden::Этот код из другой версии игры
+Savaş kodu bozuk::Код боя повреждён
+Hazine Köyü::Деревня сокровищ
+Element Tapınağı::Храм стихий
+Tuzaklı Köy::Деревня ловушек
+
 
