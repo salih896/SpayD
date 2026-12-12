@@ -5,7 +5,7 @@ using GameCore.Economy;
 namespace GameCore.Progression
 {
     public enum QuestEvent { BattleFought, BattleWon, StarsEarned, SoldiersTrained, BuildingsUpgraded, TowersBuilt, ResearchDone, TowersDestroyed, LootTaken }
-    public enum QuestKind { Daily, Milestone }
+    public enum QuestKind { Daily, Milestone, Weekly }
 
     public sealed class QuestDef
     {
@@ -51,6 +51,14 @@ namespace GameCore.Progression
             Daily("d_tower2", "Bugün 2 kule yık", QuestEvent.TowersDestroyed, 2, 2, 35, 55);
             Daily("d_loot", "Bugün 800 kaynak yağmala", QuestEvent.LootTaken, 800, 1, 40, 60);
             Daily("d_research", "Bugün 1 araştırma tamamla", QuestEvent.ResearchDone, 1, 5, 60, 90);
+
+            // Haftalık havuz (approved #172): her hafta 3 tanesi seçilir, pazartesi yenilenir
+            Weekly("w_win12", "Bu hafta 12 savaş kazan", QuestEvent.BattleWon, 12, 1, 300);
+            Weekly("w_star25", "Bu hafta 25 yıldız topla", QuestEvent.StarsEarned, 25, 1, 300);
+            Weekly("w_tower30", "Bu hafta 30 kule yık", QuestEvent.TowersDestroyed, 30, 2, 280);
+            Weekly("w_upg12", "Bu hafta 12 yapı yükselt", QuestEvent.BuildingsUpgraded, 12, 1, 280);
+            Weekly("w_train80", "Bu hafta 80 asker eğit", QuestEvent.SoldiersTrained, 80, 3, 260);
+            Weekly("w_research4", "Bu hafta 4 araştırma tamamla", QuestEvent.ResearchDone, 4, 6, 320);
         }
 
         private static void Add(QuestDef q) { all.Add(q); byId[q.Id] = q; }
@@ -76,6 +84,11 @@ namespace GameCore.Progression
             Add(new QuestDef { Id = id, Name = name, Kind = QuestKind.Daily, Event = ev, Target = target, MinLevel = minLevel, Xp = xp, Reward = new ResourceCost(res, res / 2, res / 4, res / 8) });
         }
 
+        private static void Weekly(string id, string name, QuestEvent ev, int target, int minLevel, int xp)
+        {
+            Add(new QuestDef { Id = id, Name = name, Kind = QuestKind.Weekly, Event = ev, Target = target, MinLevel = minLevel, Xp = xp, Reward = new ResourceCost(400, 200, 100, 50) });
+        }
+
         private static string ToRoman(int n)
         {
             string[] r = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X" };
@@ -99,6 +112,11 @@ namespace GameCore.Progression
         private readonly HashSet<string> claimed = new HashSet<string>();
         private readonly List<string> dailyIds = new List<string>();
         public int DailyDay { get; private set; } = -1;
+        public const int WeeklyCount = 3;
+        private readonly List<string> weeklyIds = new List<string>();
+        public int WeeklyWeek { get; private set; } = -1;
+        public IReadOnlyList<string> WeeklyIds => weeklyIds;
+        public void RestoreWeekly(int week, IEnumerable<string> ids) { WeeklyWeek = week; weeklyIds.Clear(); weeklyIds.AddRange(ids); }
         public IReadOnlyList<string> DailyIds => dailyIds;
         public IReadOnlyDictionary<string, int> Progress => progress;
         public IReadOnlyCollection<string> Claimed => claimed;
@@ -115,24 +133,39 @@ namespace GameCore.Progression
         public bool RollDaily(int dayIndex, int playerLevel)
         {
             if (dayIndex <= DailyDay) return false;
-            foreach (var id in dailyIds) { progress.Remove(id); claimed.Remove(id); }
-            dailyIds.Clear();
-            var pool = new List<QuestDef>();
-            foreach (var q in QuestCatalog.All) if (q.Kind == QuestKind.Daily && q.MinLevel <= playerLevel) pool.Add(q);
-            var rng = new GameCore.Combat.DeterministicRng(7919 + dayIndex * 31);
-            while (dailyIds.Count < DailyCount && pool.Count > 0)
-            {
-                int i = rng.Next(pool.Count);
-                dailyIds.Add(pool[i].Id); pool.RemoveAt(i);
-            }
+            Roll(dailyIds, QuestKind.Daily, DailyCount, 7919 + dayIndex * 31, playerLevel);
             DailyDay = dayIndex;
             return true;
+        }
+
+        /// <summary>Yeni hafta (pazartesi) başladıysa haftalıkları yeniden seçer.</summary>
+        public bool RollWeekly(int week, int playerLevel)
+        {
+            if (week <= WeeklyWeek) return false;
+            Roll(weeklyIds, QuestKind.Weekly, WeeklyCount, 6007 + week * 37, playerLevel);
+            WeeklyWeek = week;
+            return true;
+        }
+
+        private void Roll(List<string> ids, QuestKind kind, int count, int seed, int playerLevel)
+        {
+            foreach (var id in ids) { progress.Remove(id); claimed.Remove(id); }
+            ids.Clear();
+            var pool = new List<QuestDef>();
+            foreach (var q in QuestCatalog.All) if (q.Kind == kind && q.MinLevel <= playerLevel) pool.Add(q);
+            var rng = new GameCore.Combat.DeterministicRng(seed);
+            while (ids.Count < count && pool.Count > 0)
+            {
+                int i = rng.Next(pool.Count);
+                ids.Add(pool[i].Id); pool.RemoveAt(i);
+            }
         }
 
         public bool IsActive(QuestDef q, int playerLevel)
         {
             if (q.MinLevel > playerLevel) return false;
             if (q.Kind == QuestKind.Daily) return dailyIds.Contains(q.Id);
+            if (q.Kind == QuestKind.Weekly) return weeklyIds.Contains(q.Id);
             return true;
         }
 

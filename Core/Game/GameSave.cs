@@ -79,11 +79,14 @@ namespace GameCore.Game
             foreach (var a in g.Research.Active) sb.AppendLine("ract " + a.Id + " " + a.RemainingSeconds);
             foreach (var kv in g.Quests.Progress) sb.AppendLine("qp " + kv.Key + " " + kv.Value + " " + (g.Quests.IsClaimed(kv.Key) ? 1 : 0));
             sb.AppendLine("qd " + g.Quests.DailyDay + " " + string.Join(",", g.Quests.DailyIds));
+            sb.AppendLine("qw " + g.Quests.WeeklyWeek + " " + string.Join(",", g.Quests.WeeklyIds));
+            foreach (var kv in g.Live.All) sb.AppendLine("n " + kv.Key + " " + I(kv.Value)); // uzun soluklu içerik sayaçları (approved #172)
             if (g.LastRaid != null && g.LastRaid.Result != null)
             {
                 var rr = g.LastRaid; var lo = rr.LootLost;
                 sb.AppendLine("raid " + rr.Day + " " + (rr.Result.Victory ? 1 : 0) + " " + rr.Result.Stars + " " + rr.Result.OverallDamagePct + " "
                     + lo.Wood + " " + lo.Stone + " " + lo.Gold + " " + lo.Iron + " " + rr.TowersDamaged);
+                if (rr.By != null) sb.AppendLine("raidby " + rr.By);
             }
             foreach (var j in g.Jobs) sb.AppendLine("job " + (int)j.Kind + " " + j.Pos.X + " " + j.Pos.Y + " " + (int)j.Soldier + " " + j.TargetLevel + " " + j.RemainingSeconds + " " + j.Branch + " " + j.TotalSeconds);
             return sb.ToString();
@@ -107,8 +110,8 @@ namespace GameCore.Game
                 var activeRows = new List<KeyValuePair<string, int>>();
                 bool oldRoadResearch = false, oldTrapResearch = false; // 27.11.2026 öncesi tek araştırmalar → ağaçtaki yeni araştırmalar
                 var buildRows = new List<int[]>();
-                var daily = new List<string>();
-                int dailyDay = -1;
+                var daily = new List<string>(); var weekly = new List<string>();
+                int dailyDay = -1, weeklyWeek = -1;
                 var qpRows = new List<string[]>();
                 bool versionOk = false;
                 foreach (var raw in lines)
@@ -188,6 +191,11 @@ namespace GameCore.Game
                             dailyDay = int.Parse(p[1]);
                             if (p.Length > 2 && p[2].Length > 0) daily.AddRange(p[2].Split(','));
                             break;
+                        case "qw":
+                            weeklyWeek = int.Parse(p[1]);
+                            if (p.Length > 2 && p[2].Length > 0) weekly.AddRange(p[2].Split(','));
+                            break;
+                        case "n": g.Live[p[1]] = int.Parse(p[2]); break;
                         case "raid": // yalnızca rapor özeti saklanır (ayrıntılı savaş kaydı sunucu aşamasında)
                             g.LastRaid = new RaidReport
                             {
@@ -197,6 +205,7 @@ namespace GameCore.Game
                                 TowersDamaged = int.Parse(p[9])
                             };
                             break;
+                        case "raidby": if (g.LastRaid != null && l.Length > 7) g.LastRaid.By = l.Substring(7); break;
                         case "aq": { var rid = LegacyAcademyResearch(p[1]); if (rid != null) foreach (var nid in MapResearch(2, rid)) g.Research.ForceComplete(nid); } break; // eski görev kaydı → aynı hakkı veren araştırma
                         case "rr": oldRoadResearch = p[1] == "1" || int.Parse(p[2]) > 0; break;   // yapılmış ya da süren (ödenmiş) eski araştırma
                         case "trr": oldTrapResearch = p[1] == "1" || int.Parse(p[2]) > 0; break;
@@ -242,6 +251,7 @@ namespace GameCore.Game
                 foreach (var kv in new List<GridPos>(g.Towers.Keys)) if (!g.Wears.ContainsKey(kv)) g.Wears[kv] = new TowerWear();
                 foreach (var row in qpRows) g.Quests.Restore(row[1], int.Parse(row[2]), row[3] == "1");
                 g.Quests.RestoreDaily(dailyDay, daily);
+                g.Quests.RestoreWeekly(weeklyWeek, weekly);
                 g.RecomputeCapacity();
                 return g;
             }

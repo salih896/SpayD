@@ -23,7 +23,7 @@ namespace GameCore.Game
                     var stock = new Dictionary<SoldierType, int>();
                     var levels = new Dictionary<SoldierType, int>();
                     foreach (var ty in Army) { stock[ty] = 6 + i / 3; levels[ty] = 1 + i / 2; }
-                    var sim = new BattleSim(t.Defense, stock, levels, 77 + i);
+                    var sim = new BattleSim(t.Defense, stock, levels, 77 + i) { Twist = i % 2 == 1 ? Calendar.Twist(i * 3 + 1, 77 + i, true) : null }; // yarısı havalı/sürprizli
                     int size = t.Defense.Layout.Size;
                     for (int tick = 0; !sim.Finished && tick < BattleSim.TimeLimitTicks + 10; tick++)
                     {

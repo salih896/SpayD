@@ -183,16 +183,16 @@ namespace GameCore.Tests
             int baseSec = g.WithBuildSpeed(GameRules.UpgradeSeconds(2, g.Research.Total(GameCore.Progression.ResearchStat.BuildTime)));
             int pct = GameRules.EarlyLevelTimePct(2) * GameRules.TimePct(g.Buildings[bp].Type);
             Assert.AreEqual(baseSec * GameRules.StructureTimeMultiplier * pct / 10000, g.PreviewUpgrade(JobKind.Building, bp, SoldierType.Swordsman).Seconds);
-            // approved #150: ilk yükseltme araştırmasız 3–4 dk, türe göre farklı
+            // approved #172: ilk yükseltme 30 saniyenin altında, türe göre farklı
             foreach (BuildingType t in System.Enum.GetValues(typeof(BuildingType)))
             {
                 int s = GameRules.UpgradeSeconds(2, 0) * GameRules.StructureTimeMultiplier * GameRules.EarlyLevelTimePct(2) * GameRules.TimePct(t) / 10000;
-                Assert.That(s, Is.InRange(175, 240), t.ToString());
+                Assert.That(s, Is.InRange(20, 30), t.ToString());
             }
             foreach (TowerType t in System.Enum.GetValues(typeof(TowerType)))
             {
                 int s = GameRules.UpgradeSeconds(2, 0) * GameRules.StructureTimeMultiplier * GameRules.EarlyLevelTimePct(2) * GameRules.TimePct(t) / 10000;
-                Assert.That(s, Is.InRange(175, 240), t.ToString());
+                Assert.That(s, Is.InRange(20, 30), t.ToString());
             }
             var soldier = g.PreviewUpgrade(JobKind.Soldier, bp, SoldierType.Swordsman).Seconds;
             Assert.Less(soldier, baseSec * GameRules.StructureTimeMultiplier);
@@ -508,7 +508,7 @@ namespace GameCore.Tests
         public void Determinism_SameAsServer()
         {
             // Aşama 7: Server/GameServer.Tests/DeterminismTests.Expected ile aynı sayı (Unity Mono = .NET sunucu)
-            Assert.AreEqual(-7356176642900404125L, DeterminismProbe.Run());
+            Assert.AreEqual(794347293962072197L, DeterminismProbe.Run());
         }
 
         [Test]

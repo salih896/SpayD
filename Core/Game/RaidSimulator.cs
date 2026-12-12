@@ -40,7 +40,18 @@ namespace GameCore.Game
             var levels = new Dictionary<SoldierType, int>();
             for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) levels[(SoldierType)i] = raiderLevel;
             int ap = TargetGenerator.ExpectedAttackResearchPermille(level) * 72 / 100;
-            return new BattleSim(defense, RaiderArmy(level), levels, seed) { AttackerMods = new CombatMods { SoldierDamage = ap, SoldierHp = ap } };
+            var army = RaiderArmy(level);
+            if (DepotsTempting(g)) army[SoldierType.Goblin] = (army.TryGetValue(SoldierType.Goblin, out var gob) ? gob : 0) + 1 + level / 8;
+            return new BattleSim(defense, army, levels, seed) { Twist = g.Today > 0 ? Calendar.Twist(g.Today, seed, false) : null, AttackerMods = new CombatMods { SoldierDamage = ap, SoldierHp = ap } };
+        }
+
+        /// <summary>Depo riski (approved #172): depolar toplamda %80'den doluysa baskına fazladan goblin gelir; harcayan oyuncu korunur.</summary>
+        public const int TemptPct = 80;
+        public static bool DepotsTempting(GameState g)
+        {
+            long have = 0, cap = 0;
+            foreach (ResourceType t in Enum.GetValues(typeof(ResourceType))) { have += g.Wallet.Get(t); cap += g.CapacityOf(t); }
+            return cap > 0 && have * 100 >= cap * TemptPct;
         }
 
         public const int UncollectedLootPct = 50;
@@ -54,8 +65,12 @@ namespace GameCore.Game
 
             var sim = NewRaid(g, g.MakeDefense(), 9001 + day * 17 + level);
             BotBattle.Play(sim, g.Layout.Size);
-            var res = sim.Result(g.ResourcesNow(), g.Config, level);
+            return Apply(g, sim.Result(g.ResourcesNow(), g.Config, level), day);
+        }
 
+        /// <summary>Köye yapılan saldırının sonucu: kule aşınması ve kaynak kaybı. Günlük baskın ve gerçek oyuncu saldırısı (sunucu) aynı yoldan.</summary>
+        public static RaidReport Apply(GameState g, BattleResult res, int day, string by = null)
+        {
             int damaged = 0;
             foreach (var rec in res.TowerDamages)
             {
@@ -74,7 +89,7 @@ namespace GameCore.Game
                 var u = g.PlunderUncollected(UncollectedLootPct); // toplanmamış üretimden ayrıca (approved #155)
                 lost = new ResourceCost(lost.Wood + u.Wood, lost.Stone + u.Stone, lost.Gold + u.Gold, lost.Iron + u.Iron);
             }
-            return new RaidReport { Day = day, Result = res, LootLost = lost, TowersDamaged = damaged };
+            return new RaidReport { Day = day, Result = res, LootLost = lost, TowersDamaged = damaged, By = by };
         }
     }
 }

@@ -33,7 +33,7 @@ namespace GameCore.Combat
             // Kuşatma: çok uzak menzil, alan hasarı, kırılgan ve yavaş
             new SoldierDef { Type = SoldierType.Catapult, Name = "Mancınık", Hp = 300, Attack = 160, IntervalTicks = 35, RangeMilli = 2000, SpeedMilli = 30, SplashMilli = 1500, TrainSeconds = 600, UnlockLevel = 17, Cost = new ResourceCost(220, 140, 60) },
             // Uçan ağır birlik: ateşe dirençli, alan hasarı; elf kulesine zayıf
-            new SoldierDef { Type = SoldierType.DragonRider, Name = "Ejderha Binicisi", Hp = 900, Attack = 80, IntervalTicks = 12, RangeMilli = 2000, SpeedMilli = 90, FireResistPct = 50, SplashMilli = 1000, Flying = true, TrainSeconds = 600, UnlockLevel = 21, Cost = new ResourceCost(260, 200, 110) },
+            new SoldierDef { Type = SoldierType.DragonRider, Name = "Ejderha Binicisi", Hp = 900, Attack = 80, IntervalTicks = 12, RangeMilli = 2000, SpeedMilli = 90, FireResistPct = 50, SplashMilli = 1000, Flying = true, TrainSeconds = 600, UnlockLevel = 21, Cost = new ResourceCost(250, 200, 110) },
             // Askerî araştırmayla açılanlar (kullanıcı kararı 25.11.2026; değerler GEÇİCİ)
             // Kalkanlı: çok zırhlı, yavaş; kuleler önce onu hedefler
             new SoldierDef { Type = SoldierType.Shieldbearer, Name = "Kalkanlı", Hp = 600, Attack = 17, IntervalTicks = 10, RangeMilli = 1500, SpeedMilli = 50, ArmorPct = 40, TrainSeconds = 300, UnlockLevel = 19, Cost = new ResourceCost(80) },

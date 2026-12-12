@@ -18,6 +18,8 @@ namespace GameCore.Game
         public int Seed;
         public string PlayerName; // rakip oyuncu adı (sunucu gelene kadar yapay rakip)
         public int Trophies;      // rakibin kupası
+        public string Rare;       // nadir köy adı (null = sıradan; approved #172)
+        public string PlayerId;   // gerçek oyuncu köyü ise sunucudaki kimliği
     }
 
     /// <summary>
@@ -37,11 +39,11 @@ namespace GameCore.Game
         /// Kolay ≈ %65, Normal ≈ %45, Zor ≈ %25 için kalibre edilir (approved #148; BalanceSimTests.CalibrateLevelPower).
         /// Oyuncu seviyesine bağlı: eskiden hedef seviyesine bağlıydı, bir değer üç zorluğu birden etkiliyordu.
         /// </summary>
-        public static int[][] PowerPermille = // kalibre 12.12.2026 (koçbaşı, asker yerleri, ağaçla aynı araştırma + Bilim zırhı, araştırma sıralı elementler, tam güçte tuzak), seviye başına 300 savaş × 12; Sv3-4 ilk gün oyuncusuna göre yeniden (asker Sv1, Kışla Sv1)
+        public static int[][] PowerPermille = // kalibre 12.12.2026 (#172: asker ve Kışla için ayrı tipik eğri, 3x3 tuzak, uyum), seviye başına 300 savaş × 12; 9000 = arama sınırı (Kolay yüksek seviyede %90+ kazanılır, hedef zaten %90+)
         {
-            new[] { 0, 0, 0, 1400, 950, 3025, 3125, 4175, 3625, 5275, 6600, 8975, 6675, 8925, 4425, 3625, 4100, 3550, 4275, 6025, 9000, 8850, 7425, 8000, 7800, 8375, 7900, 9000, 8925, 8950, 9000 },
-            new[] { 0, 0, 0, 250, 1275, 3375, 1375, 2175, 1500, 1600, 1625, 3325, 2450, 2150, 1450, 1675, 2375, 2075, 1875, 2450, 2675, 2775, 2950, 3175, 2900, 3075, 3100, 4250, 4000, 3800, 4550 },
-            new[] { 0, 0, 0, 25, -250, 750, 350, 575, -275, -50, 150, 225, -25, 100, -75, 225, 250, 100, -175, 100, 825, 875, 700, 1075, 1025, 1175, 1500, 1925, 2250, 2750, 4000 },
+            new[] { 0, 0, 0, 1400, 1000, 2375, 3875, 5850, 8075, 8975, 8375, 9000, 8950, 9000, 6950, 4875, 6425, 8975, 9000, 8950, 9000, 8925, 8950, 8850, 9000, 9000, 9000, 9000, 9000, 9000, 9000 },
+            new[] { 0, 0, 0, 150, 1300, 2475, 1625, 3025, 3675, 3125, 2225, 3900, 3900, 3375, 2525, 2825, 3875, 6700, 4100, 5325, 3425, 4050, 5125, 5825, 5575, 6675, 6850, 8025, 8025, 7375, 8700 },
+            new[] { 0, 0, 0, -75, -250, 325, 500, 950, 325, 575, 375, 375, 325, 425, 375, 750, 875, 1650, 750, 1400, 1200, 1750, 1650, 2325, 2425, 3150, 3725, 4400, 5200, 5975, 8000 },
         };
         public static readonly int[] TargetWinPct = { 65, 45, 25 };
 
@@ -172,6 +174,49 @@ namespace GameCore.Game
             var pool = GameRules.Scale(new ResourceCost(350 * level, 200 * level, 100 * level, 50 * level), cfg, level, pct);
             return new TargetInfo { Name = Names[rng.Next(Names.Length)], Level = level, Difficulty = difficulty, Defense = setup, Pool = pool, Seed = seed };
         }
+
+        /// <summary>
+        /// Saldırı listesindeki hedef: üretilen köy, Sv5'ten sonra küçük şansla nadir köye döner (approved #172): %6 Hazine Köyü (az kule, 2 kat yağma),
+        /// %5 Element Tapınağı (her kulede element, 1,5 kat yağma), %6 Tuzaklı Köy (az kule, çok tuzak). Ayrıca %15 ihtimalle bir kule ilk atışına kadar gizlidir.
+        /// İstemci ve sunucu aynı tohumdan aynı köyü kurar.
+        /// </summary>
+        public static TargetInfo Listed(int playerLevel, int difficulty, int seed)
+        {
+            var t = Generate(playerLevel, difficulty, seed);
+            if (playerLevel < 5) return t;
+            var rng = new DeterministicRng(seed * 13 + difficulty * 101 + 31);
+            int roll = rng.Next(100);
+            var arch = new List<GridPos>();
+            foreach (var kv in t.Defense.Towers) if (kv.Value.Type == TowerType.Archer) arch.Add(kv.Key);
+            arch.Sort((a, b) => a.X != b.X ? a.X.CompareTo(b.X) : a.Y.CompareTo(b.Y));
+            if (arch.Count > 1 && rng.Next(100) < 15) t.Defense.Hidden.Add(arch[rng.Next(arch.Count)]);
+            if (roll < 6) { t.Rare = "Hazine Köyü"; Thin(t, arch); t.Pool = Times(t.Pool, 200); }
+            else if (roll < 11)
+            {
+                t.Rare = "Element Tapınağı"; t.Pool = Times(t.Pool, 150);
+                for (int i = 0; i < arch.Count; i++) { var tw = t.Defense.Towers[arch[i]]; tw.Science = TowerElement.None; tw.Element = (TowerElement)(2 + (i + roll) % 5); if (tw.Element == TowerElement.Poison) tw.Element = TowerElement.Lightning; }
+            }
+            else if (roll < 17)
+            {
+                t.Rare = "Tuzaklı Köy"; Thin(t, arch); t.Pool = Times(t.Pool, 130);
+                int kind = 0;
+                foreach (var p in t.Defense.Layout.CellsOf(CellKind.Road))
+                {
+                    if (t.Defense.Traps.Count >= 12 || t.Defense.Layout.IsEntrance(p) || t.Defense.Traps.ContainsKey(p) || (p.X + p.Y) % 2 == 0) continue;
+                    TrapType k; do k = (TrapType)(1 + kind++ % TrapCatalog.Count); while (TrapCatalog.Get(k).UnlockLevel > t.Level);
+                    t.Defense.Traps[p] = k;
+                }
+            }
+            return t;
+        }
+
+        /// <summary>Kulelerin yarısı (en az biri kalır) kaldırılır; gizli kule kaldırıldıysa gizlilik de kalkar.</summary>
+        private static void Thin(TargetInfo t, List<GridPos> arch)
+        {
+            for (int i = 1; i < arch.Count; i += 2) { t.Defense.Towers.Remove(arch[i]); t.Defense.Hidden.Remove(arch[i]); t.Defense.Layout.Remove(arch[i]); }
+        }
+
+        private static ResourceCost Times(ResourceCost c, int pct) => new ResourceCost((int)((long)c.Wood * pct / 100), (int)((long)c.Stone * pct / 100), (int)((long)c.Gold * pct / 100), (int)((long)c.Iron * pct / 100));
 
         /// <summary>Tipik oyuncunun savunma araştırma bonusu (‰): Savunma ağacının bitirilen payı kadar (Sv10 ≈ %8,6, Sv20 ≈ %23, Sv30 = %37,5).</summary>
         public static int ExpectedDefenseResearchPermille(int level) => 375 * ExpectedResearchShare(level) / 1000; // Savunma ağacı: kule hasarı ve canı en çok %37,5

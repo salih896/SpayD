@@ -37,6 +37,7 @@ namespace GameCore.Game
         public BattleResult Result;
         public ResourceCost LootLost;
         public int TowersDamaged;
+        public string By; // saldıran gerçek oyuncunun adı (günlük baskında null)
     }
 
     public sealed class AttackOutcome
@@ -44,6 +45,9 @@ namespace GameCore.Game
         public List<LevelUpInfo> LevelUps = new List<LevelUpInfo>();
         public int XpGained;
         public ResourceCost LootGained;
+        public int BonusLootPct;      // seri, hafta sonu, intikam, bahis (approved #172)
+        public WheelPrize? Chest;     // zaferde ganimet sandığından çıkan
+        public bool Guessed;          // keşifte görünmeyen element doğru tahmin edildi
     }
 
     /// <summary>
@@ -123,6 +127,12 @@ namespace GameCore.Game
             return ups;
         }
         public int LastRaidDay = -1;
+        /// <summary>Asker yükseltme taban bedeli = eğitim bedeli x bu (approved #172: 8 → 5; Sv14-24'te bedel depoyu aşıyordu).</summary>
+        public const int SoldierUpgradeCostMul = 5;
+        /// <summary>Uzun soluklu içerik sayaçları (approved #172).</summary>
+        public readonly Live Live = new Live();
+        /// <summary>Son ilerletilen gün (UTC gün numarası); 0 = hiç ilerletilmedi (hava ve etkinlik yok).</summary>
+        public int Today => Live["day"];
         public RaidReport LastRaid;
 
         /// <summary>Lonca (approved #115); kurulmadıysa null.</summary>
@@ -636,7 +646,7 @@ namespace GameCore.Game
 
         public DefenseSetup MakeDefense()
         {
-            var d = new DefenseSetup(Layout) { Mods = Research.Mods(), TrapPowerPct = GameRules.TrapPowerPct(Level) };
+            var d = new DefenseSetup(Layout) { Mods = Live.WithSecrets(this, Research.Mods(), false), TrapPowerPct = GameRules.TrapPowerPct(Level) };
             if (MyGuild != null) { d.Mods.TowerDamage += MyGuild.TowerBonusPermille; d.Mods.TowerHp += MyGuild.TowerBonusPermille; } // Lonca Kulesi (approved #116)
             foreach (var kv in Towers)
             {
@@ -674,11 +684,19 @@ namespace GameCore.Game
                 foreach (TowerType t in Enum.GetValues(typeof(TowerType))) { var d = ContentCatalog.Tower(t); if (d.UnlockLevel == l) info.Unlocks.Add("Kule: " + d.Name); }
                 foreach (BuildingType t in Enum.GetValues(typeof(BuildingType))) { var d = ContentCatalog.Building(t); if (d.UnlockLevel == l && l > 1) info.Unlocks.Add("Bina: " + d.Name); }
                 if (l == ResearchState.UniversityUnlockLevel) info.Unlocks.Add("Araştırma ağaçları");
+                if (l % 5 == 0) // ara hedef: her 5 seviyede büyük ödül (approved #172)
+                {
+                    Shop.Diamonds += MilestoneDiamonds(l);
+                    Shop.Grant(new WheelPrize { Kind = WheelKind.Speed, Value = 4 });
+                    info.Unlocks.Add("Ara hedef ödülü: " + MilestoneDiamonds(l) + " elmas + 1 saat süre kısaltma");
+                }
                 ups.Add(info);
             }
             if (ups.Count > 0) RecomputeCapacity();
             return ups;
         }
+
+        public static int MilestoneDiamonds(int level) => 10 + level * 2;
 
         private static readonly string[] DepotNames = { "Kereste Deposu", "Taş Deposu", "Banka", "Demir Deposu" };
         private static readonly BuildingType[] DepotTypes = { BuildingType.LumberDepot, BuildingType.StoneDepot, BuildingType.Bank, BuildingType.IronDepot };
@@ -731,6 +749,8 @@ namespace GameCore.Game
             int lvl = Level;
             RecomputeCapacity();
             if (MyGuild != null) events.AddRange(MyGuild.Advance(seconds, lvl, Trophies)); // yapay üyeler katılır, katkı verir
+            Live.Advance(this, seconds, dayIndex, events); // harita, gün dönümü, sezon
+            lvl = Level;
 
             // Üretim (kesirler kaybolmasın diye mili birim biriktirilir)
             long prodPct = (long)seconds * 100 + Shop.ConsumeBoost(seconds); // parşömen yalnızca kendi süresi kadar ekler (#123); #153 kalktı (#155)
@@ -781,7 +801,7 @@ namespace GameCore.Game
                     if (j.RemainingSeconds > 0) continue;
                     Jobs.RemoveAt(i); done = true;
                     events.Add(CompleteJob(j));
-                    PendingLevelUps.AddRange(AddXp(UpgradeXpPerLevel * (j.Kind == JobKind.Road ? RoadRules.Rank((RoadTier)j.TargetLevel) : j.TargetLevel)));
+                    PendingLevelUps.AddRange(AddXp(UpgradeXpPerLevel * (j.Kind == JobKind.Road ? RoadRules.Rank((RoadTier)j.TargetLevel) : j.TargetLevel) * (j.Kind == JobKind.Soldier ? 5 : 8) / 8)); // asker bedeli 5/8'e indi, XP'si de (#172): Sv30 ~100 gün kalsın
                     Quests.Report(QuestEvent.BuildingsUpgraded, 1, lvl);
                 }
                 if (!done) break;
@@ -789,11 +809,12 @@ namespace GameCore.Game
             RecomputeCapacity();
 
             if (Quests.RollDaily(dayIndex, lvl)) events.Add("Yeni günlük görevler");
+            if (Quests.RollWeekly(Calendar.Week(dayIndex), lvl)) events.Add("Yeni haftalık görevler");
             if (dayIndex > LastRaidDay) // gün yalnızca ileri gider; saat geri alınınca ikinci baskın olmaz
             {
                 LastRaidDay = dayIndex;
                 var rep = RaidSimulator.TryRaid(this, dayIndex);
-                if (rep != null) { LastRaid = rep; events.Add("Köyüne saldırıldı! %" + rep.Result.OverallDamagePct + " hasar" + (rep.Result.Victory ? " (saldırgan kazandı)" : " (savundun)")); }
+                if (rep != null) { LastRaid = rep; events.Add("Köyüne saldırıldı! %" + rep.Result.OverallDamagePct + " hasar" + (rep.Result.Victory ? " (saldırgan kazandı)" : " (savundun)")); RaidOutcome(dayIndex, rep.Result.Victory, events); }
                 // Mimarlık "Otomatik Tamir": kalıcı aşınma kendiliğinden (ücretsiz) onarılır
                 if (rep != null && Research.Total(ResearchStat.AutoRepair) > 0 && DamagedTowerCount() > 0)
                 {
@@ -802,6 +823,28 @@ namespace GameCore.Game
                 }
             }
             return events;
+        }
+
+        /// <summary>Baskın sonrası (approved #172): kaybedince 1 günlük intikam hakkı, savununca baskıncının bıraktığı ganimet (depoların %5'i).</summary>
+        public void RaidOutcome(int dayIndex, bool raiderWon, List<string> events)
+        {
+            if (raiderWon) { Live["revenge"] = dayIndex; return; }
+            Live.Add("def", 1);
+            events?.Add("Baskıncının bıraktığı ganimet: " + Live.GiveResources(this, 5));
+        }
+
+        public const int ShieldHours = 3; // approved #14
+
+        /// <summary>Savunmacının gerçek oyuncuya kaptırabileceği havuz: yağma tavanı %70 olduğu için deponun %43'ü, yani en çok %30'u gider.</summary>
+        public ResourceCost PvpPool() => new ResourceCost(Wallet.Get(ResourceType.Wood) * 43 / 100, Wallet.Get(ResourceType.Stone) * 43 / 100, Wallet.Get(ResourceType.Gold) * 43 / 100, Wallet.Get(ResourceType.Iron) * 43 / 100);
+
+        /// <summary>Gerçek oyuncu saldırısı (sunucu): o günün yapay baskını yerine geçer.</summary>
+        public void SufferAttack(BattleResult r, int day, string by)
+        {
+            LastRaid = RaidSimulator.Apply(this, r, day, by);
+            LastRaidDay = Math.Max(LastRaidDay, day);
+            Trophies = Math.Max(0, Trophies + (r.Victory ? -(4 + 2 * r.Stars) : 6));
+            if (!r.Victory) RaidOutcome(day, false, null); // intikam gerçek rakibe sunucudan (yapay intikam hakkı verilmez)
         }
 
         private string CompleteJob(UpgradeJob j)
@@ -1000,7 +1043,7 @@ namespace GameCore.Game
                 case JobKind.Road:
                     info.Block = "Yol için TryUpgradeRoad kullanılır"; return info;
                 default:
-                    cur = SoldierLevel(soldier); baseCost = MulCost(ContentCatalog.Soldier(soldier).Cost, 8); break;
+                    cur = SoldierLevel(soldier); baseCost = MulCost(ContentCatalog.Soldier(soldier).Cost, SoldierUpgradeCostMul); break;
             }
             info.TargetLevel = cur + 1;
             info.Cost = GameRules.UpgradeCost(baseCost, info.TargetLevel, Config, lvl, Research.Total(ResearchStat.UpgradeCost));
@@ -1086,7 +1129,7 @@ namespace GameCore.Game
         {
             cost = default;
             if (!Towers.TryGetValue(pos, out var t)) return "Kule yok";
-            cost = GameRules.ElementCost(t.Level, Config, Level);
+            cost = ElementPrice(t.Level);
             if (t.Type != TowerType.Wall) return "Savunma elementi yalnızca Duvara uygulanır";
             if (!CombatMath.IsCore(e)) return "Savunma elementi: Ateş, Buz veya Zehir";
             if (t.DefElement == e) return "Zaten " + ContentCatalog.ElementName(e) + " savunması";
@@ -1129,13 +1172,20 @@ namespace GameCore.Game
             return d != null && Research.IsDone(d.Id);
         }
 
+        /// <summary>Element uygulama bedeli; element festivalinde yarı fiyat (approved #172).</summary>
+        private ResourceCost ElementPrice(int towerLevel)
+        {
+            var c = GameRules.ElementCost(towerLevel, Config, Level);
+            return Calendar.EventOf(Today) == DayEvent.ElementFestival ? new ResourceCost(c.Wood / 2, c.Stone / 2, c.Gold / 2, c.Iron / 2) : c;
+        }
+
         /// <summary>Element uygulama önizlemesi: null = uygulanabilir, aksi halde sebep.</summary>
         public string ElementBlock(GridPos pos, TowerElement e, out ResourceCost cost)
         {
             cost = default;
             if (!Towers.TryGetValue(pos, out var t)) return "Kule yok";
             if (t.Type != TowerType.Archer) return "Yalnızca Okçu Kulesi";
-            cost = GameRules.ElementCost(t.Level, Config, Level);
+            cost = ElementPrice(t.Level);
             if (e == TowerElement.None) return "Element seç";
             if (t.Element == e || t.Science == e) return "Zaten " + ContentCatalog.ElementName(e);
             if (!ElementUnlocked(e)) { var rd = ResearchCatalog.FindSpecial(ResearchStat.TowerAttackElement, (int)e); return "Akademi: " + (rd != null ? ResearchCatalog.TreeName(rd.Tree) : "Element") + " ağacında " + ContentCatalog.ElementName(e) + " araştırması gerekli" + (rd != null ? " (Akademi Sv" + rd.Level + ")" : ""); }
@@ -1232,36 +1282,61 @@ namespace GameCore.Game
         }
 
         // ---------- Saldırı ----------
-        public BattleSim StartAttack(DefenseSetup target, int seed, out string error)
+        public BattleSim StartAttack(DefenseSetup target, int seed, out string error, Func<SoldierType, bool> allowed = null)
         {
             error = null;
             if (ReadySoldiers <= 0) { error = "Saldırmak için asker eğit"; return null; }
             var stock = Inventory.ToStock();
+            if (allowed != null) foreach (var k in new List<SoldierType>(stock.Keys)) if (!allowed(k)) stock.Remove(k);
             foreach (var k in new List<SoldierType>(stock.Keys)) Inventory.TryRemove(k, stock[k]);
-            return new BattleSim(target, stock, new Dictionary<SoldierType, int>(SoldierLevels), seed) { AttackerMods = Research.Mods(), AttackerElements = new Dictionary<SoldierType, (TowerElement, TowerElement)>(SoldierElements), ChampionLevel = MyGuild != null ? MyGuild.ChampionSoldierLevel : 0 };
+            return new BattleSim(target, stock, new Dictionary<SoldierType, int>(SoldierLevels), seed) { Twist = Today > 0 ? Calendar.Twist(Today, seed, Level >= 5) : null, AttackerMods = Live.WithSecrets(this, Research.Mods(), true), AttackerElements = new Dictionary<SoldierType, (TowerElement, TowerElement)>(SoldierElements), ChampionLevel = MyGuild != null ? MyGuild.ChampionSoldierLevel : 0 };
+        }
+
+        /// <summary>Yağma bonusu (%): zafer serisi (zafer başına +%5, en çok +%25) ve hafta sonu 2 kat (approved #172).</summary>
+        public int LootBonusPct => Math.Min(25, 5 * Live["streak"]) + (Calendar.EventOf(Today) == DayEvent.DoubleLoot ? 100 : 0);
+
+        public const int GuessLootPct = 10;
+        /// <summary>Gizli element (approved #172): keşifte "Element ?" yazar; hedefteki bir kule elementinin zırhıyla asker gönderen doğru tahmin etmiş sayılır.</summary>
+        public static bool GuessedElement(BattleSim sim)
+        {
+            foreach (var s in sim.Soldiers)
+                if (s.DefElement != TowerElement.None)
+                    foreach (var st in sim.Structures) if (st.Kind == StructKind.Tower && st.Element == s.DefElement) return true;
+            return false;
         }
 
         /// <summary>Savaş sonucunu oyuncuya işler: dönen askerler, yağma, XP (hedef seviyesiyle büyür), görev ilerlemesi.</summary>
-        public AttackOutcome FinishAttack(BattleSim sim, BattleResult r, int targetLevel)
+        public AttackOutcome FinishAttack(BattleSim sim, BattleResult r, int targetLevel, int extraLootPct = 0)
         {
             var o = new AttackOutcome();
             int lvl = Level;
             Inventory.AddAll(r.Returned);
-            o.LootGained = r.Loot;
+            o.Guessed = r.Victory && GuessedElement(sim);
+            o.BonusLootPct = extraLootPct + LootBonusPct + (o.Guessed ? GuessLootPct : 0);
             int lootTotal = 0;
+            var gained = new int[4];
             foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
             {
-                int n = r.Loot.Get(t);
+                int n = (int)((long)r.Loot.Get(t) * (100 + o.BonusLootPct) / 100);
                 if (n <= 0) continue;
                 Wallet.TryAdd(t, n, lvl, out int added, out _);
-                lootTotal += added;
+                gained[(int)t] = added; lootTotal += added;
             }
-            int towersDown = 0;
-            foreach (var st in sim.Structures) if (st.Kind == StructKind.Tower && !st.Alive) towersDown++;
+            o.LootGained = new ResourceCost(gained[0], gained[1], gained[2], gained[3]);
+            int towersDown = 0, iceDown = 0;
+            foreach (var st in sim.Structures) if (st.Kind == StructKind.Tower && !st.Alive) { towersDown++; if (st.Element == TowerElement.Ice) iceDown++; }
             BattlesFought++;
             if (r.Victory) BattlesWon++;
             TotalStars += r.Stars;
             Trophies = Math.Max(0, Trophies + (r.Victory ? 8 + 4 * r.Stars : -6));
+            Live.Add("td", towersDown); Live.Add("ti", iceDown); Live.Max("bestcup", Trophies); Live.Witness(sim);
+            if (r.Victory)
+            {
+                Live.Add("streak", 1); Live.Max("beststreak", Live["streak"]); Live.Add("sp", Live.PathWin);
+                if (r.Stars == 3) Live.Add("star3", 1);
+                o.Chest = Live.OpenChest(this);
+            }
+            else Live["streak"] = 0;
             if (r.Victory) MyGuild?.AddPlayerXp(10 + 10 * r.Stars); // lonca katkısı: zafer + yıldız
             Quests.Report(QuestEvent.BattleFought, 1, lvl);
             if (r.Victory) Quests.Report(QuestEvent.BattleWon, 1, lvl);
@@ -1273,6 +1348,8 @@ namespace GameCore.Game
             return o;
         }
 
+        public const int WeeklyQuestDiamonds = 10;
+
         // ---------- Görev ödülü ----------
         public bool TryClaimQuest(string id, out List<LevelUpInfo> levelUps, out string error)
         {
@@ -1283,6 +1360,8 @@ namespace GameCore.Game
             foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
                 if (reward.Get(t) > 0) Wallet.TryAdd(t, reward.Get(t), lvl, out _, out _);
             Shop.AddBoost(DiamondShop.QuestBoost(q)); // düşük derece üretim parşömeni (approved #125)
+            if (q.Kind == QuestKind.Weekly) { Shop.Grant(new WheelPrize { Kind = WheelKind.Speed, Value = 4 }); Shop.Diamonds += WeeklyQuestDiamonds; }
+            Live.Add("sp", q.Kind == QuestKind.Weekly ? Live.PathWeekly : q.Kind == QuestKind.Daily ? Live.PathDaily : 0);
             levelUps = AddXp(q.Xp);
             MyGuild?.AddPlayerXp(5); // lonca katkısı: görev
             return true;

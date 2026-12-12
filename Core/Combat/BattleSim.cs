@@ -15,6 +15,7 @@ namespace GameCore.Combat
         public TowerType TowerType; public BuildingType BuildingType;
         public int Level, Hp, MaxHp, StartHp;
         public bool Alive = true, Disabled, IsResource, IsDepot;
+        public bool Dormant; // boss köyü: uyanana kadar ateş etmez, hedef olmaz, hasar almaz (approved #172)
         public ResourceType Stores;
         public int Cooldown;   // mili-tick (1000 = 1 adım); ateş edince artar (istemci atış görseli bunu izler)
         public TowerElement Element, Science, DefElement;
@@ -26,6 +27,7 @@ namespace GameCore.Combat
     public sealed class SimSoldier
     {
         public int Id; public SoldierType Type; public int Level;
+        public readonly List<GridPos> Trapped = new List<GridPos>(); // bu askeri etkilemiş tuzaklar
         public bool Champion; // Lonca Savaşçısı: stoktan gelmez, kayıp/dönüş sayımına girmez
         public int Hp, MaxHp, Attack, IntervalTicks, RangeMilli, SpeedMilli, ArmorPct, FireResistPct, SplashMilli;
         public bool Flying, Mounted, Alive = true, Idle;
@@ -87,6 +89,14 @@ namespace GameCore.Combat
         public SoldierType ChampionType = SoldierType.Cavalry;
         private bool championOut;
 
+        /// <summary>Gün havası ve savaş ortası sürpriz (approved #172); null = etki yok. Deploy'dan önce atanır.</summary>
+        public BattleTwist Twist;
+        /// <summary>"Kırılgan" vuruş sayısı: donmuş askere şimşek 2 kat vurur (Buz + Şimşek, approved #172).</summary>
+        public int Combos { get; private set; }
+        /// <summary>Tetiklenen tuzak türleri (bit = TrapType); ansiklopedi bunu okur.</summary>
+        public int TrapsSeen { get; private set; }
+        private int dormantLeft;
+
         /// <summary>Saldıranın tür başına verdiği gerçek hasar (kalan candan fazlası sayılmaz; savaş sonu özeti).</summary>
         public readonly long[] DamageByType = new long[ContentCatalog.SoldierTypeCount];
 
@@ -98,11 +108,16 @@ namespace GameCore.Combat
         private List<Command> script;
         private int scriptAt;
         public bool IsReplay => script != null;
+        // savaş kodu (BattleCode) için girdiler
+        internal DefenseSetup Setup => setup;
+        internal IReadOnlyDictionary<SoldierType, int> StartStock => startStock;
+        internal int Seed => seed;
+        internal int LevelOf(SoldierType t) => levels != null && levels.TryGetValue(t, out var l) ? Math.Max(1, l) : 1;
 
         /// <summary>Bu savaşı baştan oynatan kopya; komutlar kendi adımlarında kendiliğinden verilir.</summary>
         public BattleSim NewReplay() => new BattleSim(setup, startStock, levels, seed)
         {
-            AttackerMods = AttackerMods, AttackerElements = AttackerElements, ChampionLevel = ChampionLevel, ChampionType = ChampionType,
+            AttackerMods = AttackerMods, AttackerElements = AttackerElements, ChampionLevel = ChampionLevel, ChampionType = ChampionType, Twist = Twist,
             script = new List<Command>(script ?? log)
         };
 
@@ -190,6 +205,7 @@ namespace GameCore.Combat
                     MaxHp = max, Hp = start, StartHp = start, Disabled = perm >= 70
                 });
                 if (defense.Layout.IsWall(p)) roadWalls.Add(structures[structures.Count - 1]);
+                if (defense.Dormant.Contains(p)) { structures[structures.Count - 1].Dormant = true; dormantLeft++; }
             }
             foreach (var p in defense.Layout.CellsOf(CellKind.Building))
             {
@@ -274,8 +290,20 @@ namespace GameCore.Combat
             for (int i = 0; i < soldiers.Count; i++) StepSoldier(soldiers[i]);
             for (int i = roadWalls.Count - 1; i >= 0; i--) // yıkılan duvarın karesi yürünebilir yol olur
                 if (!roadWalls[i].Alive) { roads.Add(roadWalls[i].Pos); roadWalls.RemoveAt(i); }
+            if (dormantLeft > 0) WakeDormant();
             Tick++;
             CheckFinish();
+        }
+
+        /// <summary>Boss köyü ikinci aşaması: uyanık yapıların yarısı yıkılınca uyuyan kuleler çalışmaya başlar.</summary>
+        private void WakeDormant()
+        {
+            int total = 0, down = 0;
+            foreach (var st in structures) if (!st.Dormant) { total++; if (!st.Alive) down++; }
+            if (down * 2 < total) return;
+            foreach (var st in structures) st.Dormant = false;
+            foreach (var s in soldiers) if (s.Alive) { s.Idle = false; s.TargetId = -1; }
+            dormantLeft = 0;
         }
 
         private void CheckFinish()
@@ -300,7 +328,7 @@ namespace GameCore.Combat
         /// </summary>
         private SimSoldier PickTowerTarget(SimStructure t, TowerDef def, SimSoldier exclude = null)
         {
-            long range = (long)def.RangeMilli * t.RangePct / 100;
+            long range = (long)def.RangeMilli * t.RangePct / 100 * (Twist?.RangePct ?? 100) / 100;
             long r2 = range * range;
             SimSoldier best = null; int bestCls = int.MaxValue; long bestPct = long.MaxValue, bestD = long.MaxValue;
             for (int j = 0; j < soldiers.Count; j++)
@@ -321,7 +349,7 @@ namespace GameCore.Combat
         /// <summary>Kulenin şu anki hedefi (istemcide atış görseli için; simülasyonla aynı kural).</summary>
         public SimSoldier TowerTargetOf(SimStructure t)
         {
-            if (t == null || t.Kind != StructKind.Tower) return null;
+            if (t == null || t.Kind != StructKind.Tower || t.Dormant) return null;
             return PickTowerTarget(t, ContentCatalog.TowerFor(t.TowerType, t.Element, t.Science));
         }
 
@@ -332,12 +360,25 @@ namespace GameCore.Combat
             return PickTowerTarget(t, ContentCatalog.TowerFor(t.TowerType, t.Element, t.Science), first) ?? first;
         }
 
+        private bool Within(int from, int to) => Tick >= from && Tick < to;
+        /// <summary>Kuleler şu an susturulmuş mu / hırslı mı (istemci duyurusu).</summary>
+        public bool TowersSilent => Twist != null && Within(Twist.SilenceFrom, Twist.SilenceTo);
+        public bool TowersRaging => Twist != null && Within(Twist.RageFrom, Twist.RageTo);
+
+        private int TwistDamage(SimStructure t, int dmg)
+        {
+            if (Twist == null) return dmg;
+            if (t.Element != TowerElement.None && t.Element == Twist.Element) dmg = dmg * Twist.ElementPct / 100;
+            return TowersRaging ? dmg * BattleTwist.RagePct / 100 : dmg;
+        }
+
         private void StepTowers()
         {
+            if (TowersSilent) return;
             for (int i = 0; i < structures.Count; i++)
             {
                 var t = structures[i];
-                if (!t.Alive || t.Kind != StructKind.Tower || t.Disabled) continue;
+                if (!t.Alive || t.Kind != StructKind.Tower || t.Disabled || t.Dormant) continue;
                 if (t.Cooldown > 0) { t.Cooldown -= 1000; continue; }
                 var def = ContentCatalog.TowerFor(t.TowerType, t.Element, t.Science);
                 var cyc = ContentCatalog.CycleElement(t.Element, t.Science);
@@ -350,7 +391,8 @@ namespace GameCore.Combat
                     if (!tgt.Alive) break;
                     int dmg = CombatMods.Apply(CombatMath.TowerDamage(def, t.Level, tgt.Flying, tgt.Mounted, tgt.ArmorPct), setup.Mods.TowerDamage) * t.DamagePct / 100;
                     if (t.Element == TowerElement.Fire) dmg = dmg * (100 - tgt.FireResistPct) / 100;
-                    dmg = dmg * CombatMath.ElementPct(cyc, tgt.DefElement) / 100; // element döngüsü / direnç
+                    dmg = TwistDamage(t, dmg * CombatMath.ElementPct(cyc, tgt.DefElement) / 100); // element döngüsü / direnç
+                    if (t.Element == TowerElement.Lightning && tgt.FreezeStacks > 0 && Tick < tgt.FreezeUntil) { dmg *= 2; Combos++; } // Kırılgan: donmuşa şimşek 2 kat (approved #172)
                     // Ok: kritik (deterministik: adım/kule/asker kimliğinden)
                     if (def.CritPct > 0 && (Tick * 31 + t.Id * 17 + tgt.Id * 7) % 100 < def.CritPct) dmg = dmg * def.CritMultPct / 100;
                     // Buz: aynı askere 3 sn içinde tekrar vurdukça yığın artar, her yığın +% hasar
@@ -422,7 +464,7 @@ namespace GameCore.Combat
                 if (next == null) return;
                 int dmg = CombatMods.Apply(CombatMath.TowerDamage(def, t.Level, next.Flying, next.Mounted, next.ArmorPct), setup.Mods.TowerDamage) * t.DamagePct / 100;
                 if (t.Element == TowerElement.Fire) dmg = dmg * (100 - next.FireResistPct) / 100;
-                dmg = dmg * CombatMath.ElementPct(cyc, next.DefElement) / 100 * 70 / 100;
+                dmg = TwistDamage(t, dmg * CombatMath.ElementPct(cyc, next.DefElement) / 100 * 70 / 100);
                 Hit(next, Math.Max(1, dmg));
                 hit.Add(next.Id);
                 cur = next;
@@ -514,6 +556,7 @@ namespace GameCore.Combat
 
         private void Damage(SimSoldier s, SimStructure st, int dmg)
         {
+            if (st.Dormant) return;
             DamageByType[(int)s.Type] += Math.Min(dmg, st.Hp);
             st.Hp -= dmg;
             if (st.Hp <= 0) { st.Hp = 0; st.Alive = false; }
@@ -530,7 +573,7 @@ namespace GameCore.Combat
             {
                 int ex = s.Entrance.X * 1000;
                 if (CombatMath.DistSq(s.X, s.Y, ex, 0) <= 1000L * 1000L) TakeLane(s, s.Entrance, new GridPos(s.Entrance.X, -1));
-                if (MoveToward(s, ex, 0, speed)) { s.Phase = 1; s.LastCell = s.Entrance; ApplyTrap(s, s.Entrance); }
+                if (MoveToward(s, ex, 0, speed)) { s.Phase = 1; s.LastCell = s.Entrance; StepOnTraps(s, s.Entrance); }
                 return;
             }
             if (s.Path == null) return;
@@ -539,7 +582,7 @@ namespace GameCore.Combat
             var c = s.Path[s.PathIndex];
             TakeLane(s, c, s.LastCell);
             if (!s.Perks.ImmuneSlow) speed = Math.Max(1, speed * (100 - RoadRules.SlowPct(setup.Layout.GetRoadTier(c))) / 100); // yol malzemesi yavaşlatır
-            if (MoveToward(s, c.X * 1000, c.Y * 1000, speed)) { s.LastCell = c; s.PathIndex++; ApplyTrap(s, c); }
+            if (MoveToward(s, c.X * 1000, c.Y * 1000, speed)) { s.LastCell = c; s.PathIndex++; StepOnTraps(s, c); }
         }
 
         private static bool MoveToward(SimSoldier s, int tx, int ty, int speed)
@@ -566,6 +609,20 @@ namespace GameCore.Combat
         /// <summary>Tuzaktan etkilenmeyenler: uçanlar ve Goblin (kullanıcı kararı 27.11.2026, approved #101).</summary>
         private static bool TrapImmune(SimSoldier o) => o.Flying || o.Type == SoldierType.Goblin;
 
+        /// <summary>Tetik alanı 3x3 (approved #172): asker tuzağın kendi ya da komşu karesine basınca tetikler; her tuzak askeri savaşta bir kez etkiler.</summary>
+        private void StepOnTraps(SimSoldier s, GridPos at)
+        {
+            if (setup.Traps.Count == 0) return;
+            for (int dy = -1; dy <= 1; dy++)
+                for (int dx = -1; dx <= 1; dx++)
+                {
+                    var c = new GridPos(at.X + dx, at.Y + dy);
+                    if (!s.Alive || !setup.Traps.ContainsKey(c) || s.Trapped.Contains(c)) continue;
+                    s.Trapped.Add(c);
+                    ApplyTrap(s, c);
+                }
+        }
+
         /// <summary>Tuzak tetikleme (TrapCatalog). Uçanlar ve Goblin etkilenmez, Suikastçı bozar; yol malzemesi hasarı artırır; Patlayıcı savaş başına bir kez.</summary>
         private void ApplyTrap(SimSoldier s, GridPos cell)
         {
@@ -578,6 +635,7 @@ namespace GameCore.Combat
                 if (TrapEvents.Count < 64) TrapEvents.Add((cell, TrapType.None));
                 return;
             }
+            TrapsSeen |= 1 << (int)trap;
             if (TrapEvents.Count < 64) TrapEvents.Add((cell, trap)); // istemci okumazsa sınırsız büyümesin
             int bonus = RoadRules.TrapBonusPct(setup.Layout.GetRoadTier(cell)) * setup.TrapPowerPct / 100;
             if (d.Damage > 0)
@@ -732,7 +790,7 @@ namespace GameCore.Combat
         private SimStructure ChooseTarget(SimSoldier s)
         {
             var cands = new List<SimStructure>();
-            for (int i = 0; i < structures.Count; i++) if (structures[i].Alive) cands.Add(structures[i]);
+            for (int i = 0; i < structures.Count; i++) if (structures[i].Alive && !structures[i].Dormant) cands.Add(structures[i]);
             if (cands.Count == 0) return null;
 
             var keyClass = new Dictionary<int, int>();

@@ -31,9 +31,6 @@ namespace GameCore.Game
         public const int MaxResourceBuildingCount = 2;
         public static int MaxBuildingCount(BuildingType t, int playerLevel = MaxLevel) => 1;
 
-        /// <summary>Tipik oyuncunun kışla sayısı (Kışla II ≈ Sv10, Kışla III ≈ Sv20 civarı araştırılır). Yapay ordu büyüklüğü için.</summary>
-        public static int ExpectedBarracks(int playerLevel) => playerLevel < 3 ? 0 : playerLevel >= 20 ? 3 : playerLevel >= 10 ? 2 : 1;
-
         /// <summary>Tipik oyuncunun o seviyedeki kule hakkı (Kule Hakkı araştırmalarını zamanla yapar). Yapay hedef köylerin kule sayısı buna bağlı.</summary>
         public static int ExpectedTowerSlots(int playerLevel) =>
             Math.Min(MaxTowerSlots, StartTowerSlots + (playerLevel >= 6 ? 1 : 0) + (playerLevel >= 10 ? 1 : 0) + (playerLevel >= 12 ? 1 : 0) + (playerLevel >= 18 ? 1 : 0) + (playerLevel >= 20 ? 1 : 0));
@@ -55,18 +52,29 @@ namespace GameCore.Game
         }
 
         /// <summary>Tipik oyuncunun kışla seviyeleri toplamı (yapay ordu büyüklüğü için).</summary>
-        public static int ExpectedBarracksLevelSum(int playerLevel) => ExpectedBarracks(playerLevel) * ExpectedStructureLevel(playerLevel);
+        public static int ExpectedBarracksLevelSum(int playerLevel) => playerLevel < 3 ? 0 : Curve(BarracksCurve, playerLevel);
+
+        // Denge botunun ölçtüğü tipik ilerleme (docs/balance-report.txt, 12.12.2026 #172): {oyuncu seviyesi, değer x10}; arası doğrusal.
+        // Asker ve Kışla ayrı: Sv5-7'de Kışla hızlı, asker yavaş artıyor; tek eğri Normal hedefi %29 zafere düşürüyordu.
+        private static readonly int[,] SoldierCurve = { { 1, 10 }, { 4, 10 }, { 5, 15 }, { 8, 31 }, { 10, 41 }, { 15, 84 }, { 20, 114 }, { 25, 190 }, { 30, 258 } };
+        private static readonly int[,] BarracksCurve = { { 3, 10 }, { 5, 20 }, { 8, 48 }, { 10, 60 }, { 15, 110 }, { 20, 330 }, { 25, 570 }, { 30, 870 } };
+        private static int Curve(int[,] c, int level)
+        {
+            int n = c.GetLength(0);
+            if (level <= c[0, 0]) return c[0, 1] / 10;
+            for (int i = 1; i < n; i++)
+                if (level <= c[i, 0]) return (c[i - 1, 1] + (c[i, 1] - c[i - 1, 1]) * (level - c[i - 1, 0]) / (c[i, 0] - c[i - 1, 0]) + 4) / 10;
+            return c[n - 1, 1] / 10;
+        }
 
         /// <summary>
-        /// O oyuncu seviyesindeki tipik aktif oyuncunun kule/asker/bina ortalama seviyesi (denge simülasyonundan kalibre,
+        /// O oyuncu seviyesindeki tipik aktif oyuncunun ASKER seviyesi (denge simülasyonundan kalibre,
         /// bkz. docs/balance-report.txt). Yapay hedef köyler ve günlük baskın gücü buna bağlıdır; ham oyuncu seviyesine değil.
         /// </summary>
         public static int ExpectedStructureLevel(int playerLevel)
         {
             int l = Math.Max(1, Math.Min(MaxLevel, playerLevel));
-            // asker: Sv10→3, 15→6, 20→10, 25→15, 30→22 (denge botunun ölçtüğü tipik ilerleme, 12.12.2026)
-            if (l <= 4) return 1; // ilk gün askerler yükseltilmemiş, Kışla Sv1 (bot Sv3: ordu 24, asker 1.0); formül 2 verip ilk hedefleri %8 zafere düşürüyordu
-            return Math.Max(1, Math.Min(MaxStructureLevel(l), (26 * l * l - 110 * l + 2200) / 1000));
+            return Math.Max(1, Math.Min(MaxStructureLevel(l), Curve(SoldierCurve, l)));
         }
 
         /// <summary>Tipik oyuncunun KULE seviyesi (kule sayısı az olduğu için askerden hızlı yükselir). Hedef köy kuleleri buna bağlı.</summary>
@@ -77,7 +85,8 @@ namespace GameCore.Game
         }
 
         /// <summary>Tuzak hasarı (%): asker canı seviyeyle büyürken tuzaklar sabit kalıyordu; tipik asker seviyesindeki büyümenin üçte biri eklenir (approved #135, GEÇİCİ).</summary>
-        public static int TrapPowerPct(int playerLevel) => ContentCatalog.ScalePct(ExpectedStructureLevel(playerLevel)); // tuzak askerle aynı ölçekte büyür (12.12.2026; eskiden üçte biri: etkisizdi)
+        /// Tuzak askerle aynı ölçekte büyür; Sv4-10 arası kademeli 2 kata çıkar (approved #172: tuzaksız köye göre fark 0-2 puandı). İlk günlerin küçük ordusunu ezmesin diye Sv4'e kadar 1 kat.
+        public static int TrapPowerPct(int playerLevel) => ContentCatalog.ScalePct(ExpectedStructureLevel(playerLevel)) * (6 + Math.Max(0, Math.Min(6, playerLevel - 4))) / 6;
 
         /// <summary>Yapı/kule seviyesi oyuncu seviyesini geçemez.</summary>
         public static int MaxStructureLevel(int playerLevel) => Math.Min(MaxLevel, playerLevel);
@@ -164,7 +173,7 @@ namespace GameCore.Game
         /// <summary>Yükseltme süresi (sn); Köy Gelişimi araştırması kısaltır.</summary>
         public static int UpgradeSeconds(int targetLevel, int buildTimeReductionPermille)
         {
-            long s = 20L * targetLevel + 6L * targetLevel * targetLevel;
+            long s = targetLevel <= 2 ? 8 : targetLevel == 3 ? 18 : targetLevel == 4 ? 60 : 20L * targetLevel + 6L * targetLevel * targetLevel; // ilk yapı yükseltmeleri ~25 sn, 1,5 dk, 7 dk (approved #172)
             return (int)Math.Max(5, s * (1000 - Math.Min(900, buildTimeReductionPermille)) / 1000);
         }
 

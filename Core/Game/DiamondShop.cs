@@ -50,6 +50,7 @@ namespace GameCore.Game
         public static int QuestBoost(QuestDef q)
         {
             if (q.Kind == QuestKind.Daily) return BoostIndex(0, 0);
+            if (q.Kind == QuestKind.Weekly) return BoostIndex(1, 1); // haftalık: 2 saat +%25 (approved #172)
             int tier = int.Parse(q.Id.Substring(q.Id.LastIndexOf('_') + 1));
             return BoostIndex(tier >= 5 ? 1 : 0, tier <= 1 ? 0 : tier <= 3 ? 1 : 2);
         }
@@ -191,7 +192,7 @@ namespace GameCore.Game
             return true;
         }
 
-        private void Grant(WheelPrize p)
+        public void Grant(WheelPrize p)
         {
             if (p.Kind == WheelKind.Diamonds) Diamonds += p.Value;
             else if (p.Kind == WheelKind.Speed) Speed[p.Value] = Math.Min(MaxCount, Speed[p.Value] + 1);

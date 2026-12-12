@@ -61,6 +61,11 @@ namespace GameCore.Combat
         public Dictionary<GridPos, BuildingSpec> Buildings = new Dictionary<GridPos, BuildingSpec>();
         public Dictionary<GridPos, TrapType> Traps = new Dictionary<GridPos, TrapType>();
 
+        /// <summary>Boss köyü: köyün yarısı yıkılana kadar uyuyan kuleler (approved #172).</summary>
+        public HashSet<GridPos> Dormant = new HashSet<GridPos>();
+        /// <summary>İlk atışına kadar görünmeyen kuleler: yalnızca görsel, istemci gizler (approved #172).</summary>
+        public HashSet<GridPos> Hidden = new HashSet<GridPos>();
+
         /// <summary>Tuzak hasarı çarpanı (%): köy sahibinin seviyesiyle artar (GameRules.TrapPowerPct; approved #135).</summary>
         public int TrapPowerPct = 100;
 

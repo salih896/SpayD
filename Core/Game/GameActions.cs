@@ -74,6 +74,17 @@ namespace GameCore.Game
                         if (g.MyGuild == null) { error = "Lonca yok"; return false; }
                         return g.MyGuild.TryUpgradeHq(I(0) == 1, out error);
                     case "campaign": return Campaign(g, a, out error);
+                    // uzun soluklu içerik (approved #172)
+                    case "special": return Special(g, a, out error);
+                    case "ladder": N(0); return SpecialBattles.TryCashLadder(g, out _, out error);
+                    case "explore": N(0); return g.Live.TryExplore(g, out error);
+                    case "trade": N(1); return g.Live.TryTrade(g, dayIndex, I(0), out error);
+                    case "ach": N(1); return g.Live.TryClaimAch(g, I(0), out error);
+                    case "title": N(1); return g.Live.TrySetTitle(I(0), out error);
+                    case "path": N(0); return g.Live.TryClaimPath(g, out _, out error);
+                    case "book": N(0); return g.Live.TryClaimBook(g, out error);
+                    case "cosm": N(1); return g.Live.TryCosmetic(g, I(0), out error);
+                    case "decor": N(3); return g.Live.TryDecor(g, P(0), I(2), out error);
                     default: error = "Bilinmeyen işlem"; return false;
                 }
             }
@@ -98,6 +109,22 @@ namespace GameCore.Game
             else return false;
             return g.Shop.TryUseSpeed(g, i, work, out error);
         }
+
+        /// <summary>special tür sıra komutlar: hedefi ve tohumu durum belirler; savaş baştan oynatılır. Komut yoksa asker gönderilmemiş sayılır (yenilgi).</summary>
+        private static bool Special(GameState g, string[] a, out string error)
+        {
+            error = "Bozuk işlem";
+            if (a.Length < 2 || a.Length > 3 || !int.TryParse(a[0], out int k) || k < 0 || k > (int)SpecialKind.Place || !int.TryParse(a[1], out int arg)) return false;
+            var sim = SpecialBattles.Start(g, (SpecialKind)k, arg, out var t, out error);
+            if (sim == null) return false;
+            if (!sim.TryLoadCommands(a.Length > 2 ? a[2] : "", out error)) return false;
+            for (int i = 0; i <= BattleSim.TimeLimitTicks + 1 && !sim.Finished; i++) sim.Step();
+            SpecialBattles.Finish(g, (SpecialKind)k, arg, t, sim, sim.Result(t.Pool, g.Config, t.Level), out _);
+            return true;
+        }
+
+        /// <summary>Sunucuda baştan oynatılan (pahalı) işlem mi.</summary>
+        public static bool IsBattle(string line) => line != null && (line.StartsWith("campaign", StringComparison.Ordinal) || line.StartsWith("special", StringComparison.Ordinal));
 
         /// <summary>campaign i komutlar: sabit Sefer savaşı (bölüm ordusu, tohum 9100+i) baştan oynatılır, sonucu sunucu hesaplar.</summary>
         private static bool Campaign(GameState g, string[] a, out string error)
