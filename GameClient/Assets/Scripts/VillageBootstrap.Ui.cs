@@ -243,6 +243,12 @@ namespace GameClient
 
         private void DrawGui()
         {
+            DrawGuiCore();
+            if (scrollFx.Count > 0) DrawScrollFx(); // parşömen animasyonu her pencerenin üstünde
+        }
+
+        private void DrawGuiCore()
+        {
             if (g == null || view == null) return;
             UiTheme.Ensure();
             GUI.skin = UiTheme.Skin;
@@ -1038,9 +1044,17 @@ namespace GameClient
             else
             {
                 int ts = Mathf.Max(5, (int)((long)d.TrainTime * (1000 - g.Research.Total(ResearchStat.TrainTime)) / 1000));
-                if (GUI.Button(new Rect(cr.x + 8, y, cr.width - 16, 44), "EĞİT\n<size=12>" + d.Cost + " | " + Dur(ts) + "</size>", UiTheme.BtnGreen))
+                if (GUI.Button(new Rect(cr.x + 8, y, cr.width - 66, 44), "EĞİT\n<size=12>" + d.Cost + " | " + Dur(ts) + "</size>", UiTheme.BtnGreen))
                 {
                     if (g.TryTrain(t, out err)) { Sync("train " + (int)t); AddLog(d.Name + " eğitimi sıraya alındı"); PokeSoldier(i); }
+                    else Notice(err);
+                }
+                // x5: tek dokunuşla 5 asker (yer ya da kaynak biterse kaç tane girdiyse o kadar; 12.12.2026)
+                if (GUI.Button(new Rect(cr.xMax - 54, y, 46, 44), "<b>x5</b>", UiTheme.BtnGreen))
+                {
+                    int n = 0; err = null;
+                    while (n < 5 && g.TryTrain(t, out err)) { Sync("train " + (int)t); n++; }
+                    if (n > 0) { AddLog(n + " " + d.Name + " sıraya alındı"); PokeSoldier(i); if (n < 5) Toast(n + " asker sıraya alındı"); }
                     else Notice(err);
                 }
                 UpgradeJob sj = null;
@@ -1090,7 +1104,28 @@ namespace GameClient
             }
         }
 
-        private float queueScroll;
+        private float queueScroll, queuePopTime = -10f, armyFillShown;
+        private int queueSeen;
+
+        /// <summary>Ordu doluluk çubuğu (12.12.2026): hazır askerler dolu, eğitimdekiler açık renk; değer yumuşak ilerler, dolunca turuncu.</summary>
+        private void DrawArmyBar(Rect ab)
+        {
+            int cap = Mathf.Max(1, g.ArmyCapacity), queued = 0;
+            foreach (var it in g.Queue.Items) queued += GameRules.Housing(it.Type);
+            float fr = Mathf.Clamp01((g.ArmySize - queued) / (float)cap), fq = Mathf.Clamp01(g.ArmySize / (float)cap);
+            if (Event.current.type == EventType.Repaint) armyFillShown = Mathf.MoveTowards(armyFillShown, fq, Time.unscaledDeltaTime * 1.2f);
+            bool full = g.ArmySize >= cap;
+            RD(ab, new Color(0.06f, 0.08f, 0.13f, 0.9f), 0f, 11f);
+            var col = full ? new Color(1f, 0.62f, 0.2f) : new Color(0.40f, 0.82f, 0.36f);
+            if (armyFillShown > 0.001f) RD(new Rect(ab.x + 2f, ab.y + 2f, (ab.width - 4f) * armyFillShown, ab.height - 4f), new Color(col.r, col.g, col.b, 0.38f), 0f, 9f);
+            float fs = Mathf.Min(fr, armyFillShown);
+            if (fs > 0.001f) RD(new Rect(ab.x + 2f, ab.y + 2f, (ab.width - 4f) * fs, ab.height - 4f), col, 0f, 9f);
+            float sh = Mathf.Repeat(Time.unscaledTime * 0.5f, 1.5f) - 0.25f; // dolu kısımda kayan parıltı
+            if (sh > 0f && sh < fs) RD(new Rect(ab.x + 2f + (ab.width - 4f) * sh - 10f, ab.y + 4f, 20f, ab.height - 8f), new Color(1f, 1f, 1f, 0.3f), 0f, 5f);
+            RD(ab, full ? new Color(1f, 0.7f, 0.3f) : new Color(0.85f, 0.70f, 0.38f), 1.5f, 11f);
+            GUI.Label(ab, "<size=12><b>Ordu " + g.ArmySize + "/" + cap + " yer" + (queued > 0 ? "  <color=#d8f0d0>(" + queued + " yer eğitimde)</color>" : "") + (full ? "  <color=#ffe0b0>DOLU</color>" : "") + "</b></size>", UiTheme.Center);
+        }
+        private int InvCount() { int n = 0; for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) n += g.Inventory.Get((SoldierType)i); return n; }
 
         /// <summary>Çantayı açar ve süre kısaltılacak işi (eğitim sırası / araştırma) seçili getirir.</summary>
         private void OpenBagFor(object work) { OpenShop(); shopTab = 2; shopWork = work; shopSpeedKind = DiamondShop.KindOf(g, work); }
@@ -1098,18 +1133,19 @@ namespace GameClient
         private void DrawBarracks(float w, float h)
         {
             var r = ModalRect(w, h);
-            Modal(r, "KIŞLA  —  Ordu " + g.ArmySize + "/" + g.ArmyCapacity + " yer");
+            Modal(r, "KIŞLA");
             var bpos = selCell;
             if (!g.Buildings.TryGetValue(bpos, out var bsel) || bsel.Type != BuildingType.Barracks)
                 foreach (var kv in g.Buildings) if (kv.Value.Type == BuildingType.Barracks) { bpos = kv.Key; bsel = kv.Value; break; }
             float top = r.y + 30;
+            DrawArmyBar(new Rect(r.x + 330f, top + 1f, r.xMax - r.x - 350f, 22f));
             if (bsel != null && bsel.Type == BuildingType.Barracks)
             {
                 GUI.Label(new Rect(r.x + 20, top, 300, 24), "Kışla Sv " + bsel.Level + "   <size=12>(" + g.CountBuildings(BuildingType.Barracks) + "/" + g.MaxCountOf(BuildingType.Barracks) + " kışla; 2. ve 3. Akademi araştırmasıyla)</size>", UiTheme.Header);
                 DrawUpgradeRow(r.x + 20, top + 24, r.width - 40, JobKind.Building, bpos, SoldierType.Swordsman);
                 top += 88;
             }
-            else GUI.Label(new Rect(r.x + 20, top, r.width - 40, 22), "<color=#ffb070>Önce KÖY DÜZENİ'nden Kışla kur</color>", UiTheme.Small);
+            else GUI.Label(new Rect(r.x + 20, top, 300, 22), "<color=#ffb070>Önce KÖY DÜZENİ'nden Kışla kur</color>", UiTheme.Small);
             string err;
             // eğitim sırası en üstte (kullanıcı isteği 29.11.2026): sıra no + portre + kalan süre; ilkinde ilerleme çubuğu, X = iptal
             {
@@ -1117,16 +1153,38 @@ namespace GameClient
                 RD(qr, new Color(0.07f, 0.10f, 0.17f, 0.88f), 0f, 12f);
                 RD(qr, new Color(0.85f, 0.70f, 0.38f), 1.5f, 12f);
                 int qn = g.Queue.Items.Count;
-                GUI.Label(new Rect(qr.x + 12, qr.y + 4, 150, 22), "<size=14><b>EĞİTİM SIRASI</b></size>");
-                GUI.Label(new Rect(qr.x + 12, qr.y + 24, 150, 22), qn == 0 ? "<size=12><color=#c8d4e8>boş — aşağıdan asker eğit</color></size>" : "<size=12><color=#c8d4e8>" + qn + " asker, toplam</color></size>");
+                if (qn > queueSeen) queuePopTime = Time.unscaledTime; // yeni eklenen asker kartı zıplayarak gelir
+                queueSeen = qn;
+                GUI.Label(new Rect(qr.x + 12, qr.y + 4, 180, 22), "<size=14><b>EĞİTİM SIRASI</b></size>");
+                GUI.Label(new Rect(qr.x + 12, qr.y + 24, 180, 22), qn == 0 ? "<size=12><color=#c8d4e8>boş — aşağıdan asker eğit</color></size>" : "<size=12><color=#c8d4e8>" + qn + " asker, toplam</color></size>");
                 if (qn > 0)
                 {
-                    GUI.Label(new Rect(qr.x + 12, qr.y + 42, 150, 26), "<size=19><b><color=#ffd560>" + Dur(g.Queue.TotalSecondsRemaining) + "</color></b></size>");
-                    var sb = new Rect(qr.x + 12, qr.yMax - 32, 136, 26);
+                    GUI.Label(new Rect(qr.x + 12, qr.y + 42, 180, 26), "<size=19><b><color=#ffd560>" + Dur(g.Queue.TotalSecondsRemaining) + "</color></b></size>");
+                    var sb = new Rect(qr.x + 12, qr.yMax - 34, 96, 28);
                     if (GUI.Button(sb, "<size=12><b>Hızlandır</b></size>", UiTheme.BtnGreen)) OpenBagFor(g.Queue);
+                    // 1 dk eğitim parşömeni (12.12.2026): sıranın 1 dakikalık kısmı beklemeden çıkar, artan süre normal işler
+                    var tb = new Rect(sb.xMax + 6f, qr.yMax - 38, 78, 34);
+                    int have1 = g.Shop.TrainSpeed[0];
+                    if (ScrollBtn(tb, 1, "1 dk", have1))
+                    {
+                        if (have1 <= 0) { OpenShop(); shopTab = 0; shopSpeedKind = SpeedKind.Train; Notice("1 dakikalık eğitim parşömenin yok: mağazadan ya da çarktan alabilirsin"); }
+                        else
+                        {
+                            int before = InvCount();
+                            string sl = SpeedLine(0, g.Queue);
+                            if (g.Shop.TryUseSpeed(g, 0, g.Queue, out err))
+                            {
+                                Sync(sl); dirty = true; LastSave();
+                                int made = InvCount() - before;
+                                PlayScrollFx(tb, new Vector2(qr.x + 240f, qr.center.y), 1, made > 0 ? "+" + made + " asker" : "-1 dk");
+                                Toast(made > 0 ? made + " asker beklemeden hazır" : "Eğitim 1 dk kısaldı");
+                            }
+                            else Notice(err);
+                        }
+                    }
                 }
                 // sıra yana kayar (kullanıcı isteği 11.12.2026): parmakla sürükle
-                float qw = 74f, qx0 = qr.x + 160f;
+                float qw = 74f, qx0 = qr.x + 200f;
                 var qview = new Rect(qx0, qr.y, qr.xMax - qx0 - 6f, qr.height);
                 var e0 = Event.current;
                 if (e0.type == EventType.MouseDrag && qview.Contains(e0.mousePosition)) { queueScroll = Mathf.Max(0f, queueScroll - e0.delta.x); e0.Use(); }
@@ -1140,6 +1198,11 @@ namespace GameClient
                     if (qx + qw < 0f) { qx += qw + 6f; continue; }
                     if (qx > qview.width) break;
                     var cr = new Rect(qx, 6, qw, qr.height - 12);
+                    if (i == qn - 1 && Time.unscaledTime - queuePopTime < 0.35f)
+                    {
+                        float pk = EaseOutBack(Mathf.Clamp01((Time.unscaledTime - queuePopTime) / 0.35f)), sc = Mathf.Lerp(0.4f, 1f, pk);
+                        cr = new Rect(cr.center.x - cr.width * sc * 0.5f, cr.center.y - cr.height * sc * 0.5f, cr.width * sc, cr.height * sc);
+                    }
                     RD(cr, i == 0 ? new Color(0.20f, 0.30f, 0.20f, 0.95f) : new Color(0.17f, 0.22f, 0.33f, 0.95f), 0f, 10f);
                     var pv = PreviewIcons.Soldier(it.Type, g.SoldierLevel(it.Type));
                     if (pv != null) GUI.DrawTexture(new Rect(cr.x + 7, cr.y + 4, cr.width - 14, cr.width - 14), pv, ScaleMode.ScaleToFit);
@@ -1168,7 +1231,15 @@ namespace GameClient
                 {
                     int ci = row * 4 + c;
                     var cr = GUILayoutUtility.GetRect(cw4, rowH, GUILayout.Width(cw4), GUILayout.Height(rowH));
-                    if (ci < ContentCatalog.SoldierTypeCount) DrawSoldierCard(cr, ci);
+                    if (ci < ContentCatalog.SoldierTypeCount)
+                    {
+                        // kartlar sırayla aşağıdan kayarak belirir (12.12.2026)
+                        float ap = Since(tabOpenTime, 0.08f + ci * 0.03f, 0.3f), ea = 1f - (1f - ap) * (1f - ap);
+                        var c0 = GUI.color;
+                        GUI.color = new Color(c0.r, c0.g, c0.b, c0.a * ap);
+                        DrawSoldierCard(new Rect(cr.x, cr.y + (1f - ea) * 36f, cr.width, cr.height), ci);
+                        GUI.color = c0;
+                    }
                     if (c < 3) GUILayout.Space(8);
                 }
                 GUILayout.EndHorizontal();
@@ -1232,6 +1303,11 @@ namespace GameClient
                 if (SelBtn(tr, "<size=13>" + TreeNames[i] + "</size>\n<size=11>" + done + "/" + all + "</size>", researchTree == i))
                 { researchTree = i; researchTabTime = Time.unscaledTime; researchScrolledTree = -1; }
                 UiTheme.Dot(new Rect(tr.x + 7, tr.y + 7, 10, 10), TreeColors[i]);
+                // ağacın ilerlemesi: sekmenin altında ince çubuk (12.12.2026)
+                var pbr = new Rect(tr.x + 8, tr.yMax - 7, tr.width - 16, 4);
+                RD(pbr, new Color(0f, 0f, 0f, 0.35f), 0f, 2f);
+                float pf = all > 0 ? done / (float)all * Since(researchTabTime, 0f, 0.4f) : 0f;
+                if (pf > 0.001f) RD(new Rect(pbr.x, pbr.y, pbr.width * pf, pbr.height), TreeColors[i], 0f, 2f);
             }
 
             // ---- üst bilgi: Akademi seviyesi + yükseltme, araştırma yuvaları (canlı ilerleme) ----

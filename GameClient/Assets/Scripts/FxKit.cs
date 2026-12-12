@@ -166,6 +166,78 @@ namespace GameClient
         /// <summary>Elementli kulenin tepesindeki sürekli efekt. top: kulenin tepe noktası (dünya).</summary>
         public static void TowerIdle(Transform parent, TowerElement e, Vector3 top, float scale = 1f)
         {
+            TowerIdleBase(parent, e, top, scale);
+            if (GraphicsFx.High && e != TowerElement.None) TowerIdleExtra(parent, e, top, scale);
+        }
+
+        /// <summary>Kule elementinin ek katmanı (12.12.2026, yalnız yüksek grafik): tepede dönen element halkası ve yükselen ışık + element başına ayırt edici efekt.</summary>
+        private static void TowerIdleExtra(Transform parent, TowerElement e, Vector3 top, float scale)
+        {
+            var c = Colors(e);
+            if (e != TowerElement.Arrow && e != TowerElement.Ballista)
+            {
+                var crown = PS(parent, top + new Vector3(0f, 0.02f, 0f), "crown", Mat(Ring, true), true, 1f, 3);
+                Life(crown, 2.4f, 2.4f, 0.75f * scale, 0.75f * scale); Rate(crown, 0.85f); Flat(crown); Spin(crown, 60f);
+                ColorLife(crown, Grad(c.Mid, c.Core, c.Outer, 0.25f)); SizeLife(crown, Curve(0f, 0.7f, 0.5f, 1f, 1f, 0.8f)); Go(crown);
+            }
+            switch (e)
+            {
+                case TowerElement.Fire: // koyu duman sütunu ve sıcak titreşim
+                {
+                    var sm = PS(parent, top + new Vector3(0f, 0.25f * scale, 0f), "heatsmoke", Mat(Smoke, false), true, 1f, 12);
+                    Life(sm, 1.4f, 2.2f, 0.18f * scale, 0.32f * scale); Rate(sm, 3.5f); Sphere(sm, 0.06f * scale);
+                    Up(sm, 0.35f * scale, 0.6f * scale); Noise(sm, 0.12f * scale, 0.7f); Spin(sm, 35f);
+                    ColorLife(sm, Grad(c.Smoke, c.Smoke, c.Smoke, 0.2f)); SizeLife(sm, Curve(0f, 0.5f, 1f, 1.8f)); Go(sm);
+                    break;
+                }
+                case TowerElement.Ice: // tepede yörüngede dönen buz kristalleri
+                {
+                    var cr = PS(parent, top + new Vector3(0f, 0.12f * scale, 0f), "icecrystals", Mat(Star, true), true, 1f, 10);
+                    var cm = cr.main; cm.simulationSpace = ParticleSystemSimulationSpace.Local;
+                    Life(cr, 2f, 2f, 0.09f * scale, 0.13f * scale); Rate(cr, 3f); Circle(cr, 0.42f * scale);
+                    var v = cr.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.Local;
+                    v.x = new ParticleSystem.MinMaxCurve(0f, 0f); v.y = new ParticleSystem.MinMaxCurve(-0.02f, 0.05f); v.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+                    v.orbitalY = new ParticleSystem.MinMaxCurve(1.6f);
+                    Spin(cr, 120f); ColorLife(cr, Grad(Color.white, c.Core, c.Mid, 0.2f)); Go(cr);
+                    break;
+                }
+                case TowerElement.Poison: // halkadan aşağı damlayan zehir damlaları
+                {
+                    var dr = PS(parent, top, "drips", Mat(Glow, true), true, 1f, 14);
+                    Life(dr, 0.8f, 1.2f, 0.04f * scale, 0.07f * scale); Rate(dr, 5f); Circle(dr, 0.3f * scale);
+                    Gravity(dr, 0.6f); Stretch(dr, 0.05f); ColorLife(dr, Grad(c.Core, c.Mid, c.Outer, 0.05f)); Go(dr);
+                    break;
+                }
+                case TowerElement.Magic: // tepeden yükselen ince ışık sütunu
+                {
+                    var col = PS(parent, top, "arcanecolumn", Mat(Star, true), true, 1f, 20);
+                    Life(col, 0.9f, 1.4f, 0.04f * scale, 0.08f * scale); Rate(col, 9f); Circle(col, 0.06f * scale);
+                    Up(col, 0.8f * scale, 1.4f * scale); Spin(col, 200f); ColorLife(col, Grad(Color.white, c.Mid, c.Outer, 0.1f)); SizeLife(col, Curve(0f, 1f, 1f, 0f)); Go(col);
+                    break;
+                }
+                case TowerElement.Lightning: // tepede dönen elektrik topları
+                {
+                    var ob = PS(parent, top + new Vector3(0f, 0.15f * scale, 0f), "orbs", Mat(Glow, true), true, 1f, 8);
+                    var om = ob.main; om.simulationSpace = ParticleSystemSimulationSpace.Local;
+                    Life(ob, 1.2f, 1.2f, 0.1f * scale, 0.14f * scale); Rate(ob, 2.5f); Circle(ob, 0.3f * scale);
+                    var v = ob.velocityOverLifetime; v.enabled = true; v.space = ParticleSystemSimulationSpace.Local;
+                    v.x = new ParticleSystem.MinMaxCurve(0f, 0f); v.y = new ParticleSystem.MinMaxCurve(0f, 0f); v.z = new ParticleSystem.MinMaxCurve(0f, 0f);
+                    v.orbitalY = new ParticleSystem.MinMaxCurve(4f);
+                    ColorLife(ob, Grad(Color.white, c.Core, c.Outer, 0.1f)); SizeLife(ob, Curve(0f, 0.6f, 0.5f, 1f, 1f, 0.6f)); Go(ob);
+                    break;
+                }
+                case TowerElement.Ballista: // gerili yayda ara ara parlayan metal ışıltısı
+                {
+                    var gl = PS(parent, top, "steelglint", Mat(Star, true), true, 1f, 4);
+                    Life(gl, 0.4f, 0.6f, 0.18f * scale, 0.26f * scale); Rate(gl, 0.9f); Sphere(gl, 0.25f * scale);
+                    ColorLife(gl, Grad(Color.white, new Color(0.9f, 0.95f, 1f), new Color(0.7f, 0.8f, 1f), 0.2f)); SizeLife(gl, Curve(0f, 0f, 0.4f, 1f, 1f, 0f)); Go(gl);
+                    break;
+                }
+            }
+        }
+
+        private static void TowerIdleBase(Transform parent, TowerElement e, Vector3 top, float scale)
+        {
             var c = Colors(e);
             switch (e)
             {
@@ -254,6 +326,15 @@ namespace GameClient
         public static void SoldierAura(Transform soldier, TowerElement e, float radius)
         {
             DefenseAura(soldier, e, soldier.position, radius);
+            if (GraphicsFx.High && e != TowerElement.None) // ayak altında element başına küçük efekt (12.12.2026): ateşte alev dilleri, buzda kar, zehirde kabarcık
+            {
+                var c = Colors(e);
+                bool fire = e == TowerElement.Fire, ice = e == TowerElement.Ice;
+                var f = PS(soldier, soldier.position + new Vector3(0f, 0.03f, 0f), "feetfx", Mat(ice ? Star : Glow, true), true, 1f, 10);
+                Life(f, fire ? 0.35f : 0.7f, fire ? 0.55f : 1.1f, radius * (fire ? 0.35f : 0.2f), radius * (fire ? 0.55f : 0.35f)); Rate(f, fire ? 9f : 4f); Circle(f, radius * 0.9f);
+                if (fire) Up(f, 0.3f, 0.6f); else if (ice) { Up(f, 0.05f, 0.2f); Spin(f, 160f); } else { Up(f, 0.1f, 0.25f); SizeLife(f, Curve(0f, 0.5f, 0.85f, 1f, 1f, 1.5f)); }
+                ColorLife(f, Grad(c.Core, c.Mid, c.Outer, 0.1f)); Go(f);
+            }
             foreach (var ps in soldier.GetComponentsInChildren<ParticleSystem>(true))
                 if (ps.name == "fx_defring") { var m = ps.main; m.simulationSpace = ParticleSystemSimulationSpace.Local; }
         }
@@ -269,7 +350,7 @@ namespace GameClient
         }
 
         /// <summary>Atımlı yumuşak parlama (tek büyük parçacık sürekli yenilenir).</summary>
-        private static void Halo(Transform parent, Vector3 pos, Color c, float size, float rate = 2.5f)
+        private static ParticleSystem Halo(Transform parent, Vector3 pos, Color c, float size, float rate = 2.5f)
         {
             var h = PS(parent, pos, "halo", Mat(Glow, true), true, 1f, 6);
             Life(h, 0.8f, 0.8f, size, size); Rate(h, rate);
@@ -277,6 +358,7 @@ namespace GameClient
             g.SetKeys(new[] { new GradientColorKey(c, 0f), new GradientColorKey(c, 1f) },
                       new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(0.35f, 0.5f), new GradientAlphaKey(0f, 1f) });
             ColorLife(h, g); SizeLife(h, Curve(0f, 0.8f, 0.5f, 1f, 1f, 0.85f)); Go(h);
+            return h;
         }
 
         // ================= SALDIRI EFEKTLERİ (tek seferlik) =================
@@ -332,6 +414,18 @@ namespace GameClient
             Rate(p, fire ? 16f : 8f); Sphere(p, size * 0.5f);
             if (fire) Up(p, 0.3f, 0.65f); else if (e == TowerElement.Poison) Gravity(p, 0.35f); else { Up(p, -0.04f, 0.06f); Spin(p, 140f); }
             ColorLife(p, Grad(c.Core, c.Mid, c.Outer, 0.1f)); SizeLife(p, Curve(0f, 1f, 1f, 0f)); Go(p);
+            // silahın etrafında element renginde yumuşak parıltı (parçayla birlikte gider; 12.12.2026)
+            var h = Halo(part, worldPos, c.Mid, size * 2.2f, 3f);
+            h.transform.localScale = p.transform.localScale;
+            var hm = h.main; hm.simulationSpace = ParticleSystemSimulationSpace.Local;
+            if (!GraphicsFx.High) return;
+            var w = PS(part, worldPos, "gear2", Mat(fire || e == TowerElement.Poison ? Smoke : Star, !(fire || e == TowerElement.Poison)), true, 1f, 10);
+            w.transform.localScale = p.transform.localScale;
+            Life(w, fire ? 0.5f : 0.7f, fire ? 0.8f : 1.1f, size * (fire ? 0.5f : 0.3f), size * (fire ? 0.9f : 0.5f)); Rate(w, fire ? 5f : 4f); Sphere(w, size * 0.4f);
+            if (fire) { Up(w, 0.35f, 0.6f); ColorLife(w, Grad(c.Smoke, c.Smoke, c.Smoke, 0.2f)); SizeLife(w, Curve(0f, 0.5f, 1f, 1.5f)); }       // ince duman
+            else if (ice) { Up(w, -0.05f, 0.05f); Spin(w, 200f); ColorLife(w, Grad(Color.white, c.Core, c.Mid, 0.1f)); SizeLife(w, Curve(0f, 0f, 0.4f, 1f, 1f, 0f)); } // parıldayan kar tanesi
+            else { Up(w, 0.08f, 0.2f); Noise(w, 0.1f); ColorLife(w, Grad(c.Smoke, c.Smoke, c.Outer, 0.2f)); SizeLife(w, Curve(0f, 0.4f, 1f, 1.3f)); } // zehir buharı
+            Go(w);
         }
 
         /// <summary>İzi mermiden ayırır, yayımı durdurur; kalan parçacıklar sönünce nesne silinir.</summary>
@@ -364,6 +458,12 @@ namespace GameClient
                     Burst(ember, 12); Gravity(ember, 0.6f); Stretch(ember, 0.06f); ColorLife(ember, Grad(c.Core, c.Mid, c.Outer, 0.02f)); Speed(ember, speed); Go(ember);
                     GroundRing(parent, ground, c.Mid, c.Outer, 1.5f * scale, speed);
                     SmokePuff(parent, p, c.Smoke, 6, 0.3f * scale, speed);
+                    if (GraphicsFx.High) // yerden kısa alev sütunu
+                    {
+                        var pil = PS(parent, ground, "flamepillar", Mat(Glow, true), false, 0.7f, 16);
+                        Life(pil, 0.3f, 0.5f, 0.16f * scale, 0.28f * scale); Circle(pil, 0.12f * scale); Burst(pil, 12);
+                        Up(pil, 1.2f * scale, 2.2f * scale); ColorLife(pil, Grad(c.Core, c.Mid, c.Outer, 0.05f)); SizeLife(pil, Curve(0f, 1f, 1f, 0.2f)); Speed(pil, speed); Go(pil);
+                    }
                     break;
                 }
                 case TowerElement.Ice:
@@ -376,6 +476,13 @@ namespace GameClient
                     Life(mist, 0.6f, 1f, 0.3f * scale, 0.45f * scale, 0.3f * scale, 0.6f * scale); Circle(mist, 0.1f * scale);
                     Burst(mist, 6); Spin(mist, 40f);
                     ColorLife(mist, Grad(c.Smoke, c.Smoke, c.Mid, 0.15f)); SizeLife(mist, Curve(0f, 0.6f, 1f, 1.3f)); Speed(mist, speed); Go(mist);
+                    if (GraphicsFx.High) // yerden fırlayan buz dikenleri
+                    {
+                        var sp = PS(parent, ground, "icespikes", Mat(Glow, true), false, 0.8f, 10);
+                        Life(sp, 0.35f, 0.5f, 0.05f * scale, 0.08f * scale, 1.4f * scale, 2.2f * scale); Circle(sp, 0.18f * scale); Burst(sp, 8);
+                        var sh = sp.shape; sh.rotation = new Vector3(-90f, 0f, 0f); Stretch(sp, 0.12f, 2f);
+                        ColorLife(sp, Grad(Color.white, c.Core, c.Mid, 0.02f)); Speed(sp, speed); Go(sp);
+                    }
                     break;
                 }
                 case TowerElement.Poison:
@@ -402,6 +509,12 @@ namespace GameClient
                     Burst(sparkle, 12); Spin(sparkle, 270f); Noise(sparkle, 0.3f * scale, 2f);
                     ColorLife(sparkle, Grad(c.Core, c.Mid, c.Outer, 0.02f)); SizeLife(sparkle, Curve(0f, 1f, 1f, 0f)); Speed(sparkle, speed); Go(sparkle);
                     GroundRing(parent, ground, c.Mid, c.Outer, 0.9f * scale, speed);
+                    if (GraphicsFx.High) // yerde dönerek sönen büyü dairesi
+                    {
+                        var rune = PS(parent, ground + new Vector3(0f, 0.02f, 0f), "rune", Mat(Ring, true), false, 0.9f, 2);
+                        Life(rune, 0.7f, 0.7f, 1.1f * scale, 1.1f * scale); Burst(rune, 1); Flat(rune); Spin(rune, 220f);
+                        ColorLife(rune, Grad(c.Core, c.Mid, c.Outer, 0.05f)); SizeLife(rune, Curve(0f, 0.6f, 0.3f, 1f, 1f, 0.9f)); Speed(rune, speed); Go(rune);
+                    }
                     break;
                 }
                 case TowerElement.Lightning:
@@ -410,6 +523,7 @@ namespace GameClient
                     Life(sp, 0.12f, 0.25f, 0.025f * scale, 0.045f * scale, 2f * scale, 4f * scale); Sphere(sp, 0.04f * scale);
                     Burst(sp, 12); Stretch(sp, 0.1f); ColorLife(sp, Grad(c.Core, c.Mid, c.Outer, 0.01f)); Speed(sp, speed); Go(sp);
                     GroundRing(parent, ground, c.Core, c.Outer, 0.8f * scale, speed);
+                    if (GraphicsFx.High) Lightning(parent, p + new Vector3(0.15f, 1.6f * scale, -0.1f), p, c.Core, 0.16f / Mathf.Max(0.3f, speed)); // gökten inen kısa çakma
                     break;
                 }
                 default: // Ok / elementsiz: kıvılcım; kritikte altın yıldız

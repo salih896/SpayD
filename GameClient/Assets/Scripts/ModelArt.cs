@@ -201,6 +201,51 @@ namespace GameClient
         }
     }
 
+    /// <summary>
+    /// Koçbaşı animasyonu (12.12.2026): vuruşta kütük geriye çekilir, hızla öne fırlar ve çarpınca gövde sarsılır;
+    /// yürürken tekerlekler döner. Kenney modelindeki "ram" ve "wheel*" parçaları; vuruş yönü askerin baktığı yön.
+    /// </summary>
+    public sealed class RamAnim : MonoBehaviour, ISoldierAnim
+    {
+        private const float Pull = 0.10f, Thrust = 0.16f, WheelDegPerCell = 680f;
+        private Transform ram, body;
+        private readonly List<Transform> wheels = new List<Transform>();
+        private Vector3 ramRest, bodyRest;
+        private float speed, hitT = -100f, dur = 1.5f;
+
+        public void Init(Transform model)
+        {
+            body = model; bodyRest = model.localPosition;
+            ram = ModelLibrary.FindDeep(model, "ram");
+            if (ram != null) ramRest = ram.localPosition;
+            foreach (var t in model.GetComponentsInChildren<Transform>(true)) if (t.name.StartsWith("wheel")) wheels.Add(t);
+        }
+
+        public void SetMoving(bool m) { if (!m) speed = 0f; }
+        public void SetSpeed(float v) => speed = v;
+
+        public float TriggerAttack(float interval)
+        {
+            hitT = Time.time; dur = Mathf.Clamp(interval * 0.85f, 0.6f, 3f);
+            return dur * 0.55f; // çarpma anı
+        }
+
+        private void Update()
+        {
+            float t = (Time.time - hitT) / dur, off = 0f, jolt = 0f;
+            if (t < 0.45f) off = -Pull * Mathf.SmoothStep(0f, 1f, t / 0.45f);                        // geri çekil
+            else if (t < 0.55f) off = Mathf.Lerp(-Pull, Thrust, (t - 0.45f) / 0.1f);                  // ileri fırla
+            else if (t < 1f) { off = Thrust * (1f - Mathf.SmoothStep(0f, 1f, (t - 0.55f) / 0.45f)); jolt = t < 0.75f ? Mathf.Sin((t - 0.55f) / 0.2f * Mathf.PI) : 0f; }
+            if (ram != null && ram.parent != null)
+            {
+                var dir = ram.parent.InverseTransformDirection(transform.forward); // askerin baktığı yöne vurur
+                ram.localPosition = ramRest + dir.normalized * off / Mathf.Max(1e-4f, ram.parent.lossyScale.x);
+            }
+            if (body != null) body.localPosition = bodyRest + new Vector3(0f, jolt * 0.02f, 0f);
+            if (speed > 0.01f) foreach (var w in wheels) w.Rotate(Vector3.forward, speed * WheelDegPerCell * Time.deltaTime, Space.Self);
+        }
+    }
+
     /// <summary>Can çubuğu yüksekliği (sınır kutusu güvenilmez olan modeller için açık değer).</summary>
     public sealed class SoldierHeight : MonoBehaviour { public float Value; }
 
@@ -334,6 +379,15 @@ namespace GameClient
                 croot.gameObject.AddComponent<CatapultAnim>().Init(c);
                 VillageArt.LevelEffectsPublic(croot, L, 1.7f, 0.58f);
                 return croot;
+            }
+            if (t == SoldierType.Ram)
+            {
+                var rroot = VillageArt.Group(parent, t.ToString(), Vector3.zero);
+                var r = ModelLibrary.Spawn(rroot, "Kenney/Castle/siege-ram", Vector3.zero, 90f, 0.4f);
+                if (r == null) { Object.Destroy(rroot.gameObject); return null; }
+                rroot.gameObject.AddComponent<RamAnim>().Init(r);
+                VillageArt.LevelEffectsPublic(rroot, L, 1.7f, 0.5f);
+                return rroot;
             }
             if (t == SoldierType.Cavalry || t == SoldierType.DragonRider) return Mounted(parent, t, L);
             var look = LookOf(t, L);

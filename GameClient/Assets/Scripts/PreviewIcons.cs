@@ -185,7 +185,7 @@ namespace GameClient
             }
             var main = Camera.main;
             var rot = main != null ? main.transform.rotation : Quaternion.Euler(30f, 45f, 0f);
-            if (key.StartsWith("s") && !key.StartsWith("s" + (int)SoldierType.Catapult + "_") && (sh != null ? sh.Value : b.size.y) > 0.05f) // yaya askerlerde SoldierHeight yok: ölçülen boy; mancınık tam görünür
+            if (key.StartsWith("s") && !key.StartsWith("s" + (int)SoldierType.Catapult + "_") && !key.StartsWith("s" + (int)SoldierType.Ram + "_") && (sh != null ? sh.Value : b.size.y) > 0.05f) // yaya askerlerde SoldierHeight yok: ölçülen boy; mancınık tam görünür
             {
                 // asker yakın çekimi (kullanıcı isteği 29.11.2026 "yüzü ve bedeni görünsün"): kamera hafif yukarıdan önden bakar,
                 // model kameraya 3/4 döner, kadraj baş + gövde (alt bacaklar dışarıda)
@@ -294,7 +294,7 @@ namespace GameClient
             var sh = liveModel.GetComponent<SoldierHeight>();
             float hh = sh != null ? sh.Value : 0f;
             if (hh <= 0.05f) { var rs = liveModel.GetComponentsInChildren<Renderer>(); if (rs.Length > 0) { var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); hh = bb.max.y - liveModel.position.y; } }
-            bool full = liveType == SoldierType.Catapult;
+            bool full = liveType == SoldierType.Catapult || liveType == SoldierType.Ram;
             var center = liveModel.position + Vector3.up * hh * (full ? 0.5f : 0.64f);
             cam.transform.rotation = rot;
             cam.transform.position = center - rot * Vector3.forward * 20f;

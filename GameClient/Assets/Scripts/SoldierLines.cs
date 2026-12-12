@@ -23,6 +23,7 @@ namespace GameClient
             new[] { "Yaralanan var mı? Sırada bekleyin.", "Tüylerim ruhumu taşır, kolyem dişini.", "İyileştir, gülümse, tekrar et." }, // Şifacı
             new[] { "Kurulum... kurulum... ATEŞ!", "Yavaş atarım ama iz bırakırım.", "Arbalet doldurmak meditasyondur." },        // Arbaletli
             new[] { "Fitili kim yaktı? ...Ben mi?", "Büyük patlama, küçük adam!", "Kaçın! Sevgiyle patlıyorum!" },             // Bombacı
+            new[] { "Tak tak! Kim o? KOÇBAŞI!", "Duvar mı? Biraz bekle.", "Yavaşım ama kapı tanımam." },                       // Koçbaşı
         };
 
         private static readonly System.Random rng = new System.Random();

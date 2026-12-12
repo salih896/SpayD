@@ -257,17 +257,41 @@ namespace GameClient
             }
         }
 
+        private float invTabTime; private int layoutDrawFrame = -10;
+
+        /// <summary>Köy Düzeni üst şeridi (12.12.2026): Yol / Kule / Tuzak / Kışla hakları küçük dolum çubuklarıyla; dolu olan turuncu. Sağda ödenecek bedel.</summary>
+        private void DrawLayoutChips(Rect sr, ResourceCost cost)
+        {
+            GUI.DrawTexture(sr, UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.08f, 0.06f, 0.04f, 0.82f), 0f, 12f);
+            GUI.DrawTexture(sr, UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.85f, 0.70f, 0.38f, 0.9f), 1.5f, 12f);
+            var chips = new[] { ("Yol", draft.PlacedRoads, draft.RoadLimit), ("Kule", draft.TowerCount, g.MaxTowers), ("Tuzak", draft.TrapCount, g.MaxTraps), ("Kışla", draft.CountBuildings(BuildingType.Barracks), g.MaxCountOf(BuildingType.Barracks)) };
+            bool pay = cost.Wood + cost.Stone + cost.Gold + cost.Iron > 0;
+            float cwid = Mathf.Min(150f, (sr.width - (pay ? 250f : 16f)) / chips.Length), x = sr.x + 10f;
+            GUI.Label(new Rect(x, sr.y, 120f, sr.height), "<size=13><b>KÖY DÜZENİ</b></size>"); x += 104f;
+            cwid = Mathf.Min(cwid, (sr.xMax - x - (pay ? 230f : 8f)) / chips.Length);
+            foreach (var (name, have, max) in chips)
+            {
+                bool full = max > 0 && have >= max;
+                GUI.Label(new Rect(x, sr.y + 1f, cwid - 6f, 20f), "<size=12>" + name + " <b><color=" + (full ? "#ffb060" : "#e8f4d8") + ">" + have + "/" + max + "</color></b></size>", UiTheme.Center);
+                var bb = new Rect(x + 8f, sr.yMax - 8f, cwid - 22f, 4f);
+                GUI.DrawTexture(bb, UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.45f), 0f, 2f);
+                float f = max > 0 ? Mathf.Clamp01(have / (float)max) : 0f;
+                if (f > 0f) GUI.DrawTexture(new Rect(bb.x, bb.y, bb.width * f, bb.height), UiTheme.White, ScaleMode.StretchToFill, true, 0f, full ? new Color(1f, 0.6f, 0.2f) : new Color(0.45f, 0.85f, 0.4f), 0f, 2f);
+                x += cwid;
+            }
+            if (pay) GUI.Label(new Rect(x + 4f, sr.y, sr.xMax - x - 10f, sr.height), "<size=12>Ödenecek: <b><color=#ffd560>" + cost + "</color></b></size>", UiTheme.Center);
+        }
+
         private void DrawLayoutMode(float w, float h)
         {
             var dark = new GUIStyle(UiTheme.Skin.label) { normal = { textColor = new Color(0.25f, 0.15f, 0.07f) }, alignment = TextAnchor.UpperCenter, fontSize = 13 };
 
             // üst bilgi şeridi
-            string status = "KÖY DÜZENİ   Yol " + draft.PlacedRoads + "/" + draft.RoadLimit + "   Kule " + draft.TowerCount + "/" + g.MaxTowers + "   Tuzak " + draft.TrapCount + "/" + g.MaxTraps
-                + "   Kışla " + draft.CountBuildings(BuildingType.Barracks) + "/" + g.MaxCountOf(BuildingType.Barracks);
             var cost = draft.NewCost();
-            if (cost.Wood + cost.Stone + cost.Gold + cost.Iron > 0) status += "   Ödenecek: " + cost;
             var sr = new Rect(Mathf.Max(8f, w * 0.5f - 420f), 104f, Mathf.Min(w - 16f, 840f), 30f);
-            GUI.Label(sr, "<size=13>" + status + "</size>", UiTheme.Pill); uiRects.Add(sr);
+            DrawLayoutChips(sr, cost); uiRects.Add(sr);
+            if (Time.frameCount - layoutDrawFrame > 2) invTabTime = Time.unscaledTime; // Köy Düzeni yeni açıldı: kartlar sırayla gelsin
+            layoutDrawFrame = Time.frameCount;
             bool ok = draftOk; // Rebuild'de (düzen değişince) hesaplanır
             var vr = new Rect(sr.x, sr.yMax + 4f, sr.width, 26f);
             bool showToast = Time.time < toastUntil;
@@ -282,7 +306,7 @@ namespace GameClient
             {
                 string label = InvTabs[i] + (i == 0 ? " " + draft.Inventory.Count : "");
                 float tw = i == 0 ? 136f : 100f;
-                if (SelBtn(new Rect(tx, h - InvPanelH + 6f, tw, 30f), label, invTab == i)) { invTab = i; invScroll = 0f; }
+                if (SelBtn(new Rect(tx, h - InvPanelH + 6f, tw, 30f), label, invTab == i)) { if (invTab != i) invTabTime = Time.unscaledTime; invTab = i; invScroll = 0f; }
                 tx += tw + 4f;
             }
             if (PressBtn(new Rect(tx + 8f, h - InvPanelH + 6f, 170f, 30f), "<size=13>Tümünü envantere al</size>", UiTheme.BtnRed))
@@ -369,9 +393,21 @@ namespace GameClient
                     enabled = !locked && draft.TrapCount < g.MaxTraps;
                     col = TrapColor(tp);
                 }
-                GUI.color = enabled ? Color.white : new Color(1f, 1f, 1f, 0.5f);
+                // kart sırayla aşağıdan kayarak belirir; gölge, türün renginde üst şerit, kilitliyse kilit rozeti (12.12.2026)
+                float ap = Mathf.Clamp01((Time.unscaledTime - invTabTime - Mathf.Max(0f, cr.x / (cw + 6f)) * 0.04f) / 0.25f), ea = 1f - (1f - ap) * (1f - ap);
+                cr.y += (1f - ea) * 40f;
+                GUI.color = new Color(0f, 0f, 0f, 0.35f * ap);
+                GUI.DrawTexture(new Rect(cr.x + 3f, cr.y + 4f, cr.width, cr.height), UiTheme.White, ScaleMode.StretchToFill, true, 0f, GUI.color, 0f, 10f);
+                GUI.color = enabled ? new Color(1f, 1f, 1f, ap) : new Color(1f, 1f, 1f, 0.5f * ap);
                 GUI.Box(cr, "", UiTheme.Parchment);
-                GUI.color = Color.white;
+                GUI.DrawTexture(new Rect(cr.x + 4f, cr.y + 3f, cr.width - 8f, 5f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(col.r, col.g, col.b, (enabled ? 0.95f : 0.4f) * ap), 0f, 2.5f);
+                GUI.color = new Color(1f, 1f, 1f, ap);
+                if (!enabled && invTab != 0)
+                {
+                    var lb = new Rect(cr.xMax - 24f, cr.y + 8f, 20f, 20f);
+                    GUI.DrawTexture(lb, UiTheme.Circle, ScaleMode.StretchToFill, true, 0f, new Color(0.35f, 0.25f, 0.18f, 0.9f * ap), 0f, 0f);
+                    GUI.Label(lb, "<size=11><b>×</b></size>", UiTheme.Center);
+                }
                 // 3B önizleme (hazır değilse renkli daire)
                 Texture prev = null;
                 if (invTab == 0 && invItem != null)
@@ -386,14 +422,16 @@ namespace GameClient
                 else if (invTab == 3) prev = PreviewIcons.Trap((TrapType)type);
                 if (prev != null)
                 {
-                    GUI.color = enabled ? Color.white : new Color(1f, 1f, 1f, 0.55f);
-                    GUI.DrawTexture(new Rect(cr.x + cw * 0.5f - 22f, cr.y + 1f, 44f, 44f), prev, ScaleMode.ScaleToFit, true);
-                    GUI.color = Color.white;
+                    GUI.color = enabled ? new Color(1f, 1f, 1f, ap) : new Color(1f, 1f, 1f, 0.55f * ap);
+                    float bob = enabled ? Mathf.Sin(Time.unscaledTime * 2.4f + i * 0.9f) * 1.5f : 0f;
+                    GUI.DrawTexture(new Rect(cr.x + cw * 0.5f - 22f, cr.y + 4f + bob, 44f, 44f), prev, ScaleMode.ScaleToFit, true);
+                    GUI.color = new Color(1f, 1f, 1f, ap);
                 }
                 else UiTheme.Dot(new Rect(cr.x + cw * 0.5f - 18f, cr.y + 6f, 36f, 36f), col);
                 GUI.Label(new Rect(cr.x + 4f, cr.y + 42f, cw - 8f, 22f), "<b>" + title + "</b>", dark);
                 GUI.Label(new Rect(cr.x + 4f, cr.y + 62f, cw - 8f, ch - 62f), "<size=11>" + sub + "</size>", dark);
                 palCards[i] = (kind, type, invItem, enabled, sub.Replace("\n", " "));
+                GUI.color = Color.white;
             }
             HandlePaletteDrag(new Rect(0f, 0f, inner.width, inner.height), cw, maxScroll > 0f);
             GUI.EndGroup();

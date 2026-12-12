@@ -107,17 +107,105 @@ namespace GameClient
             {
                 var b = new Rect(x + (i % 4) * (bw + 10f), r.y + 120f + (i / 4) * 64f, bw, 56f);
                 GUI.enabled = s.Speed[i] > 0;
-                bool hit = GUI.Button(b, "<size=15><b>" + DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]) + "</b></size>\n<size=12>x" + s.Speed[i] + "</size>", s.Speed[i] > 0 ? UiTheme.BtnGreen : GUI.skin.button);
                 GUI.enabled = true;
-                if (!hit) continue;
+                bool hit = ScrollBtn(b, 0, DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]), s.Speed[i]);
+                if (!hit || s.Speed[i] <= 0) continue;
                 string sl = SpeedLine(i, speedJob);
                 if (!s.TryUseSpeed(g, i, speedJob, out var err)) { Notice(err); continue; }
                 Sync(sl);
+                PlayScrollFx(b, new Vector2(r.center.x, r.y + 64f), 0, "-" + DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]));
                 Toast(DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]) + " kısaltıldı"); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f);
                 dirty = true; LastSave();
                 if (speedJob.RemainingSeconds <= 1) { speedJob = null; return; }
             }
             if (Btn(new Rect(r.center.x - 110f, r.yMax - 62f, 220f, 44f), "Mağazaya git")) { speedJob = null; OpenShop(); shopTab = 0; shopSpeedKind = SpeedKind.Build; }
+        }
+
+        // ---------- Parşömen düğmesi ve kullanma animasyonu (kullanıcı isteği 12.12.2026: "parşömenlerin görsellerini oluştur ve parşömen kullanınca animasyon ekle") ----------
+        private struct ScrollFxItem { public Vector2 From, To; public float T0; public int Kind; public string Label; }
+        private readonly List<ScrollFxItem> scrollFx = new List<ScrollFxItem>();
+        private const float ScrollFxDur = 1.25f;
+
+        /// <summary>Parşömen düğmeden hedefe kavisle uçar, açılır; ışık halkası ve kıvılcımlar saçılır, kısaltılan süre yükselerek söner.</summary>
+        private void PlayScrollFx(Rect from, Vector2 to, int kind, string label)
+        {
+            scrollFx.Add(new ScrollFxItem { From = GUIUtility.GUIToScreenPoint(from.center), To = GUIUtility.GUIToScreenPoint(to), T0 = Time.unscaledTime, Kind = kind, Label = label });
+            Sfx.Play(Sfx.Id.Magic, 0.6f, 0.05f);
+        }
+
+        private void DrawScrollFx()
+        {
+            if (Event.current.type != EventType.Repaint) return; // yalnızca çizim: dokunuş almaz
+            var m0 = GUI.matrix; var c0 = GUI.color;
+            GUI.matrix = Matrix4x4.identity; // ekran pikseli (GUIToScreenPoint ile kaydedildi)
+            float s = uiScale;
+            for (int i = scrollFx.Count - 1; i >= 0; i--)
+            {
+                var f = scrollFx[i];
+                float t = (Time.unscaledTime - f.T0) / ScrollFxDur;
+                if (t >= 1f) { scrollFx.RemoveAt(i); continue; }
+                Vector2 p; float sc, rot = 0f;
+                if (t < 0.38f)
+                {
+                    float k = 1f - Mathf.Pow(1f - t / 0.38f, 3f);
+                    var mid = (f.From + f.To) * 0.5f + new Vector2(0f, -110f * s);
+                    p = Vector2.Lerp(Vector2.Lerp(f.From, mid, k), Vector2.Lerp(mid, f.To, k), k);
+                    sc = 1f + 0.5f * k; rot = Mathf.Sin(k * Mathf.PI) * 28f;
+                }
+                else { p = f.To; float k = Mathf.Clamp01((t - 0.38f) / 0.2f); sc = 1.5f + 0.25f * Mathf.Sin(k * Mathf.PI); }
+                var col = UiTheme.ScrollColors[Mathf.Clamp(f.Kind, 0, 2)];
+                if (t > 0.38f)
+                {
+                    float k = (t - 0.38f) / 0.62f;
+                    float rr = Mathf.Lerp(20f, 130f, 1f - (1f - k) * (1f - k)) * s; // ışık halkası
+                    GUI.DrawTexture(new Rect(p.x - rr, p.y - rr, rr * 2f, rr * 2f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(col.r, col.g, col.b, 0.75f * (1f - k)), 6f * s, rr);
+                    GUI.DrawTexture(new Rect(p.x - rr * 0.6f, p.y - rr * 0.6f, rr * 1.2f, rr * 1.2f), UiTheme.Circle, ScaleMode.StretchToFill, true, 0f, new Color(1f, 0.95f, 0.7f, 0.35f * (1f - k)), 0f, 0f);
+                    for (int sp = 0; sp < 12; sp++) // kıvılcımlar
+                    {
+                        float ang = sp * 30f * Mathf.Deg2Rad + f.T0, d = (30f + 120f * k) * s, z = (9f - 6f * k) * s;
+                        GUI.DrawTexture(new Rect(p.x + Mathf.Cos(ang) * d - z * 0.5f, p.y + Mathf.Sin(ang) * d - z * 0.5f, z, z), UiTheme.Circle, ScaleMode.StretchToFill, true, 0f, new Color(1f, 0.9f, 0.45f, 1f - k), 0f, 0f);
+                    }
+                    if (!string.IsNullOrEmpty(f.Label)) // kısaltılan süre yükselir
+                    {
+                        if (fxLabel == null) fxLabel = new GUIStyle(UiTheme.Skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, richText = true };
+                        fxLabel.fontSize = Mathf.RoundToInt(26 * s);
+                        float ly = p.y - (50f + 60f * k) * s;
+                        GUI.color = new Color(0f, 0f, 0f, 0.6f * (1f - k)); GUI.Label(new Rect(p.x - 150f * s + 2f, ly + 2f, 300f * s, 40f * s), f.Label, fxLabel);
+                        GUI.color = new Color(1f, 0.86f, 0.35f, 1f - k); GUI.Label(new Rect(p.x - 150f * s, ly, 300f * s, 40f * s), f.Label, fxLabel);
+                    }
+                }
+                float ia = t < 0.7f ? 1f : 1f - (t - 0.7f) / 0.3f, sz = 56f * s * sc;
+                float open = t > 0.38f ? Mathf.Clamp01((t - 0.38f) / 0.15f) : 0f; // açılınca boyu uzar
+                var ir = new Rect(p.x - sz * 0.5f, p.y - sz * (0.5f + 0.15f * open), sz, sz * (1f + 0.3f * open));
+                var mr = GUI.matrix;
+                GUI.matrix = Matrix4x4.TRS(new Vector3(p.x, p.y, 0f), Quaternion.Euler(0f, 0f, rot), Vector3.one) * Matrix4x4.TRS(new Vector3(-p.x, -p.y, 0f), Quaternion.identity, Vector3.one);
+                GUI.color = new Color(1f, 1f, 1f, ia);
+                GUI.DrawTexture(ir, UiTheme.ScrollIcon(f.Kind), ScaleMode.StretchToFill, true);
+                GUI.matrix = mr;
+            }
+            GUI.matrix = m0; GUI.color = c0;
+        }
+        private static GUIStyle fxLabel;
+
+        /// <summary>Parşömen düğmesi: ikon, süre ve çantadaki adet rozeti; yoksa soluk.</summary>
+        private bool ScrollBtn(Rect r, int kind, string label, int count)
+        {
+            uiRects.Add(r);
+            var pr = Pressed(r);
+            bool on = count > 0;
+            RD(pr, on ? new Color(0.30f, 0.20f, 0.10f, 0.95f) : new Color(0.18f, 0.18f, 0.22f, 0.9f), 0f, 9f);
+            RD(pr, on ? UiTheme.ScrollColors[Mathf.Clamp(kind, 0, 2)] : new Color(0.4f, 0.4f, 0.45f), 2f, 9f);
+            float isz = pr.height - 6f;
+            var c0 = GUI.color;
+            if (!on) GUI.color = new Color(1f, 1f, 1f, 0.5f * c0.a);
+            float bob = on ? Mathf.Sin(Time.unscaledTime * 3f + kind) * 1.5f : 0f;
+            GUI.DrawTexture(new Rect(pr.x + 3f, pr.y + 3f + bob, isz, isz), UiTheme.ScrollIcon(kind), ScaleMode.ScaleToFit, true);
+            GUI.color = c0;
+            GUI.Label(new Rect(pr.x + isz + 2f, pr.y, pr.width - isz - 4f, pr.height), "<size=13><b>" + label + "</b></size>", UiTheme.Center);
+            var bd = new Rect(pr.xMax - 18f, pr.y - 8f, 24f, 18f);
+            RD(bd, on ? new Color(0.85f, 0.25f, 0.15f) : new Color(0.35f, 0.35f, 0.4f), 0f, 9f);
+            GUI.Label(bd, "<size=11><b>" + count + "</b></size>", UiTheme.Center);
+            return GUI.Button(r, GUIContent.none, GUIStyle.none);
         }
 
         private float spinStart = -100f;
@@ -157,8 +245,11 @@ namespace GameClient
                     continue;
                 }
                 string txt = p.Kind == WheelKind.Speed ? "<b>" + DiamondShop.TimeName(DiamondShop.SpeedSeconds[p.Value]) + "</b>\nsüre"
+                    : p.Kind == WheelKind.TrainSpeed ? "<b>" + DiamondShop.TimeName(DiamondShop.SpeedSeconds[p.Value]) + "</b>\neğitim"
                     : "<b>+%" + DiamondShop.BoostPct[p.Value % DiamondShop.BoostPct.Length] + "</b>\n" + DiamondShop.BoostHours[p.Value / DiamondShop.BoostPct.Length] + " saat";
                 GUI.Label(new Rect(c.x - 50f, top, 100f, 44f), "<size=14>" + txt + "</size>", UiTheme.Center);
+                if (p.Kind == WheelKind.Speed || p.Kind == WheelKind.TrainSpeed) // parşömen ikonu (12.12.2026)
+                    GUI.DrawTexture(new Rect(c.x - 13f, top + 42f, 26f, 26f), UiTheme.ScrollIcon(p.Kind == WheelKind.TrainSpeed ? 1 : 0), ScaleMode.ScaleToFit, true);
             }
             GUI.matrix = m0;
             GUI.DrawTexture(new Rect(c.x - 15f, wr.y - 12f, 30f, 26f), UiTheme.WheelPointer());
@@ -249,6 +340,9 @@ namespace GameClient
                 var c = new Rect(area.x + (i % 4) * (cw + 12f), area.y + 82f + (i / 4) * (ch + 10f), cw, ch);
                 string name = DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]);
                 RD(c, new Color(0.12f, 0.16f, 0.26f, 0.72f), 0f, 12f);
+                var scol = UiTheme.ScrollColors[(int)shopSpeedKind];
+                RD(c, new Color(scol.r, scol.g, scol.b, 0.55f), 1.5f, 12f);
+                GUI.DrawTexture(new Rect(c.x + 6f, c.y + 4f + Mathf.Sin(Time.unscaledTime * 2.5f + i) * 1.5f, 38f, 38f), UiTheme.ScrollIcon((int)shopSpeedKind), ScaleMode.ScaleToFit, true);
                 GUI.Label(new Rect(c.x + 6, c.y + 10, c.width - 12, 30), "<size=19><b>" + name + "</b></size>", UiTheme.Center);
                 GUI.Label(new Rect(c.x + 6, c.y + 42, c.width - 12, 40), "<size=12>" + (shopQty > 1 ? shopQty + " adet = <color=#ffd560>" + BulkTime(DiamondShop.SpeedSeconds[i]) + "</color>" : DiamondShop.KindName(shopSpeedKind) + " parşömeni") + "\nÇantada: " + bag[i] + "</size>", UiTheme.Center);
                 if (!BuyButton(new Rect(c.x + 10, c.yMax - 50, c.width - 20, 42), DiamondShop.SpeedCosts[i] * shopQty)) continue;
@@ -321,8 +415,10 @@ namespace GameClient
                 for (int i = row; i < row + 4; i++)
                 {
                     string name = DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]);
-                    if (!GUILayout.Button("<size=13>" + name + "  x" + bag[i] + "</size>", bag[i] > 0 && shopWork != null ? UiTheme.BtnGreen : GUI.skin.button, GUILayout.Width(cw / 4f - 6f), GUILayout.Height(40))) continue;
-                    string sl = SpeedLine(i, shopWork); if (s.TryUseSpeed(g, i, shopWork, out var err)) { Sync(sl); Toast(name + " kısaltıldı"); dirty = true; LastSave(); } else Notice(err);
+                    GUILayout.Space(4);
+                    var br = GUILayoutUtility.GetRect(cw / 4f - 10f, 46f, GUILayout.Width(cw / 4f - 10f), GUILayout.Height(46f));
+                    if (!ScrollBtn(br, (int)kind, name, bag[i])) continue;
+                    string sl = SpeedLine(i, shopWork); if (s.TryUseSpeed(g, i, shopWork, out var err)) { Sync(sl); PlayScrollFx(br, new Vector2(br.center.x, br.y - 60f), (int)kind, "-" + name); Toast(name + " kısaltıldı"); dirty = true; LastSave(); } else Notice(err);
                 }
                 GUILayout.EndHorizontal();
             }

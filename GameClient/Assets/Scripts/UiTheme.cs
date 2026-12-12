@@ -197,6 +197,72 @@ namespace GameClient
             return gem;
         }
 
+        private static readonly Texture2D[] scrolls = new Texture2D[3];
+        /// <summary>Parşömen renkleri: 0 yapı (turuncu), 1 eğitim (kırmızı), 2 araştırma (mavi).</summary>
+        public static readonly Color[] ScrollColors = { new Color(0.98f, 0.58f, 0.16f), new Color(0.88f, 0.22f, 0.20f), new Color(0.28f, 0.55f, 1f) };
+
+        /// <summary>Parşömen ikonu (12.12.2026): açık kâğıt, üstte/altta rulo, ortada türün renginde kum saatli mühür ve kurdele.</summary>
+        public static Texture2D ScrollIcon(int kind)
+        {
+            kind = Mathf.Clamp(kind, 0, 2);
+            if (scrolls[kind] != null) return scrolls[kind];
+            const int n = 96, ss = 3;
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    Color sum = Color.clear;
+                    for (int k = 0; k < ss * ss; k++)
+                    {
+                        var c = ScrollColor((x + (k % ss + 0.5f) / ss) / n - 0.5f, (y + (k / ss + 0.5f) / ss) / n, ScrollColors[kind]);
+                        sum += new Color(c.r * c.a, c.g * c.a, c.b * c.a, c.a);
+                    }
+                    float al = sum.a;
+                    t.SetPixel(x, y, al <= 0f ? Color.clear : new Color(sum.r / al, sum.g / al, sum.b / al, al / (ss * ss)));
+                }
+            t.Apply();
+            return scrolls[kind] = t;
+        }
+
+        private static Color ScrollColor(float u, float v, Color seal)
+        {
+            float a = Mathf.Abs(u);
+            // mühür (üstte çizilir): halka, iç renk, parlama, kum saati
+            float sx = u, sy = v - 0.47f, sr = Mathf.Sqrt(sx * sx + sy * sy);
+            if (sr < 0.135f)
+            {
+                if (sr > 0.118f) return seal * 0.55f + new Color(0f, 0f, 0f, 0.45f);
+                if (Mathf.Abs(sy) < 0.075f && Mathf.Abs(sx) <= Mathf.Abs(sy) * 0.65f + 0.008f) return new Color(1f, 0.96f, 0.85f); // kum saati
+                if (Mathf.Abs(Mathf.Abs(sy) - 0.08f) < 0.012f && Mathf.Abs(sx) < 0.06f) return new Color(1f, 0.96f, 0.85f);         // kapaklar
+                var c = Color.Lerp(seal, Color.white, Mathf.Clamp01(0.35f - (sx + sy) * 2.2f) * 0.5f);
+                return new Color(c.r, c.g, c.b, 1f);
+            }
+            // kurdele kuyrukları
+            if (v > 0.24f && v < 0.40f && a > 0.02f && a < 0.075f && Mathf.Abs(a - 0.045f - (0.40f - v) * 0.25f) < 0.03f) return seal * 0.8f + new Color(0f, 0f, 0f, 0.2f);
+            // rulolar (üst ve alt): yuvarlak uçlu silindir, gölgeli
+            foreach (float cy in new[] { 0.86f, 0.14f })
+            {
+                float dy = v - cy;
+                if (Mathf.Abs(dy) < 0.07f && a < 0.40f)
+                {
+                    if (a > 0.36f) { float kd = Mathf.Abs(dy) / 0.07f; return Color.Lerp(new Color(0.55f, 0.32f, 0.16f), new Color(0.35f, 0.19f, 0.09f), kd); } // tahta uç
+                    float sh = 1f - Mathf.Abs(dy) / 0.07f;
+                    var rc = Color.Lerp(new Color(0.62f, 0.45f, 0.26f), new Color(0.98f, 0.90f, 0.70f), sh * sh);
+                    if (Mathf.Abs(dy) > 0.06f || a > 0.345f) rc *= 0.6f;
+                    return new Color(rc.r, rc.g, rc.b, 1f);
+                }
+            }
+            // açık kâğıt
+            if (a < 0.31f && v > 0.16f && v < 0.84f)
+            {
+                if (a > 0.29f) return new Color(0.62f, 0.45f, 0.26f);
+                var pc = Color.Lerp(new Color(0.90f, 0.78f, 0.55f), new Color(0.99f, 0.93f, 0.76f), 1f - a / 0.31f);
+                if (v > 0.62f && v < 0.78f && a < 0.22f && Mathf.Repeat(v * 40f, 1f) < 0.22f) pc *= 0.8f; // yazı satırları
+                return new Color(pc.r, pc.g, pc.b, 1f);
+            }
+            return Color.clear;
+        }
+
         /// <summary>u: -0,5..0,5 (orta 0), v: 0 alt uç..1 üst. Taç 0,62-0,88, gövde 0,06-0,62.</summary>
         private static Color GemColor(float u, float v)
         {
