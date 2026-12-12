@@ -274,7 +274,7 @@ namespace GameClient
         private void CloseBattle()
         {
             if (battleAct != null && sim != null && !battleOver) { sim.Retreat(); FinishBattle(); } // özel savaş yarıda kapandı: geri çekilme sayılır
-            if (introSiege) { introSiege = false; popups.Add("<b>Komşu köyü kurtardın!</b>\nŞimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit."); }
+            if (introSiege) { introSiege = false; popups.Add((sim != null && sim.BossDead ? "<b>Komşu köyü kurtardın!</b>\n" : "") + "Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit."); }
             specialKind = null; siegeIndex = -1; onlineExtraLoot = 0; battleAct = null;
             if (onlineBattleId != null && sim != null && !sim.Finished) { StartCoroutine(OnlineFinish(onlineBattleId, sim.CommandsText(), null)); onlineBattleId = null; } // savaş bitmeden kapandı: sunucu kalan süreyi komutsuz oynatır
             sim = null; battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; testBattle = false; campaignIndex = -1; warBattle = false;

@@ -262,7 +262,7 @@ namespace GameClient
             celebrate = victory;
             resultTime = Time.unscaledTime;
             var center = new Vector3((layout.Size - 1) * 0.5f, 0f, (layout.Size - 1) * 0.5f);
-            if (victory) { FxKit.Confetti(DynRoot(), center + Vector3.up * 2.5f); bool first = !testBattle && g.BattlesWon == 1; Banner(first ? "İLK ZAFERİN!" : "ZAFER!", first ? new Color(1f, 0.85f, 0.35f) : new Color(0.55f, 1f, 0.45f)); Shake(0.12f, 0.4f);
+            if (victory) { FxKit.Confetti(DynRoot(), center + Vector3.up * 2.5f); bool first = !testBattle && siegeIndex < 0 && campaignIndex < 0 && g.BattlesWon == 0; /* zafer sayacı bundan sonra artar */ Banner(first ? "İLK ZAFERİN!" : "ZAFER!", first ? new Color(1f, 0.85f, 0.35f) : new Color(0.55f, 1f, 0.45f)); Shake(0.12f, 0.4f);
                 if (first) { Buzz(); for (int i = 0; i < 4; i++) FxKit.Confetti(DynRoot(), center + new Vector3(i % 2 * 5f - 2.5f, 3f, i / 2 * 5f - 2.5f)); } }
             else Banner("YENİLGİ", new Color(1f, 0.45f, 0.35f));
         }
