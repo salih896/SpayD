@@ -45,6 +45,20 @@ namespace GameClient
             if (k == SpecialKind.Boss) Banner("KARA KALE", new Color(0.85f, 0.4f, 1f));
         }
 
+        // ---------- yeni oyuncuya tanıtım savunması: ekonomi ekranından önce aksiyon (approved #174) ----------
+        private bool introSiege;
+        private bool IntroDue => g.TutorialStep == 0 && g.TotalXp == 0 && PlayerPrefs.GetInt("intro_seen", 0) == 0;
+
+        private void StartIntro()
+        {
+            PlayerPrefs.SetInt("intro_seen", 1); PlayerPrefs.Save();
+            var s = BossSiege.Intro(out var d);
+            BeginBattle(s, new TargetInfo { Name = BossSiege.All[0].Boss, Level = 1, Defense = d, Pool = default }, true);
+            siegeIndex = 0; siegeStars = 0; introSiege = true;
+            Banner("GOBLİNLER GELİYOR!", new Color(1f, 0.45f, 0.3f));
+            Toast("Haritaya dokun: göktaşını goblinlerin üstüne düşür!");
+        }
+
         private void StartSiege(int i)
         {
             string why = BossSiege.Block(g, i);
@@ -68,6 +82,8 @@ namespace GameClient
         /// <summary>true = sonuç burada işlendi.</summary>
         private bool FinishSpecial()
         {
+            if (siegeIndex >= 0 && sim.IsReplay) return true; // tekrar: ödül ve yıldız işlenmez
+            if (introSiege) { siegeStars = BossSiege.StarsOf(sim, lastResult.OverallDamagePct); specialWon = new WheelPrize[0]; return true; }
             if (siegeIndex >= 0)
             {
                 siegeStars = BossSiege.Finish(g, siegeIndex, sim, lastResult, out specialWon);
@@ -203,9 +219,11 @@ namespace GameClient
 
         private bool siegeSawBoss, siegeSawRage, siegeSawRoar; private bool sawWake, sawSilent, sawRage;
         /// <summary>Savaş içi duyurular: boss çıktı / öfkelendi / kükredi, uyuyan kuleler, susan ve hırslanan kuleler.</summary>
+        private readonly HashSet<GridPos> revealed = new HashSet<GridPos>(); // gizli kuleler: ateş edince ya da vurulunca ortaya çıkar
+
         private void BattleMoments()
         {
-            if (sim.Tick == 0) { siegeSawBoss = siegeSawRage = siegeSawRoar = sawSilent = sawRage = false; sawWake = true; foreach (var s in sim.Structures) if (s.Dormant) sawWake = false; return; }
+            if (sim.Tick == 0) { revealed.Clear(); siegeSawBoss = siegeSawRage = siegeSawRoar = sawSilent = sawRage = false; sawWake = true; foreach (var s in sim.Structures) if (s.Dormant) sawWake = false; return; }
             if (sim.Siege != null)
             {
                 if (!siegeSawBoss && sim.BossUnit != null) { siegeSawBoss = true; Banner(curTarget.Name, new Color(1f, 0.4f, 0.3f)); Shake(0.15f, 0.4f); }
@@ -213,6 +231,9 @@ namespace GameClient
                 if (sim.Roaring != siegeSawRoar) { siegeSawRoar = sim.Roaring; if (siegeSawRoar) { Toast("Boss kükredi: kuleler 2 sn sustu"); Shake(0.1f, 0.25f); } }
                 return;
             }
+            if (revealed.Count < curTarget.Defense.Hidden.Count)
+                foreach (var s in sim.Structures)
+                    if ((s.Cooldown > 0 || s.Hp < s.StartHp) && curTarget.Defense.Hidden.Contains(s.Pos) && revealed.Add(s.Pos)) { dirty = true; Banner("GİZLİ KULE!", new Color(1f, 0.6f, 0.25f)); Shake(0.08f, 0.25f); }
             if (!sawWake) { bool any = false; foreach (var s in sim.Structures) any |= s.Dormant; if (!any) { sawWake = true; Banner("UYUYAN KULELER UYANDI", new Color(0.85f, 0.4f, 1f)); Shake(0.15f, 0.4f); } }
             if (!sawSilent && sim.TowersSilent) { sawSilent = true; Banner("KULELER SUSTU!", new Color(0.5f, 0.9f, 1f)); }
             if (!sawRage && sim.TowersRaging) { sawRage = true; Banner("KULELER HIRSLANDI!", new Color(1f, 0.5f, 0.2f)); }

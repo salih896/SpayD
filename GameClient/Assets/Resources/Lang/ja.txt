@@ -1402,3 +1402,19 @@ Yeniden bağlan::再接続
 Bağlanıyor::接続中
 Bir araştırma kartına dokun::研究カードをタップ
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::防衛を試す:兵士を選べます。報酬なし、軍は減りません。相手の村とギルド仲間はコンピューターが動かします
+Ordun hazır::軍の準備ができました
+Kışladaki eğitim bitti. Saldırı zamanı!::訓練が終わりました。攻撃の時です!
+Yükseltme bitti::強化が完了しました
+İşçin boşta: sıradaki yapıyı seç::大工が空きました:次の建物を選びましょう
+Giriş ödülün ve günün çevirmesi seni bekliyor::ログイン報酬と今日のルーレットが待っています
+Köy haberleri::村のお知らせ
+Eğitim, yükseltme ve günlük ödül::訓練、強化、毎日の報酬
+Bildirimler::通知
+Titreşim::振動
+Element adı::元素名の表示
+GİZLİ KULE!::隠れたタワー!
+İLK ZAFERİN!::初勝利!
+GOBLİNLER GELİYOR!::ゴブリンが来る!
+Haritaya dokun: göktaşını goblinlerin üstüne düşür!::地図をタップ:ゴブリンに隕石を落とそう!
+Komşu köyü kurtardın!::隣の村を救いました!
+Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::次はあなたの村の番です。ゴブリンに知られました:タワーを建て、軍を訓練しましょう

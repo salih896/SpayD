@@ -267,6 +267,7 @@ namespace GameClient
 
             if (showLang || (showTitle && !Lang.Chosen)) { DrawLanguagePicker(w, h); return; }
             if (showTitle) { DrawTitle(w, h); return; }
+            DrawSkyTint(); DrawElementTags();
             if (popups.Count > 0 && tab != Tab.Menu) { DrawHud(w, h, false); PopIn(popupOpenTime, w, h, baseM); DrawPopup(w, h); GUI.matrix = baseM; GUI.color = Color.white; return; }
             if (sim != null) { DrawHud(w, h, true); DrawBattleGui(w, h); return; }
             if (speedJob != null && !g.Jobs.Contains(speedJob)) speedJob = null; // iş bitti (asker işinin yeri yok: JobAt ile bakılınca pencere hemen kapanıyordu)
@@ -449,7 +450,7 @@ namespace GameClient
                 else if (decorTool >= 0) DrawDecorBar(w, h);
                 else if (!Tutorial.Active(g)) DrawNextStep(w, h);
             }
-            if (!dailyOpened && !Tutorial.Active(g)) { dailyOpened = true; if (g.Shop.LoginReady(DayIndex)) { tab = Tab.Quests; scrollPos = Vector2.zero; } } // günün ilk açılışında giriş takvimi
+            if (!dailyOpened && !Tutorial.Active(g)) { dailyOpened = true; Notify.AskOnce(); if (g.Shop.LoginReady(DayIndex)) { tab = Tab.Quests; scrollPos = Vector2.zero; } } // günün ilk açılışında giriş takvimi
 
 
             // son baskın (sol, işçi/ordunun altında)
@@ -2136,7 +2137,7 @@ namespace GameClient
             if (!sim.IsReplay && siegeIndex < 0 && GUI.Button(new Rect(box.xMax - 118f, box.y + 14f, 104f, 32f), "<size=13>Kodu paylaş</size>")) ShareText(BattleCode.Encode(sim));
             float bw = 138f, bx = box.center.x - (again || siege ? bw * 1.5f + 8f : bw + 4f);
             var rpR = new Rect(bx, box.yMax - 56f, bw, 42f);
-            if (GUI.Button(Pressed(rpR), "Tekrar İzle")) { GUI.matrix = baseM; GUI.color = Color.white; StartReplay(); return; }
+            if (!introSiege && GUI.Button(Pressed(rpR), "Tekrar İzle")) { GUI.matrix = baseM; GUI.color = Color.white; StartReplay(); return; }
             var okR = new Rect(bx + bw + 8f, box.yMax - 56f, bw, 42f);
             if (GUI.Button(Pressed(okR), "Köye Dön", UiTheme.BtnGreen)) { GUI.matrix = baseM; GUI.color = Color.white; CloseBattle(); return; }
             if (again)
@@ -2144,7 +2145,7 @@ namespace GameClient
                 var agR = new Rect(okR.xMax + 8f, box.yMax - 56f, bw, 42f);
                 if (GUI.Button(Pressed(agR), close ? "<size=13>Aynı köye tekrar</size>" : "Yeni Saldırı", UiTheme.BtnRed)) { if (close) { GUI.matrix = baseM; GUI.color = Color.white; SameVillage(); return; } bool sp = specialKind.HasValue; GUI.matrix = baseM; GUI.color = Color.white; CloseBattle(); if (sp) { OpenSpecial(); return; } targetSeed++; targets = null; tab = Tab.Attack; return; }
             }
-            if (siege)
+            if (siege && !introSiege)
             {
                 var nx = new Rect(okR.xMax + 8f, box.yMax - 56f, bw, 42f);
                 if (!sim.IsReplay && GUI.Button(Pressed(nx), good ? "Sıradaki boss" : "Tekrar dene", UiTheme.BtnRed)) { int si = siegeIndex; GUI.matrix = baseM; GUI.color = Color.white; CloseBattle(); if (good) { siegeSel = -1; OpenSpecial(3); } else StartSiege(si); return; }

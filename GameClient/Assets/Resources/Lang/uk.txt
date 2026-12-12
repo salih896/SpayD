@@ -1402,3 +1402,19 @@ Yeniden bağlan::Під'єднатися знову
 Bağlanıyor::Під'єднання
 Bir araştırma kartına dokun::Торкнись картки дослідження
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::Перевір оборону: обери солдатів, без нагород і втрат. Селами суперників і членами гільдії керує комп'ютер
+Ordun hazır::Військо готове
+Kışladaki eğitim bitti. Saldırı zamanı!::Навчання завершено. Час атакувати!
+Yükseltme bitti::Покращення готове
+İşçin boşta: sıradaki yapıyı seç::Будівельник вільний: обери наступну будівлю
+Giriş ödülün ve günün çevirmesi seni bekliyor::Нагорода за вхід і обертання дня чекають на тебе
+Köy haberleri::Новини села
+Eğitim, yükseltme ve günlük ödül::Навчання, покращення й нагорода дня
+Bildirimler::Сповіщення
+Titreşim::Вібрація
+Element adı::Назви стихій
+GİZLİ KULE!::ПРИХОВАНА ВЕЖА!
+İLK ZAFERİN!::ПЕРША ПЕРЕМОГА!
+GOBLİNLER GELİYOR!::ГОБЛІНИ ЙДУТЬ!
+Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Торкнись мапи: впусти метеор на гоблінів!
+Komşu köyü kurtardın!::Сусіднє село врятовано!
+Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Тепер черга твого села. Гобліни знають і про тебе: будуй вежі й навчай військо

@@ -261,9 +261,9 @@ namespace GameClient
         private void StartReplay()
         {
             var rep = sim.NewReplay();
-            var t = curTarget;
+            var t = curTarget; int si = siegeIndex, ss = siegeStars; // boss tekrarında can çubuğu ve sonuç yine boss ekranıdır
             CloseBattle();
-            sim = rep; curTarget = t;
+            sim = rep; curTarget = t; siegeIndex = si; siegeStars = ss; specialWon = new WheelPrize[0];
             testBattle = true; tickAcc = 0f;
             tab = Tab.Village;
             dirty = true;
@@ -274,6 +274,7 @@ namespace GameClient
         private void CloseBattle()
         {
             if (battleAct != null && sim != null && !battleOver) { sim.Retreat(); FinishBattle(); } // özel savaş yarıda kapandı: geri çekilme sayılır
+            if (introSiege) { introSiege = false; popups.Add("<b>Komşu köyü kurtardın!</b>\nŞimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit."); }
             specialKind = null; siegeIndex = -1; onlineExtraLoot = 0; battleAct = null;
             if (onlineBattleId != null && sim != null && !sim.Finished) { StartCoroutine(OnlineFinish(onlineBattleId, sim.CommandsText(), null)); onlineBattleId = null; } // savaş bitmeden kapandı: sunucu kalan süreyi komutsuz oynatır
             sim = null; battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; testBattle = false; campaignIndex = -1; warBattle = false;

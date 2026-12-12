@@ -70,11 +70,9 @@ namespace GameClient
                             if (d.Buildings.TryGetValue(p, out var b)) VillageArt.BuildBuilding(root, b.Type, b.Level, x * 7 + y, c);
                             break;
                         case GameCore.Village.CellKind.Tower:
-                            if (d.Towers.TryGetValue(p, out var t))
+                            if (d.Towers.TryGetValue(p, out var t) && !d.Hidden.Contains(p)) // keşif: gizli kule ve element görünmez (approved #172)
                             {
-                                var ve = ContentCatalog.VisualElement(t.Element, t.Science);
-                                var m = t.Type == TowerType.Archer && ve != TowerElement.None ? ModelArt.TryBuildElementTower(root, ve, t.Level, false, c, out _) : null;
-                                if (m == null) VillageArt.BuildTower(root, t.Type, t.Level, false, c);
+                                VillageArt.BuildTower(root, t.Type, t.Level, false, c);
                             }
                             break;
                     }

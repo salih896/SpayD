@@ -127,14 +127,8 @@ namespace GameClient
             set { PlayerPrefs.SetInt(WeatherKey, value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
-        /// <summary>Saate bağlı hava: yaklaşık her 4 saatten biri yağışlı; aralık-şubat arası kar, yoksa yağmur.</summary>
-        public static Sky SkyAt(System.DateTime t)
-        {
-            uint n = (uint)(t.DayOfYear * 24 + t.Hour);
-            n = (n ^ 61u ^ (n >> 16)) * 9u; n ^= n >> 4; n *= 0x27d4eb2du; n ^= n >> 15;
-            if (n % 4 != 0) return Sky.Clear;
-            return t.Month == 12 || t.Month <= 2 ? Sky.Snow : Sky.Rain;
-        }
+        /// <summary>Günün havası (approved #172): ekrandaki yağış, kuleleri etkileyen havayla aynıdır. VillageBootstrap yazar.</summary>
+        public static GameCore.Game.Weather Today;
 
         private ParticleSystem rain, ripples, snow, fireflies;
         private float nextSky;
@@ -175,7 +169,7 @@ namespace GameClient
         {
             if (Time.unscaledTime < nextSky) return;
             nextSky = Time.unscaledTime + 1f;
-            var sky = WeatherOn ? SkyAt(System.DateTime.Now) : Sky.Clear;
+            var sky = !WeatherOn ? Sky.Clear : Today == GameCore.Game.Weather.Storm ? Sky.Rain : Today == GameCore.Game.Weather.Snow ? Sky.Snow : Sky.Clear;
             Rate(rain, sky == Sky.Rain ? 560f : 0f);
             Rate(ripples, sky == Sky.Rain ? 160f : 0f);
             Rate(snow, sky == Sky.Snow ? 150f : 0f);

@@ -185,7 +185,7 @@ namespace GameClient
             try { File.Copy(path, path + ".bozuk-" + DateTime.Now.ToString("yyyyMMdd-HHmmss"), true); } catch (Exception) { }
         }
 
-        private void OnApplicationPause(bool paused) { if (paused && started && g != null) LastSave(); }
+        private void OnApplicationPause(bool paused) { if (!paused) { Notify.Clear(); return; } if (started && g != null) { LastSave(); Notify.Schedule(g, DayIndex); } }
         private void OnApplicationQuit() { if (started && g != null) LastSave(); }
         private bool reloadWarned;
 

@@ -1402,3 +1402,19 @@ Yeniden bağlan::أعد الاتصال
 Bağlanıyor::جار الاتصال
 Bir araştırma kartına dokun::المس بطاقة بحث
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::جرب دفاعك: اختر الجنود بلا مكافأة ولا خسارة. قرى الخصوم وأعضاء النقابة يديرها الحاسوب
+Ordun hazır::جيشك جاهز
+Kışladaki eğitim bitti. Saldırı zamanı!::انتهى التدريب. حان وقت الهجوم!
+Yükseltme bitti::انتهى التطوير
+İşçin boşta: sıradaki yapıyı seç::العامل متفرغ: اختر المبنى التالي
+Giriş ödülün ve günün çevirmesi seni bekliyor::مكافأة الدخول ولفة اليوم بانتظارك
+Köy haberleri::أخبار القرية
+Eğitim, yükseltme ve günlük ödül::التدريب والتطوير والمكافأة اليومية
+Bildirimler::الإشعارات
+Titreşim::الاهتزاز
+Element adı::أسماء العناصر
+GİZLİ KULE!::برج مخفي!
+İLK ZAFERİN!::أول نصر لك!
+GOBLİNLER GELİYOR!::الغوبلن قادمون!
+Haritaya dokun: göktaşını goblinlerin üstüne düşür!::المس الخريطة: أسقط النيزك على الغوبلن!
+Komşu köyü kurtardın!::لقد أنقذت القرية المجاورة!
+Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::والآن دور قريتك. الغوبلن يعرفونك أيضا: ابن الأبراج ودرب جيشك

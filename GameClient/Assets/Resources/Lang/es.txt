@@ -1402,3 +1402,19 @@ Yeniden bağlan::Reconectar
 Bağlanıyor::Conectando
 Bir araştırma kartına dokun::Toca una carta de investigación
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::Prueba tu defensa: elige soldados, sin recompensa ni pérdidas. Las aldeas rivales y los miembros del gremio los maneja el ordenador
+Ordun hazır::Tu ejército está listo
+Kışladaki eğitim bitti. Saldırı zamanı!::El entrenamiento terminó. ¡Hora de atacar!
+Yükseltme bitti::Mejora terminada
+İşçin boşta: sıradaki yapıyı seç::Tu constructor está libre: elige la siguiente obra
+Giriş ödülün ve günün çevirmesi seni bekliyor::Tu recompensa de inicio y el giro del día te esperan
+Köy haberleri::Noticias de la aldea
+Eğitim, yükseltme ve günlük ödül::Entrenamiento, mejoras y recompensa diaria
+Bildirimler::Notificaciones
+Titreşim::Vibración
+Element adı::Nombre de elemento
+GİZLİ KULE!::¡TORRE OCULTA!
+İLK ZAFERİN!::¡TU PRIMERA VICTORIA!
+GOBLİNLER GELİYOR!::¡VIENEN LOS GOBLINS!
+Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Toca el mapa: ¡lanza el meteoro sobre los goblins!
+Komşu köyü kurtardın!::¡Salvaste la aldea vecina!
+Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Ahora le toca a tu aldea. Los goblins ya te conocen: levanta torres y entrena tu ejército

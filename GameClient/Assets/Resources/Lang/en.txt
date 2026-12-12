@@ -1402,3 +1402,19 @@ Yeniden bağlan::Reconnect
 Bağlanıyor::Connecting
 Bir araştırma kartına dokun::Tap a research card
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::Test your defense: pick the soldiers, no reward, your army is not spent. Rival villages and guild members are run by the computer
+Ordun hazır::Your army is ready
+Kışladaki eğitim bitti. Saldırı zamanı!::Training is done. Time to attack!
+Yükseltme bitti::Upgrade finished
+İşçin boşta: sıradaki yapıyı seç::Your builder is free: pick the next structure
+Giriş ödülün ve günün çevirmesi seni bekliyor::Your login reward and daily spin are waiting
+Köy haberleri::Village news
+Eğitim, yükseltme ve günlük ödül::Training, upgrades and daily reward
+Bildirimler::Notifications
+Titreşim::Vibration
+Element adı::Element names
+GİZLİ KULE!::HIDDEN TOWER!
+İLK ZAFERİN!::YOUR FIRST VICTORY!
+GOBLİNLER GELİYOR!::GOBLINS ARE COMING!
+Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Tap the map: drop the meteor on the goblins!
+Komşu köyü kurtardın!::You saved the neighbour village!
+Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Now it is your village's turn. The goblins know you too: build towers and train your army

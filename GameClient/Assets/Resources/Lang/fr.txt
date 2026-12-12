@@ -1402,3 +1402,19 @@ Yeniden bağlan::Se reconnecter
 Bağlanıyor::Connexion
 Bir araştırma kartına dokun::Touche une carte de recherche
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::Teste ta défense : choisis les soldats, sans récompense ni perte. Les villages rivaux et les membres de la guilde sont gérés par l'ordinateur
+Ordun hazır::Ton armée est prête
+Kışladaki eğitim bitti. Saldırı zamanı!::L'entraînement est terminé. À l'attaque !
+Yükseltme bitti::Amélioration terminée
+İşçin boşta: sıradaki yapıyı seç::Ton ouvrier est libre : choisis la prochaine construction
+Giriş ödülün ve günün çevirmesi seni bekliyor::Ta récompense de connexion et ton tour du jour t'attendent
+Köy haberleri::Nouvelles du village
+Eğitim, yükseltme ve günlük ödül::Entraînement, améliorations et récompense du jour
+Bildirimler::Notifications
+Titreşim::Vibration
+Element adı::Nom d'élément
+GİZLİ KULE!::TOUR CACHÉE !
+İLK ZAFERİN!::TA PREMIÈRE VICTOIRE !
+GOBLİNLER GELİYOR!::LES GOBELINS ARRIVENT !
+Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Touche la carte : lance le météore sur les gobelins !
+Komşu köyü kurtardın!::Tu as sauvé le village voisin !
+Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::C'est au tour de ton village. Les gobelins te connaissent aussi : construis des tours, forme ton armée

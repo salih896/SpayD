@@ -152,12 +152,13 @@ namespace GameClient
                                 if (ts != null && (sim != null || p.Equals(selCell)) && draft == null)
                                 {
                                     var tdef = ContentCatalog.TowerFor(ts.Type, ts.Element, ts.Science);
-                                    if (tdef.Attack > 0)
+                                    if (tdef.Attack > 0 && !(sim != null && view.Hidden.Contains(p) && !revealed.Contains(p)))
                                     {
                                         var rc = Color.Lerp(el != TowerElement.None ? VillageArt.ElementColor(el) : new Color(1f, 0.92f, 0.6f), Color.white, 0.45f);
                                         VillageArt.RangeRing(viewRoot, c, tdef.RangeMilli * ts.RangePct / 100000f, new Color(rc.r, rc.g, rc.b, sim != null ? 0.55f : 1f), sim != null ? 0.05f : 0.13f);
                                     }
                                 }
+                                if (sim != null && towerT != null && view.Hidden.Contains(p) && !revealed.Contains(p)) { towerT.gameObject.SetActive(false); break; } // ilk atışına kadar görünmez (approved #172)
                                 if (sim != null && towerT != null) towerT.gameObject.AddComponent<KickAnim>(); // savaşta geri teper (birleştirilmez)
                                 if (ts != null && ts.DefElement != TowerElement.None) FxKit.DefenseAura(towerT, ts.DefElement, c, ts.Type == TowerType.Wall ? 0.5f : 0.42f);
                                 if (sim == null && (g.IsUpgrading(JobKind.Tower, p, SoldierType.Swordsman) || g.IsUpgrading(JobKind.TowerElement, p, SoldierType.Swordsman))) FxKit.Construction(viewRoot, c);

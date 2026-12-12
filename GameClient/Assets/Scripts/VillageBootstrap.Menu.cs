@@ -35,7 +35,7 @@ namespace GameClient
             GUI.Label(new Rect(0f, h * 0.14f, w, 80f), "KÖY SAVUNMASI", st);
             GUI.Label(new Rect(0f, h * 0.14f + 80f, w, 30f), "<size=17>" + g.PlayerName + "   Sv " + g.Level + "</size>", UiTheme.Center);
             float bw = 280f, x = (w - bw) * 0.5f, y = h * 0.46f;
-            if (PressBtn(new Rect(x, y, bw, 72f), "<size=26><b>OYNA</b></size>", UiTheme.BtnUpgrade)) showTitle = false;
+            if (PressBtn(new Rect(x, y, bw, 72f), "<size=26><b>OYNA</b></size>", UiTheme.BtnUpgrade)) { showTitle = false; if (IntroDue) StartIntro(); }
             if (PressBtn(new Rect(x, y + 88f, bw, 50f), "<size=18>Ayarlar</size>", UiTheme.BtnOn)) OpenMenu(0);
             if (PressBtn(new Rect(x, y + 148f, bw, 42f), "<size=15>Gizlilik ve koşullar</size>", GUI.skin.button)) OpenMenu(2);
             if (PressBtn(new Rect(w - 196f, 12f, 180f, 40f), "<size=15>" + Lang.Name + "  ></size>", GUI.skin.button)) showLang = true;
@@ -117,6 +117,11 @@ namespace GameClient
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Hava durumu: " + (AmbientLife.WeatherOn ? "Açık" : "Kapalı"), W, H)) AmbientLife.WeatherOn = !AmbientLife.WeatherOn;
             if (GUILayout.Button("Dil / Language: " + Lang.Name, UiTheme.BtnOn, W, H)) showLang = true;
+            if (GUILayout.Button("Bildirimler: " + (Notify.On ? "Açık" : "Kapalı"), Notify.On ? UiTheme.BtnOn : GUI.skin.button, W, H)) Notify.On = !Notify.On;
+            GUILayout.EndHorizontal();
+            GUILayout.BeginHorizontal();
+            if (GUILayout.Button("Titreşim: " + (VibrateOn ? "Açık" : "Kapalı"), VibrateOn ? UiTheme.BtnOn : GUI.skin.button, W, H)) VibrateOn = !VibrateOn;
+            if (GUILayout.Button("Element adı: " + (ElementTags ? "Açık" : "Kapalı"), ElementTags ? UiTheme.BtnOn : GUI.skin.button, W, H)) ElementTags = !ElementTags;
             GUILayout.EndHorizontal();
             GUILayout.Space(8);
             UiTheme.SectionHeaderLayout("OYUN", cw);

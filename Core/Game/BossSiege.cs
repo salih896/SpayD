@@ -76,6 +76,15 @@ namespace GameCore.Game
             return new BattleSim(village, new Dictionary<SoldierType, int>(), null, 12000 + i) { Siege = siege };
         }
 
+        /// <summary>Yeni oyuncuya 30 saniyelik tanıtım: hazır köy, zayıf boss; ödül ve kayıt yok (approved #174).</summary>
+        public static BattleSim Intro(out DefenseSetup village)
+        {
+            village = TargetGenerator.Generate(10, 1, 7).Defense;
+            var siege = new SiegeSpec { Boss = SoldierType.Goblin, Level = 1, HpPct = 5000, AtkPct = 100, SpawnTick = 70 };
+            for (int k = 0; k < 14; k++) siege.Waves.Add((2 + k * 6, SoldierType.Goblin, k * 3 % village.Layout.Size));
+            return new BattleSim(village, new Dictionary<SoldierType, int>(), null, 11999) { Siege = siege };
+        }
+
         public static int StarsOf(BattleSim sim, int damagePct) => !sim.BossDead ? 0 : damagePct < 20 ? 3 : damagePct < 50 ? 2 : 1;
 
         /// <summary>İlk zafer bölüm ödülünü, her yeni yıldız 3 elması verir; Boss Günü'nde günün ilk zaferi ek parşömen getirir.</summary>

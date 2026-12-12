@@ -61,5 +61,15 @@ namespace GameCore.Tests
             Assert.AreEqual(a.Tick, b.Tick); Assert.AreEqual(a.BossDead, b.BossDead); Assert.AreEqual(a.BossUnit.Hp, b.BossUnit.Hp);
             Assert.AreEqual(a.Result(default, GameCore.Economy.ResourceConfig.CreateDefault(), 5).OverallDamagePct, b.Result(default, GameCore.Economy.ResourceConfig.CreateDefault(), 5).OverallDamagePct);
         }
+
+        [Test]
+        public void Intro_IsShort_AndWonWithoutPowers()
+        {
+            var sim = BossSiege.Intro(out _);
+            while (!sim.Finished) sim.Step();
+            TestContext.WriteLine("tanıtım " + sim.Tick + " tick");
+            Assert.That(sim.BossDead, Is.True);
+            Assert.That(sim.Tick, Is.InRange(120, 450));
+        }
     }
 }

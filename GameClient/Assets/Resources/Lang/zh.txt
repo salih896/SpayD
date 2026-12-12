@@ -1402,3 +1402,19 @@ Yeniden bağlan::重新连接
 Bağlanıyor::正在连接
 Bir araştırma kartına dokun::点击研究卡片
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::测试你的防守:自选士兵,没有奖励,也不消耗军队。对手村庄和公会成员由电脑控制
+Ordun hazır::军队已就绪
+Kışladaki eğitim bitti. Saldırı zamanı!::训练完成,该进攻了!
+Yükseltme bitti::升级完成
+İşçin boşta: sıradaki yapıyı seç::工人空闲了:选择下一个建筑
+Giriş ödülün ve günün çevirmesi seni bekliyor::登录奖励和今日转盘在等你
+Köy haberleri::村庄消息
+Eğitim, yükseltme ve günlük ödül::训练、升级和每日奖励
+Bildirimler::通知
+Titreşim::振动
+Element adı::元素名称
+GİZLİ KULE!::隐藏的塔!
+İLK ZAFERİN!::你的首胜!
+GOBLİNLER GELİYOR!::哥布林来了!
+Haritaya dokun: göktaşını goblinlerin üstüne düşür!::点击地图:把陨石砸向哥布林!
+Komşu köyü kurtardın!::你救下了邻村!
+Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::现在轮到你的村庄了。哥布林也知道你了:建塔并训练军队

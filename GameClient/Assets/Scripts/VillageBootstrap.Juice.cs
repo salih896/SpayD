@@ -262,8 +262,56 @@ namespace GameClient
             celebrate = victory;
             resultTime = Time.unscaledTime;
             var center = new Vector3((layout.Size - 1) * 0.5f, 0f, (layout.Size - 1) * 0.5f);
-            if (victory) { FxKit.Confetti(DynRoot(), center + Vector3.up * 2.5f); Banner("ZAFER!", new Color(0.55f, 1f, 0.45f)); Shake(0.12f, 0.4f); }
+            if (victory) { FxKit.Confetti(DynRoot(), center + Vector3.up * 2.5f); bool first = !testBattle && g.BattlesWon == 1; Banner(first ? "İLK ZAFERİN!" : "ZAFER!", first ? new Color(1f, 0.85f, 0.35f) : new Color(0.55f, 1f, 0.45f)); Shake(0.12f, 0.4f);
+                if (first) { Buzz(); for (int i = 0; i < 4; i++) FxKit.Confetti(DynRoot(), center + new Vector3(i % 2 * 5f - 2.5f, 3f, i / 2 * 5f - 2.5f)); } }
             else Banner("YENİLGİ", new Color(1f, 0.45f, 0.35f));
+        }
+
+        private static bool VibrateOn { get => PlayerPrefs.GetInt("vibrate_on", 1) == 1; set { PlayerPrefs.SetInt("vibrate_on", value ? 1 : 0); PlayerPrefs.Save(); } }
+
+        /// <summary>Kısa titreşim: ilk zafer, boss zaferi ve altın dilim. Ayarlardan kapatılır.</summary>
+        private static void Buzz()
+        {
+#if (UNITY_ANDROID || UNITY_IOS) && !UNITY_EDITOR
+            if (VibrateOn) Handheld.Vibrate();
+#endif
+        }
+
+        // ---------- günün havası: ekranı saran renk ve fırtına şimşeği ----------
+        private float nextFlash, flashAt = -9f;
+        private void DrawSkyTint()
+        {
+            if (!AmbientLife.WeatherOn || LayoutMode) return;
+            var wt = AmbientLife.Today = GameCore.Game.Calendar.WeatherOf(DayIndex); float day = 1f - 0.6f * DayCycle.Night, now = Time.unscaledTime;
+            var c = wt == GameCore.Game.Weather.Storm ? new Color(0.08f, 0.13f, 0.28f, 0.2f * day) : wt == GameCore.Game.Weather.Drought ? new Color(1f, 0.55f, 0.15f, 0.09f + 0.02f * Mathf.Sin(now * 0.8f))
+                : wt == GameCore.Game.Weather.Eclipse ? new Color(0.07f, 0.02f, 0.18f, 0.34f * day) : Color.clear;
+            if (c.a <= 0f) return;
+            var m = GUI.matrix; GUI.matrix = Matrix4x4.identity;
+            var full = new Rect(0f, 0f, Screen.width, Screen.height);
+            GUI.DrawTexture(full, UiTheme.White, ScaleMode.StretchToFill, true, 0f, c, 0f, 0f);
+            if (wt == GameCore.Game.Weather.Storm)
+            {
+                if (now > nextFlash) { if (nextFlash > 0f) flashAt = now; nextFlash = now + Random.Range(9f, 20f); }
+                float k = 1f - (now - flashAt) / 0.35f; // tek ve yumuşak parlama (art arda yanıp sönmez)
+                if (k > 0f) GUI.DrawTexture(full, UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.85f, 0.9f, 1f, 0.16f * k), 0f, 0f);
+            }
+            GUI.matrix = m;
+        }
+
+        // ---------- renk körü desteği: elementli kulenin üstünde adı yazar ----------
+        private static bool ElementTags { get => PlayerPrefs.GetInt("element_tags", 0) == 1; set { PlayerPrefs.SetInt("element_tags", value ? 1 : 0); PlayerPrefs.Save(); } }
+        private void DrawElementTags()
+        {
+            if (!ElementTags || cam == null || LayoutMode) return;
+            foreach (var kv in view.Towers)
+            {
+                var el = kv.Value.Type == TowerType.Archer ? ContentCatalog.VisualElement(kv.Value.Element, kv.Value.Science) : TowerElement.None;
+                if (el == TowerElement.None || IsDestroyed(kv.Key) || (sim != null && view.Hidden.Contains(kv.Key) && !revealed.Contains(kv.Key))) continue;
+                var sp = cam.WorldToScreenPoint(new Vector3(kv.Key.X, 1.9f, kv.Key.Y));
+                if (sp.z < 0f) continue;
+                var gp = ScreenToGui(sp);
+                GUI.Label(new Rect(gp.x - 34f, gp.y - 10f, 68f, 20f), "<size=11><b>" + ContentCatalog.ElementName(el) + "</b></size>", UiTheme.Pill);
+            }
         }
 
         /// <summary>Kutlamada hayattaki askerler zıplar (yükseklik ofseti).</summary>
