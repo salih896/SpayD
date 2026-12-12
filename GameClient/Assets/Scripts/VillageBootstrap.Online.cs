@@ -31,7 +31,11 @@ namespace GameClient
             public string error, playerId, secret, token, data, battleId, save;
             public int version, failedAt, targetLevel, difficulty, targetSeed, seed, stars, damagePct;
             public bool victory, already;
+            public string target, name, code; public int extraLoot, count, rank;
+            public SrvTop[] top; public SrvRaid[] raids;
         }
+        [Serializable] private class SrvTop { public string name; public int level, trophies; public bool me; }
+        [Serializable] private class SrvRaid { public string id, name, result; public int level; public long at; public bool revenge; }
 
         private string srvToken;
         private int srvVersion;
@@ -112,9 +116,16 @@ namespace GameClient
         {
             srvBusy = true; srvNextPing = Time.unscaledTime + 10f;
             long code = 0;
-            yield return Send("GET", "/v1/health", null, (c, x) => { code = c; }, 5);
+            SrvResp r = null;
+            yield return Send("GET", "/v1/ping", null, (c, x) => { code = c; r = x; }, 5);
+            if (code == 200 && r.version != srvVersion && pending.Count == 0 && sim == null) // köy sunucuda değişti (saldırı, davet ödülü): yeni kayıt alınır
+            {
+                yield return Send("GET", "/v1/save", null, (c, x) => { code = c; r = x; }, 8);
+                if (code == 200 && pending.Count == 0 && !string.IsNullOrEmpty(r.data)) Adopt(r.data, r.version);
+            }
             srvBusy = false;
-            if (code != 200 && online) { srvReady = false; srvStatus = "Sunucuya ulaşılamadı"; srvNextConnect = 0f; }
+            if (code == 401) { srvReady = false; srvNextConnect = 0f; }
+            else if (code != 200 && online) { srvReady = false; srvStatus = "Sunucuya ulaşılamadı"; srvNextConnect = 0f; }
         }
 
         private IEnumerator Send(string method, string path, string json, Action<long, SrvResp> done, int timeout = 15)
@@ -209,7 +220,8 @@ namespace GameClient
         private IEnumerator Flush()
         {
             srvBusy = true;
-            if (inflightId == null) { inflightId = Guid.NewGuid().ToString("N"); inflightN = Math.Min(pending.Count, 400); } // sunucu sınırı 500 işlem
+            if (inflightId == null) { inflightId = Guid.NewGuid().ToString("N"); inflightN = 0; int battles = 0; // sunucu sınırı: 500 işlem, 3 savaş
+                while (inflightN < pending.Count && inflightN < 400 && (!GameActions.IsBattle(pending[inflightN].a) || ++battles <= 3)) inflightN++; }
             int n = inflightN;
             var body = new SrvActs { version = srvVersion, id = inflightId, actions = pending.GetRange(0, n).ToArray() };
             long code = 0; SrvResp r = null;
@@ -238,22 +250,25 @@ namespace GameClient
         }
 
         /// <summary>Gerçek saldırı: önce bekleyen işlemler gider, sonra sunucu hedefi ve tohumu seçer.</summary>
-        private IEnumerator OnlineAttack(int difficulty)
+        private IEnumerator OnlineAttack(int difficulty, string mode = "", string battleId = null)
         {
             if (!srvReady) { Notice("Çevrim içi: " + srvStatus); yield break; }
             while (srvBusy) yield return null;
             if (pending.Count > 0) { yield return Flush(); if (pending.Count > 0) { Notice("İşlemler gönderilemedi, saldırı başlamadı"); yield break; } }
             srvBusy = true;
             long code = 0; SrvResp r = null;
-            yield return Send("POST", "/v1/battle/start", "{\"difficulty\":" + difficulty + "}", (c, x) => { code = c; r = x; });
+            yield return Send("POST", "/v1/battle/start", "{\"difficulty\":" + difficulty + ",\"mode\":" + J(mode) + (battleId != null ? ",\"battleId\":" + J(battleId) : "") + "}", (c, x) => { code = c; r = x; });
             srvBusy = false;
             if (code != 200) { Notice("Saldırı başlamadı: " + (r.error ?? (code == 0 ? "sunucuya ulaşılamadı" : "hata " + code))); yield break; }
-            var t = TargetGenerator.Generate(r.targetLevel, r.difficulty, r.targetSeed);
+            var t = string.IsNullOrEmpty(r.target) ? TargetGenerator.Listed(r.targetLevel, r.difficulty, r.targetSeed) : BattleCode.ReadTarget(r.target, r.name);
+            if (t == null) { Notice("Rakip köy okunamadı"); yield break; }
             StartBattle(t, r.seed);
+            if (sim != null) onlineExtraLoot = r.extraLoot;
             if (sim != null) onlineBattleId = r.battleId;
         }
 
         /// <summary>Savaş bitti: komutlar sunucuya gider, sunucu savaşı baştan oynatıp sonucu yazar; köy sunucudakiyle eşitlenir.</summary>
+        private int onlineExtraLoot;
         private IEnumerator OnlineFinish(string battleId, string commands, BattleResult local)
         {
             while (srvBusy) yield return null;

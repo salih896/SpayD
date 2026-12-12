@@ -148,7 +148,7 @@ namespace GameClient
             { Tab.Barracks, new[] { SoldierType.Swordsman, SoldierType.Giant } }, { Tab.Research, new[] { SoldierType.Mage, SoldierType.Healer } },
             { Tab.Quests, new[] { SoldierType.Archer, SoldierType.Goblin } }, { Tab.Guild, new[] { SoldierType.Spearman, SoldierType.Shieldbearer } },
             { Tab.Shop, new[] { SoldierType.Goblin, SoldierType.Mage } }, { Tab.Attack, new[] { SoldierType.Giant, SoldierType.Swordsman } },
-            { Tab.TestArmy, new[] { SoldierType.Assassin, SoldierType.Spearman } }, { Tab.Menu, new[] { SoldierType.Bomber, SoldierType.Crossbowman } }
+            { Tab.TestArmy, new[] { SoldierType.Assassin, SoldierType.Spearman } }, { Tab.Menu, new[] { SoldierType.Bomber, SoldierType.Crossbowman } }, { Tab.Live, new[] { SoldierType.Fairy, SoldierType.Cavalry } }
         };
 
         private void DrawMenuFaces(Rect r, bool inside)
@@ -284,6 +284,7 @@ namespace GameClient
                 case Tab.Guild: DrawGuild(w, h); break;
                 case Tab.Shop: DrawShop(w, h); break;
                 case Tab.Attack: DrawAttack(w, h); break;
+                case Tab.Live: DrawLive(w, h); break;
                 case Tab.TestArmy: DrawTestArmy(w, h); break;
                 default: DrawMenu(w, h); break;
             }
@@ -426,6 +427,9 @@ namespace GameClient
             if (RoundBtn(new Rect(w - 106, h - 226, 74, 74), "Görev", new Color(0.30f, 0.60f, 0.28f), HasClaimable(), UiTheme.Icon.Scroll)) { tab = Tab.Quests; scrollPos = Vector2.zero; }
             if (RoundBtn(new Rect(w - 106, h - 316, 74, 74), "Lonca", new Color(0.45f, 0.30f, 0.70f), false, UiTheme.Icon.Swords)) { tab = Tab.Guild; scrollPos = Vector2.zero; }
             if (RoundBtn(new Rect(w - 106, h - 406, 74, 74), "Mağaza", new Color(0.10f, 0.25f, 0.50f), g.Shop.FreeSpin(DayIndex), UiTheme.Icon.Gem)) OpenShop();
+            if (RoundBtn(new Rect(w - 106, h - 496, 74, 74), "Macera", new Color(0.80f, 0.42f, 0.12f), LiveBadge(), UiTheme.Icon.Scroll)) OpenLive(0);
+            var wp = new Rect(8, g.LastRaid != null ? 134 : 98, 214, 30); uiRects.Add(wp);
+            if (GUI.Button(wp, Fit(WeatherNames[(int)Calendar.WeatherOf(DayIndex)] + (EventName(DayIndex).Length > 0 ? " | " + EventName(DayIndex) : ""), 13, 196, UiTheme.Pill), UiTheme.Pill)) OpenLive(0);
             if (RoundBtn(new Rect(w - 222, h - 92, 74, 74), "Ayarlar", new Color(0.36f, 0.40f, 0.50f), false, UiTheme.Icon.Gear)) tab = Tab.Menu;
 
             int unc = g.Uncollected[0] + g.Uncollected[1] + g.Uncollected[2] + g.Uncollected[3];
@@ -442,7 +446,11 @@ namespace GameClient
                 // kapanış animasyonu yalnızca çizilir, dokunuş almaz
                 if (Event.current.type == EventType.Repaint && layout.InBounds(selCloseCell) && Time.unscaledTime - selCloseAt < SelCloseDur) DrawSelectPanel(w, h, selCloseCell, true);
                 if (guide) DrawGuideBox(w, h);
+                else if (decorTool >= 0) DrawDecorBar(w, h);
+                else if (!Tutorial.Active(g)) DrawNextStep(w, h);
             }
+            if (!dailyOpened && !Tutorial.Active(g)) { dailyOpened = true; if (g.Shop.LoginReady(DayIndex)) { tab = Tab.Quests; scrollPos = Vector2.zero; } } // günün ilk açılışında giriş takvimi
+
 
             // son baskın (sol, işçi/ordunun altında)
             if (g.LastRaid != null)
@@ -1799,12 +1807,12 @@ namespace GameClient
             float rowW = r.width - 28f - 26f; // kaydırma çubuğu payı
             string claimId = null;
             DrawLogin(rowW);
-            for (int pass = 0; pass < 2; pass++)
+            for (int pass = 0; pass < 3; pass++)
             {
-                UiTheme.SectionHeaderLayout(pass == 0 ? "GÜNLÜK GÖREVLER" : "KİLOMETRE TAŞLARI", rowW);
+                UiTheme.SectionHeaderLayout(pass == 0 ? "GÜNLÜK GÖREVLER" : pass == 1 ? "HAFTALIK GÖREVLER" : "KİLOMETRE TAŞLARI", rowW);
                 foreach (var q in list)
                 {
-                    if ((q.Kind == QuestKind.Daily) != (pass == 0)) continue;
+                    if ((q.Kind == QuestKind.Daily ? 0 : q.Kind == QuestKind.Weekly ? 1 : 2) != pass) continue;
                     bool done = g.Quests.IsComplete(q);
                     GUILayout.BeginHorizontal(done ? UiTheme.CardDone : UiTheme.Card, GUILayout.Width(rowW), GUILayout.Height(62));
                     GUILayout.BeginVertical(GUILayout.Width(rowW - 140f));
@@ -1841,7 +1849,7 @@ namespace GameClient
             var rng = new System.Random(targetSeed * 7 + g.Level);
             for (int d = 0; d < 3; d++)
             {
-                targets[d] = TargetGenerator.Generate(g.Level, d, targetSeed * 3 + d);
+                targets[d] = TargetGenerator.Listed(g.Level, d, targetSeed * 3 + d);
                 targets[d].PlayerName = OpponentNames[rng.Next(OpponentNames.Length)] + (rng.Next(2) == 0 ? "" : "_" + rng.Next(10, 99));
                 targets[d].Trophies = Mathf.Max(0, g.Trophies + (d - 1) * 30 + rng.Next(-12, 13)); // kupaya yakın rakipler
             }
@@ -1861,13 +1869,13 @@ namespace GameClient
         private void DrawCampaign(Rect r)
         {
             if (campWrap == null) campWrap = new GUIStyle(UiTheme.Skin.label) { wordWrap = true, richText = true };
-            float top = r.y + 84, cw = (r.width - 28f - 4 * 8f) / 5f, chh = 104f;
+            float top = r.y + 84, cw = (r.width - 28f - 4 * 8f) / 5f, chh = Mathf.Min(104f, (r.height - 84f - 168f) / 3f - 8f);
             for (int i = 0; i < Campaign.Count; i++)
             {
                 var lv = Campaign.Levels[i];
                 bool open = g.CampaignUnlocked(i), sel = campSel == i;
                 int stars = g.CampaignStars[i];
-                var cr = new Rect(r.x + 14 + (i % 5) * (cw + 8f), top + (i / 5) * (chh + 10f), cw, chh);
+                var cr = new Rect(r.x + 14 + (i % 5) * (cw + 8f), top + (i / 5) * (chh + 8f), cw, chh);
                 RD(cr, open ? (stars > 0 ? new Color(0.16f, 0.34f, 0.22f, 0.96f) : new Color(0.20f, 0.28f, 0.44f, 0.96f)) : new Color(0.14f, 0.16f, 0.21f, 0.94f), 0f, 12f);
                 RD(cr, sel ? new Color(1f, 0.85f, 0.4f) : open ? new Color(0.5f, 0.62f, 0.85f) : new Color(0.32f, 0.36f, 0.45f), sel ? 3f : 1.5f, 12f);
                 var nb = new Rect(cr.x + 8, cr.y + 8, 30, 30);
@@ -1881,7 +1889,7 @@ namespace GameClient
             }
             // seçili bölüm ayrıntısı
             var lvs = Campaign.Levels[campSel];
-            float dy = top + 2 * (chh + 10f) + 6;
+            float dy = top + 3 * (chh + 8f) + 2;
             var dr = new Rect(r.x + 14, dy, r.width - 28, r.yMax - dy - 12);
             RD(dr, new Color(0.07f, 0.10f, 0.17f, 0.88f), 0f, 12f);
             RD(dr, new Color(0.85f, 0.70f, 0.38f), 2f, 12f);
@@ -1905,10 +1913,12 @@ namespace GameClient
             var r = ModalRect(w, h);
             Modal(r, "SALDIR  —  Kupan: " + g.Trophies);
             int cleared = 0; foreach (var cs in g.CampaignStars) if (cs > 0) cleared++;
-            if (SelBtn(new Rect(r.x + 14, r.y + 30, 220, 42), "OYUNCULAR", attackMode == 0)) attackMode = 0;
-            if (SelBtn(new Rect(r.x + 242, r.y + 30, 220, 42), "SEFER (" + cleared + "/" + Campaign.Count + ")", attackMode == 1)) attackMode = 1;
-            GUI.Label(new Rect(r.x + 474, r.y + 38, r.width - 490, 26), attackMode == 0 ? "<size=13><color=#c8d4e8>" + g.ReadySoldiers + " asker hazır (" + g.ReadyHousing + " yer) — kupana yakın rakipler</color></size>" : "<size=13><color=#c8d4e8>Oyunu öğreten 10 eğitim saldırısı — ordun harcanmaz</color></size>");
+            string[] modes = { "OYUNCULAR", "SEFER (" + cleared + "/" + Campaign.Count + ")", "ÖZEL", "BOSSLAR (" + BossSiege.Cleared(g) + "/" + BossSiege.Count + ")" };
+            for (int i = 0; i < 4; i++) if (SelBtn(new Rect(r.x + 14 + i * 172, r.y + 30, 166, 42), Fit(modes[i], 15, 154, GUI.skin.button), attackMode == i)) { if (attackMode != i) tabOpenTime = Time.unscaledTime; attackMode = i; }
+            GUI.Label(new Rect(r.x + 708, r.y + 34, r.width - 718, 38), attackMode == 1 || attackMode == 3 ? "<size=12><color=#c8d4e8>Ordun harcanmaz</color></size>" : "<size=12><color=#c8d4e8>" + g.ReadySoldiers + " asker hazır (" + g.ReadyHousing + " yer)</color></size>");
             if (attackMode == 1) { DrawCampaign(r); return; }
+            if (attackMode == 2) { DrawSpecial(r); return; }
+            if (attackMode == 3) { DrawSieges(r); return; }
             string[] dn = { "KOLAY", "NORMAL", "ZOR" };
             var diffCol = new[] { new Color(0.2f, 0.5f, 0.15f), new Color(0.6f, 0.38f, 0.05f), new Color(0.7f, 0.15f, 0.1f) };
             float cw = (r.width - 40f) / 3f;
@@ -1930,7 +1940,7 @@ namespace GameClient
                 else GUI.Label(pr, "<color=#c8d4e8>Keşif yapılıyor...</color>", UiTheme.Center);
                 float iy = pr.yMax + 6f;
                 GUI.Label(new Rect(cr.x + 12, iy, cr.width - 24, ch - (iy - cr.y) - 52f),
-                    "<b>" + t.PlayerName + "</b>   <color=#8a5a10>Kupa " + t.Trophies + "</color>\n" + t.Name + "\nKule " + t.Defense.Towers.Count + "   Bina " + t.Defense.Buildings.Count + "   Giriş " + t.Defense.Layout.EntranceCount + "   Tuzak ?" +
+                    (t.Rare != null ? "<color=#a0208a><b>NADİR: " + t.Rare + "</b></color>  " : "") + "<b>" + t.PlayerName + "</b>   <color=#8a5a10>Kupa " + t.Trophies + "</color>\n" + t.Name + "\nKule " + t.Defense.Towers.Count + "   Bina " + t.Defense.Buildings.Count + "   Giriş " + t.Defense.Layout.EntranceCount + "   Tuzak ?" +
                     "\nYağma: " + t.Pool + "\nXP x" + ((100 + GameState.BattleXpPctPerTargetLevel * (t.Level - 1)) / 100f).ToString("0.00"), dark);
                 var bb = new Rect(cr.x + 12, cr.yMax - 48, cr.width - 24, 40);
                 uiRects.Add(bb);
@@ -2024,13 +2034,14 @@ namespace GameClient
         private void DrawBattleGui(float w, float h)
         {
             DrawFloatTexts(w, h); // hasar sayıları, "YIKILDI", yıldız duyuruları
+            if (siegeIndex >= 0) DrawSiegeGui(w, h);
             // yalnızca orduda olan türler (15 tür sığmaz): stokta kalan ya da sahaya inmiş
             var shown = new List<SoldierType>();
             for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++)
             {
                 var st = (SoldierType)i;
-                bool used = sim.StockOf(st) > 0 || st == selSoldier;
-                if (!used) foreach (var s in sim.Soldiers) if (s.Type == st) { used = true; break; }
+                bool used = sim.Siege == null && (sim.StockOf(st) > 0 || st == selSoldier);
+                if (!used && sim.Siege == null) foreach (var s in sim.Soldiers) if (s.Type == st) { used = true; break; }
                 if (used) shown.Add(st);
             }
             int n = Mathf.Max(1, shown.Count);
@@ -2063,7 +2074,8 @@ namespace GameClient
             bool stockLeft = false;
             for (int i = 0; i < ContentCatalog.SoldierTypeCount && !stockLeft; i++) stockLeft = sim.StockOf((SoldierType)i) > 0;
             string msg = Time.time < toastUntil ? toast : curTarget.Name + " (Sv " + curTarget.Level + ")  |  " + (int)RealSeconds(sim.Tick) + " sn / " + (int)RealSeconds(BattleSim.TimeLimitTicks) + "  |  Hasar %" + LiveDamagePct() + " (zafer %75)  |  Sahada " + aliveSoldiers + (battleOver || sim.IsReplay || Watching || !stockLeft ? "" : "   [kırmızı alana dokun/basılı tut]");
-            GUI.Label(rs, msg, UiTheme.Pill); uiRects.Add(rs);
+            if (sim.Siege == null) { GUI.Label(rs, msg, UiTheme.Pill); uiRects.Add(rs); }
+            else if (Time.time < toastUntil) GUI.Label(new Rect(w * 0.5f - 220f, 92f, 440f, 34f), toast, UiTheme.Pill);
             if (battleOver && lastResult != null) DrawResult(w, h);
         }
 
@@ -2078,18 +2090,18 @@ namespace GameClient
             float sc = 0.85f + 0.15f * ease;
             GUI.matrix = baseM * Matrix4x4.TRS(ctr, Quaternion.identity, Vector3.one) * Matrix4x4.Scale(new Vector3(sc, sc, 1f)) * Matrix4x4.TRS(-ctr, Quaternion.identity, Vector3.one);
             GUI.color = new Color(1f, 1f, 1f, ease);
-            var box = new Rect(w * 0.5f - 230f, h * 0.5f - 185f, 460f, 370f);
+            var box = new Rect(w * 0.5f - 260f, h * 0.5f - 215f, 520f, 430f); bool siege = siegeIndex >= 0; int starN = siege ? siegeStars : r.Stars; bool good = siege ? sim.BossDead : r.Victory;
             uiRects.Add(box);
             GUI.Box(box, "", UiTheme.Parchment);
-            var head = new GUIStyle(UiTheme.Title) { fontSize = 32, normal = { textColor = r.Victory ? new Color(0.25f, 0.55f, 0.15f) : new Color(0.7f, 0.15f, 0.1f) } };
-            string title = Watching ? (r.Victory ? "KÖYÜN DÜŞTÜ" : "SAVUNMA DAYANDI") : (sim.IsReplay ? "TEKRAR: " : campaignIndex >= 0 ? "SEFER: " : testBattle ? "TEST: " : "") + (r.Victory ? "ZAFER!" : "YENİLGİ");
-            if (Watching) head.normal.textColor = r.Victory ? new Color(0.7f, 0.15f, 0.1f) : new Color(0.25f, 0.55f, 0.15f); // savunanın gözünden
+            var head = new GUIStyle(UiTheme.Title) { fontSize = 32, normal = { textColor = good ? new Color(0.25f, 0.55f, 0.15f) : new Color(0.7f, 0.15f, 0.1f) } };
+            string title = siege ? (good ? "BOSS YENİLDİ!" : "BOSS KAZANDI") : Watching ? (r.Victory ? "KÖYÜN DÜŞTÜ" : "SAVUNMA DAYANDI") : (sim.IsReplay ? "TEKRAR: " : campaignIndex >= 0 ? "SEFER: " : testBattle ? "TEST: " : "") + (r.Victory ? "ZAFER!" : "YENİLGİ");
+            if (Watching && !siege) head.normal.textColor = r.Victory ? new Color(0.7f, 0.15f, 0.1f) : new Color(0.25f, 0.55f, 0.15f); // savunanın gözünden
             GUI.Label(new Rect(box.x, box.y + 10, box.width, 42), title, head);
             // yıldızlar sırayla parlayarak yerine oturur
             for (int i = 0; i < 3; i++)
             {
                 float st = t - 0.35f - i * 0.3f;
-                bool won = i < r.Stars;
+                bool won = i < starN;
                 float pop = won ? (st <= 0f ? 0f : st < 0.18f ? Mathf.Lerp(0f, 1.35f, st / 0.18f) : Mathf.Lerp(1.35f, 1f, Mathf.Clamp01((st - 0.18f) / 0.15f))) : 1f;
                 float size = 54f * (won ? pop : 0.85f);
                 var c = new Vector2(box.x + box.width * 0.5f - 64f + i * 64f, box.y + 86f + (i == 1 ? -8f : 0f));
@@ -2106,16 +2118,23 @@ namespace GameClient
             GUI.color = new Color(1f, 1f, 1f, ease);
             float y = box.y + 124f;
             int shownPct = Mathf.RoundToInt(Mathf.Lerp(0f, r.OverallDamagePct, Mathf.Clamp01((t - 0.2f) / 0.9f))); // sayarak artar
-            Line(box, ref y, "Genel hasar: %" + shownPct + (campaignIndex >= 0 ? "   (sefer: ödül ilk zaferde)" : testBattle ? "   (test: ödül yok)" : "   XP: +" + (lastOutcome != null ? lastOutcome.XpGained : r.Xp)));
-            Line(box, ref y, "Yağma: " + (r.Loot.Wood + r.Loot.Stone + r.Loot.Gold + r.Loot.Iron > 0 ? r.Loot.ToString() : "yok"));
+            Line(box, ref y, (siege ? "Köy hasarı: %" : "Genel hasar: %") + shownPct + (siege ? "   (köyün zarar görmedi)" : campaignIndex >= 0 ? "   (sefer: ödül ilk zaferde)" : testBattle ? "   (test: ödül yok)" : "   XP: +" + (lastOutcome != null ? lastOutcome.XpGained : r.Xp)));
+            if (siege) { SiegeResultLines(box, ref y); }
+            else {
+            var got = lastOutcome != null ? lastOutcome.LootGained : r.Loot; float lk = Mathf.Clamp01((t - 0.5f) / 1.1f); // yağma sayarak artar
+            var shown = new ResourceCost((int)(got.Wood * lk), (int)(got.Stone * lk), (int)(got.Gold * lk), (int)(got.Iron * lk));
+            Line(box, ref y, "Yağma: " + (got.Wood + got.Stone + got.Gold + got.Iron > 0 ? shown.ToString() : "yok") + (lastOutcome != null && lastOutcome.BonusLootPct > 0 && r.Victory ? "   (bonus +%" + lastOutcome.BonusLootPct + ")" : ""));
             Line(box, ref y, "Ölü " + BattleResult.Total(r.LostDead) + "  Yaralı " + BattleResult.Total(r.LostInjured) + "  Feda " + BattleResult.Total(r.LostSacrificed));
             Line(box, ref y, "Dönen asker: " + BattleResult.Total(r.Returned));
             int best = 0; long total = 0;
             for (int i = 0; i < sim.DamageByType.Length; i++) { total += sim.DamageByType[i]; if (sim.DamageByType[i] > sim.DamageByType[best]) best = i; }
             if (total > 0) Line(box, ref y, "En çok hasar: " + ContentCatalog.Soldier((SoldierType)best).Name + " (%" + sim.DamageByType[best] * 100 / total + ")");
+            ResultExtras(box, ref y, t);
+            }
             if (lastOutcome != null && lastOutcome.LevelUps.Count > 0) Line(box, ref y, "SEVİYE ATLADIN → Sv " + g.Level);
-            bool again = !testBattle;
-            float bw = 138f, bx = box.center.x - (again ? bw * 1.5f + 8f : bw + 4f);
+            bool again = !testBattle, close = again && !specialKind.HasValue && !warBattle && !r.Victory && curTarget.PlayerId == null && r.OverallDamagePct >= 50;
+            if (!sim.IsReplay && siegeIndex < 0 && GUI.Button(new Rect(box.xMax - 118f, box.y + 14f, 104f, 32f), "<size=13>Kodu paylaş</size>")) ShareText(BattleCode.Encode(sim));
+            float bw = 138f, bx = box.center.x - (again || siege ? bw * 1.5f + 8f : bw + 4f);
             var rpR = new Rect(bx, box.yMax - 56f, bw, 42f);
             if (GUI.Button(Pressed(rpR), "Tekrar İzle")) { GUI.matrix = baseM; GUI.color = Color.white; StartReplay(); return; }
             var okR = new Rect(bx + bw + 8f, box.yMax - 56f, bw, 42f);
@@ -2123,7 +2142,12 @@ namespace GameClient
             if (again)
             {
                 var agR = new Rect(okR.xMax + 8f, box.yMax - 56f, bw, 42f);
-                if (GUI.Button(Pressed(agR), "Yeni Saldırı", UiTheme.BtnRed)) { GUI.matrix = baseM; GUI.color = Color.white; CloseBattle(); targetSeed++; targets = null; tab = Tab.Attack; return; }
+                if (GUI.Button(Pressed(agR), close ? "<size=13>Aynı köye tekrar</size>" : "Yeni Saldırı", UiTheme.BtnRed)) { if (close) { GUI.matrix = baseM; GUI.color = Color.white; SameVillage(); return; } bool sp = specialKind.HasValue; GUI.matrix = baseM; GUI.color = Color.white; CloseBattle(); if (sp) { OpenSpecial(); return; } targetSeed++; targets = null; tab = Tab.Attack; return; }
+            }
+            if (siege)
+            {
+                var nx = new Rect(okR.xMax + 8f, box.yMax - 56f, bw, 42f);
+                if (!sim.IsReplay && GUI.Button(Pressed(nx), good ? "Sıradaki boss" : "Tekrar dene", UiTheme.BtnRed)) { int si = siegeIndex; GUI.matrix = baseM; GUI.color = Color.white; CloseBattle(); if (good) { siegeSel = -1; OpenSpecial(3); } else StartSiege(si); return; }
             }
             GUI.matrix = baseM; GUI.color = Color.white;
         }

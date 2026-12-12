@@ -171,7 +171,7 @@ app.MapPost("/v1/battle/start", async (StartReq req, HttpContext ctx) =>
 {
     if (Me(ctx) is not Guid me) return Results.Unauthorized();
     if (req == null || req.Difficulty < 0 || req.Difficulty > 2) return Results.BadRequest(new { error = "Zorluk 0-2" });
-    if (req.Mode is not (null or "" or "pvp" or "revenge")) return Results.BadRequest(new { error = "Bilinmeyen savaş türü" });
+    if (req.Mode is not (null or "" or "pvp" or "revenge" or "again")) return Results.BadRequest(new { error = "Bilinmeyen savaş türü" });
     var now = Now(ctx);
     await using var conn = await db.Source.OpenConnectionAsync();
     await using var tx = await conn.BeginTransactionAsync();
@@ -182,7 +182,16 @@ app.MapPost("/v1/battle/start", async (StartReq req, HttpContext ctx) =>
     if (g == null) return Results.BadRequest(new { error = "Kayıt bozuk" });
     if (g.ReadySoldiers <= 0) return Results.BadRequest(new { error = "Saldırmak için asker eğit" });
     (Guid id, TargetInfo t)? rival = null; int extra = 0;
-    if (!string.IsNullOrEmpty(req.Mode))
+    int targetLevel = g.Level, difficulty = req.Difficulty, targetSeed = RandomNumberGenerator.GetInt32(int.MaxValue), seed = RandomNumberGenerator.GetInt32(int.MaxValue);
+    if (req.Mode == "again") // az farkla kaybedilen köye yeniden: yalnızca son savaş, yenilgi, yapay hedef, 30 dk içinde
+    {
+        await using var c = new NpgsqlCommand("SELECT target_level, difficulty, target_seed, result, defender IS NULL FROM battles WHERE attacker = $1 AND finished > $2 ORDER BY finished DESC LIMIT 1", conn, tx);
+        c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(now - TimeSpan.FromMinutes(30));
+        await using var r = await c.ExecuteReaderAsync();
+        if (!await r.ReadAsync() || !r.GetString(3).StartsWith("loss") || !r.GetBoolean(4)) return Results.BadRequest(new { error = "Tekrar saldırılacak köy yok" });
+        targetLevel = r.GetInt32(0); difficulty = r.GetInt32(1); targetSeed = r.GetInt32(2);
+    }
+    else if (!string.IsNullOrEmpty(req.Mode))
     {
         Guid? who = null;
         if (req.Mode == "revenge")
@@ -196,18 +205,17 @@ app.MapPost("/v1/battle/start", async (StartReq req, HttpContext ctx) =>
         rival = await FindRival(conn, tx, me, g, who, now);
         if (rival == null) return Results.NotFound(new { error = who != null ? "Rakip şu an oyunda, biraz sonra dene" : "Uygun gerçek rakip bulunamadı" }); // işlem geri alınır: intikam hakkı yanmaz
     }
-    int targetSeed = RandomNumberGenerator.GetInt32(int.MaxValue), seed = RandomNumberGenerator.GetInt32(int.MaxValue);
     var id = Guid.NewGuid();
     string target = rival == null ? null : BattleCode.WriteTarget(rival.Value.t);
     await using (var c = new NpgsqlCommand("INSERT INTO battles(id, attacker, target_level, difficulty, target_seed, seed, snapshot, started, defender, target, extra_loot) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)", conn, tx))
     {
-        c.Parameters.AddWithValue(id); c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(g.Level); c.Parameters.AddWithValue(req.Difficulty);
+        c.Parameters.AddWithValue(id); c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(targetLevel); c.Parameters.AddWithValue(difficulty);
         c.Parameters.AddWithValue(targetSeed); c.Parameters.AddWithValue(seed); c.Parameters.AddWithValue(GameLogic.Store(g, now)); c.Parameters.AddWithValue(now);
         c.Parameters.AddWithValue((object)rival?.id ?? DBNull.Value); c.Parameters.AddWithValue((object)target ?? DBNull.Value); c.Parameters.AddWithValue(extra);
         await c.ExecuteNonQueryAsync();
     }
     await tx.CommitAsync();
-    return Results.Ok(new { battleId = id, targetLevel = g.Level, difficulty = req.Difficulty, targetSeed, seed, target, name = rival?.t.PlayerName, extraLoot = extra });
+    return Results.Ok(new { battleId = id, targetLevel, difficulty, targetSeed, seed, target, name = rival?.t.PlayerName, extraLoot = extra });
 }).RequireRateLimiting("game");
 
 app.MapPost("/v1/battle/{id:guid}/finish", async (Guid id, FinishReq req, HttpContext ctx) =>
@@ -403,6 +411,7 @@ static async Task<(Guid, TargetInfo)?> FindRival(NpgsqlConnection conn, NpgsqlTr
 }
 
 /// <summary>Sonuç savunmacının kaydına: aşınma, kaynak kaybı, kupa, 3 saat koruma.</summary>
+// shortcut: iki kayıt sabit sırayla kilitlenmiyor; süren savaşı olan oyuncu hedef seçilmediği için karşılıklı kilitlenme ancak aynı anda başlatılan iki savaşta olur (biri hata alır)
 static async Task HitDefender(NpgsqlConnection conn, NpgsqlTransaction tx, Guid foe, GameLogic.Verdict v, string attacker, DateTimeOffset now)
 {
     var save = await LockedSave(conn, tx, foe, now);

@@ -3,7 +3,7 @@ using GameCore.Combat;
 namespace GameCore.Game
 {
     public enum Weather { Clear, Storm, Snow, Drought, Eclipse }
-    public enum DayEvent { None, DoubleLoot, ElementFestival }
+    public enum DayEvent { None, DoubleLoot, ElementFestival, BossDay, TrainDay, BuilderDay }
 
     /// <summary>
     /// Günün havası, etkinliği, haftası ve sezonu (approved #172). Yalnızca gün numarasından (UTC) hesaplanır: istemci ve sunucu aynı günü görür.
@@ -30,12 +30,16 @@ namespace GameCore.Game
         public static TowerElement WeatherElement(Weather w) =>
             w == Weather.Storm ? TowerElement.Lightning : w == Weather.Snow ? TowerElement.Ice : w == Weather.Drought ? TowerElement.Fire : TowerElement.None;
 
-        /// <summary>Hafta sonu 2 kat yağma; iki haftada bir çarşamba-perşembe element festivali.</summary>
+        public const int TrainDayPct = 50, BuilderDayPct = 75;
+
+        /// <summary>Hafta sonu 2 kat yağma; salı boss günü, cuma ustalar günü; çarşamba-perşembe sırayla element festivali ve kışla günü (approved #172, #177).</summary>
         public static DayEvent EventOf(int day)
         {
             int d = DayOfWeek(day);
             if (d >= 5) return DayEvent.DoubleLoot;
-            return d >= 2 && d <= 3 && Week(day) % 2 == 0 ? DayEvent.ElementFestival : DayEvent.None;
+            if (d == 1) return DayEvent.BossDay;
+            if (d == 4) return DayEvent.BuilderDay;
+            return d == 0 ? DayEvent.None : Week(day) % 2 == 0 ? DayEvent.ElementFestival : DayEvent.TrainDay;
         }
 
         /// <summary>Savaşa giren günlük etki: hava iki tarafta da geçerli; sürpriz (kuleler susar ya da hırslanır) yalnızca saldırıda.</summary>

@@ -1268,9 +1268,10 @@ namespace GameClient
         private static MaterialPropertyBlock tintBlock;
 
         /// <summary>Askeri elementinin rengine boyar (approved #121): her malzemenin rengi element rengine %40 yaklaşır.</summary>
-        public static void TintElement(Transform t, TowerElement e)
+        public static void TintElement(Transform t, TowerElement e) => Tint(t, ElementColor(e), 0.4f);
+
+        public static void Tint(Transform t, Color ec, float k)
         {
-            var ec = ElementColor(e);
             if (tintBlock == null) tintBlock = new MaterialPropertyBlock();
             foreach (var r in t.GetComponentsInChildren<Renderer>(true))
             {
@@ -1281,10 +1282,18 @@ namespace GameClient
                     var m = mats[i];
                     if (m == null || !m.HasProperty("_BaseColor")) continue;
                     r.GetPropertyBlock(tintBlock, i);
-                    tintBlock.SetColor("_BaseColor", Color.Lerp(m.GetColor("_BaseColor"), ec, 0.4f));
+                    tintBlock.SetColor("_BaseColor", Color.Lerp(m.GetColor("_BaseColor"), ec, k));
                     r.SetPropertyBlock(tintBlock, i);
                 }
             }
+        }
+
+        /// <summary>Çatı kozmetiği: adında çatı geçen parçalar boyanır.</summary>
+        public static void TintRoof(Transform t, Color c)
+        {
+            foreach (var r in t.GetComponentsInChildren<Renderer>(true))
+                for (var p = r.transform; p != null && p != t; p = p.parent)
+                    if (p.name.IndexOf("roof", System.StringComparison.OrdinalIgnoreCase) >= 0) { Tint(r.transform, c, 0.65f); break; }
         }
 
         public static Color ElementColor(TowerElement e)

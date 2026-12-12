@@ -176,7 +176,7 @@ namespace GameClient
             tab = Tab.Village;
             dirty = true;
             ResetCamera();
-            popups.Add("Bölüm " + (i + 1) + ": " + lv.Name + "\n" + lv.Lesson);
+            popups.Add("Bölüm " + (i + 1) + ": " + lv.Name + "\n" + (Campaign.Story(i).Length > 0 ? Campaign.Story(i) + "\n\n" : "") + lv.Lesson);
         }
 
         /// <summary>
@@ -209,6 +209,7 @@ namespace GameClient
                     if (te.Type == TrapType.Bomb) Shake(0.1f, 0.22f); // dikenler fırlar, çene kapanır... (patlayıcı kendi kaybolur)
                 }
                 sim.TrapEvents.Clear();
+                BattleMoments();
                 if (n >= 60) tickAcc = 0f;
             }
             int alive = 0;
@@ -232,7 +233,8 @@ namespace GameClient
         {
             battleOver = true;
             lastResult = sim.Result(curTarget.Pool, g.Config, curTarget.Level);
-            OnBattleFinishedFx(lastResult.Victory); // konfeti / duyuru
+            OnBattleFinishedFx(siegeIndex >= 0 ? sim.BossDead : lastResult.Victory); // konfeti / duyuru
+            if (FinishSpecial()) return;
             if (campaignIndex >= 0)
             {
                 var ups = g.FinishCampaign(campaignIndex, lastResult, out bool first);
@@ -244,7 +246,7 @@ namespace GameClient
                 lastOutcome = null; return;
             }
             if (testBattle) { lastOutcome = null; return; } // test: ordu/yağma/XP işlenmez
-            lastOutcome = g.FinishAttack(sim, lastResult, curTarget.Level);
+            lastOutcome = g.FinishAttack(sim, lastResult, curTarget.Level, onlineBattleId != null ? onlineExtraLoot : 0);
             if (onlineBattleId != null) { StartCoroutine(OnlineFinish(onlineBattleId, sim.CommandsText(), lastResult)); onlineBattleId = null; }
             AddLevelUpPopups(lastOutcome.LevelUps);
             if (warBattle && g.MyGuild != null)
@@ -271,6 +273,8 @@ namespace GameClient
 
         private void CloseBattle()
         {
+            if (battleAct != null && sim != null && !battleOver) { sim.Retreat(); FinishBattle(); } // özel savaş yarıda kapandı: geri çekilme sayılır
+            specialKind = null; siegeIndex = -1; onlineExtraLoot = 0; battleAct = null;
             if (onlineBattleId != null && sim != null && !sim.Finished) { StartCoroutine(OnlineFinish(onlineBattleId, sim.CommandsText(), null)); onlineBattleId = null; } // savaş bitmeden kapandı: sunucu kalan süreyi komutsuz oynatır
             sim = null; battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; testBattle = false; campaignIndex = -1; warBattle = false;
             celebrate = false; floatTexts.Clear(); structPrevHp = null;
@@ -534,6 +538,8 @@ namespace GameClient
             {
                 var st = sim.Soldiers[soldierViews.Count];
                 var tr = VillageArt.BuildSoldier(root, st.Type, st.Level);
+                if (st.Boss) tr.localScale *= 2.1f; // kuşatma bossu
+                else { var army = sim.Siege == null && !Watching ? ArmyColor(g.Live.Wearing("army")) : null; if (army.HasValue) VillageArt.Tint(tr, army.Value, 0.35f); }
                 if (soldierViews.Count < 12 || soldierViews.Count % 4 == 0) FxKit.DeployPuff(root, new Vector3(st.X / 1000f, 0.05f, st.Y / 1000f)); // toplu gönderimde her 4 askerde bir
                 if (st.AtkElement != TowerElement.None) { if (!ModelArt.ElementGear(tr, st.Type, st.AtkElement)) VillageArt.TintElement(tr, st.AtkElement); FxKit.SoldierAura(tr, st.AtkElement, st.Flying ? 0.45f : 0.28f); } // approved #121
                 soldierViews.Add(tr);
@@ -837,7 +843,8 @@ namespace GameClient
         {
             if (dragBlocked || pinching || (!held && !down)) { deployTimer = 0f; return; }
             // kırmızı alanın dışında basılırsa sürükleme kamerayı kaydırır (köydeki gibi); içinde basılırsa asker gönderir
-            if (down) battlePan = battleOver || sim.Finished || sim.IsReplay || !TryGetZoneCell(pos, out _, out _);
+            if (sim.Siege != null && down && !dragBlocked && TryGetCell(pos, out var pc)) TapPower(pc);
+            if (down) battlePan = sim.Siege != null || battleOver || sim.Finished || sim.IsReplay || !TryGetZoneCell(pos, out _, out _);
             if (battlePan)
             {
                 Vector2 delta = UnityEngine.InputSystem.Pointer.current.delta.ReadValue();

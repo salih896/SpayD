@@ -257,17 +257,80 @@ namespace GameClient
             }
         }
 
-        private float invTabTime; private int layoutDrawFrame = -10;
+        private float invTabTime, planOpen; private int layoutDrawFrame = -10;
+
+        // ---------- "Mimar planı" teması (approved #178): lacivert çizim kâğıdı, camgöbeği çizgiler, kayan ızgara ----------
+        private static readonly Vector2[] PlanCorners = { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f) };
+        private static Texture2D planGrid;
+        private static Texture2D PlanGrid
+        {
+            get
+            {
+                if (planGrid != null) return planGrid;
+                planGrid = new Texture2D(64, 64, TextureFormat.RGBA32, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear, hideFlags = HideFlags.HideAndDontSave };
+                for (int x = 0; x < 64; x++)
+                    for (int y = 0; y < 64; y++) planGrid.SetPixel(x, y, new Color(1f, 1f, 1f, x < 2 || y < 2 ? 1f : x % 16 == 0 || y % 16 == 0 ? 0.35f : 0f));
+                planGrid.Apply(true);
+                return planGrid;
+            }
+        }
+
+        private static void Blueprint(Rect r, float radius)
+        {
+            RD(r, new Color(0.035f, 0.11f, 0.22f, 0.95f), 0f, radius);
+            var old = GUI.color; GUI.color = new Color(0.4f, 0.8f, 1f, 0.16f * old.a);
+            float o = Time.unscaledTime * 0.04f; // ızgara yavaşça kayar
+            GUI.DrawTextureWithTexCoords(new Rect(r.x + 3f, r.y + 3f, r.width - 6f, r.height - 6f), PlanGrid, new Rect(o, o * 0.5f, r.width / 64f, r.height / 64f), true);
+            GUI.color = old;
+            RD(r, new Color(0.4f, 0.85f, 1f, 0.9f), 2f, radius);
+        }
+
+        private static bool PlanTab(Rect r, string label, bool on, int i)
+        {
+            float lift = on ? 2f + Mathf.Sin(Time.unscaledTime * 3f) : 0f; r.y -= lift;
+            RD(r, on ? new Color(0.16f, 0.55f, 0.8f, 0.98f) : new Color(0.06f, 0.18f, 0.33f, 0.95f), 0f, 9f);
+            RD(r, on ? Color.white : new Color(0.4f, 0.75f, 0.95f, 0.7f), on ? 2f : 1.2f, 9f);
+            GUI.Label(r, "<size=14><b>" + label + "</b></size>", UiTheme.Center);
+            return GUI.Button(r, GUIContent.none, GUIStyle.none);
+        }
+
+        /// <summary>Açılış: köyün üstünden bir çizim ışığı geçer.</summary>
+        private static void PlanSweep(float w, float h, float t)
+        {
+            if (t > 0.7f) return;
+            float x = Mathf.Lerp(-80f, w + 80f, t / 0.7f), a = 1f - t / 0.7f; var old = GUI.color;
+            GUI.color = new Color(0.1f, 0.35f, 0.6f, 0.35f * a); GUI.DrawTexture(new Rect(0f, 0f, w, h), UiTheme.White);
+            GUI.color = new Color(0.5f, 0.9f, 1f, 0.5f); GUI.DrawTexture(new Rect(x - 60f, 0f, 120f, h), FxKit.Glow, ScaleMode.StretchToFill, true);
+            GUI.color = new Color(0.85f, 1f, 1f, 0.9f); GUI.DrawTexture(new Rect(x - 1.5f, 0f, 3f, h), UiTheme.White);
+            GUI.color = old;
+        }
+
+        /// <summary>Düzen kipinde köyün üstünde parlayan plan ızgarası (Rebuild kurar, her karede nabız atar).</summary>
+        private Material planMat;
+        private void BuildPlanGrid()
+        {
+            if (!LayoutMode) return;
+            var q = GameObject.CreatePrimitive(PrimitiveType.Quad); Destroy(q.GetComponent<Collider>());
+            float n = layout.Size, c = (n - 1f) * 0.5f;
+            q.name = "planGrid"; q.transform.SetParent(viewRoot, false); q.transform.SetPositionAndRotation(new Vector3(c, 0.045f, c), Quaternion.Euler(90f, 0f, 0f)); q.transform.localScale = new Vector3(n, n, 1f);
+            if (planMat == null) planMat = new Material(FxKit.Mat(PlanGrid, true));
+            planMat.mainTextureScale = new Vector2(n, n);
+            var mr = q.GetComponent<MeshRenderer>(); mr.sharedMaterial = planMat; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
+
+        private void PulsePlanGrid()
+        {
+            if (planMat != null && LayoutMode) { var c = new Color(0.35f, 0.8f, 1f, 1f) * (0.22f + 0.1f * Mathf.Sin(Time.time * 2.2f)); if (planMat.HasProperty("_BaseColor")) planMat.SetColor("_BaseColor", c); else planMat.color = c; }
+        }
 
         /// <summary>Köy Düzeni üst şeridi (12.12.2026): Yol / Kule / Tuzak / Kışla hakları küçük dolum çubuklarıyla; dolu olan turuncu. Sağda ödenecek bedel.</summary>
         private void DrawLayoutChips(Rect sr, ResourceCost cost)
         {
-            GUI.DrawTexture(sr, UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.08f, 0.06f, 0.04f, 0.82f), 0f, 12f);
-            GUI.DrawTexture(sr, UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.85f, 0.70f, 0.38f, 0.9f), 1.5f, 12f);
+            Blueprint(sr, 12f);
             var chips = new[] { ("Yol", draft.PlacedRoads, draft.RoadLimit), ("Kule", draft.TowerCount, g.MaxTowers), ("Tuzak", draft.TrapCount, g.MaxTraps), ("Kışla", draft.CountBuildings(BuildingType.Barracks), g.MaxCountOf(BuildingType.Barracks)) };
             bool pay = cost.Wood + cost.Stone + cost.Gold + cost.Iron > 0;
             float cwid = Mathf.Min(150f, (sr.width - (pay ? 250f : 16f)) / chips.Length), x = sr.x + 10f;
-            GUI.Label(new Rect(x, sr.y, 120f, sr.height), "<size=13><b>KÖY DÜZENİ</b></size>"); x += 104f;
+            GUI.Label(new Rect(x, sr.y, 120f, sr.height), "<size=13><b><color=#8fe4ff>KÖY PLANI</color></b></size>"); x += 104f;
             cwid = Mathf.Min(cwid, (sr.xMax - x - (pay ? 230f : 8f)) / chips.Length);
             foreach (var (name, have, max) in chips)
             {
@@ -284,14 +347,16 @@ namespace GameClient
 
         private void DrawLayoutMode(float w, float h)
         {
-            var dark = new GUIStyle(UiTheme.Skin.label) { normal = { textColor = new Color(0.25f, 0.15f, 0.07f) }, alignment = TextAnchor.UpperCenter, fontSize = 13 };
+            var dark = new GUIStyle(UiTheme.Skin.label) { normal = { textColor = new Color(0.88f, 0.96f, 1f) }, alignment = TextAnchor.UpperCenter, fontSize = 13 };
 
             // üst bilgi şeridi
             var cost = draft.NewCost();
-            var sr = new Rect(Mathf.Max(8f, w * 0.5f - 420f), 104f, Mathf.Min(w - 16f, 840f), 30f);
-            DrawLayoutChips(sr, cost); uiRects.Add(sr);
-            if (Time.frameCount - layoutDrawFrame > 2) invTabTime = Time.unscaledTime; // Köy Düzeni yeni açıldı: kartlar sırayla gelsin
+            if (Time.frameCount - layoutDrawFrame > 2) invTabTime = planOpen = Time.unscaledTime; // Köy Düzeni yeni açıldı: kartlar sırayla gelsin
             layoutDrawFrame = Time.frameCount;
+            float since = Time.unscaledTime - planOpen, slide = 1f - EaseOutBack(Mathf.Clamp01(since / 0.4f));
+            PlanSweep(w, h, since);
+            var sr = new Rect(Mathf.Max(8f, w * 0.5f - 420f), 104f - slide * 70f, Mathf.Min(w - 16f, 840f), 30f);
+            DrawLayoutChips(sr, cost); uiRects.Add(sr);
             bool ok = draftOk; // Rebuild'de (düzen değişince) hesaplanır
             var vr = new Rect(sr.x, sr.yMax + 4f, sr.width, 26f);
             bool showToast = Time.time < toastUntil;
@@ -300,13 +365,14 @@ namespace GameClient
             // alt panel: sekmeler + kartlar + düğmeler
             invPanelGui = new Rect(0f, h - InvPanelH, w, InvPanelH);
             uiRects.Add(invPanelGui);
-            GUI.Box(invPanelGui, "");
+            var planM = GUI.matrix; if (slide > 0.001f) GUI.matrix = planM * Matrix4x4.Translate(new Vector3(0f, slide * InvPanelH, 0f)); // panel alttan kayarak gelir
+            Blueprint(new Rect(-6f, invPanelGui.y, w + 12f, InvPanelH + 12f), 14f);
             float tx = 10f;
             for (int i = 0; i < InvTabs.Length; i++)
             {
                 string label = InvTabs[i] + (i == 0 ? " " + draft.Inventory.Count : "");
                 float tw = i == 0 ? 136f : 100f;
-                if (SelBtn(new Rect(tx, h - InvPanelH + 6f, tw, 30f), label, invTab == i)) { if (invTab != i) invTabTime = Time.unscaledTime; invTab = i; invScroll = 0f; }
+                if (PlanTab(new Rect(tx, h - InvPanelH + 6f, tw, 30f), label, invTab == i, i)) { if (invTab != i) invTabTime = Time.unscaledTime; invTab = i; invScroll = 0f; }
                 tx += tw + 4f;
             }
             if (PressBtn(new Rect(tx + 8f, h - InvPanelH + 6f, 170f, 30f), "<size=13>Tümünü envantere al</size>", UiTheme.BtnRed))
@@ -319,8 +385,9 @@ namespace GameClient
             if (draft.Inventory.Count > 0)
                 UiArrow(new Vector2(10f + 68f, h - InvPanelH - 2f), "Yerleştir");
             float btnW = 120f, bx = w - btnW - 10f;
-            if (GUI.Button(new Rect(bx, h - InvPanelH + 8f, btnW, 46f), "ONAYLA", UiTheme.BtnGreen)) { ConfirmLayout(); return; }
-            if (GUI.Button(new Rect(bx, h - InvPanelH + 60f, btnW, 40f), "İptal", UiTheme.BtnRed)) { ExitLayout(); Toast("Değişiklikler atıldı"); return; }
+            if (ok) { float pg = 0.35f + 0.3f * Mathf.Sin(Time.unscaledTime * 4f); RD(new Rect(bx - 4f, h - InvPanelH + 4f, btnW + 8f, 54f), new Color(0.5f, 1f, 0.6f, pg), 2.5f, 12f); } // düzen geçerli: düğme nefes alır
+            if (GUI.Button(new Rect(bx, h - InvPanelH + 8f, btnW, 46f), "ONAYLA", UiTheme.BtnGreen)) { GUI.matrix = planM; ConfirmLayout(); return; }
+            if (GUI.Button(new Rect(bx, h - InvPanelH + 60f, btnW, 40f), "İptal", UiTheme.BtnRed)) { GUI.matrix = planM; ExitLayout(); Toast("Değişiklikler atıldı"); return; }
             if (GUI.Button(new Rect(bx, h - InvPanelH + 106f, btnW, 40f), entranceMode ? "Giriş: AÇIK" : "Giriş", entranceMode ? UiTheme.BtnOn : GUI.skin.button)) entranceMode = !entranceMode;
 
             // kart alanı
@@ -399,7 +466,9 @@ namespace GameClient
                 GUI.color = new Color(0f, 0f, 0f, 0.35f * ap);
                 GUI.DrawTexture(new Rect(cr.x + 3f, cr.y + 4f, cr.width, cr.height), UiTheme.White, ScaleMode.StretchToFill, true, 0f, GUI.color, 0f, 10f);
                 GUI.color = enabled ? new Color(1f, 1f, 1f, ap) : new Color(1f, 1f, 1f, 0.5f * ap);
-                GUI.Box(cr, "", UiTheme.Parchment);
+                RD(cr, new Color(0.07f, 0.2f, 0.36f, 0.97f * GUI.color.a), 0f, 10f);
+                RD(cr, enabled ? new Color(0.45f, 0.85f, 1f, (0.65f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.4f + i)) * GUI.color.a) : new Color(0.35f, 0.45f, 0.55f, GUI.color.a), 1.6f, 10f);
+                foreach (var k2 in PlanCorners) RD(new Rect(cr.x + 5f + k2.x * (cw - 18f), cr.y + 11f + k2.y * (ch - 24f), 8f, 8f), new Color(0.55f, 0.9f, 1f, 0.35f * GUI.color.a), 1.2f, 1f); // teknik çizim köşeleri
                 GUI.DrawTexture(new Rect(cr.x + 4f, cr.y + 3f, cr.width - 8f, 5f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(col.r, col.g, col.b, (enabled ? 0.95f : 0.4f) * ap), 0f, 2.5f);
                 GUI.color = new Color(1f, 1f, 1f, ap);
                 if (!enabled && invTab != 0)
@@ -435,6 +504,7 @@ namespace GameClient
             }
             HandlePaletteDrag(new Rect(0f, 0f, inner.width, inner.height), cw, maxScroll > 0f);
             GUI.EndGroup();
+            GUI.matrix = planM;
 
             // sürüklenen öğe etiketi (parmağın yanında)
             if (dragItem != null)

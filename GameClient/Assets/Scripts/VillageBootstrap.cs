@@ -19,7 +19,7 @@ namespace GameClient
     public sealed partial class VillageBootstrap : MonoBehaviour
     {
         private enum Tool { Pan, Select }
-        private enum Tab { Village, Barracks, Research, Quests, Attack, Menu, TestArmy, Guild, Shop }
+        private enum Tab { Village, Barracks, Research, Quests, Attack, Menu, TestArmy, Guild, Shop, Live }
 
         private GameState g;
         private DefenseSetup view;
@@ -216,6 +216,7 @@ namespace GameClient
             CheckQuestCompletions();
             Sfx.SetBattle(sim != null); // savaşta savaş müziği, köyde köy müziği
             if (DayCycle.NightChanged) { DayCycle.NightChanged = false; dirty = true; } // gece pencere ışıkları
+            PulsePlanGrid();
             ProductionPops(); // köyde "+N kaynak" yazıları
             if (!locked) { if (sim != null) StepBattle(); else TickGame(); }
             OnlineTick();
@@ -371,6 +372,11 @@ namespace GameClient
                 else if (speedJob != null) speedJob = null;
                 else if (tab != Tab.Village) { tab = Tab.Village; selCell = new GridPos(-1, -1); dirty = true; }
                 else if (selCell.X >= 0) { selCell = new GridPos(-1, -1); dirty = true; }
+                else if (draft == null && !showTitle) // geri tuşu: oturum özeti, ikinci basışta çıkış
+                {
+                    if (Time.unscaledTime < quitUntil) { LastSave(); Application.Quit(); }
+                    quitUntil = Time.unscaledTime + 4f; Toast(g.Queue.Items.Count > 0 ? "Ordun eğitimde. Çıkmak için bir daha bas" : "Çıkmak için bir daha bas");
+                }
             }
             var ptr = Pointer.current;
             if (ptr == null) return;
@@ -388,6 +394,7 @@ namespace GameClient
                 if (tool == Tool.Select && released && !dragging && !dragBlocked && tab == Tab.Village)
                 {
                     selCell = TryGetCell(pos, out var tapCell) ? tapCell : new GridPos(-1, -1);
+                    if (decorTool >= 0) { if (selCell.X >= 0) PlaceDecor(selCell); selCell = new GridPos(-1, -1); return; }
                     towerTab = 0; // kuleye dokununca önce hız/hasar/menzil görünsün (approved #121)
                     // tuzağa dokununca nasıl çalıştığını göster (yalnızca görsel önizleme)
                     if (g.Traps.TryGetValue(selCell, out var tapTrap))

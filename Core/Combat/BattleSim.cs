@@ -28,6 +28,7 @@ namespace GameCore.Combat
     {
         public int Id; public SoldierType Type; public int Level;
         public readonly List<GridPos> Trapped = new List<GridPos>(); // bu askeri etkilemiş tuzaklar
+        public bool Boss; // kuşatma bossu (approved #177)
         public bool Champion; // Lonca Savaşçısı: stoktan gelmez, kayıp/dönüş sayımına girmez
         public int Hp, MaxHp, Attack, IntervalTicks, RangeMilli, SpeedMilli, ArmorPct, FireResistPct, SplashMilli;
         public bool Flying, Mounted, Alive = true, Idle;
@@ -55,6 +56,18 @@ namespace GameCore.Combat
     /// Köy sahibinin askerleri savaşmaz; yalnızca kuleler savunur (GDD Bölüm 13).
     /// Aynı girdi + aynı komutlar = aynı sonuç (sunucu otoritesi için).
     /// </summary>
+    /// <summary>Boss kuşatması (approved #177): köye zamanlı dalgalar ve boss gelir; oyuncu kuleleri ve üç köy gücüyle savunur.</summary>
+    public sealed class SiegeSpec
+    {
+        public SoldierType Boss; public int Level = 1, HpPct = 100, AtkPct = 100, ArmorAdd, SpawnTick = 200;
+        public TowerElement Element;
+        public SoldierType Summon; public int SummonCount, SummonEvery;  // boss adam çağırır
+        public int RoarEvery;                                            // kükreme: kuleler 2 sn susar
+        public List<(int Tick, SoldierType Type, int X)> Waves = new List<(int, SoldierType, int)>();
+    }
+
+    public enum SiegePower { Meteor, Frost, Repair }
+
     public sealed class BattleSim
     {
         public const int TicksPerSecond = 10;
@@ -101,7 +114,7 @@ namespace GameCore.Combat
         public readonly long[] DamageByType = new long[ContentCatalog.SoldierTypeCount];
 
         // ---------- Tekrar (approved #137): aynı girdi + aynı komutlar = aynı savaş ----------
-        private struct Command { public int Tick; public SoldierType Type; public int X, Row; public bool Retreat; }
+        private struct Command { public int Tick; public SoldierType Type; public int X, Row; public bool Retreat, Power; }
         private readonly List<Command> log = new List<Command>();
         private readonly Dictionary<SoldierType, int> startStock;
         private readonly int seed;
@@ -109,7 +122,7 @@ namespace GameCore.Combat
         private int scriptAt;
         public bool IsReplay => script != null;
         // savaş kodu (BattleCode) için girdiler
-        internal DefenseSetup Setup => setup;
+        public DefenseSetup Setup => setup;
         internal IReadOnlyDictionary<SoldierType, int> StartStock => startStock;
         internal int Seed => seed;
         internal int LevelOf(SoldierType t) => levels != null && levels.TryGetValue(t, out var l) ? Math.Max(1, l) : 1;
@@ -117,7 +130,7 @@ namespace GameCore.Combat
         /// <summary>Bu savaşı baştan oynatan kopya; komutlar kendi adımlarında kendiliğinden verilir.</summary>
         public BattleSim NewReplay() => new BattleSim(setup, startStock, levels, seed)
         {
-            AttackerMods = AttackerMods, AttackerElements = AttackerElements, ChampionLevel = ChampionLevel, ChampionType = ChampionType, Twist = Twist,
+            AttackerMods = AttackerMods, AttackerElements = AttackerElements, ChampionLevel = ChampionLevel, ChampionType = ChampionType, Twist = Twist, Siege = Siege,
             script = new List<Command>(script ?? log)
         };
 
@@ -129,7 +142,7 @@ namespace GameCore.Combat
             {
                 if (sb.Length > 0) sb.Append(';');
                 sb.Append(c.Tick).Append(',');
-                if (c.Retreat) sb.Append('R'); else sb.Append((int)c.Type).Append(',').Append(c.X).Append(',').Append(c.Row);
+                if (c.Retreat) sb.Append('R'); else if (c.Power) sb.Append("P,").Append((int)c.Type).Append(',').Append(c.Row * 100 + c.X); else sb.Append((int)c.Type).Append(',').Append(c.X).Append(',').Append(c.Row);
             }
             return sb.ToString();
         }
@@ -156,6 +169,12 @@ namespace GameCore.Combat
                     if (f.Length < 2 || !int.TryParse(f[0], out int tick) || tick < last || tick > TimeLimitTicks) { error = "Bozuk komut"; return false; }
                     last = tick;
                     if (f.Length == 2 && f[1] == "R") { list.Add(new Command { Tick = tick, Retreat = true }); continue; }
+                    if (f.Length == 4 && f[1] == "P")
+                    {
+                        if (!int.TryParse(f[2], out int pk) || !int.TryParse(f[3], out int cell) || pk < 0 || pk > 2 || cell < 0 || cell % 100 >= size || cell / 100 >= size) { error = "Bozuk komut"; return false; }
+                        list.Add(new Command { Tick = tick, Power = true, Type = (SoldierType)pk, X = cell % 100, Row = cell / 100 });
+                        continue;
+                    }
                     if (f.Length != 4 || !int.TryParse(f[1], out int ty) || !int.TryParse(f[2], out int x) || !int.TryParse(f[3], out int row)
                         || ty < 0 || ty >= ContentCatalog.SoldierTypeCount) { error = "Bozuk komut"; return false; }
                     list.Add(new Command { Tick = tick, Type = (SoldierType)ty, X = x, Row = row });
@@ -170,7 +189,7 @@ namespace GameCore.Combat
             for (; script != null && scriptAt < script.Count && script[scriptAt].Tick <= Tick; scriptAt++)
             {
                 var c = script[scriptAt];
-                if (c.Retreat) Retreat(); else Deploy(c.Type, c.X, c.Row, out _);
+                if (c.Retreat) Retreat(); else if (c.Power) UsePower((SiegePower)(int)c.Type, c.X, c.Row); else Deploy(c.Type, c.X, c.Row, out _);
             }
         }
         /// <summary>Saldıranın asker türü başına (saldırı, savunma) elementi; Deploy'da askere yazılır.</summary>
@@ -280,12 +299,71 @@ namespace GameCore.Combat
             Finished = true;
         }
 
+        // ---------- Boss kuşatması ----------
+        public SiegeSpec Siege;
+        public SimSoldier BossUnit { get; private set; }
+        public int SiegeWave { get; private set; } // çıkan dalga askeri sayısı
+        public bool BossEnraged { get; private set; }
+        public bool BossDead => BossUnit != null && !BossUnit.Alive;
+        public const int PowerEvery = 120, MaxPowers = 4, PowerRadius = 1600;
+        private int powersUsed, roarUntil;
+        public bool Roaring => Tick < roarUntil;
+        /// <summary>Kullanılabilir güç: 2 ile başlar, 12 savaş saniyesinde bir artar, en çok 4 birikir.</summary>
+        public int Powers => Siege == null ? 0 : Math.Min(MaxPowers, 2 + Tick / PowerEvery - powersUsed);
+
+        /// <summary>Köy gücü: Göktaşı alan hasarı, Ayaz dondurur, Onarım yapıları iyileştirir. Aynı komutlar sunucuda da işler.</summary>
+        public bool UsePower(SiegePower k, int x, int y)
+        {
+            if (Finished || Siege == null || x < 0 || y < 0 || x >= size || y >= size || Powers <= 0) return false;
+            powersUsed = 2 + Tick / PowerEvery - Powers + 1; // biriken fazlası yanmış sayılır
+            log.Add(new Command { Tick = Tick, Power = true, Type = (SoldierType)(int)k, X = x, Row = y });
+            const long r2 = (long)PowerRadius * PowerRadius;
+            if (k == SiegePower.Repair)
+            {
+                foreach (var st in structures) if (st.Alive && CombatMath.DistSq(st.CenterX, st.CenterY, x * 1000, y * 1000) <= r2) st.Hp = Math.Min(st.MaxHp, st.Hp + st.MaxHp * 35 / 100);
+                return true;
+            }
+            foreach (var s in soldiers)
+            {
+                if (!s.Alive || CombatMath.DistSq(s.X, s.Y, x * 1000, y * 1000) > r2) continue;
+                if (k == SiegePower.Frost) { s.RootUntil = Math.Max(s.RootUntil, Tick + (s.Boss ? 25 : 50)); s.SlowUntil = Math.Max(s.SlowUntil, Tick + 80); }
+                else { s.Hp -= s.MaxHp * (s.Boss ? 4 : 60) / 100; if (s.Hp <= 0) { s.Hp = 0; s.Alive = false; } }
+            }
+            return true;
+        }
+
+        private void StepSiege()
+        {
+            for (; SiegeWave < Siege.Waves.Count && Siege.Waves[SiegeWave].Tick <= Tick; SiegeWave++)
+                SpawnFoe(Siege.Waves[SiegeWave].Type, Siege.Waves[SiegeWave].X);
+            if (BossUnit == null)
+            {
+                if (Tick < Siege.SpawnTick) return;
+                var b = SpawnFoe(Siege.Boss, size / 2);
+                b.Boss = true; b.MaxHp = b.Hp = (int)Math.Min(int.MaxValue, (long)b.MaxHp * Siege.HpPct / 100); b.Attack = (int)((long)b.Attack * Siege.AtkPct / 100);
+                b.ArmorPct = Math.Min(80, b.ArmorPct + Siege.ArmorAdd); b.AtkElement = b.DefElement = Siege.Element; b.SpeedMilli = Math.Max(1, b.SpeedMilli * 80 / 100);
+                BossUnit = b; return;
+            }
+            if (!BossUnit.Alive) return;
+            int age = Tick - Siege.SpawnTick;
+            if (Siege.SummonEvery > 0 && age % Siege.SummonEvery == 0) for (int i = 0; i < Siege.SummonCount; i++) SpawnFoe(Siege.Summon, (size / 2 + i * 2 + 1) % size);
+            if (Siege.RoarEvery > 0 && age % Siege.RoarEvery == 0) roarUntil = Tick + 20;
+            if (!BossEnraged && BossUnit.Hp * 2L <= BossUnit.MaxHp) { BossEnraged = true; BossUnit.Attack = BossUnit.Attack * 140 / 100; BossUnit.SpeedMilli = BossUnit.SpeedMilli * 125 / 100; }
+        }
+
+        private SimSoldier SpawnFoe(SoldierType t, int x)
+        {
+            Spawn(t, Siege.Level, x, 1 + soldiers.Count % VillageLayout.AttackZoneRows, true);
+            return soldiers[soldiers.Count - 1];
+        }
+
         // ---------- Adım ----------
         public void Step()
         {
             if (Finished) return;
             RunScript();
             if (Finished) return; // tekrar: geri çekilme anı
+            if (Siege != null) StepSiege();
             StepTowers();
             for (int i = 0; i < soldiers.Count; i++) StepSoldier(soldiers[i]);
             for (int i = roadWalls.Count - 1; i >= 0; i--) // yıkılan duvarın karesi yürünebilir yol olur
@@ -311,6 +389,7 @@ namespace GameCore.Combat
             bool anyStruct = false;
             for (int i = 0; i < structures.Count; i++) if (structures[i].Alive) { anyStruct = true; break; }
             if (!anyStruct || Tick >= TimeLimitTicks) { Finished = true; return; }
+            if (Siege != null) { if (BossDead) Finished = true; return; } // boss ölünce kuşatma biter
 
             int stockLeft = 0;
             foreach (var kv in stock) stockLeft += kv.Value;
@@ -362,7 +441,7 @@ namespace GameCore.Combat
 
         private bool Within(int from, int to) => Tick >= from && Tick < to;
         /// <summary>Kuleler şu an susturulmuş mu / hırslı mı (istemci duyurusu).</summary>
-        public bool TowersSilent => Twist != null && Within(Twist.SilenceFrom, Twist.SilenceTo);
+        public bool TowersSilent => Roaring || Twist != null && Within(Twist.SilenceFrom, Twist.SilenceTo);
         public bool TowersRaging => Twist != null && Within(Twist.RageFrom, Twist.RageTo);
 
         private int TwistDamage(SimStructure t, int dmg)

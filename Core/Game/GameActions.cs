@@ -76,6 +76,7 @@ namespace GameCore.Game
                     case "campaign": return Campaign(g, a, out error);
                     // uzun soluklu içerik (approved #172)
                     case "special": return Special(g, a, out error);
+                    case "siege": return BossSiege.Replay(g, a, out error);
                     case "ladder": N(0); return SpecialBattles.TryCashLadder(g, out _, out error);
                     case "explore": N(0); return g.Live.TryExplore(g, out error);
                     case "trade": N(1); return g.Live.TryTrade(g, dayIndex, I(0), out error);
@@ -124,7 +125,7 @@ namespace GameCore.Game
         }
 
         /// <summary>Sunucuda baştan oynatılan (pahalı) işlem mi.</summary>
-        public static bool IsBattle(string line) => line != null && (line.StartsWith("campaign", StringComparison.Ordinal) || line.StartsWith("special", StringComparison.Ordinal));
+        public static bool IsBattle(string line) => line != null && (line.StartsWith("campaign", StringComparison.Ordinal) || line.StartsWith("special", StringComparison.Ordinal) || line.StartsWith("siege", StringComparison.Ordinal));
 
         /// <summary>campaign i komutlar: sabit Sefer savaşı (bölüm ordusu, tohum 9100+i) baştan oynatılır, sonucu sunucu hesaplar.</summary>
         private static bool Campaign(GameState g, string[] a, out string error)

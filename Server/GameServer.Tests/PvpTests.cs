@@ -42,6 +42,18 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
         return c;
     }
 
+    [Fact]
+    public async Task AyniKoyeTekrar_YalnizcaSonYenilgiden()
+    {
+        var c = await Player(Village("Inatci", 4, 10, 30), TimeSpan.Zero);
+        Assert.Equal(HttpStatusCode.BadRequest, (await c.PostAsJsonAsync("/v1/battle/start", new { difficulty = 2, mode = "again" })).StatusCode);
+        var first = await J(await c.PostAsJsonAsync("/v1/battle/start", new { difficulty = 2 }));
+        await c.PostAsJsonAsync($"/v1/battle/{first.GetProperty("battleId").GetString()}/finish", new { commands = "" }); // asker gönderilmedi: yenilgi
+        var again = await J(await c.PostAsJsonAsync("/v1/battle/start", new { difficulty = 0, mode = "again" }));
+        foreach (var k in new[] { "targetSeed", "targetLevel", "difficulty" }) Assert.Equal(first.GetProperty(k).GetInt32(), again.GetProperty(k).GetInt32());
+        Assert.NotEqual(first.GetProperty("seed").GetInt32(), again.GetProperty("seed").GetInt32());
+    }
+
     private static async Task<GameState> Saved(HttpClient c) => Load((await J(await c.GetAsync("/v1/save"))).GetProperty("data").GetString());
 
     [Fact]

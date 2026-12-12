@@ -1051,6 +1051,7 @@ namespace GameCore.Game
             // asker türüne göre süre: uzun eğitilen asker daha uzun geliştirilir (eğitim 3 dk = 1x; 2 dk 0,67x … 10 dk 3,3x)
             if (kind == JobKind.Soldier) info.Seconds = (int)Math.Max(5, (long)info.Seconds * Math.Max(120, ContentCatalog.Soldier(soldier).TrainSeconds) / 180);
             else info.Seconds = (int)Math.Max(5, Math.Min(int.MaxValue / 2, (long)info.Seconds * GameRules.StructureTimeMultiplier * GameRules.EarlyLevelTimePct(info.TargetLevel) * typePct / 10000)); // yapılar 10 kat uzun (approved #117, #120), ilk seviyeler kısa ve türe göre farklı (#150)
+            if (kind != JobKind.Soldier && Calendar.EventOf(Today) == DayEvent.BuilderDay) info.Seconds = (int)Math.Max(5, (long)info.Seconds * Calendar.BuilderDayPct / 100);
             if (info.TargetLevel > GameRules.MaxStructureLevel(lvl)) info.Block = info.TargetLevel > GameRules.MaxLevel ? "En üst seviye" : "Oyuncu seviyesi " + info.TargetLevel + " gerekli";
             else if (kind == JobKind.Soldier && BarracksMaxLevel() < info.TargetLevel) info.Block = "Kışla Sv " + info.TargetLevel + " gerekli";
             else if (kind == JobKind.Soldier && !SoldierUnlocked(soldier)) info.Block = SoldierLockReason(soldier);
@@ -1245,6 +1246,7 @@ namespace GameCore.Game
             if (!Queue.TryEnqueue(t, Wallet, Level, out error)) return false;
             var it = Queue.Items[Queue.Items.Count - 1];
             it.RemainingSeconds = Math.Max(5, (int)((long)it.RemainingSeconds * (1000 - Research.Total(ResearchStat.TrainTime)) / 1000));
+            if (Calendar.EventOf(Today) == DayEvent.TrainDay) it.RemainingSeconds = Math.Max(5, it.RemainingSeconds * Calendar.TrainDayPct / 100);
             return true;
         }
 

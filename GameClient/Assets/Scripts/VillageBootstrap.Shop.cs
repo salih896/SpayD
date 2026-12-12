@@ -255,7 +255,7 @@ namespace GameClient
             GUI.DrawTexture(new Rect(c.x - 15f, wr.y - 12f, 30f, 26f), UiTheme.WheelPointer());
             UiTheme.Dot(new Rect(c.x - 22f, c.y - 22f, 44f, 44f), new Color(0.98f, 0.80f, 0.40f));
 
-            if (!spinning && !spinShown) { spinShown = true; Toast(DiamondShop.PrizeName(DiamondShop.WheelBoard(spinBoard)[spinSlot]) + " kazandın"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); }
+            if (!spinning && !spinShown) { spinShown = true; Toast(DiamondShop.PrizeName(DiamondShop.WheelBoard(spinBoard)[spinSlot]) + " kazandın"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); if (DiamondShop.WheelTiers[spinSlot] == 3) { Banner("ALTIN DİLİM!", new Color(1f, 0.85f, 0.35f)); Shake(0.1f, 0.3f); } }
 
             // sağ: ödüller ve şansları (mağaza kuralları gereği görünür), çevir düğmesi
             float x = wr.xMax + 24f, w = area.xMax - x, y = area.y + 2f;
