@@ -8,7 +8,7 @@ using Unity.Notifications;
 
 namespace GameClient
 {
-    /// <summary>Telefon bildirimleri (yerel, sunucusuz; approved #174): oyun arka plana geçince en çok 3 bildirim kurulur, gece 22-09 sessizdir, açılınca hepsi silinir.</summary>
+    /// <summary>Telefon bildirimleri (yerel, sunucusuz; approved #179): oyun arka plana geçince en çok 3 bildirim kurulur, gece 22-09 sessizdir, açılınca hepsi silinir.</summary>
     public static class Notify
     {
         private const string Key = "notify_on", AskedKey = "notify_asked";

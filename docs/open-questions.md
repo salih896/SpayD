@@ -81,7 +81,7 @@ Aşağıdakiler KULLANICI OYNAYARAK İNCELEYECEK; tamamı yer tutucu/varsayımd�
 - Bot zafer oranı yeni askerler ve araştırma kataloğundan sonra ≈ %94 (hedef %60-80). TargetGenerator.LevelPowerPermille kalibrasyonu (CalibrateLevelPower, Explicit) yeniden çalıştırılmalı; yeni asker ve element değerleri geçici.
 
 - **Elmas satın alma (#124, 02.12.2026):** elmas gerçek parayla alınacak. Açık: paketler ve fiyatlar; mağaza hesapları (Google Play, App Store); sunucu doğrulaması (Aşama 7). Oyun içinde ücretsiz elmas da olacak mı?
-- **Eventler (#125, 02.12.2026):** düşük dereceli parşömenler buradan da gelecek. Türü, süresi ve ödülü kararlaştırılmadı. (Çark #126 ile yapıldı.)
+- ~~Eventler (#125)~~ **ÇÖZÜLDÜ (#172, #177):** hafta sonu 2 kat yağma, element festivali, Boss/Kışla/Ustalar Günü.
 - **Paralı çark ve yasal kurallar (#128, 02.12.2026):** elmas gerçek parayla satılınca paralı çark "ganimet kutusu" sayılabilir; bazı ülkelerde kısıtlı. Yayından önce ülke ve yaş kuralları kontrol edilmeli.
 - **Mağaza bilgileri (#130, 03.12.2026):** oyun adı ve paket kimliği (com.gamestudio.koysavunmasi; ilk yayından sonra DEĞİŞMEZ), yayıncı adı, destek e-postası, gizlilik sayfası adresi kullanıcıdan bekleniyor.
 
@@ -89,5 +89,5 @@ Aşağıdakiler KULLANICI OYNAYARAK İNCELEYECEK; tamamı yer tutucu/varsayımd�
 - **7c için not (04.12.2026):** yarım kalan saldırı #147 ile yenilgi sayılıyor (çözüldü). Kalan: çevrim içi "Rehberi geç" sunucuya gitmez (rehber adımı yerelde türetilir).
 - **Güvenlik geçişi (08.12.2026):** durum ve 7d öncesi yapılacaklar `docs/guvenlik-durumu.md`. Açık karar: savaş öncesi hesaplama sınırı kabul mü (hedef ve tohum istemciye gidiyor)?
 
-- **Asker yükseltme bedeli ve depo (12.12.2026 incelemesi):** asker yükseltmeleri depo hesabına katılmıyor (#157). Bu yüzden Sv14-24 arasında Dev, Bombacı, Şifacı, Mancınık ve Ejderha Binicisi gibi askerlerin kendi seviyesine yükseltme bedeli o seviyede kurulabilecek en büyük depoyu (2 depo + tüm depo araştırmaları) bile aşıyor. Örnek: Sv17 Mancınık 204.864 odun, en büyük depo 157.401. Sv30'a kadar hepsi açılıyor, kalıcı tıkanma yok; ama asker seviyesinin kule seviyesinden yaklaşık 6 geride kalmasının bir nedeni bu. Ekranda "Önce Kereste Deposu yükselt" yazıyor ama depo zaten en üst seviyede olabiliyor. Öneri: asker yükseltme bedelini asker bedelinin 8 katı yerine 5 katından hesaplamak, ya da en pahalı asker yükseltmesini de depo hesabına katmak. Karar gerekiyor.
+- ~~Asker yükseltme bedeli ve depo (12.12.2026)~~ **ÇÖZÜLDÜ (#173).**
 - **Bu notun üstündeki eski sayılar:** bot artık günlük baskınların %84'ünü savunuyor (önce 90'da 4); Normal hedeflere karşı bot zaferi %89. Baskın notu büyük ölçüde çözüldü.

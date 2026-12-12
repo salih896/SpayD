@@ -1,6 +1,8 @@
 # Geliştirme ve Oyuncu Listesi (12.12.2026)
 
-Bu belgedeki her şey **öneridir**, onaylanmış mekanik değildir. Bir madde onaylanınca `approved-mechanics.md`'ye yazılır ve uygulanır.
+**Durum (12.12.2026 akşam):** kullanıcı hepsini onayladı ("bunların hepsinin kurulumunu yap"); yapılanlar `approved-mechanics.md` #172-179'da. Yapılmayanlar: ücretli barındırma (gerçek oyuncular internetten oynasın diye), yazı boyutu ve tek elle düzen, video/GIF paylaşımı, tanıtım videosu, mağaza yayını.
+
+Aşağıdaki metin ilk öneri listesidir. Bir madde onaylanınca `approved-mechanics.md`'ye yazılır ve uygulanır.
 Öneriler oyunda şu an olan sistemlere dayanır: köy, yol/giriş, kuleler ve elementler, tuzaklar, 16 asker (Koçbaşı dahil), araştırma ağaçları, 10 bölümlük Sefer, Kolay/Normal/Zor hedefler, günlük baskın, yapay üyeli lonca ve lonca savaşı, çark, parşömenler, elmas mağazası, kupalar, günlük görevler, kilometre taşı görevleri ve 7 günlük giriş ödülü (#138).
 Oyunda **henüz olmayanlar**: rozetli başarım ekranı, haftalık görev, sezon, sıralama tablosu, kozmetik, etkinlik, intikam saldırısı, telefon bildirimi ve gerçek oyunculara karşı asenkron PvP (Aşama 7).
 

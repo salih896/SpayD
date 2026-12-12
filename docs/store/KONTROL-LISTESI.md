@@ -17,6 +17,7 @@
 6. Telefon ve tablet ekran görüntüleri (gerçek cihazdan).
 
 ## Konsol cevapları (bu sürüm için)
+- İzinler (12.12.2026): yerel bildirim için POST_NOTIFICATIONS (Android 13+) ve ilk zafer titreşimi için VIBRATE eklendi. Bildirimler cihazda kurulur, veri göndermez.
 - Play Veri güvenliği: veri toplanmıyor, paylaşılmıyor. Apple App Privacy: Data Not Collected.
 - Reklam: yok. Uygulama içi satın alma: yok. Hesap: yerel misafir, uygulama içinden silinir.
 - İçerik derecelendirme: çizgi film tarzı şiddet. Rastgele ödüllü çark var (gerçek para yok): soruda "evet, rastgele öğe" diye doğru cevapla.

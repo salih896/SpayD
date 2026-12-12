@@ -76,7 +76,7 @@ namespace GameCore.Game
             return new BattleSim(village, new Dictionary<SoldierType, int>(), null, 12000 + i) { Siege = siege };
         }
 
-        /// <summary>Yeni oyuncuya 30 saniyelik tanıtım: hazır köy, zayıf boss; ödül ve kayıt yok (approved #174).</summary>
+        /// <summary>Yeni oyuncuya 30 saniyelik tanıtım: hazır köy, zayıf boss; ödül ve kayıt yok (approved #179).</summary>
         public static BattleSim Intro(out DefenseSetup village)
         {
             village = TargetGenerator.Generate(10, 1, 7).Defense;

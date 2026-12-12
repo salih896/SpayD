@@ -237,3 +237,19 @@
 174. **Asker ve Kışla için ayrı tipik seviye eğrisi (aynı istek):** hedef köyler yeniden kalibre edildi (Normal %45, Zor %25; Kolay Sv3-12 %65, üst seviyede %90+).
 175. **Gerçek oyuncular (aynı istek, Aşama 7'nin ücretsiz kısmı):** asenkron PvP: benzer seviye ve kupa, 10 dk pasif, kalkansız (min Sv3) rakibin köyü; savunmaya uğrayan 3 saat kalkan alır, depolarının en çok %43'ü hedef olur. 24 saat içinde 1 intikam saldırısı. Sıralama tablosu. Davet kodu (Sv3+, hesap başına 1; iki tarafa da parşömen, elmas değil). Sunucu savaşı tekrar oynatarak doğrular. Barındırma (7d) ücretli, ayrı onay ister.
 176. **Savaş kodu (aynı istek):** biten her savaş kısa bir koda çevrilir; kodu giren aynı savaşı izler. Ekonomiye etkisi yok.
+177. **Bölümlü boss kuşatması ve yeni günler (kullanıcı isteği 12.12.2026: "farklı geliştirmeler, senaryo, eventler ve bosslar ayarla; boss olsun, kule savunması gibi bölümlü, o bossları yenmeye çalışalım"):** Tüm sayılar GEÇİCİ.
+    - **BOSSLAR** (Saldır ekranında 4. sekme): 12 bölüm, her birinde ayrı boss, hikâye ve güç: Goblin Kral Vızık, Dev Grumm, Demir Boynuz, Ayaz Cadı, Kızıl Kanat, Bataklık Ana, Taş Muhafız, Kül Beyi, Gece Avcısı, Fırtına Şahı, Gölge Kraliçe, İlk Ejderha. Yardımcı dalgaları ve boss oyuncunun KENDİ köyüne yürür; kuleler ve tuzaklar savunur. Köy gerçekte zarar görmez, ordu harcanmaz, yenilgide kayıp yok, deneme sınırı yok.
+    - **Oyuncunun üç gücü** (haritaya dokunarak): Göktaşı (alan hasarı), Ayaz (yavaşlatır), Onarım (kule iyileştirir). Savaşa 2 güçle başlanır, 20 saniyede 1 artar, en çok 4.
+    - Boss bölümüne göre adam çağırır, kuleleri susturur, uçar; canı azalınca öfkelenir. Bölümler sırayla açılır; önerilen seviye yazar.
+    - **Yıldız:** boss ölürse 1, köy hasarı %50 altındaysa 2, %20 altındaysa 3. İlk zafer bölüm ödülünü, her yeni yıldız 3 elması verir.
+    - **Denge:** önerilen seviyedeki 24 örnek köyde güç kullanmadan yaklaşık yarısı, güçlerle 12-24'ü kazanılır (test korur).
+    - **Yeni günler:** Boss Günü (salı: günün ilk boss zaferi ek parşömen), Kışla Günü (iki haftada bir çarşamba-perşembe: eğitim yarı süre), Ustalar Günü (cuma: yapı yükseltmesi %25 kısa).
+178. **Köy Düzeni yeni teması (aynı istek: "köy düzeni menüsünü değiştir, yeni tema olsun, animasyonlar ekle"):** "KÖY PLANI" mimar planı görünümü: mavi plan kâğıdı, hareketli çizgiler, açılışta tarama ışığı, alttan kayan panel, sırayla beliren kartlar, nabız atan ONAYLA, köy zemininde plan çizgileri. Kurallar (#yol/kule/tuzak hakları) değişmedi.
+179. **Geliştirme listesinin istemci kısmı (aynı istekler):**
+    - **Telefon bildirimi** (yerel, sunucusuz; Unity'nin ücretsiz Mobile Notifications 2.5.0 paketi): eğitim bitti, yükseltme bitti, ertesi gün 12:00 ücretsiz çark. En çok 3 bildirim, gece 22-09 arası sessiz (sabah 09:00'a kayar), oyun açılınca silinir. İzin rehber bittikten sonra bir kez sorulur; Ayarlar'dan kapatılır.
+    - **Tanıtım savunması:** yeni oyuncu OYNA'ya basınca önce hazır bir köyü goblin kralına karşı savunur (yaklaşık 30 sn, ödül ve kayıt yok), sonra rehber başlar. Cihazda bir kez gösterilir.
+    - **Hava görüntüsü günün havasıyla aynı** (#136'daki saate bağlı rastgele yağış yerine): fırtınada yağmur ve yumuşak şimşek parlaması, karda kar, kuraklıkta sıcak renk, tutulmada karanlık. Ayarlar'daki "Hava durumu" hepsini kapatır.
+    - **Keşifte gizlilik:** hedef önizlemesinde elementler ve gizli kule görünmez; gizli kule ilk atışında "GİZLİ KULE!" duyurusuyla çıkar.
+    - **İlk zafer** ayrı kutlanır (duyuru, bol konfeti, titreşim). Titreşim Ayarlar'dan kapatılır.
+    - **Renk körü desteği:** Ayarlar'da "Element adı" açılınca elementli kulelerin üstünde adı yazar.
+    - **Yapılmadı:** yazı boyutu ayarı ve tek elle düzen (pencereler sabit ölçülü; ayrı bir arayüz işi), kısa video/GIF paylaşımı (yerine savaş kodu var), tanıtım videosu.

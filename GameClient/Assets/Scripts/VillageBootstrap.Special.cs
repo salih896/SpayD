@@ -45,7 +45,7 @@ namespace GameClient
             if (k == SpecialKind.Boss) Banner("KARA KALE", new Color(0.85f, 0.4f, 1f));
         }
 
-        // ---------- yeni oyuncuya tanıtım savunması: ekonomi ekranından önce aksiyon (approved #174) ----------
+        // ---------- yeni oyuncuya tanıtım savunması: ekonomi ekranından önce aksiyon (approved #179) ----------
         private bool introSiege;
         private bool IntroDue => g.TutorialStep == 0 && g.TotalXp == 0 && PlayerPrefs.GetInt("intro_seen", 0) == 0;
 
