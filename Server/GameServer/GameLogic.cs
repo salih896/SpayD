@@ -25,6 +25,20 @@ public static class GameLogic
 
     public static string Store(GameState g, DateTimeOffset now) => GameSave.Save(g, now.ToUnixTimeSeconds());
 
+    /// <summary>Sıralama ve eşleştirme sütunları için kayıttan okunan özet.</summary>
+    public static (int level, int trophies, string name) Stats(string save)
+    {
+        long xp = 0; int cups = 0; string name = "Oyuncu";
+        foreach (var raw in save.Split('\n'))
+        {
+            var l = raw.TrimEnd();
+            if (l.StartsWith("xp ")) long.TryParse(l.AsSpan(3), out xp);
+            else if (l.StartsWith("trophy ")) int.TryParse(l.AsSpan(7), out cups);
+            else if (l.StartsWith("pname ")) name = l.Substring(6);
+        }
+        return (GameCore.Progression.ProgressionRules.LevelFromTotalXp(xp, out _), cups, name);
+    }
+
     public const int MaxActions = 500, MaxCampaignsPerBatch = 3;
     public static readonly TimeSpan ClockSkew = TimeSpan.FromSeconds(30);
 
@@ -39,7 +53,7 @@ public static class GameLogic
         failedAt = -1; error = null;
         if (acts == null || acts.Count == 0 || acts.Count > MaxActions) { error = "1-" + MaxActions + " işlem gönderilmeli"; return null; }
         // savaş tekrarı pahalı: pakette en çok 3 Sefer savaşı (sunucuyu meşgul etme)
-        if (acts.Count(x => x?.A != null && x.A.StartsWith("campaign")) > MaxCampaignsPerBatch) { error = "Pakette en çok " + MaxCampaignsPerBatch + " Sefer savaşı"; return null; }
+        if (acts.Count(x => GameActions.IsBattle(x?.A)) > MaxCampaignsPerBatch) { error = "Pakette en çok " + MaxCampaignsPerBatch + " savaş"; return null; }
         var g = GameSave.Load(save, ResourceConfig.CreateDefault(), out long cur);
         if (g == null) { error = "Kayıt bozuk"; return null; }
         long limit = (now + ClockSkew).ToUnixTimeSeconds();
@@ -69,32 +83,38 @@ public static class GameLogic
         public bool Victory; public int Stars, DamagePct, Xp, Trophies;
         public int[] Loot; // odun, taş, altın, demir
         public string Save;
+        [System.Text.Json.Serialization.JsonIgnore] public GameCore.Combat.BattleResult Result;
     }
 
     /// <summary>Savaşı komutlarla sunucuda baştan oynatır ve sonucu saldırana işler. Hata metni ya da sonuç.</summary>
-    public static Verdict Replay(string snapshot, int targetLevel, int difficulty, int targetSeed, int seed, string commands, DateTimeOffset now, out string error)
+    public static Verdict Replay(Battle b, string commands, DateTimeOffset now, out string error)
     {
-        try { return ReplayCore(snapshot, targetLevel, difficulty, targetSeed, seed, commands, now, out error); }
+        try { return ReplayCore(b, commands, now, out error); }
         catch (Exception) { error = "Savaş oynatılamadı"; return null; } // Core hatası hesabı kilitlemesin (süresi dolan savaş her istekte oynatılır)
     }
 
-    private static Verdict ReplayCore(string snapshot, int targetLevel, int difficulty, int targetSeed, int seed, string commands, DateTimeOffset now, out string error)
+    /// <summary>Savaş satırı. Target doluysa gerçek oyuncu köyü (BattleCode.WriteTarget), yoksa tohumdan üretilen köy.</summary>
+    public sealed record Battle(Guid Id, int TargetLevel, int Difficulty, int TargetSeed, int Seed, string Snapshot, DateTimeOffset Started, Guid? Defender, string Target, int ExtraLoot);
+
+    private static Verdict ReplayCore(Battle b, string commands, DateTimeOffset now, out string error)
     {
         error = null;
-        var g = LoadAt(snapshot, now);
+        // savaş, başladığı andaki orduyla, araştırmayla ve havayla oynanır; aradaki süre sonuçtan önce ilerletilir
+        var g = LoadAt(b.Snapshot, b.Started);
         if (g == null) { error = "Kayıt bozuk"; return null; }
-        var target = TargetGenerator.Generate(targetLevel, difficulty, targetSeed);
-        var sim = g.StartAttack(target.Defense, seed, out error);
+        var target = b.Target != null ? BattleCode.ReadTarget(b.Target, "") : TargetGenerator.Listed(b.TargetLevel, b.Difficulty, b.TargetSeed);
+        var sim = g.StartAttack(target.Defense, b.Seed, out error);
         if (sim == null) return null;
         if (!sim.TryLoadCommands(commands, out error)) return null;
         for (int i = 0; i <= BattleSim.TimeLimitTicks + 1 && !sim.Finished; i++) sim.Step();
         var r = sim.Result(target.Pool, g.Config, target.Level);
-        g.FinishAttack(sim, r, target.Level);
+        g.Advance((int)Math.Clamp((now - b.Started).TotalSeconds, 0, GameState.MaxOfflineSeconds), DayIndex(now));
+        g.FinishAttack(sim, r, target.Level, b.ExtraLoot);
         return new Verdict
         {
             Victory = r.Victory, Stars = r.Stars, DamagePct = r.OverallDamagePct, Xp = r.Xp, Trophies = g.Trophies,
             Loot = new[] { r.Loot.Get(ResourceType.Wood), r.Loot.Get(ResourceType.Stone), r.Loot.Get(ResourceType.Gold), r.Loot.Get(ResourceType.Iron) },
-            Save = Store(g, now)
+            Save = Store(g, now), Result = r
         };
     }
 }

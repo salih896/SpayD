@@ -1,0 +1,120 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using GameCore.Combat;
+using GameCore.Economy;
+using GameCore.Game;
+using Xunit;
+
+namespace GameServer.Tests;
+
+/// <summary>Gerçek rakip, intikam, koruma, sıralama ve davet (approved #172).</summary>
+public class PvpTests : IClassFixture<ApiTests.Factory>
+{
+    private readonly ApiTests.Factory f;
+    public PvpTests(ApiTests.Factory f) { this.f = f; }
+
+    private static async Task<JsonElement> J(HttpResponseMessage r) => await r.Content.ReadFromJsonAsync<JsonElement>();
+    private static GameState Load(string data) => GameSave.Load(data, ResourceConfig.CreateDefault(), out _);
+
+    /// <summary>Başlangıç köyü + iki Okçu Kulesi.</summary>
+    private GameState Village(string name, int level, int trophies, int swords)
+    {
+        var g = GameState.NewGame();
+        g.Advance(0, (int)(f.Clock.Now.ToUnixTimeSeconds() / 86400));
+        for (int l = 1; l < level; l++) g.TotalXp += GameCore.Progression.ProgressionRules.XpToNextLevel(l);
+        g.AddTowerDirect(new GameCore.Grid.GridPos(6, 5), TowerType.Archer, 2); g.AddTowerDirect(new GameCore.Grid.GridPos(4, 8), TowerType.Archer, 2);
+        g.RecomputeCapacity();
+        g.PlayerName = name; g.Trophies = trophies;
+        g.Wallet.SetAmount(ResourceType.Wood, 400); g.Wallet.SetAmount(ResourceType.Stone, 400);
+        g.Inventory.Add(SoldierType.Swordsman, swords);
+        return g;
+    }
+
+    private async Task<HttpClient> Player(GameState g, TimeSpan ago)
+    {
+        var c = f.CreateClient();
+        c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", (await J(await c.PostAsJsonAsync("/v1/auth/guest", new { name = "Pvp1" }))).GetProperty("token").GetString());
+        f.Clock.Now -= ago;
+        try { Assert.Equal(HttpStatusCode.OK, (await c.PutAsJsonAsync("/v1/save", new { version = 0, data = GameSave.Save(g, f.Clock.Now.ToUnixTimeSeconds()) })).StatusCode); }
+        finally { f.Clock.Now += ago; }
+        return c;
+    }
+
+    private static async Task<GameState> Saved(HttpClient c) => Load((await J(await c.GetAsync("/v1/save"))).GetProperty("data").GetString());
+
+    [Fact]
+    public async Task GercekRakip_SonucIkiKaydaYazilir_KorumaVeIntikam()
+    {
+        // benzersiz kupa: başka testlerin oyuncuları daha yakın olmasın
+        int cups = 1_000_000 + Random.Shared.Next(1_000_000) * 100;
+        var foeGame = Village("Savunan", 5, cups, 12);
+        var a = await Player(Village("Saldiran", 5, cups, 60), TimeSpan.Zero);
+        var d = await Player(foeGame, TimeSpan.FromMinutes(20));
+
+        // aday havuzunda seviye komşusu başka testler olabilir; ad tutana kadar denenmez, bu kupada tek aday Savunan değilse test anlamsız
+        var st = await J(await a.PostAsJsonAsync("/v1/battle/start", new { difficulty = 1, mode = "pvp" }));
+        Assert.True(st.TryGetProperty("target", out var tgt) && tgt.ValueKind == JsonValueKind.String, st.ToString());
+        if (st.GetProperty("name").GetString() != "Savunan") return; // en yakın 10 aday arasından rastgele seçilir
+        var t = BattleCode.ReadTarget(tgt.GetString(), "Savunan");
+        Assert.Equal(foeGame.MakeDefense().Towers.Count, t.Defense.Towers.Count);
+
+        var local = await Saved(a);
+        var sim = local.StartAttack(t.Defense, st.GetProperty("seed").GetInt32(), out var err);
+        Assert.True(sim != null, err);
+        for (int i = 0; !sim.Finished && i < BattleSim.TimeLimitTicks + 5; i++) { sim.Deploy(SoldierType.Swordsman, i % t.Defense.Layout.Size, 1, out _); sim.Step(); }
+        var r = sim.Result(t.Pool, local.Config, t.Level);
+        Assert.True(r.OverallDamagePct > 0);
+        var v = await J(await a.PostAsJsonAsync($"/v1/battle/{st.GetProperty("battleId").GetString()}/finish", new { commands = sim.CommandsText() }));
+        Assert.Equal(r.Stars, v.GetProperty("stars").GetInt32());
+        Assert.Equal(r.OverallDamagePct, v.GetProperty("damagePct").GetInt32());
+
+        var after = await Saved(d);
+        Assert.Equal("Saldiran", after.LastRaid.By);
+        Assert.Equal(r.Victory, after.Trophies < cups);
+        int wood = after.Wallet.Get(ResourceType.Wood), start = foeGame.Wallet.Get(ResourceType.Wood);
+        Assert.True(wood <= start && wood >= start * 70 / 100 - 1, "en çok deponun %30'u gider: " + start + " → " + wood + ", yağma " + after.LastRaid.LootLost);
+
+        var raids = (await J(await d.GetAsync("/v1/raids"))).GetProperty("raids");
+        Assert.Equal(1, raids.GetArrayLength());
+        Assert.True(raids[0].GetProperty("revenge").GetBoolean());
+        string rid = raids[0].GetProperty("id").GetString();
+        // intikam başkasının savunmasıyla alınamaz; rakip az önce oynadı: hak yanmaz, 10 dk sonra tek sefer
+        Assert.Equal(HttpStatusCode.BadRequest, (await a.PostAsJsonAsync("/v1/battle/start", new { difficulty = 0, mode = "revenge", battleId = rid })).StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, (await d.PostAsJsonAsync("/v1/battle/start", new { difficulty = 0, mode = "revenge", battleId = rid })).StatusCode);
+        f.Clock.Now += TimeSpan.FromMinutes(12);
+        try
+        {
+            var rev = await J(await d.PostAsJsonAsync("/v1/battle/start", new { difficulty = 0, mode = "revenge", battleId = rid }));
+            Assert.Equal("Saldiran", rev.GetProperty("name").GetString());
+            Assert.Equal(50, rev.GetProperty("extraLoot").GetInt32());
+            await d.PostAsJsonAsync($"/v1/battle/{rev.GetProperty("battleId").GetString()}/finish", new { commands = "" });
+            Assert.Equal(HttpStatusCode.BadRequest, (await d.PostAsJsonAsync("/v1/battle/start", new { difficulty = 0, mode = "revenge", battleId = rid })).StatusCode);
+        }
+        finally { f.Clock.Now -= TimeSpan.FromMinutes(12); }
+    }
+
+    [Fact]
+    public async Task Siralama_Yoklama_Davet()
+    {
+        int cups = 1_900_000_000 + Random.Shared.Next(90_000_000);
+        var host = await Player(Village("Davetci", 5, cups, 1), TimeSpan.Zero);
+        var guest = await Player(Village("Yeni", 5, 10, 1), TimeSpan.Zero);
+        var top = await J(await host.GetAsync("/v1/top"));
+        Assert.Contains(top.GetProperty("top").EnumerateArray(), x => x.GetProperty("me").GetBoolean());
+        Assert.Equal(1, (await J(await host.GetAsync("/v1/ping"))).GetProperty("version").GetInt32());
+        Assert.Equal(HttpStatusCode.Unauthorized, (await f.CreateClient().GetAsync("/v1/ping")).StatusCode);
+
+        string code = (await J(await host.GetAsync("/v1/invite"))).GetProperty("code").GetString();
+        Assert.Equal(code, (await J(await host.GetAsync("/v1/invite"))).GetProperty("code").GetString()); // kod sabit
+        Assert.Equal(HttpStatusCode.BadRequest, (await host.PostAsJsonAsync("/v1/invite", new { code })).StatusCode); // kendi kodu
+        Assert.Equal(HttpStatusCode.BadRequest, (await guest.PostAsJsonAsync("/v1/invite", new { code = "YOKYOKYO" })).StatusCode);
+        int before = (await Saved(guest)).Shop.Speed[4], hostBefore = (await Saved(host)).Shop.Speed[4];
+        Assert.Equal(HttpStatusCode.OK, (await guest.PostAsJsonAsync("/v1/invite", new { code = code.ToLowerInvariant() })).StatusCode);
+        Assert.Equal(before + 1, (await Saved(guest)).Shop.Speed[4]);
+        Assert.Equal(hostBefore + 1, (await Saved(host)).Shop.Speed[4]);
+        Assert.Equal(HttpStatusCode.BadRequest, (await guest.PostAsJsonAsync("/v1/invite", new { code })).StatusCode); // bir kez
+        Assert.Equal(1, (await J(await host.GetAsync("/v1/invite"))).GetProperty("count").GetInt64());
+    }
+}

@@ -47,6 +47,15 @@ DateTimeOffset Now(HttpContext ctx) => ctx.RequestServices.GetRequiredService<Ti
 
 app.MapGet("/v1/health", () => Results.Ok(new { ok = true }));
 
+// Oyun açık olduğu sürece istemci yoklar: oyundaki oyuncuya saldırılmaz; sürüm değiştiyse (köy saldırıya uğradı) istemci kaydı yeniden ister.
+app.MapGet("/v1/ping", async (HttpContext ctx) =>
+{
+    if (Me(ctx) is not Guid me) return Results.Unauthorized();
+    await using var c = db.Source.CreateCommand("UPDATE saves SET updated = $2 WHERE player_id = $1 RETURNING version");
+    c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(Now(ctx));
+    return Results.Ok(new { version = await c.ExecuteScalarAsync() as int? ?? 0 });
+}).RequireRateLimiting("game");
+
 // ---------- Hesap ----------
 app.MapPost("/v1/auth/guest", async (GuestReq req, HttpContext ctx) =>
 {
@@ -86,8 +95,8 @@ app.MapPost("/v1/save/new", async (HttpContext ctx) =>
     var now = Now(ctx);
     var g = GameState.NewGame();
     g.Advance(0, GameLogic.DayIndex(now));
-    await using var c = db.Source.CreateCommand("INSERT INTO saves(player_id, version, data) VALUES ($1, 1, $2) ON CONFLICT (player_id) DO NOTHING RETURNING version");
-    c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(GameLogic.Store(g, now));
+    await using var c = db.Source.CreateCommand("INSERT INTO saves(player_id, version, data, updated) VALUES ($1, 1, $2, $3) ON CONFLICT (player_id) DO NOTHING RETURNING version");
+    c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(GameLogic.Store(g, now)); c.Parameters.AddWithValue(now);
     object v;
     try { v = await c.ExecuteScalarAsync(); }
     catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.ForeignKeyViolation) { return Results.Unauthorized(); } // hesap silinmiş, anahtar henüz geçerli
@@ -116,10 +125,12 @@ app.MapPut("/v1/save", async (SaveReq req, HttpContext ctx) =>
     await using var tx = await conn.BeginTransactionAsync();
     if (await OpenBattle(conn, me, Now(ctx)) != null) return Results.Conflict(new { error = "Süren savaş var" });
     // sürüm kontrolü: başka cihazın yazdığı kaydın üstüne körlemesine yazılmaz
-    await using var c = new NpgsqlCommand(@"INSERT INTO saves(player_id, version, data) VALUES ($1, 1, $3)
-        ON CONFLICT (player_id) DO UPDATE SET version = saves.version + 1, data = $3, updated = now() WHERE saves.version = $2
+    var st = GameLogic.Stats(req.Data);
+    await using var c = new NpgsqlCommand(@"INSERT INTO saves(player_id, version, data, level, trophies, name, updated) VALUES ($1, 1, $3, $4, $5, $6, $7)
+        ON CONFLICT (player_id) DO UPDATE SET version = saves.version + 1, data = $3, level = $4, trophies = $5, name = $6, updated = $7 WHERE saves.version = $2
         RETURNING version", conn, tx);
     c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(req.Version); c.Parameters.AddWithValue(req.Data);
+    c.Parameters.AddWithValue(st.level); c.Parameters.AddWithValue(st.trophies); c.Parameters.AddWithValue(st.name); c.Parameters.AddWithValue(Now(ctx));
     var v = await c.ExecuteScalarAsync();
     if (v == null) return Results.Conflict(new { error = "Kayıt başka yerde değişti" });
     await tx.CommitAsync();
@@ -149,18 +160,18 @@ app.MapPost("/v1/actions", async (ActionsReq req, HttpContext ctx) =>
             failedAt >= 0 && failedAt < (req.Actions?.Count ?? 0) ? Name(req.Actions[failedAt]) : "-", err, string.Join(",", req.Actions?.Select(Name) ?? Array.Empty<string>()));
         return Results.UnprocessableEntity(new { error = err, failedAt, version = save.Value.version, data = save.Value.data });
     }
-    await using var c = new NpgsqlCommand("UPDATE saves SET version = version + 1, data = $2, last_batch = $3, updated = now() WHERE player_id = $1 RETURNING version", conn, tx);
-    c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(next); c.Parameters.AddWithValue((object)req.Id ?? DBNull.Value);
-    int version = (int)await c.ExecuteScalarAsync();
+    int version = await WriteSave(conn, tx, me, next, now, req.Id);
     await tx.CommitAsync();
     return Results.Ok(new { version, data = next });
 }).RequireRateLimiting("game");
 
-// ---------- Savaş (üretilen hedefler) ----------
+// ---------- Savaş ----------
+// Mode: boş = üretilen köy, "pvp" = kupaca yakın gerçek oyuncu, "revenge" = BattleId savunmasında saldıran oyuncu (24 saat içinde bir kez, +%50 yağma).
 app.MapPost("/v1/battle/start", async (StartReq req, HttpContext ctx) =>
 {
     if (Me(ctx) is not Guid me) return Results.Unauthorized();
     if (req == null || req.Difficulty < 0 || req.Difficulty > 2) return Results.BadRequest(new { error = "Zorluk 0-2" });
+    if (req.Mode is not (null or "" or "pvp" or "revenge")) return Results.BadRequest(new { error = "Bilinmeyen savaş türü" });
     var now = Now(ctx);
     await using var conn = await db.Source.OpenConnectionAsync();
     await using var tx = await conn.BeginTransactionAsync();
@@ -170,16 +181,33 @@ app.MapPost("/v1/battle/start", async (StartReq req, HttpContext ctx) =>
     var g = GameLogic.LoadAt(save.Value.data, now);
     if (g == null) return Results.BadRequest(new { error = "Kayıt bozuk" });
     if (g.ReadySoldiers <= 0) return Results.BadRequest(new { error = "Saldırmak için asker eğit" });
+    (Guid id, TargetInfo t)? rival = null; int extra = 0;
+    if (!string.IsNullOrEmpty(req.Mode))
+    {
+        Guid? who = null;
+        if (req.Mode == "revenge")
+        {
+            await using var c = new NpgsqlCommand("UPDATE battles SET avenged = true WHERE id = $1 AND defender = $2 AND finished > $3 AND NOT avenged RETURNING attacker", conn, tx);
+            c.Parameters.AddWithValue(req.BattleId ?? Guid.Empty); c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(now - TimeSpan.FromHours(24));
+            who = await c.ExecuteScalarAsync() as Guid?;
+            if (who == null) return Results.BadRequest(new { error = "İntikam hakkı yok" });
+            extra = SpecialBattles.RevengeLootPct;
+        }
+        rival = await FindRival(conn, tx, me, g, who, now);
+        if (rival == null) return Results.NotFound(new { error = who != null ? "Rakip şu an oyunda, biraz sonra dene" : "Uygun gerçek rakip bulunamadı" }); // işlem geri alınır: intikam hakkı yanmaz
+    }
     int targetSeed = RandomNumberGenerator.GetInt32(int.MaxValue), seed = RandomNumberGenerator.GetInt32(int.MaxValue);
     var id = Guid.NewGuid();
-    await using (var c = new NpgsqlCommand("INSERT INTO battles(id, attacker, target_level, difficulty, target_seed, seed, snapshot, started) VALUES ($1,$2,$3,$4,$5,$6,$7,$8)", conn, tx))
+    string target = rival == null ? null : BattleCode.WriteTarget(rival.Value.t);
+    await using (var c = new NpgsqlCommand("INSERT INTO battles(id, attacker, target_level, difficulty, target_seed, seed, snapshot, started, defender, target, extra_loot) VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)", conn, tx))
     {
         c.Parameters.AddWithValue(id); c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(g.Level); c.Parameters.AddWithValue(req.Difficulty);
-        c.Parameters.AddWithValue(targetSeed); c.Parameters.AddWithValue(seed); c.Parameters.AddWithValue(save.Value.data); c.Parameters.AddWithValue(now);
+        c.Parameters.AddWithValue(targetSeed); c.Parameters.AddWithValue(seed); c.Parameters.AddWithValue(GameLogic.Store(g, now)); c.Parameters.AddWithValue(now);
+        c.Parameters.AddWithValue((object)rival?.id ?? DBNull.Value); c.Parameters.AddWithValue((object)target ?? DBNull.Value); c.Parameters.AddWithValue(extra);
         await c.ExecuteNonQueryAsync();
     }
     await tx.CommitAsync();
-    return Results.Ok(new { battleId = id, targetLevel = g.Level, difficulty = req.Difficulty, targetSeed, seed });
+    return Results.Ok(new { battleId = id, targetLevel = g.Level, difficulty = req.Difficulty, targetSeed, seed, target, name = rival?.t.PlayerName, extraLoot = extra });
 }).RequireRateLimiting("game");
 
 app.MapPost("/v1/battle/{id:guid}/finish", async (Guid id, FinishReq req, HttpContext ctx) =>
@@ -189,8 +217,8 @@ app.MapPost("/v1/battle/{id:guid}/finish", async (Guid id, FinishReq req, HttpCo
     await using var conn = await db.Source.OpenConnectionAsync();
     await using var tx = await conn.BeginTransactionAsync();
     var save = await LockedSave(conn, tx, me, now);
-    int tl, diff, ts, seed; string snapshot; DateTimeOffset started;
-    await using (var c = new NpgsqlCommand("SELECT target_level, difficulty, target_seed, seed, snapshot, started FROM battles WHERE id = $1 AND attacker = $2 AND finished IS NULL FOR UPDATE", conn, tx))
+    GameLogic.Battle b;
+    await using (var c = new NpgsqlCommand(BattleSelect + " WHERE id = $1 AND attacker = $2 AND finished IS NULL FOR UPDATE", conn, tx))
     {
         c.Parameters.AddWithValue(id); c.Parameters.AddWithValue(me);
         await using var r = await c.ExecuteReaderAsync();
@@ -203,10 +231,10 @@ app.MapPost("/v1/battle/{id:guid}/finish", async (Guid id, FinishReq req, HttpCo
             if (save == null || await done.ExecuteScalarAsync() == null) return Results.NotFound(new { error = "Savaş yok" });
             return Results.Ok(new { already = true, version = save.Value.version, save = save.Value.data });
         }
-        tl = r.GetInt32(0); diff = r.GetInt32(1); ts = r.GetInt32(2); seed = r.GetInt32(3); snapshot = r.GetString(4); started = r.GetFieldValue<DateTimeOffset>(5);
+        b = ReadBattle(r);
     }
-    if (now - started > GameLogic.BattleWindow) return Results.BadRequest(new { error = "Savaş süresi doldu" });
-    var v = GameLogic.Replay(snapshot, tl, diff, ts, seed, req?.Commands ?? "", now, out string err);
+    if (now - b.Started > GameLogic.BattleWindow) return Results.BadRequest(new { error = "Savaş süresi doldu" });
+    var v = GameLogic.Replay(b, req?.Commands ?? "", now, out string err);
     if (v == null) return Results.BadRequest(new { error = err });
     await using (var c = new NpgsqlCommand("UPDATE battles SET finished = $2, commands = $3, result = $4 WHERE id = $1", conn, tx))
     {
@@ -214,15 +242,89 @@ app.MapPost("/v1/battle/{id:guid}/finish", async (Guid id, FinishReq req, HttpCo
         c.Parameters.AddWithValue((v.Victory ? "win " : "loss ") + v.DamagePct + "% " + v.Stars + "*");
         await c.ExecuteNonQueryAsync();
     }
-    int version;
-    await using (var c = new NpgsqlCommand("UPDATE saves SET version = version + 1, data = $2, updated = now() WHERE player_id = $1 RETURNING version", conn, tx))
-    {
-        c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(v.Save);
-        version = (int)await c.ExecuteScalarAsync();
-    }
+    int version = await WriteSave(conn, tx, me, v.Save, now);
+    if (b.Defender is Guid foe && v.DamagePct > 0) await HitDefender(conn, tx, foe, v, GameLogic.Stats(v.Save).name, now);
     await tx.CommitAsync();
     return Results.Ok(new { v.Victory, v.Stars, v.DamagePct, v.Xp, v.Loot, v.Trophies, version, save = v.Save });
 }).RequireRateLimiting("game");
+
+// ---------- Savunma kaydı, sıralama, davet (approved #172) ----------
+app.MapGet("/v1/raids", async (HttpContext ctx) =>
+{
+    if (Me(ctx) is not Guid me) return Results.Unauthorized();
+    await using var c = db.Source.CreateCommand(@"SELECT b.id, s.name, s.level, b.result, b.finished, b.avenged FROM battles b JOIN saves s ON s.player_id = b.attacker
+        WHERE b.defender = $1 AND b.finished IS NOT NULL AND b.result NOT LIKE 'expired%' ORDER BY b.finished DESC LIMIT 10");
+    c.Parameters.AddWithValue(me);
+    var list = new List<object>();
+    await using var r = await c.ExecuteReaderAsync();
+    while (await r.ReadAsync())
+    {
+        var at = r.GetFieldValue<DateTimeOffset>(4);
+        list.Add(new { id = r.GetGuid(0), name = r.IsDBNull(1) ? "?" : r.GetString(1), level = r.GetInt32(2), result = r.GetString(3), at = at.ToUnixTimeSeconds(), revenge = !r.GetBoolean(5) && Now(ctx) - at < TimeSpan.FromHours(24) });
+    }
+    return Results.Ok(new { raids = list });
+}).RequireRateLimiting("game");
+
+app.MapGet("/v1/top", async (HttpContext ctx) =>
+{
+    if (Me(ctx) is not Guid me) return Results.Unauthorized();
+    var list = new List<object>(); long rank = 0;
+    await using (var c = db.Source.CreateCommand("SELECT name, level, trophies, player_id = $1 FROM saves WHERE name IS NOT NULL ORDER BY trophies DESC, level DESC, player_id LIMIT 50"))
+    {
+        c.Parameters.AddWithValue(me);
+        await using var r = await c.ExecuteReaderAsync();
+        while (await r.ReadAsync()) list.Add(new { name = r.GetString(0), level = r.GetInt32(1), trophies = r.GetInt32(2), me = r.GetBoolean(3) });
+    }
+    await using (var c = db.Source.CreateCommand("SELECT 1 + count(*) FROM saves o, saves m WHERE m.player_id = $1 AND o.name IS NOT NULL AND o.trophies > m.trophies"))
+    {
+        c.Parameters.AddWithValue(me);
+        rank = (long)(await c.ExecuteScalarAsync() ?? 0L);
+    }
+    return Results.Ok(new { top = list, rank });
+}).RequireRateLimiting("game");
+
+app.MapGet("/v1/invite", async (HttpContext ctx) =>
+{
+    if (Me(ctx) is not Guid me) return Results.Unauthorized();
+    // karışan harfler yok (0/O, 1/I); çakışırsa benzersizlik kısıtı hata verir, istemci yeniden ister
+    const string abc = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+    await using var c = db.Source.CreateCommand("UPDATE players SET invite_code = COALESCE(invite_code, $2) WHERE id = $1 RETURNING invite_code, (SELECT count(*) FROM players p WHERE p.invited_by = $1)");
+    c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(RandomNumberGenerator.GetString(abc, 8));
+    await using var r = await c.ExecuteReaderAsync();
+    if (!await r.ReadAsync()) return Results.Unauthorized();
+    return Results.Ok(new { code = r.GetString(0), count = r.GetInt64(1) });
+}).RequireRateLimiting("game");
+
+// Davet kodu: hesap başına bir kez, Sv3'ten sonra; davet eden en çok 10 ödül alır. Ödül parşömen (elmas değil).
+app.MapPost("/v1/invite", async (InviteReq req, HttpContext ctx) =>
+{
+    if (Me(ctx) is not Guid me) return Results.Unauthorized();
+    var now = Now(ctx);
+    await using var conn = await db.Source.OpenConnectionAsync();
+    await using var tx = await conn.BeginTransactionAsync();
+    var save = await LockedSave(conn, tx, me, now);
+    if (save == null) return Results.BadRequest(new { error = "Önce yeni oyun aç" });
+    if (await OpenBattle(conn, me, now) != null) return Results.Conflict(new { error = "Süren savaş var" });
+    if (GameLogic.Stats(save.Value.data).level < 3) return Results.BadRequest(new { error = "Davet kodu Sv 3'te kullanılır" });
+    Guid? host;
+    await using (var c = new NpgsqlCommand("SELECT id FROM players WHERE invite_code = $1", conn, tx))
+    {
+        c.Parameters.AddWithValue((req?.Code ?? "").Trim().ToUpperInvariant());
+        host = await c.ExecuteScalarAsync() as Guid?;
+    }
+    if (host == null || host == me) return Results.BadRequest(new { error = "Davet kodu geçersiz" });
+    await using (var c = new NpgsqlCommand("UPDATE players SET invited_by = $2 WHERE id = $1 AND invited_by IS NULL", conn, tx))
+    {
+        c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(host.Value);
+        if (await c.ExecuteNonQueryAsync() == 0) return Results.BadRequest(new { error = "Davet kodunu zaten kullandın" });
+    }
+    long used;
+    await using (var c = new NpgsqlCommand("SELECT count(*) FROM players WHERE invited_by = $1", conn, tx)) { c.Parameters.AddWithValue(host.Value); used = (long)await c.ExecuteScalarAsync(); }
+    var mine = await Gift(conn, tx, me, now);
+    if (used <= 10) await Gift(conn, tx, host.Value, now);
+    await tx.CommitAsync();
+    return Results.Ok(new { version = mine.version, data = mine.data });
+}).RequireRateLimiting("auth");
 
 app.Run();
 
@@ -240,30 +342,88 @@ static async Task<(int version, string data, string lastBatch)?> LockedSave(Npgs
         if (!await r.ReadAsync()) return null;
         save = (r.GetInt32(0), r.GetString(1), r.IsDBNull(2) ? null : r.GetString(2));
     }
-    var expired = new List<(Guid id, int tl, int diff, int ts, int seed, string snap)>();
-    await using (var c = new NpgsqlCommand("SELECT id, target_level, difficulty, target_seed, seed, snapshot FROM battles WHERE attacker = $1 AND finished IS NULL AND started < $2 ORDER BY started FOR UPDATE", conn, tx))
+    var expired = new List<GameLogic.Battle>();
+    await using (var c = new NpgsqlCommand(BattleSelect + " WHERE attacker = $1 AND finished IS NULL AND started < $2 ORDER BY started FOR UPDATE", conn, tx))
     {
         c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(now - GameLogic.BattleWindow);
         await using var r = await c.ExecuteReaderAsync();
-        while (await r.ReadAsync()) expired.Add((r.GetGuid(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), r.GetInt32(4), r.GetString(5)));
+        while (await r.ReadAsync()) expired.Add(ReadBattle(r));
     }
     foreach (var b in expired)
     {
-        var v = GameLogic.Replay(b.snap, b.tl, b.diff, b.ts, b.seed, "", now, out _);
+        var v = GameLogic.Replay(b, "", now, out _);
         await using (var c = new NpgsqlCommand("UPDATE battles SET finished = $2, commands = '', result = $3 WHERE id = $1", conn, tx))
         {
-            c.Parameters.AddWithValue(b.id); c.Parameters.AddWithValue(now);
+            c.Parameters.AddWithValue(b.Id); c.Parameters.AddWithValue(now);
             c.Parameters.AddWithValue(v == null ? "expired" : "expired " + (v.Victory ? "win " : "loss ") + v.DamagePct + "% " + v.Stars + "*");
             await c.ExecuteNonQueryAsync();
         }
         if (v == null) continue;
-        await using (var c = new NpgsqlCommand("UPDATE saves SET version = version + 1, data = $2, updated = now() WHERE player_id = $1 RETURNING version", conn, tx))
-        {
-            c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(v.Save);
-            save = ((int)await c.ExecuteScalarAsync(), v.Save, save.lastBatch);
-        }
+        save = (await WriteSave(conn, tx, me, v.Save, now, save.lastBatch), v.Save, save.lastBatch);
     }
     return save;
+}
+
+/// <summary>Kaydı yazar; sıralama ve eşleştirme sütunları (seviye, kupa, ad) aynı anda güncellenir.</summary>
+static async Task<int> WriteSave(NpgsqlConnection conn, NpgsqlTransaction tx, Guid who, string data, DateTimeOffset now, string batch = null)
+{
+    var st = GameLogic.Stats(data);
+    await using var c = new NpgsqlCommand("UPDATE saves SET version = version + 1, data = $2, last_batch = $3, level = $4, trophies = $5, name = $6, updated = $7 WHERE player_id = $1 RETURNING version", conn, tx);
+    c.Parameters.AddWithValue(who); c.Parameters.AddWithValue(data); c.Parameters.AddWithValue((object)batch ?? DBNull.Value);
+    c.Parameters.AddWithValue(st.level); c.Parameters.AddWithValue(st.trophies); c.Parameters.AddWithValue(st.name); c.Parameters.AddWithValue(now);
+    return (int)await c.ExecuteScalarAsync();
+}
+
+static GameLogic.Battle ReadBattle(NpgsqlDataReader r) => new(r.GetGuid(0), r.GetInt32(1), r.GetInt32(2), r.GetInt32(3), r.GetInt32(4), r.GetString(5), r.GetFieldValue<DateTimeOffset>(6),
+    r.IsDBNull(7) ? null : r.GetGuid(7), r.IsDBNull(8) ? null : r.GetString(8), r.GetInt32(9));
+
+/// <summary>Saldırılabilecek gerçek oyuncu: oyunda değil (10 dk işlem yok), savaşta değil, korumasız, köyü geçerli. who doluysa yalnızca o (koruma ve seviye aranmaz).</summary>
+static async Task<(Guid, TargetInfo)?> FindRival(NpgsqlConnection conn, NpgsqlTransaction tx, Guid me, GameState g, Guid? who, DateTimeOffset now)
+{
+    var found = new List<(Guid id, string data, string name)>();
+    await using (var c = new NpgsqlCommand(@"SELECT s.player_id, s.data, s.name FROM saves s WHERE s.player_id <> $1 AND s.name IS NOT NULL AND s.updated < $2
+        AND (s.player_id = $3 OR ($3 IS NULL AND s.level BETWEEN $4 AND $5 AND (s.shield_until IS NULL OR s.shield_until < $6)))
+        AND NOT EXISTS (SELECT 1 FROM battles b WHERE b.finished IS NULL AND b.started >= $7 AND (b.attacker = s.player_id OR b.defender = s.player_id))
+        ORDER BY abs(s.trophies - $8) LIMIT 10", conn, tx))
+    {
+        c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(now - TimeSpan.FromMinutes(10));
+        c.Parameters.Add(new NpgsqlParameter { Value = (object)who ?? DBNull.Value, NpgsqlDbType = NpgsqlTypes.NpgsqlDbType.Uuid });
+        c.Parameters.AddWithValue(Math.Max(3, g.Level - 3)); c.Parameters.AddWithValue(g.Level + 3); c.Parameters.AddWithValue(now); c.Parameters.AddWithValue(now - GameLogic.BattleWindow); c.Parameters.AddWithValue(g.Trophies);
+        await using var r = await c.ExecuteReaderAsync();
+        while (await r.ReadAsync()) found.Add((r.GetGuid(0), r.GetString(1), r.GetString(2)));
+    }
+    while (found.Count > 0)
+    {
+        int i = RandomNumberGenerator.GetInt32(found.Count); var f = found[i]; found.RemoveAt(i);
+        var foe = GameLogic.LoadAt(f.data, now);
+        if (foe == null || foe.Towers.Count == 0 || !foe.VillageValid(out _)) continue;
+        return (f.id, new TargetInfo { Name = f.name, PlayerName = f.name, Level = foe.Level, Trophies = foe.Trophies, Difficulty = 1, Defense = foe.MakeDefense(), Pool = foe.PvpPool() });
+    }
+    return null;
+}
+
+/// <summary>Sonuç savunmacının kaydına: aşınma, kaynak kaybı, kupa, 3 saat koruma.</summary>
+static async Task HitDefender(NpgsqlConnection conn, NpgsqlTransaction tx, Guid foe, GameLogic.Verdict v, string attacker, DateTimeOffset now)
+{
+    var save = await LockedSave(conn, tx, foe, now);
+    var g = save == null ? null : GameLogic.LoadAt(save.Value.data, now);
+    if (g == null) return; // hesap silinmiş
+    g.SufferAttack(v.Result, GameLogic.DayIndex(now), attacker);
+    await WriteSave(conn, tx, foe, GameLogic.Store(g, now), now, save.Value.lastBatch);
+    await using var c = new NpgsqlCommand("UPDATE saves SET shield_until = $2, updated = $3 WHERE player_id = $1", conn, tx); // updated eski kalır: saldırıya uğramak "oyunda" saydırmaz
+    c.Parameters.AddWithValue(foe); c.Parameters.AddWithValue(now + TimeSpan.FromHours(GameState.ShieldHours)); c.Parameters.AddWithValue(now - TimeSpan.FromMinutes(11));
+    await c.ExecuteNonQueryAsync();
+}
+
+/// <summary>Davet ödülü: 1 saatlik yapı ve eğitim parşömeni.</summary>
+static async Task<(int version, string data)> Gift(NpgsqlConnection conn, NpgsqlTransaction tx, Guid who, DateTimeOffset now)
+{
+    var save = await LockedSave(conn, tx, who, now);
+    var g = save == null ? null : GameLogic.LoadAt(save.Value.data, now);
+    if (g == null || await OpenBattle(conn, who, now) != null) return (save?.version ?? 0, save?.data);
+    g.Shop.Grant(new WheelPrize { Kind = WheelKind.Speed, Value = 4 }); g.Shop.Grant(new WheelPrize { Kind = WheelKind.TrainSpeed, Value = 4 });
+    string data = GameLogic.Store(g, now);
+    return (await WriteSave(conn, tx, who, data, now, save.Value.lastBatch), data);
 }
 
 static async Task<Guid?> OpenBattle(NpgsqlConnection conn, Guid me, DateTimeOffset now)
@@ -276,7 +436,11 @@ static async Task<Guid?> OpenBattle(NpgsqlConnection conn, Guid me, DateTimeOffs
 public record GuestReq(string Name);
 public record LoginReq(string PlayerId, string Secret);
 public record SaveReq(int Version, string Data);
-public record StartReq(int Difficulty);
+public record StartReq(int Difficulty, string Mode = null, Guid? BattleId = null);
+public record InviteReq(string Code);
 public record FinishReq(string Commands);
 public record ActionsReq(int Version, List<GameLogic.Act> Actions, string Id = null); // Id: istemcinin paket kimliği (tekrar gönderimde aynı)
-public partial class Program { }
+public partial class Program
+{
+    const string BattleSelect = "SELECT id, target_level, difficulty, target_seed, seed, snapshot, started, defender, target, extra_loot FROM battles";
+}

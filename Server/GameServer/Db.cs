@@ -10,7 +10,20 @@ public sealed class Db
 
     public async Task Migrate()
     {
-        await using var c = Source.CreateCommand(@"
+        // her satır kendi başına çalışır (çok tablolu kilit, çalışan sunucuyla kilitlenme yapar); aynı anda açılan iki sunucu sıraya girer
+        await using var conn = await Source.OpenConnectionAsync();
+        await Run(conn, "SELECT pg_advisory_lock(172)");
+        try { foreach (var s in Schema.Split(';')) await Run(conn, s); }
+        finally { await Run(conn, "SELECT pg_advisory_unlock(172)"); }
+    }
+
+    private static async Task Run(NpgsqlConnection conn, string sql)
+    {
+        await using var c = new NpgsqlCommand(sql, conn);
+        await c.ExecuteNonQueryAsync();
+    }
+
+    private const string Schema = @"
 CREATE TABLE IF NOT EXISTS players (
   id uuid PRIMARY KEY, secret_hash bytea NOT NULL, name text NOT NULL, created timestamptz NOT NULL DEFAULT now());
 CREATE TABLE IF NOT EXISTS saves (
@@ -21,7 +34,17 @@ CREATE TABLE IF NOT EXISTS battles (
   target_level int NOT NULL, difficulty int NOT NULL, target_seed int NOT NULL, seed int NOT NULL,
   snapshot text NOT NULL, started timestamptz NOT NULL DEFAULT now(), finished timestamptz, commands text, result text);
 CREATE INDEX IF NOT EXISTS battles_open ON battles(attacker) WHERE finished IS NULL;
-ALTER TABLE saves ADD COLUMN IF NOT EXISTS last_batch text;"); // yanıtı kaybolup yeniden gönderilen paket ikinci kez işlenmez
-        await c.ExecuteNonQueryAsync();
-    }
+ALTER TABLE saves ADD COLUMN IF NOT EXISTS last_batch text;
+ALTER TABLE saves ADD COLUMN IF NOT EXISTS level int NOT NULL DEFAULT 1;
+ALTER TABLE saves ADD COLUMN IF NOT EXISTS trophies int NOT NULL DEFAULT 0;
+ALTER TABLE saves ADD COLUMN IF NOT EXISTS name text;
+ALTER TABLE saves ADD COLUMN IF NOT EXISTS shield_until timestamptz;
+CREATE INDEX IF NOT EXISTS saves_trophies ON saves(trophies DESC);
+ALTER TABLE battles ADD COLUMN IF NOT EXISTS defender uuid REFERENCES players(id) ON DELETE SET NULL;
+ALTER TABLE battles ADD COLUMN IF NOT EXISTS target text;
+ALTER TABLE battles ADD COLUMN IF NOT EXISTS extra_loot int NOT NULL DEFAULT 0;
+ALTER TABLE battles ADD COLUMN IF NOT EXISTS avenged boolean NOT NULL DEFAULT false;
+CREATE INDEX IF NOT EXISTS battles_defender ON battles(defender, finished DESC) WHERE defender IS NOT NULL;
+ALTER TABLE players ADD COLUMN IF NOT EXISTS invite_code text UNIQUE;
+ALTER TABLE players ADD COLUMN IF NOT EXISTS invited_by uuid"; // last_batch: yanıtı kaybolup yeniden gönderilen paket ikinci kez işlenmez
 }
