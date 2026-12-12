@@ -1377,5 +1377,28 @@ Savaş kodu bozuk::Der Kampfcode ist beschädigt
 Hazine Köyü::Schatzdorf
 Element Tapınağı::Elementtempel
 Tuzaklı Köy::Fallendorf
-
-
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız::Tippe (und halte) auf die rote Fläche, um Soldaten zu schicken. 75% der Gebäude zerstört: Sieg, 100%: 3 Sterne
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal::Bogenschützen treffen aus der Ferne, sind aber zerbrechlich. Schicke erst Schwertkämpfer, dann die Schützen dahinter
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun::Mauern ziehen Bodentruppen an. Speerkämpfer sind zäh: Sie halten die Mauer, Schützen treffen die Türme
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder::Riesen haben viel Leben und ziehen das Turmfeuer an. Schicke den Riesen vor und die Schützen dahinter
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç::Reiter sind schnell und greifen zuerst Türme an. Fälle die Türme schnell und öffne den Weg für den Rest
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder::Feen fliegen und ignorieren Mauern und Fallen. Magier machen Flächenschaden: schicke sie auf dichte Gebäude
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları::Beim Spähen sind Fallen unsichtbar! Assassinen zerstören Fallen beim Betreten. Schicke sie zuerst, dann Schilde und Schützen
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin::Katapulte treffen Gebäude aus der Ferne. Schildträger fangen vorne den Schaden ab, Heiler heilen sie
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin::Das Inventar ist leer. Ziehe ein Gebäude hierher oder hole neue aus den Reitern
+envanterde: yolun ÜSTÜNE sürükle, sonra ONAYLA::im Inventar: AUF die Straße ziehen, dann BESTÄTIGEN
+envanterde: yolun YANINA sürükle, sonra ONAYLA::im Inventar: NEBEN die Straße ziehen, dann BESTÄTIGEN
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur::Dein Fortschritt liegt nur auf diesem Gerät. Beim Löschen oder Gerätewechsel geht er verloren
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz::Spielername, ID, Dorf, Diamanten und alle Einstellungen werden dauerhaft von diesem Gerät gelöscht. Das ist endgültig
+Verilerin silindi::Deine Daten wurden gelöscht
+Bu cihazda yeni bir köyle baştan başlıyorsun::Du beginnst auf diesem Gerät mit einem neuen Dorf
+Hoş geldin!::Willkommen!
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin::Der LEITFADEN unten führt dich Schritt für Schritt: drücke die leuchtende Taste. Du kannst ihn überspringen
+BAĞLANTI YOK::KEINE VERBINDUNG
+Oyun yalnızca internete bağlıyken oynanır::Das Spiel braucht eine Internetverbindung
+İnternet bağlantısı yok::Keine Internetverbindung
+Sunucuya ulaşılamadı::Server nicht erreichbar
+Yeniden bağlan::Neu verbinden
+Bağlanıyor::Verbinde
+Bir araştırma kartına dokun::Tippe auf eine Forschungskarte
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::Teste deine Verteidigung: wähle Soldaten, keine Belohnung, kein Verlust. Rivalen und Gildenmitglieder steuert der Computer

@@ -1377,5 +1377,28 @@ Savaş kodu bozuk::Код бою пошкоджено
 Hazine Köyü::Село скарбів
 Element Tapınağı::Храм стихій
 Tuzaklı Köy::Село пасток
-
-
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız::Торкайся (й утримуй) червоної зони, щоб посилати солдатів. 75% будівель зруйновано: перемога, 100%: 3 зірки
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal::Лучники б'ють здалеку, але слабкі. Спершу пошли мечників, а лучників випусти слідом, поки вежі зайняті
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun::Стіни притягують піших солдатів. Списоносці міцні: нехай тримають стіну, а лучники б'ють по вежах
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder::У велетня багато здоров'я, і вежі б'ють по ньому. Пусти його вперед, а лучників за ним
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç::Кіннота швидка й спершу б'є по вежах. Швидко повали вежі й відкрий шлях решті
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder::Феї літають і не зважають на стіни й пастки. Маги б'ють по площі: шли їх на скупчення будівель
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları::Під час розвідки пасток не видно! Асасини ламають їх, наступивши. Спершу пошли їх, потім щитоносців і лучників
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin::Катапульти б'ють по будівлях здалеку. Нехай щитоносці беруть шкоду на себе, а цілителі їх лікують
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin::Інвентар порожній. Перетягни сюди будівлю із села або візьми нову у вкладках
+envanterde: yolun ÜSTÜNE sürükle, sonra ONAYLA::в інвентарі: перетягни НА дорогу й ПІДТВЕРДЬ
+envanterde: yolun YANINA sürükle, sonra ONAYLA::в інвентарі: перетягни ДО дороги й ПІДТВЕРДЬ
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur::Поступ зберігається лише на цьому пристрої. Якщо видалити гру чи змінити пристрій, він зникне
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz::Ім'я, ID, село, діаманти й усі налаштування буде назавжди видалено з цього пристрою. Скасувати не можна
+Verilerin silindi::Твої дані видалено
+Bu cihazda yeni bir köyle baştan başlıyorsun::На цьому пристрої ти починаєш із нового села
+Hoş geldin!::Ласкаво просимо!
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin::ПОМІЧНИК унизу веде тебе крок за кроком: тисни на кнопку, що світиться. Його можна пропустити
+BAĞLANTI YOK::НЕМАЄ ЗВ'ЯЗКУ
+Oyun yalnızca internete bağlıyken oynanır::Для гри потрібен інтернет
+İnternet bağlantısı yok::Немає інтернету
+Sunucuya ulaşılamadı::Сервер недоступний
+Yeniden bağlan::Під'єднатися знову
+Bağlanıyor::Під'єднання
+Bir araştırma kartına dokun::Торкнись картки дослідження
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::Перевір оборону: обери солдатів, без нагород і втрат. Селами суперників і членами гільдії керує комп'ютер

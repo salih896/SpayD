@@ -1377,5 +1377,28 @@ Savaş kodu bozuk::Le code de combat est abîmé
 Hazine Köyü::Village au trésor
 Element Tapınağı::Temple des éléments
 Tuzaklı Köy::Village piégé
-
-
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız::Touche (et maintiens) la zone rouge pour envoyer des soldats. 75% des bâtiments détruits : victoire, 100% : 3 étoiles
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal::Les archers frappent de loin mais sont fragiles. Envoie d'abord les épéistes, puis les archers derrière eux
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun::Les murs attirent les soldats au sol. Les lanciers sont solides : ils occupent le mur, les archers visent les tours
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder::Les géants ont beaucoup de vie et attirent les tours. Mets le géant devant et les archers derrière
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç::Les cavaliers sont rapides et visent d'abord les tours. Abats-les vite pour ouvrir la voie aux autres
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder::Les fées volent et ignorent murs et pièges. Les mages font des dégâts de zone : envoie-les sur les bâtiments groupés
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları::Les pièges sont invisibles en repérage ! Les assassins les cassent en marchant dessus. Envoie-les d'abord, puis boucliers et archers
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin::Les catapultes pilonnent de loin. Les boucliers encaissent devant et les soigneurs les soignent
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin::L'inventaire est vide. Glisse ici une construction du village ou prends-en une nouvelle dans les onglets
+envanterde: yolun ÜSTÜNE sürükle, sonra ONAYLA::dans l'inventaire : glisse-le SUR la route, puis CONFIRME
+envanterde: yolun YANINA sürükle, sonra ONAYLA::dans l'inventaire : glisse-le À CÔTÉ de la route, puis CONFIRME
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur::Ta progression n'est gardée que sur cet appareil. Supprimer le jeu ou changer d'appareil la fait perdre
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz::Ton nom, ton identifiant, ton village, tes diamants et tous tes réglages seront supprimés de cet appareil. C'est irréversible
+Verilerin silindi::Tes données ont été supprimées
+Bu cihazda yeni bir köyle baştan başlıyorsun::Tu recommences avec un nouveau village sur cet appareil
+Hoş geldin!::Bienvenue !
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin::Le GUIDE en bas t'accompagne pas à pas : appuie sur le bouton brillant. Tu peux le passer
+BAĞLANTI YOK::PAS DE CONNEXION
+Oyun yalnızca internete bağlıyken oynanır::Le jeu demande une connexion internet
+İnternet bağlantısı yok::Pas de connexion internet
+Sunucuya ulaşılamadı::Serveur injoignable
+Yeniden bağlan::Se reconnecter
+Bağlanıyor::Connexion
+Bir araştırma kartına dokun::Touche une carte de recherche
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::Teste ta défense : choisis les soldats, sans récompense ni perte. Les villages rivaux et les membres de la guilde sont gérés par l'ordinateur

@@ -1377,5 +1377,28 @@ Savaş kodu bozuk::El código de batalla está dañado
 Hazine Köyü::Aldea del tesoro
 Element Tapınağı::Templo de los elementos
 Tuzaklı Köy::Aldea con trampas
-
-
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız::Toca (y mantén) la zona roja para enviar soldados. Destruye el 75% de los edificios para ganar y el 100% para 3 estrellas
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal::Los arqueros atacan de lejos pero son frágiles. Envía primero espadachines y luego a los arqueros detrás
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun::Los muros atraen a los soldados de tierra. Los lanceros son duros: que entretengan el muro mientras los arqueros dan a las torres
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder::Los gigantes tienen mucha vida y atraen a las torres. Pon al gigante delante y a los arqueros detrás
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç::La caballería es rápida y ataca primero las torres. Derríbalas pronto y abre paso al resto
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder::Las hadas vuelan e ignoran muros y trampas. Los magos hacen daño de área: envíalos a edificios juntos
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları::¡Las trampas no se ven al explorar! Los asesinos las rompen al pisarlas. Envíalos primero, luego escudos y arqueros
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin::Las catapultas golpean edificios de lejos. Que los escudos aguanten delante y los sanadores los curen
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin::El inventario está vacío. Arrastra aquí una construcción de la aldea o toma nuevas en las pestañas
+envanterde: yolun ÜSTÜNE sürükle, sonra ONAYLA::en el inventario: arrástralo SOBRE el camino y CONFIRMA
+envanterde: yolun YANINA sürükle, sonra ONAYLA::en el inventario: arrástralo JUNTO al camino y CONFIRMA
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur::Tu progreso se guarda solo en este dispositivo. Si borras el juego o cambias de dispositivo, se pierde
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz::Tu nombre, ID, aldea, diamantes y todos los ajustes se borran para siempre de este dispositivo. No se puede deshacer
+Verilerin silindi::Tus datos se han borrado
+Bu cihazda yeni bir köyle baştan başlıyorsun::Empiezas de nuevo con otra aldea en este dispositivo
+Hoş geldin!::¡Te damos la bienvenida!
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin::La GUÍA de abajo te lleva paso a paso: pulsa el botón que brilla. Puedes saltarla
+BAĞLANTI YOK::SIN CONEXIÓN
+Oyun yalnızca internete bağlıyken oynanır::El juego necesita conexión a internet
+İnternet bağlantısı yok::Sin conexión a internet
+Sunucuya ulaşılamadı::No se pudo llegar al servidor
+Yeniden bağlan::Reconectar
+Bağlanıyor::Conectando
+Bir araştırma kartına dokun::Toca una carta de investigación
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::Prueba tu defensa: elige soldados, sin recompensa ni pérdidas. Las aldeas rivales y los miembros del gremio los maneja el ordenador

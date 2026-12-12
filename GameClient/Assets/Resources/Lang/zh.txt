@@ -1377,5 +1377,28 @@ Savaş kodu bozuk::战斗代码已损坏
 Hazine Köyü::宝藏村庄
 Element Tapınağı::元素神庙
 Tuzaklı Köy::陷阱村庄
-
-
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız::点击(并按住)红色区域派出士兵。摧毁 75% 建筑即获胜,100% 得 3 星
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal::弓箭手射程远但很脆。先派剑士,趁塔攻击他们时再从后面放出弓箭手
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun::城墙会吸引地面士兵。长矛兵耐打:让他们牵制城墙,弓箭手在后面攻击塔
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder::巨人生命很高,塔会集中攻击他。让巨人在前,弓箭手跟在后面
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç::骑兵速度快,会先攻击塔。迅速推倒塔,为其他士兵开路
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder::仙女会飞,无视城墙和陷阱。法师造成范围伤害:派他们攻击密集建筑
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları::侦察时看不到陷阱!刺客踩到陷阱会将其破坏。先派刺客,再派盾兵和弓箭手
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin::投石车从远处轰击建筑。让盾兵在前面承受伤害,治疗师为他们治疗
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin::背包是空的。可以把村里的建筑拖到这里,或从标签页获取新建筑
+envanterde: yolun ÜSTÜNE sürükle, sonra ONAYLA::在背包中:拖到道路上,然后确认
+envanterde: yolun YANINA sürükle, sonra ONAYLA::在背包中:拖到道路旁边,然后确认
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur::进度只保存在此设备上。删除游戏或更换设备会丢失进度
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz::你的名字、ID、村庄、钻石和所有设置将从此设备永久删除,无法撤销
+Verilerin silindi::你的数据已删除
+Bu cihazda yeni bir köyle baştan başlıyorsun::你将在此设备上用新村庄重新开始
+Hoş geldin!::欢迎!
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin::下方的向导会一步步引导你:点击发光的按钮。也可以跳过
+BAĞLANTI YOK::无连接
+Oyun yalnızca internete bağlıyken oynanır::游戏需要联网
+İnternet bağlantısı yok::没有网络连接
+Sunucuya ulaşılamadı::无法连接服务器
+Yeniden bağlan::重新连接
+Bağlanıyor::正在连接
+Bir araştırma kartına dokun::点击研究卡片
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::测试你的防守:自选士兵,没有奖励,也不消耗军队。对手村庄和公会成员由电脑控制

@@ -1377,5 +1377,28 @@ Savaş kodu bozuk::戦闘コードが壊れています
 Hazine Köyü::宝の村
 Element Tapınağı::元素の神殿
 Tuzaklı Köy::罠の村
-
-
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız::赤いエリアをタップ(長押し)して兵士を送ります。建物の75%破壊で勝利、100%で星3
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal::弓兵は遠くから撃てますが体力が低い。先に剣士を送り、タワーが狙う間に後ろから弓兵を出しましょう
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun::壁は地上の兵士を引きつけます。槍兵は丈夫なので壁を任せ、弓兵に後ろからタワーを撃たせましょう
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder::巨人は体力が高くタワーに狙われます。巨人を前に出し、弓兵を後ろから送りましょう
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç::騎兵は速く、まずタワーを攻撃します。タワーを素早く落とし、残りの兵士の道を開きましょう
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder::妖精は飛び、壁も罠も気にしません。魔法使いは範囲攻撃:建物が集まる場所へ送りましょう
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları::偵察では罠が見えません!暗殺者は踏んだ罠を壊します。先に暗殺者、次に盾兵と弓兵を送りましょう
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin::投石機は遠くから建物を攻撃します。盾兵が前で受け、治癒師が回復しましょう
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin::持ち物は空です。村の建物をここへドラッグするか、タブから新しい建物を選べます
+envanterde: yolun ÜSTÜNE sürükle, sonra ONAYLA::持ち物にあります:道の上へドラッグして確定
+envanterde: yolun YANINA sürükle, sonra ONAYLA::持ち物にあります:道の隣へドラッグして確定
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur::進行状況はこの端末だけに保存されます。ゲームの削除や機種変更で失われます
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz::名前、ID、村、ダイヤ、すべての設定がこの端末から完全に削除されます。元に戻せません
+Verilerin silindi::データを削除しました
+Bu cihazda yeni bir köyle baştan başlıyorsun::この端末で新しい村から始めます
+Hoş geldin!::ようこそ!
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin::下のガイドが順に案内します:光るボタンを押しましょう。省略もできます
+BAĞLANTI YOK::接続なし
+Oyun yalnızca internete bağlıyken oynanır::このゲームはインターネット接続が必要です
+İnternet bağlantısı yok::インターネット接続がありません
+Sunucuya ulaşılamadı::サーバーに接続できません
+Yeniden bağlan::再接続
+Bağlanıyor::接続中
+Bir araştırma kartına dokun::研究カードをタップ
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::防衛を試す:兵士を選べます。報酬なし、軍は減りません。相手の村とギルド仲間はコンピューターが動かします

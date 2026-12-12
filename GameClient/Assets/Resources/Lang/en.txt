@@ -1377,5 +1377,28 @@ Savaş kodu bozuk::The battle code is damaged
 Hazine Köyü::Treasure Village
 Element Tapınağı::Element Temple
 Tuzaklı Köy::Trapped Village
-
-
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız::Tap (and hold) the red area to send soldiers. Destroy 75% of the buildings to win, 100% for 3 stars
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal::Archers hit from afar but are fragile. Send swordsmen first, then release archers behind them while towers shoot
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun::Walls draw ground soldiers. Spearmen are tough: let them hold the wall while archers hit the towers
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder::Giants have huge health and towers focus on them. Put the giant in front and send archers behind
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç::Cavalry is fast and attacks towers first. Take the towers down quickly and open the way for the rest
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder::Fairies fly and ignore walls and traps. Mages deal area damage: send them at clustered buildings
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları::Traps are hidden while scouting! Assassins break a trap when they step on it. Send them first, then shields and archers
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin::Catapults pound buildings from afar. Let shields take the damage in front while healers heal them
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin::The inventory is empty. Drag a structure from the village here, or get new ones from the tabs
+envanterde: yolun ÜSTÜNE sürükle, sonra ONAYLA::in the inventory: drag it ONTO the road, then CONFIRM
+envanterde: yolun YANINA sürükle, sonra ONAYLA::in the inventory: drag it NEXT TO the road, then CONFIRM
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur::Your progress is saved only on this device. Deleting the game or changing device loses it
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz::Your player name, ID, village, diamonds and all settings are permanently deleted from this device. This cannot be undone
+Verilerin silindi::Your data was deleted
+Bu cihazda yeni bir köyle baştan başlıyorsun::You start again with a new village on this device
+Hoş geldin!::Welcome!
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin::The GUIDE below leads you step by step: press the glowing button. You can skip the guide
+BAĞLANTI YOK::NO CONNECTION
+Oyun yalnızca internete bağlıyken oynanır::The game needs an internet connection
+İnternet bağlantısı yok::No internet connection
+Sunucuya ulaşılamadı::Could not reach the server
+Yeniden bağlan::Reconnect
+Bağlanıyor::Connecting
+Bir araştırma kartına dokun::Tap a research card
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::Test your defense: pick the soldiers, no reward, your army is not spent. Rival villages and guild members are run by the computer

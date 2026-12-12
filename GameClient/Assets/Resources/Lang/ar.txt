@@ -1377,5 +1377,28 @@ Savaş kodu bozuk::رمز المعركة تالف
 Hazine Köyü::قرية الكنز
 Element Tapınağı::معبد العناصر
 Tuzaklı Köy::قرية الفخاخ
-
-
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız::المس المنطقة الحمراء (مع الاستمرار) لإرسال الجنود. دمر 75% من المباني للفوز و100% لثلاث نجوم
+Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal::الرماة يضربون من بعيد لكنهم ضعفاء. أرسل السيافين أولا ثم الرماة خلفهم بينما تنشغل الأبراج
+Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun::الأسوار تجذب جنود الأرض. حملة الرماح أقوياء: دعهم يشغلون السور والرماة يضربون الأبراج
+Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder::العملاق كثير الصحة والأبراج تركز عليه. ضعه في المقدمة وأرسل الرماة خلفه
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç::الفرسان سريعون ويهاجمون الأبراج أولا. أسقط الأبراج بسرعة وافتح الطريق للباقين
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder::الجنيات تطير وتتجاهل الأسوار والفخاخ. السحرة يضربون مساحة: أرسلهم إلى المباني المتجمعة
+Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları::الفخاخ لا تظهر عند الاستطلاع! القتلة يكسرون الفخ عند الدوس عليه. أرسلهم أولا ثم حملة الدروع والرماة
+Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin::المنجنيق يضرب المباني من بعيد. ليتحمل حملة الدروع الضرر في المقدمة ويعالجهم المعالجون
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin::المخزون فارغ. اسحب مبنى من القرية إلى هنا أو خذ مباني جديدة من علامات التبويب
+envanterde: yolun ÜSTÜNE sürükle, sonra ONAYLA::في المخزون: اسحبه فوق الطريق ثم أكد
+envanterde: yolun YANINA sürükle, sonra ONAYLA::في المخزون: اسحبه بجانب الطريق ثم أكد
+İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur::تقدمك محفوظ على هذا الجهاز فقط. حذف اللعبة أو تغيير الجهاز يفقده
+Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz::سيحذف اسمك ومعرفك وقريتك وماسك وكل إعداداتك نهائيا من هذا الجهاز. لا يمكن التراجع
+Verilerin silindi::تم حذف بياناتك
+Bu cihazda yeni bir köyle baştan başlıyorsun::تبدأ من جديد بقرية جديدة على هذا الجهاز
+Hoş geldin!::مرحبا بك!
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin::الدليل في الأسفل يقودك خطوة بخطوة: اضغط الزر المضيء. يمكنك تخطيه
+BAĞLANTI YOK::لا يوجد اتصال
+Oyun yalnızca internete bağlıyken oynanır::تحتاج اللعبة إلى اتصال بالإنترنت
+İnternet bağlantısı yok::لا يوجد اتصال بالإنترنت
+Sunucuya ulaşılamadı::تعذر الوصول إلى الخادم
+Yeniden bağlan::أعد الاتصال
+Bağlanıyor::جار الاتصال
+Bir araştırma kartına dokun::المس بطاقة بحث
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::جرب دفاعك: اختر الجنود بلا مكافأة ولا خسارة. قرى الخصوم وأعضاء النقابة يديرها الحاسوب
