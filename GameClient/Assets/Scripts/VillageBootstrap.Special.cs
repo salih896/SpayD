@@ -175,7 +175,7 @@ namespace GameClient
             UiTheme.Bar(new Rect(bar.x + 14f, bar.y + 28f, bw - 28f, 16f), b == null ? 1f : b.Hp / (float)b.MaxHp, new Color(0.9f, 0.2f, 0.18f));
             int left = b == null ? Mathf.Max(0, sim.Siege.SpawnTick - sim.Tick) : BattleSim.TimeLimitTicks - sim.Tick;
             GUI.Label(new Rect(bar.x, bar.yMax + 2f, bw, 22f), "<size=13>" + (b == null ? "Boss geliyor: " : "Kalan süre: ") + Dur((int)RealSeconds(left)) + "   Köy hasarı %" + LiveDamagePct() + "</size>", UiTheme.Center);
-            if (sim.IsReplay) return;
+            if (sim.IsReplay || sim.Finished) return;
             int n = sim.Powers; float pw = 128f, x0 = w * 0.5f - pw * 1.5f - 8f;
             GUI.Label(new Rect(x0 - 20f, h - 118f, pw * 3f + 56f, 22f), "<size=13><b>Güç: " + n + " / " + BattleSim.MaxPowers + "</b>  " + (n > 0 ? "haritaya dokun" : "doluyor...") + "</size>", UiTheme.Center);
             for (int i = 0; i < 3; i++)

@@ -86,7 +86,7 @@ namespace GameClient
         private static string SoldierHint(SoldierType t)
         {
             var d = ContentCatalog.Soldier(t);
-            return d.Flying ? "Uçar: duvarları ve tuzakları aşar." : d.RangeMilli > 1500 ? "Uzaktan vurur: önünde dayanıklı asker olsun." : d.Mounted ? "Atlı: hızlı yürür." : "Yakın dövüşür: kule ateşini üstüne çeker.";
+            return d.Flying ? "Uçar: duvarları ve tuzakları aşar." : d.RangeMilli > 2000 ? "Uzaktan vurur: önünde dayanıklı asker olsun." : d.Mounted ? "Atlı: hızlı yürür." : "Yakın dövüşür: kule ateşini üstüne çeker.";
         }
     }
 }

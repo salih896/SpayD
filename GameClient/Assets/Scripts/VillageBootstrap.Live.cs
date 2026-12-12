@@ -30,7 +30,7 @@ namespace GameClient
         {
             if (p.Kind == WheelKind.Diamonds) GUI.DrawTexture(r, UiTheme.GemIcon(), ScaleMode.ScaleToFit, true);
             else if (p.Kind == WheelKind.Speed || p.Kind == WheelKind.TrainSpeed) GUI.DrawTexture(r, UiTheme.ScrollIcon(p.Kind == WheelKind.TrainSpeed ? 1 : 0), ScaleMode.ScaleToFit, true);
-            else GUI.Label(r, "<size=13><b><color=#8fe07a>+%" + DiamondShop.BoostPct[p.Value % DiamondShop.BoostPct.Length] + "</color></b></size>", UiTheme.Center);
+            else GUI.Label(new Rect(r.x - 14f, r.y, r.width + 28f, r.height), "<size=13><b><color=#8fe07a>+%" + DiamondShop.BoostPct[p.Value % DiamondShop.BoostPct.Length] + "</color></b></size>", UiTheme.Center);
         }
 
         private static string PrizeText(WheelPrize[] ps) { var s = new string[ps.Length]; for (int i = 0; i < ps.Length; i++) s[i] = DiamondShop.PrizeName(ps[i]); return string.Join(" + ", s); }

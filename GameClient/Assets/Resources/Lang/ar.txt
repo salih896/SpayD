@@ -1377,3 +1377,4 @@ Savaş kodu bozuk::The battle code is damaged
 Hazine Köyü::Treasure Village
 Element Tapınağı::Element Temple
 Tuzaklı Köy::Trapped Village
+

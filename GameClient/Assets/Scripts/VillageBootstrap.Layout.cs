@@ -497,7 +497,7 @@ namespace GameClient
                     GUI.color = new Color(1f, 1f, 1f, ap);
                 }
                 else UiTheme.Dot(new Rect(cr.x + cw * 0.5f - 18f, cr.y + 6f, 36f, 36f), col);
-                GUI.Label(new Rect(cr.x + 4f, cr.y + 42f, cw - 8f, 22f), "<b>" + title + "</b>", dark);
+                GUI.Label(new Rect(cr.x + 4f, cr.y + 42f, cw - 8f, 22f), "<size=" + (Lang.Show(title).Length > 12 ? 11 : 13) + "><b>" + title + "</b></size>", dark);
                 GUI.Label(new Rect(cr.x + 4f, cr.y + 62f, cw - 8f, ch - 62f), "<size=11>" + sub + "</size>", dark);
                 palCards[i] = (kind, type, invItem, enabled, sub.Replace("\n", " "));
                 GUI.color = Color.white;
