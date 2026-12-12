@@ -11,6 +11,7 @@
 ~(\d+) (dk|saat) süre kısaltma::Acelerador {1} {2}
 ~(\d+) (dk|saat) eğitim parşömeni::Pergamino de entrenamiento {1} {2}
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Almacén insuficiente: hacen falta {1} {2} y solo caben {3}. Mejora antes {4}.
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::Almacén insuficiente: hacen falta {1} {2} y solo caben {3}. {4} está al máximo: investiga almacenamiento o sube de nivel.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requiere Academia > Aldea: Mejora de camino {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requiere Academia > Aldea: Mejora de camino {1} ({2})
 ~Akademi\: (.+) ağacında (\S+) araştırması gerekli::Academia: investiga {2} en el árbol {1}

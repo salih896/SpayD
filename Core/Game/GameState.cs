@@ -183,13 +183,21 @@ namespace GameCore.Game
             switch (i)
             {
                 case 0:
-                    Wallet.TryAdd(ResourceType.Wood, CapacityOf(ResourceType.Wood) / 4, lvl, out _, out _);
-                    if (ResourceRules.IsUnlocked(Config, ResourceType.Stone, lvl)) Wallet.TryAdd(ResourceType.Stone, CapacityOf(ResourceType.Stone) / 4, lvl, out _, out _);
-                    break;
+                    {
+                        // depo doluyken lonca parası boşa gitmesin (12.12.2026)
+                        int aw, ast = 0;
+                        Wallet.TryAdd(ResourceType.Wood, CapacityOf(ResourceType.Wood) / 4, lvl, out aw, out _);
+                        if (ResourceRules.IsUnlocked(Config, ResourceType.Stone, lvl)) Wallet.TryAdd(ResourceType.Stone, CapacityOf(ResourceType.Stone) / 4, lvl, out ast, out _);
+                        if (aw + ast == 0) { error = "Depo dolu"; return false; }
+                        break;
+                    }
                 case 1:
-                    if (!ResourceRules.IsUnlocked(Config, ResourceType.Gold, lvl)) { error = "Altın henüz açılmadı"; return false; }
-                    Wallet.TryAdd(ResourceType.Gold, CapacityOf(ResourceType.Gold) / 4, lvl, out _, out _);
-                    break;
+                    {
+                        if (!ResourceRules.IsUnlocked(Config, ResourceType.Gold, lvl)) { error = "Altın henüz açılmadı"; return false; }
+                        Wallet.TryAdd(ResourceType.Gold, CapacityOf(ResourceType.Gold) / 4, lvl, out int ag, out _);
+                        if (ag == 0) { error = "Depo dolu"; return false; }
+                        break;
+                    }
                 case 2:
                     if (Queue.Items.Count == 0) { error = "Eğitim sırası boş"; return false; }
                     int trained = Queue.Advance(1800, Inventory);
@@ -673,6 +681,16 @@ namespace GameCore.Game
         }
 
         private static readonly string[] DepotNames = { "Kereste Deposu", "Taş Deposu", "Banka", "Demir Deposu" };
+        private static readonly BuildingType[] DepotTypes = { BuildingType.LumberDepot, BuildingType.StoneDepot, BuildingType.Bank, BuildingType.IronDepot };
+
+        /// <summary>Depo büyütülebilir mi: kurulabilecek depo kaldı ya da biri oyuncu seviyesinin altında (yoksa "yükselt" demek yanıltır).</summary>
+        private bool DepotCanGrow(ResourceType t)
+        {
+            var dt = DepotTypes[(int)t];
+            if (CountBuildings(dt) < MaxCountOf(dt)) return true;
+            foreach (var b in Buildings.Values) if (b.Type == dt && b.Level < GameRules.MaxStructureLevel(Level)) return true;
+            return false;
+        }
 
         /// <summary>
         /// Bedel ödenemiyorsa nedeni (yoksa null): önce depo sınırı (bedel depodan büyükse beklemek işe yaramaz: depoyu yükselt),
@@ -687,7 +705,8 @@ namespace GameCore.Game
                 if (need[i] <= 0) continue;
                 if (!ResourceRules.IsUnlocked(Config, t, Level)) return ResName(t) + " henüz açılmadı";
                 if (need[i] > Wallet.Get(t) && need[i] > CapacityOf(t))
-                    return "Depo yetersiz: " + need[i] + " " + ResName(t).ToLowerInvariant() + " gerekli ama depon en çok " + CapacityOf(t) + " alır. Önce " + DepotNames[i] + " yükselt.";
+                    return "Depo yetersiz: " + need[i] + " " + ResName(t).ToLowerInvariant() + " gerekli ama depon en çok " + CapacityOf(t) + " alır. "
+                        + (DepotCanGrow(t) ? "Önce " + DepotNames[i] + " yükselt." : DepotNames[i] + " en üst seviyede: depo araştırması yap ya da seviye atla.");
             }
             for (int i = 0; i < 4; i++)
             {

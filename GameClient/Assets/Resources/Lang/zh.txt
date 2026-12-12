@@ -11,6 +11,7 @@
 ~(\d+) (dk|saat) süre kısaltma::{1}{2}加速
 ~(\d+) (dk|saat) eğitim parşömeni::{1}{2}训练卷轴
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::仓库不足:需要 {1} {2},但上限只有 {3}。请先升级{4}。
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::仓库不足:需要 {1} {2},但上限只有 {3}。{4}已满级:请研究仓储或提升等级。
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::需要研究:学院 > 村庄发展:道路升级 {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::需要研究:学院 > 村庄发展:道路升级 {1} ({2})
 ~Akademi\: (.+) ağacında (\S+) araştırması gerekli::学院:需在{1}树中研究 {2}

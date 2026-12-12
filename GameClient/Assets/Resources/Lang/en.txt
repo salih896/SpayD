@@ -11,6 +11,7 @@
 ~(\d+) (dk|saat) süre kısaltma::{1} {2} speed-up
 ~(\d+) (dk|saat) eğitim parşömeni::{1} {2} training scroll
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Not enough storage: {1} {2} needed but you can hold only {3}. Upgrade {4} first.
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::Not enough storage: {1} {2} needed but you can hold only {3}. {4} is maxed: research storage or level up.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requires Academy > Village Growth: Road Upgrade {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requires Academy > Village Growth: Road Upgrade {1} ({2})
 ~Akademi\: (.+) ağacında (\S+) araştırması gerekli::Academy: research {2} in the {1} tree

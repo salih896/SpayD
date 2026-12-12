@@ -11,6 +11,7 @@
 ~(\d+) (dk|saat) süre kısaltma::{1}{2}短縮
 ~(\d+) (dk|saat) eğitim parşömeni::{1}{2}訓練の巻物
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::保管庫不足:{2}が{1}必要ですが上限は{3}です。先に{4}を強化してください。
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::保管庫不足:{2}が{1}必要ですが上限は{3}です。{4}は最大です。保管の研究をするかレベルを上げてください。
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::研究が必要:アカデミー > 村の発展:道路強化 {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::研究が必要:アカデミー > 村の発展:道路強化 {1} ({2})
 ~Akademi\: (.+) ağacında (\S+) araştırması gerekli::アカデミー:{1}ツリーの{2}の研究が必要

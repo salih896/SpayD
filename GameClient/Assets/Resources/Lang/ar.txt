@@ -11,6 +11,7 @@
 ~(\d+) (dk|saat) süre kısaltma::تسريع {1} {2}
 ~(\d+) (dk|saat) eğitim parşömeni::لفافة تدريب {1} {2}
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::المخزن غير كاف: تحتاج {1} {2} والسعة {3}. طوّر {4} أولا.
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::المخزن غير كاف: تحتاج {1} {2} والسعة {3}. {4} في أقصى مستوى: ابحث في التخزين أو ارفع مستواك.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::يتطلب الأكاديمية > القرية: تطوير الطرق {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::يتطلب الأكاديمية > القرية: تطوير الطرق {1} ({2})
 ~Akademi\: (.+) ağacında (\S+) araştırması gerekli::الأكاديمية: ابحث {2} في شجرة {1}

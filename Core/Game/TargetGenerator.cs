@@ -37,11 +37,11 @@ namespace GameCore.Game
         /// Kolay ≈ %65, Normal ≈ %45, Zor ≈ %25 için kalibre edilir (approved #148; BalanceSimTests.CalibrateLevelPower).
         /// Oyuncu seviyesine bağlı: eskiden hedef seviyesine bağlıydı, bir değer üç zorluğu birden etkiliyordu.
         /// </summary>
-        public static int[][] PowerPermille = // kalibre 12.12.2026 (koçbaşı, asker yerleri, ağaçla aynı araştırma + Bilim zırhı, araştırma sıralı elementler, tam güçte tuzak), seviye başına 300 savaş × 12
+        public static int[][] PowerPermille = // kalibre 12.12.2026 (koçbaşı, asker yerleri, ağaçla aynı araştırma + Bilim zırhı, araştırma sıralı elementler, tam güçte tuzak), seviye başına 300 savaş × 12; Sv3-4 ilk gün oyuncusuna göre yeniden (asker Sv1, Kışla Sv1)
         {
-            new[] { 0, 0, 0, 2325, 1925, 3025, 3125, 4175, 3625, 5275, 6600, 8975, 6675, 8925, 4425, 3625, 4100, 3550, 4275, 6025, 9000, 8850, 7425, 8000, 7800, 8375, 7900, 9000, 8925, 8950, 9000 },
-            new[] { 0, 0, 0, 1100, 2175, 3375, 1375, 2175, 1500, 1600, 1625, 3325, 2450, 2150, 1450, 1675, 2375, 2075, 1875, 2450, 2675, 2775, 2950, 3175, 2900, 3075, 3100, 4250, 4000, 3800, 4550 },
-            new[] { 0, 0, 0, 675, 225, 750, 350, 575, -275, -50, 150, 225, -25, 100, -75, 225, 250, 100, -175, 100, 825, 875, 700, 1075, 1025, 1175, 1500, 1925, 2250, 2750, 4000 },
+            new[] { 0, 0, 0, 1400, 950, 3025, 3125, 4175, 3625, 5275, 6600, 8975, 6675, 8925, 4425, 3625, 4100, 3550, 4275, 6025, 9000, 8850, 7425, 8000, 7800, 8375, 7900, 9000, 8925, 8950, 9000 },
+            new[] { 0, 0, 0, 250, 1275, 3375, 1375, 2175, 1500, 1600, 1625, 3325, 2450, 2150, 1450, 1675, 2375, 2075, 1875, 2450, 2675, 2775, 2950, 3175, 2900, 3075, 3100, 4250, 4000, 3800, 4550 },
+            new[] { 0, 0, 0, 25, -250, 750, 350, 575, -275, -50, 150, 225, -25, 100, -75, 225, 250, 100, -175, 100, 825, 875, 700, 1075, 1025, 1175, 1500, 1925, 2250, 2750, 4000 },
         };
         public static readonly int[] TargetWinPct = { 65, 45, 25 };
 

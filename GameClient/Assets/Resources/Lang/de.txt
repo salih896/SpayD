@@ -11,6 +11,7 @@
 ~(\d+) (dk|saat) süre kısaltma::{1} {2} Beschleunigung
 ~(\d+) (dk|saat) eğitim parşömeni::{1} {2} Trainingsrolle
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Lager zu klein: {1} {2} nötig, aber nur Platz für {3}. Werte zuerst {4} auf.
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::Lager zu klein: {1} {2} nötig, aber nur Platz für {3}. {4} ist maximal: erforsche Lagerplatz oder steige im Level auf.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Benötigt Akademie > Dorfausbau: Straßenausbau {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Benötigt Akademie > Dorfausbau: Straßenausbau {1} ({2})
 ~Akademi\: (.+) ağacında (\S+) araştırması gerekli::Akademie: {2} im Baum {1} erforschen

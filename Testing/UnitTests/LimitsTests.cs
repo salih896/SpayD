@@ -241,7 +241,6 @@ namespace GameCore.Tests
         {
             var g = Rich(10);
             g.AddBuildingDirect(P(2, 2), BuildingType.University, 1);
-            string err;
             g.Research.ForceComplete(House1);
             foreach (var d in ResearchCatalog.All) if (d.Stat == ResearchStat.RoadTier && d.Permille <= 1) g.Research.ForceComplete(d.Id);
             g.Advance(100, 0);

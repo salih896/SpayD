@@ -11,6 +11,7 @@
 ~(\d+) (dk|saat) süre kısaltma::Ускорение {1} {2}
 ~(\d+) (dk|saat) eğitim parşömeni::Свиток тренировки {1} {2}
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Мало места: нужно {1} {2}, вместимость {3}. Сначала улучшите {4}.
+~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::Мало места: нужно {1} {2}, вместимость {3}. {4} на максимуме: изучите хранение или повысьте уровень.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Нужно: Академия > Деревня: Улучшение дорог {1} ({2})
 ~Akademi\: Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Нужно: Академия > Деревня: Улучшение дорог {1} ({2})
 ~Akademi\: (.+) ağacında (\S+) araştırması gerekli::Академия: изучите {2} в дереве {1}

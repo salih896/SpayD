@@ -94,6 +94,11 @@ namespace GameCore.Tests
             g.Wallet.SetAmount(ResourceType.Wood, 0);
             Assert.IsTrue(g.TryBuyGuildItem(0, out err), err);
             Assert.Greater(g.Wallet.Get(ResourceType.Wood), 0);
+            // depo doluyken lonca parası boşa gitmez (12.12.2026)
+            foreach (ResourceType rt in System.Enum.GetValues(typeof(ResourceType))) g.Wallet.SetAmount(rt, g.CapacityOf(rt));
+            int coinsBefore = g.MyGuild.Coins;
+            Assert.IsFalse(g.TryBuyGuildItem(0, out err));
+            Assert.AreEqual(coinsBefore, g.MyGuild.Coins);
             // kayıt (savaş sürerken)
             var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
             Assert.AreEqual(g.MyGuild.Treasury, h.MyGuild.Treasury);
@@ -503,7 +508,7 @@ namespace GameCore.Tests
         public void Determinism_SameAsServer()
         {
             // Aşama 7: Server/GameServer.Tests/DeterminismTests.Expected ile aynı sayı (Unity Mono = .NET sunucu)
-            Assert.AreEqual(1652308365593689108L, DeterminismProbe.Run());
+            Assert.AreEqual(-7356176642900404125L, DeterminismProbe.Run());
         }
 
         [Test]
@@ -552,6 +557,7 @@ namespace GameCore.Tests
             Assert.AreEqual("<size=14>Cavalry Lv 5</size>", t.T("<size=14>Atlı Kılıçlı Sv 5</size>"));
             Assert.AreEqual("Not enough Wood: 3200 / 4050", t.T("Yetersiz Odun: 3200 / 4050"));
             Assert.AreEqual("Not enough storage: 4050 wood needed but you can hold only 4000. Upgrade Lumber Depot first.", t.T("Depo yetersiz: 4050 odun gerekli ama depon en çok 4000 alır. Önce Kereste Deposu yükselt."));
+            Assert.AreEqual("Not enough storage: 4050 wood needed but you can hold only 4000. Lumber Depot is maxed: research storage or level up.", t.T("Depo yetersiz: 4050 odun gerekli ama depon en çok 4000 alır. Kereste Deposu en üst seviyede: depo araştırması yap ya da seviye atla."));
             Assert.AreEqual("Archer unlocks at Lv 7", t.T("Okçu Sv 7'de açılır"));
             Assert.AreEqual("Raids start at Lv 5", t.T("Baskınlar Sv5'te başlar"));
             Assert.AreEqual("(unlocks at Lv 21 for you; free in the test)", t.T("(senin için Sv 21'de açılır; testte serbest)"));
@@ -631,6 +637,12 @@ namespace GameCore.Tests
             StringAssert.Contains("Yetersiz Odun: 10 / " + (cap - 1), g.CostProblem(new ResourceCost(cap - 1)));
             g.Wallet.SetAmount(ResourceType.Wood, cap);
             Assert.IsNull(g.CostProblem(new ResourceCost(cap - 1)));
+            // depo en üst seviyedeyse "yükselt" demez (12.12.2026)
+            foreach (var b in g.Buildings.Values) if (b.Type == BuildingType.LumberDepot) b.Level = GameRules.MaxStructureLevel(g.Level);
+            if (g.CountBuildings(BuildingType.LumberDepot) == 0) g.AddBuildingDirect(new GridPos(6, 3), BuildingType.LumberDepot, GameRules.MaxStructureLevel(g.Level));
+            cap = g.CapacityOf(ResourceType.Wood);
+            g.Wallet.SetAmount(ResourceType.Wood, cap);
+            StringAssert.Contains("Kereste Deposu en üst seviyede", g.CostProblem(new ResourceCost(cap + 50)));
         }
 
         [Test]

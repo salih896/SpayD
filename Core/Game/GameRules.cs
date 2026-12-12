@@ -65,6 +65,7 @@ namespace GameCore.Game
         {
             int l = Math.Max(1, Math.Min(MaxLevel, playerLevel));
             // asker: Sv10→3, 15→6, 20→10, 25→15, 30→22 (denge botunun ölçtüğü tipik ilerleme, 12.12.2026)
+            if (l <= 4) return 1; // ilk gün askerler yükseltilmemiş, Kışla Sv1 (bot Sv3: ordu 24, asker 1.0); formül 2 verip ilk hedefleri %8 zafere düşürüyordu
             return Math.Max(1, Math.Min(MaxStructureLevel(l), (26 * l * l - 110 * l + 2200) / 1000));
         }
 
@@ -220,7 +221,21 @@ namespace GameCore.Game
             if (depotLevel <= 0) return 0;
             if (t != ResourceType.Wood && t != ResourceType.Stone)
                 return Math.Max(0, (int)Math.Min(int.MaxValue / 4, (long)MaxUpgradeCost(t, depotLevel + 1) * 110 / 100) - BaseCapacity(t));
-            int d = Math.Min(depotLevel, MaxLevel), sp = 1000 + TypicalStoragePermille(d);
+            if (woodStoneDepot == null)
+            {
+                // yükseltme kapasiteyi asla düşürmez: her seviye öncekinden en az %5 fazla (2. depo varsayımı Sv14/Sv20'de depo başına payı yarıya indiriyordu)
+                var c = new int[2, MaxLevel + 1];
+                for (int k = 0; k < 2; k++) for (int lv = 1; lv <= MaxLevel; lv++) c[k, lv] = (int)Math.Max(RawWoodStoneDepot((ResourceType)k, lv), (long)c[k, lv - 1] * 105 / 100);
+                woodStoneDepot = c;
+            }
+            return woodStoneDepot[(int)t, Math.Min(depotLevel, MaxLevel)];
+        }
+
+        private static int[,] woodStoneDepot;
+
+        private static int RawWoodStoneDepot(ResourceType t, int d)
+        {
+            int sp = 1000 + TypicalStoragePermille(d);
             long typ = (long)TypicalUpgradeCost(t, d) * UpgradesPerDepotX10(d) / 10 * 1000 / sp; // araştırma bonusu öncesi tipik toplam
             long perDepot = (typ - BaseCapacity(t)) / TypicalDepots(t, d);
             long solo = (long)MaxUnlockedUpgradeCost(t, d) * 105 / 100 * 1000 / sp - BaseCapacity(t);

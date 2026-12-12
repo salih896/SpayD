@@ -9,6 +9,15 @@ namespace GameCore.Tests
 {
     public class ProductionTests
     {
+        [Test]
+        public void DepotUpgrade_NeverLowersCapacity()
+        {
+            // hata 12.12.2026: 2. depo varsayımı kereste Sv14 / taş Sv20'de depo başına payı yarıya indiriyordu (yükseltince kapasite düşüyordu)
+            for (int i = 0; i < 4; i++)
+                for (int d = 1; d <= GameRules.MaxLevel; d++)
+                    Assert.GreaterOrEqual(GameRules.DepotCapacity((ResourceType)i, d), GameRules.DepotCapacity((ResourceType)i, d - 1), (ResourceType)i + " Sv" + d);
+        }
+
         private static Wallet Funded(int level = 5)
         {
             var w = new Wallet(ResourceConfig.CreateDefault());
