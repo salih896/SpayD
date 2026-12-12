@@ -320,7 +320,7 @@ namespace GameClient
 
         private void PulsePlanGrid()
         {
-            if (planMat != null && LayoutMode) { var c = new Color(0.35f, 0.8f, 1f, 1f) * (0.22f + 0.1f * Mathf.Sin(Time.time * 2.2f)); if (planMat.HasProperty("_BaseColor")) planMat.SetColor("_BaseColor", c); else planMat.color = c; }
+            if (planMat != null && LayoutMode) { var c = new Color(0.35f, 0.8f, 1f, 1f) * (0.22f + 0.1f * Mathf.Sin(Time.time * 2.2f)); planMat.color = c; }
         }
 
         /// <summary>Köy Düzeni üst şeridi (12.12.2026): Yol / Kule / Tuzak / Kışla hakları küçük dolum çubuklarıyla; dolu olan turuncu. Sağda ödenecek bedel.</summary>

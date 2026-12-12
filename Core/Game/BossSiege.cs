@@ -45,7 +45,7 @@ namespace GameCore.Game
                 Story = "Nöbetçiler sabaha bir adım sesi bile duymadıklarını yazdı. Yalnızca mumlar sönmüştü.", Power = "Tuzakları bozar, avcı çağırır", Prize = new[] { S(5), D(18) } },
             new Chapter { Boss = "Fırtına Şahı", Level = 16, Type = SoldierType.DragonRider, HpPct = 1545, Minion = SoldierType.Fairy, Minions = 8, RoarEvery = 150,
                 Story = "Dağın tepesindeki fırtına üç yüz yıldır dinmedi. Şimdi yön değiştirdi.", Power = "Uçar, şimşeğiyle kuleleri susturur", Prize = new[] { S(5), D(20) } },
-            new Chapter { Boss = "Gölge Kraliçe", Level = 19, Type = SoldierType.Mage, AtkPct = 400, HpPct = 13900, Element = TowerElement.Poison, Minion = SoldierType.Mage, Minions = 9, Summon = SoldierType.Fairy, SummonCount = 2, SummonEvery = 120, RoarEvery = 200,
+            new Chapter { Boss = "Gölge Kraliçe", Level = 19, Type = SoldierType.Mage, AtkPct = 250, HpPct = 11000, Element = TowerElement.Poison, Minion = SoldierType.Mage, Minions = 7, Summon = SoldierType.Fairy, SummonCount = 1, SummonEvery = 120, RoarEvery = 200,
                 Story = "Seni buraya getiren haberci, son mektubu kendi elleriyle getiriyor: \"Köyün artık benim.\"", Power = "Çağırır, susturur, zehirler", Prize = new[] { S(6), D(25) } },
             new Chapter { Boss = "İlk Ejderha", Level = 22, Type = SoldierType.DragonRider, HpPct = 8450, Armor = 15, Element = TowerElement.Fire, Minion = SoldierType.DragonRider, Minions = 4, Summon = SoldierType.Goblin, SummonCount = 3, SummonEvery = 120, RoarEvery = 160,
                 Story = "Haritanın altındaki harita doğruydu. Dağ sandığın şey uyuyordu, artık uyumuyor.", Power = "Uçar, çağırır, kükrer", Prize = new[] { S(6), D(40) } },
