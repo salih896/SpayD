@@ -38,7 +38,7 @@ namespace GameCore.Combat
         public GridPos Entrance, LastCell;
         public List<GridPos> Path; public int PathIndex;
         public int Cooldown, SlowUntil, BurnUntil, BurnPerTick;
-        public int RootUntil, AttackCount, NextHealTick;
+        public int RootUntil, AttackCount, NextHealTick, FairyWindowEnd, FairyHeals;
         public int FreezeStacks, FreezeUntil;              // Buz kulesi yığını
         public TowerElement AtkElement, DefElement;        // asker saldırı / savunma elementi
         public int PoisonUntil, PoisonPerTick, WeakUntil, WeakPct; // Zehir kulesi
@@ -561,6 +561,9 @@ namespace GameCore.Combat
             if (s.Hp <= 0) { s.Hp = 0; s.Alive = false; ReleaseCell(s); }
         }
 
+        /// <summary>Bir askeri 20 tick içinde en çok kaç Peri iyileştirir (approved #185): sınırsız üst üste binince yalnız Peri ordusu ölmüyordu. Şifacı sayılmaz.</summary>
+        public const int MaxFairyHeals = 2;
+
         private void StepSoldier(SimSoldier s)
         {
             if (!s.Alive) return;
@@ -574,8 +577,13 @@ namespace GameCore.Combat
                 for (int i = 0; i < soldiers.Count; i++)
                 {
                     var o = soldiers[i];
-                    if (o.Alive && CombatMath.DistSq(s.X, s.Y, o.X, o.Y) <= 2000L * 2000L)
-                        o.Hp = Math.Min(o.MaxHp, o.Hp + Math.Max(1, o.MaxHp * s.Perks.HealPermille / 1000));
+                    if (!o.Alive || CombatMath.DistSq(s.X, s.Y, o.X, o.Y) > 2000L * 2000L) continue;
+                    if (s.Type == SoldierType.Fairy)
+                    {
+                        if (Tick >= o.FairyWindowEnd) { o.FairyWindowEnd = Tick + 20; o.FairyHeals = 0; }
+                        if (++o.FairyHeals > MaxFairyHeals) continue;
+                    }
+                    o.Hp = Math.Min(o.MaxHp, o.Hp + Math.Max(1, o.MaxHp * s.Perks.HealPermille / 1000));
                 }
             }
 

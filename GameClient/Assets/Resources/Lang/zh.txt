@@ -1557,3 +1557,15 @@ Yeni haftalık görevler::新的每周任务
 Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::公会名只能包含字母、数字和单个空格
 Lonca savaşı saldırısı çevrim içi modda henüz yok::在线模式暂不支持公会战进攻
 en az::至少
+Acemi::新手
+Eğitimli::受训
+Uzman::专家
+Zırhlı::重甲
+Usta::大师
+Kahraman::英雄
+GİT::前往
+yeşil::绿色
+SV::级
+Element::元素
+Test::测试
+Meteor::陨石

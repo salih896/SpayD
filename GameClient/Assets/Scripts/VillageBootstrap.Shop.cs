@@ -298,7 +298,7 @@ namespace GameClient
             bool top10 = level >= DiamondShop.MaxWheelLevel; int from = DiamondShop.SpinsFor(level), to = DiamondShop.SpinsFor(level + 1);
             GUI.Label(new Rect(x, y, w, 26f), "<size=17><b><color=#ffd560>Çark Sv " + level + "</color></b></size>   <size=13>" + (top10 ? "En yüksek seviye" : "Sonraki seviyeye kalan çevirme: " + (to - shownSpin)) + "</size>");
             UiTheme.Bar(new Rect(x, y + 28f, w, 12f), top10 ? 1f : (shownSpin - from) / (float)(to - from), new Color(0.98f, 0.70f, 0.14f));
-            GUI.Label(new Rect(x, y + 42f, w, 22f), "<size=12><color=#c8d4e8>Çevirdikçe çark seviye atlar: nadir ödüllerin şansı, süreler ve kaynaklar artar.</color></size>");
+            GUI.Label(new Rect(x, y + 42f, w, 22f), Fit("<color=#c8d4e8>Çevirdikçe çark seviye atlar: nadir ödüllerin şansı, süreler ve kaynaklar artar.</color>", 12, w, UiTheme.Center));
             y += 66f;
             float rowH = Mathf.Min(30f, (area.height - 190f) / n);
             for (int i = 0; i < n; i++)

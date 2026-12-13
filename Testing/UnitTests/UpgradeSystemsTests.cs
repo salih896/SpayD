@@ -157,6 +157,25 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void FairyHeal_StacksOnlyUpToLimit()
+        {
+            int Healed(int fairies)
+            {
+                var sim = new BattleSim(Road(TrapType.None), new Dictionary<SoldierType, int> { { SoldierType.Giant, 1 }, { SoldierType.Fairy, fairies } },
+                    new Dictionary<SoldierType, int> { { SoldierType.Giant, 1 }, { SoldierType.Fairy, 3 } }, 5);
+                sim.Deploy(SoldierType.Giant, 5, 1, out _);
+                var giant = sim.Soldiers[0]; giant.Hp = 1;
+                for (int i = 0; i < fairies; i++) Assert.IsTrue(sim.Deploy(SoldierType.Fairy, 5, 1, out var err), err);
+                sim.Step();
+                return giant.Hp - 1;
+            }
+            int one = Healed(1);
+            Assert.Greater(one, 0);
+            Assert.AreEqual(one * BattleSim.MaxFairyHeals, Healed(BattleSim.MaxFairyHeals));
+            Assert.AreEqual(one * BattleSim.MaxFairyHeals, Healed(8));
+        }
+
+        [Test]
         public void SoldierUpgradeTime_ScalesWithTrainTime()
         {
             var g = Rich(30);

@@ -604,7 +604,7 @@ namespace GameCore.Tests
         public void Determinism_SameAsServer()
         {
             // Aşama 7: Server/GameServer.Tests/DeterminismTests.Expected ile aynı sayı (Unity Mono = .NET sunucu)
-            Assert.AreEqual(841158141590481326L, DeterminismProbe.Run());
+            Assert.AreEqual(-3449857159022255114L, DeterminismProbe.Run());
         }
 
         [Test]
@@ -618,6 +618,14 @@ namespace GameCore.Tests
                 "Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin." };
             var tg = GameState.NewGame(); var tl = new List<string>(texts);
             for (int i = 0; i < Tutorial.Done; i++) { tg.TutorialStep = i; tl.Add(Tutorial.Text(tg)); }
+            foreach (var q in QuestCatalog.All) tl.Add(q.Name);
+            foreach (var d in Live.Achievements) { tl.Add(d.Name); tl.Add(d.Text); }
+            foreach (var r in Live.Regions) { tl.Add(r.Name); tl.Add(r.Story); }
+            foreach (var x in Live.Secrets) { tl.Add(x.Name); tl.Add(x.Hint); tl.Add(x.Effect); }
+            foreach (var b in BossSiege.All) { tl.Add(b.Story); tl.Add(b.Power); }
+            foreach (var l in Campaign.Levels) { tl.Add(l.Name); tl.Add(l.Lesson); }
+            tl.AddRange(Guild.HeroNames); tl.AddRange(Guild.HeroTexts); tl.AddRange(Live.PlaceNames); tl.AddRange(Live.PlaceRules);
+            tl.AddRange(new[] { "Acemi", "Eğitimli", "Uzman", "Zırhlı", "Usta", "Kahraman", "Efsane", "GİT", "yeşil = Sv 7" });
             texts = tl.ToArray();
             foreach (var c in new[] { "en", "de", "fr", "es", "ru", "uk", "ar", "zh", "ja" })
             {
@@ -655,6 +663,7 @@ namespace GameCore.Tests
             Assert.AreEqual("Not enough storage: 4050 wood needed but you can hold only 4000. Upgrade Lumber Depot first.", t.T("Depo yetersiz: 4050 odun gerekli ama depon en çok 4000 alır. Önce Kereste Deposu yükselt."));
             Assert.AreEqual("Not enough storage: 4050 wood needed but you can hold only 4000. Lumber Depot is maxed: research storage or level up.", t.T("Depo yetersiz: 4050 odun gerekli ama depon en çok 4000 alır. Kereste Deposu en üst seviyede: depo araştırması yap ya da seviye atla."));
             Assert.AreEqual("Archer unlocks at Lv 7", t.T("Okçu Sv 7'de açılır"));
+            Assert.AreEqual("Win 12 battles this week", t.T("Bu hafta 12 savaş kazan")); // tam cümle kalıptan önce gelir
             Assert.AreEqual("Raids start at Lv 5", t.T("Baskınlar Sv5'te başlar"));
             Assert.AreEqual("(unlocks at Lv 21 for you; free in the test)", t.T("(senin için Sv 21'de açılır; testte serbest)"));
             Assert.AreEqual("24 h production +100%  x2   USE", t.T("24 saat üretim +%100  x2   KULLAN"));

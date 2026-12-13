@@ -71,7 +71,7 @@ namespace GameClient
                 c.y += (1f - k) * 24f;
                 RD(c, new Color(0.55f, 0.36f, 0.1f, 0.97f), 0f, 10f); RD(c, GoldLine, 2f, 10f);
                 PrizeIcon(new Rect(c.x + 10f, c.y + 6f, 32f, 32f), o.Chest.Value);
-                GUI.Label(new Rect(c.x + 50f, c.y + 4f, c.width - 58f, 38f), "<size=15><b>SANDIK: " + DiamondShop.PrizeName(o.Chest.Value) + "</b></size>\n<size=11>Şans: sıradan %" + Live.ChestPct[0] + ", nadir %" + Live.ChestPct[1] + ", epik %" + Live.ChestPct[2] + ", efsane %" + Live.ChestPct[3] + "</size>");
+                GUI.Label(new Rect(c.x + 50f, c.y + 2f, c.width - 58f, 42f), "<size=14><b>SANDIK: " + DiamondShop.PrizeName(o.Chest.Value) + "</b></size>\n<size=11>Şans: sıradan %" + Live.ChestPct[0] + ", nadir %" + Live.ChestPct[1] + ", epik %" + Live.ChestPct[2] + ", efsane %" + Live.ChestPct[3] + "</size>");
             }
         }
 

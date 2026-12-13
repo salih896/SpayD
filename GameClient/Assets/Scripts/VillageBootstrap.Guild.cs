@@ -103,7 +103,7 @@ namespace GameClient
                 GUI.Label(new Rect(a.x, by + 4f, a.width - 224f, 36f), "<size=12><color=#d8b8a0>Çevrimiçi sunucu gelene kadar diğer üyeler yapay oyunculardır.</color></size>");
                 return;
             }
-            GUI.Label(new Rect(a.x, by - 2f, a.width - 320f, 46f), "<size=13><color=#ffb070>" + (gu.IsLeader ? "Lider sensin: çıkarsan lonca başka bir üyeye kalır. " : "") + "Lonca paran sende kalır, savaş puanın loncada kalır. Emin misin?</color></size>");
+            GUI.Label(new Rect(a.x, by - 6f, a.width - 320f, 54f), "<size=12><color=#ffb070>" + (gu.IsLeader ? "Lider sensin: çıkarsan lonca başka bir üyeye kalır. " : "") + "Lonca paran sende kalır, savaş puanın loncada kalır. Emin misin?</color></size>");
             if (GBtn(new Rect(a.xMax - 310f, by, 150f, 42f), "<size=15><b>Evet, çık</b></size>", UiTheme.BtnRed))
             {
                 guildLeaveAsk = false; string nm = gu.Name;
@@ -158,7 +158,7 @@ namespace GameClient
             RD(p, new Color(0.10f, 0.05f, 0.03f, 0.95f), 0f, 12f); RD(p, GoldLine, 1.5f, 12f);
             UiTheme.Dot(new Rect(p.x + 5f, p.y + 4f, 20f, 20f), new Color(1f, 0.80f, 0.28f));
             UiTheme.Dot(new Rect(p.x + 9f, p.y + 8f, 12f, 12f), new Color(0.72f, 0.12f, 0.14f));
-            GUI.Label(new Rect(p.x + 24f, p.y, p.width - 28f, p.height), "<size=14><b>Lonca paran: <color=#ffd560>" + Short(gu.Coins) + "</color></b></size>", UiTheme.Center);
+            GUI.Label(new Rect(p.x + 24f, p.y, p.width - 28f, p.height), Fit("<b>Lonca paran: <color=#ffd560>" + Short(gu.Coins) + "</color></b>", 14, p.width - 34f, UiTheme.Center), UiTheme.Center);
         }
 
         // ---------- Bağış ----------
@@ -210,7 +210,7 @@ namespace GameClient
             GUI.Label(new Rect(l.x, y, l.width, 28f), "<size=19><b><color=#ffe08a>" + Guild.HeroNames[gu.HeroClass] + "</color>  Sv " + hl + "</b></size>", UiTheme.Center);
             GUI.Label(new Rect(l.x + 8f, y + 28f, l.width - 16f, 22f), "<size=14>Can <b>" + (int)((long)CombatMods.Apply(ContentCatalog.Scaled(d.Hp, sl), mods.SoldierHp) * pct / 100) + "</b>    Hasar <b>" + (int)((long)CombatMods.Apply(ContentCatalog.Scaled(d.Attack, sl), mods.SoldierDamage) * pct / 100) + "</b></size>", UiTheme.Center);
             int my = gu.HeroLevelFor(g.Level);
-            GUI.Label(new Rect(l.x + 8f, y + 50f, l.width - 16f, 36f), my < hl ? "<size=12><color=#ffb070>Senin savaşlarında Sv " + my + " gücüyle gelir. Seviyen yükseldikçe artar.</color></size>" : "<size=12><color=#fff0d0>Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.</color></size>", UiTheme.Center);
+            GUI.Label(new Rect(l.x + 8f, y + 52f, l.width - 16f, 52f), my < hl ? "<size=12><color=#ffb070>Senin savaşlarında Sv " + my + " gücüyle gelir. Seviyen yükseldikçe artar.</color></size>" : "<size=12><color=#fff0d0>Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.</color></size>", UiTheme.Center);
             var ub = new Rect(l.x + 14f, l.yMax - 62f, l.width - 28f, 50f);
             uiRects.Add(ub);
             if (cost < 0) GUI.Label(ub, "<size=15><b>En üst seviye</b></size>", UiTheme.Center);

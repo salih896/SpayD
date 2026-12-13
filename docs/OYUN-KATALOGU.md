@@ -12,7 +12,7 @@ Can/hasar Sv1 değeri. Hedef: Goblin önce kaynak depoları, Atlı Kılıçlı �
 | Goblin | Sv4 | 1 | 60 | 26 | 1 sn | 1,5 | %0 | 30 sn | 20 odun |
 | Atlı Kılıçlı | Sv9 | 3 | 348 | 30 | 1,67 sn | 1,5 | %20 | 1 dk 35 sn | 90 odun, 60 taş |
 | Mızraklı | Sv5 | 2 | 290 | 22 | 1,67 sn | 2 | %30 | 1 dk | 60 odun, 15 taş |
-| Peri | Sv11 | 2 | 66 | 15 | 1,33 sn | 2 | %0 | 1 dk 5 sn | 100 odun, 80 taş |
+| Peri | Sv11 | 2 | 66 | 13 | 1,33 sn | 2 | %0 | 1 dk 5 sn | 100 odun, 80 taş |
 | Dev | Sv13 | 4 | 907 | 46 | 2,5 sn | 1,5 | %25 | 2 dk 20 sn | 160 odun, 110 taş |
 | Mancınık | Sv17 | 4 | 256 | 135 | 5,83 sn | 2 | %0 | 2 dk 25 sn | 220 odun, 140 taş, 60 altın |
 | Ejderha Binicisi | Sv21 | 12 | 964 | 87 | 2 sn | 2 | %0 | 7 dk 40 sn | 250 odun, 200 taş, 110 altın |
@@ -39,7 +39,7 @@ Can/hasar Sv1 değeri. Hedef: Goblin önce kaynak depoları, Atlı Kılıçlı �
 | Goblin | Çevik: hız +%20 | Yağmacı: kaynak binalarına +%50 | Kaçak: gelen hasar −%30 |
 | Atlı | Hücum: ilk vuruş 3 kat | Ağır Zırh: zırh +10 | Ezici: alan hasarı |
 | Mızraklı | Falanks: zırh +10 | Delici: kulelere +%30 | Sarsılmaz: yavaşlama ve kapan işlemez |
-| Peri | Hızlı Kanat: hız +%20 | Şifa: 2 sn'de bir yakındakileri iyileştirir | Büyü Kalkanı: gelen hasar −%25 |
+| Peri | Hızlı Kanat: hız +%20 | Şifa: 2 sn'de bir yakındakileri iyileştirir (bir askeri en çok 2 Peri) | Büyü Kalkanı: gelen hasar −%25 |
 | Dev | Taş Deri: zırh +10 | Sarsıntı: alan hasarı | Yenilenme: saniyede canının %1'i |
 | Mancınık | Uzun Kol: menzil +%20 | Ateş Güllesi: kulelere +%30 | Çifte Atış: her 2. atış 2 kat |
 | Ejderha | Ateş Nefesi: alan büyür | Pul Zırh: gelen hasar −%20 | Ejder Öfkesi: canı azken +%40 |

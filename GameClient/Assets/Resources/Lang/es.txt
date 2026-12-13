@@ -1557,3 +1557,15 @@ Yeni haftalık görevler::Nuevas misiones semanales
 Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::El nombre solo admite letras, números y espacios simples
 Lonca savaşı saldırısı çevrim içi modda henüz yok::Los ataques de guerra aún no están disponibles en línea
 en az::al menos
+Acemi::Novato
+Eğitimli::Entrenado
+Uzman::Experto
+Zırhlı::Acorazado
+Usta::Maestro
+Kahraman::Héroe
+GİT::IR
+yeşil::verde
+SV::NV
+Element::Elemento
+Test::Prueba
+Meteor::Meteoro

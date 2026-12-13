@@ -28,7 +28,7 @@ namespace GameCore.Combat
             // Yavaş, yüksek zırh
             new SoldierDef { Type = SoldierType.Spearman, Name = "Mızraklı", Hp = 290, Attack = 22, IntervalTicks = 10, RangeMilli = 2000, SpeedMilli = 40, ArmorPct = 30, TrainSeconds = 300, UnlockLevel = 5, Cost = new ResourceCost(60, 15) },
             // Uçar, yolu yok sayar; mızrak kulesi vuramaz
-            new SoldierDef { Type = SoldierType.Fairy, Name = "Peri", Hp = 66, Attack = 15, IntervalTicks = 8, RangeMilli = 2000, SpeedMilli = 100, Flying = true, TrainSeconds = 300, UnlockLevel = 11, Cost = new ResourceCost(100, 80) },
+            new SoldierDef { Type = SoldierType.Fairy, Name = "Peri", Hp = 66, Attack = 13, IntervalTicks = 8, RangeMilli = 2000, SpeedMilli = 100, Flying = true, TrainSeconds = 300, UnlockLevel = 11, Cost = new ResourceCost(100, 80) },
             // Çok dayanıklı, yavaş; yalnızca kulelere yürür (kule ateşini üstüne çeker)
             new SoldierDef { Type = SoldierType.Giant, Name = "Dev", Hp = 907, Attack = 46, IntervalTicks = 15, RangeMilli = 1500, SpeedMilli = 30, ArmorPct = 25, TrainSeconds = 600, UnlockLevel = 13, Cost = new ResourceCost(160, 110) },
             // Kuşatma: çok uzak menzil, alan hasarı, kırılgan ve yavaş

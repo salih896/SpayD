@@ -1557,3 +1557,15 @@ Yeni haftalık görevler::مهام أسبوعية جديدة
 Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::اسم النقابة: أحرف وأرقام ومسافات مفردة فقط
 Lonca savaşı saldırısı çevrim içi modda henüz yok::هجمات حرب النقابات غير متاحة عبر الإنترنت بعد
 en az::على الأقل
+Acemi::مبتدئ
+Eğitimli::مدرَّب
+Uzman::خبير
+Zırhlı::مدرَّع
+Usta::أستاذ
+Kahraman::بطل
+GİT::اذهب
+yeşil::الأخضر
+SV::مستوى
+Element::العنصر
+Test::اختبار
+Meteor::نيزك

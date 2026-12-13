@@ -163,6 +163,7 @@ namespace GameClient
             catch (System.Exception ex) { Debug.LogWarning("Önizleme kurulamadı: " + key + " " + ex.Message); }
             if (model == null) { queued.Remove(key); return; }
             foreach (var ps in model.GetComponentsInChildren<ParticleSystem>(true)) Destroy(ps.gameObject); // önizlemede efekt yok
+            foreach (var tr in model.GetComponentsInChildren<Transform>()) if (tr.name == "wing") tr.localScale *= 0.6f; // Peri kanadı yakın çekimde kadrajı beyaza boğuyordu
             SetLayer(model, Layer);
             pendingKey = key; waitFrames = 2; // animasyon pozu otursun
             waitUntil = 0f;

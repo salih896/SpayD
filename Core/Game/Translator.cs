@@ -58,6 +58,7 @@ namespace GameCore.Game
         private void Segment(StringBuilder sb, string s)
         {
             if (s.Length == 0) return;
+            if (phrases.TryGetValue(s, out var whole)) { sb.Append(Percent.Replace(whole, "$1%")); return; } // tam cümle varsa kalıplar parçalamasın ("Bu hafta 12 savaş kazan")
             foreach (var rule in rules)
                 s = rule.Key.Replace(s, m =>
                 {

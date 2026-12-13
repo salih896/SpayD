@@ -1557,3 +1557,15 @@ Yeni haftalık görevler::Nouvelles quêtes hebdomadaires
 Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::Nom de guilde : lettres, chiffres et espaces simples uniquement
 Lonca savaşı saldırısı çevrim içi modda henüz yok::Les attaques de guerre ne sont pas encore disponibles en ligne
 en az::au moins
+Acemi::Novice
+Eğitimli::Entraîné
+Uzman::Expert
+Zırhlı::Blindé
+Usta::Maître
+Kahraman::Héros
+GİT::ALLER
+yeşil::vert
+SV::NIV
+Element::Élément
+Test::Test
+Meteor::Météore

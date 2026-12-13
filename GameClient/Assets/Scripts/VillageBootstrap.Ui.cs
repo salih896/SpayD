@@ -484,7 +484,7 @@ namespace GameClient
                 bool full = u >= g.UncollectedCap(res.Value);
                 var r = new Rect(gp.x - 46f, gp.y - 16f, 92f, 32f);
                 uiRects.Add(r);
-                if (GUI.Button(r, "<size=13><b>" + (full ? "DOLU " : "+") + u + "</b></size>", full ? UiTheme.BtnGold : UiTheme.BtnGreen)) CollectAll();
+                if (GUI.Button(r, Fit("<b>" + (full ? "DOLU " : "+") + Short(u) + "</b>", 13, r.width - 14f, UiTheme.BtnGold), full ? UiTheme.BtnGold : UiTheme.BtnGreen)) CollectAll();
             }
         }
 
@@ -1156,7 +1156,7 @@ namespace GameClient
             DrawArmyBar(new Rect(r.x + 440f, top + 1f, r.width - 460f, 22f));
             if (bsel != null && bsel.Type == BuildingType.Barracks)
             {
-                GUI.Label(new Rect(r.x + 20, top, 412, 24), "Kışla Sv " + bsel.Level + "   <size=12>(" + g.CountBuildings(BuildingType.Barracks) + "/" + g.MaxCountOf(BuildingType.Barracks) + " kışla; 2. ve 3. Akademi araştırmasıyla)</size>", UiTheme.Header);
+                GUI.Label(new Rect(r.x + 20, top, 412, 24), "Kışla Sv " + bsel.Level + "   " + Fit("(" + g.CountBuildings(BuildingType.Barracks) + "/" + g.MaxCountOf(BuildingType.Barracks) + " kışla; 2. ve 3. Akademi araştırmasıyla)", 12, 260f, UiTheme.Header), UiTheme.Header);
                 DrawUpgradeRow(r.x + 20, top + 24, r.width - 40, JobKind.Building, bpos, SoldierType.Swordsman);
                 top += 88;
             }
@@ -1424,7 +1424,7 @@ namespace GameClient
             RD(rc, edge, sel ? 3f : (reason == null && !done && !active ? 2f : 1.2f), 10f);
             if (sel) RD(new Rect(rc.x - 3, rc.y - 3, rc.width + 6, rc.height + 6), new Color(1f, 1f, 1f, 0.6f), 1.5f, 12f);
             RD(new Rect(rc.x + 6, rc.y + 8, 4, rc.height - 16), accent, 0f, 2f); // ağaç renginde şerit
-            GUI.Label(new Rect(rc.x + 16, rc.y + 5, rc.width - 90, 20), d.Name, rsName);
+            GUI.Label(new Rect(rc.x + 16, rc.y + 2, rc.width - 90, 26), Fit(d.Name, 15, rc.width - 90f, rsName), rsName);
             GUI.Label(new Rect(rc.x + 16, rc.y + 25, rc.width - 24, 18), StatText(d), rsStat);
             string tag = done ? "<color=#9fe88a>TAMAM</color>" : active ? "<color=#9fd0ff>SÜRÜYOR</color>" : reason == null ? "<color=#ffd560>AÇIK</color>" : (d.Level > g.Level ? "<color=#c4d0e4>Sv " + d.Level + "</color>" : "<color=#c4d0e4>KİLİTLİ</color>");
             GUI.Label(new Rect(rc.xMax - 80, rc.y + 5, 72, 18), tag, rsTag);

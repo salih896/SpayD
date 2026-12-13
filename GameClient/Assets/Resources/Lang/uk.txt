@@ -1557,3 +1557,15 @@ Yeni haftalık görevler::Нові завдання тижня
 Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::У назві лише літери, цифри та поодинокі пробіли
 Lonca savaşı saldırısı çevrim içi modda henüz yok::Атаки війни гільдій поки недоступні онлайн
 en az::щонайменше
+Acemi::Новачок
+Eğitimli::Навчений
+Uzman::Експерт
+Zırhlı::Броньований
+Usta::Майстер
+Kahraman::Герой
+GİT::ЙТИ
+yeşil::зелений
+SV::РІВ
+Element::Елемент
+Test::Тест
+Meteor::Метеор

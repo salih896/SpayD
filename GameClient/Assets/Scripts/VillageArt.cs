@@ -321,7 +321,7 @@ namespace GameClient
             foreach (var sgn in new[] { -1f, 1f })
             {
                 var wing = Group(root, "wing", new Vector3(0.03f * sgn * k, height * 0.6f, -0.05f * k));
-                Part(wing, Shape.Ball, new Vector3(0.12f * sgn * k, 0.02f * k, 0), new Vector3(0.22f * k, 0.16f * k, 0.02f), Mat(new Color(0.8f, 0.95f, 1f), 0.9f, 0.8f));
+                Part(wing, Shape.Ball, new Vector3(0.12f * sgn * k, 0.02f * k, 0), new Vector3(0.22f * k, 0.16f * k, 0.02f), Mat(new Color(0.62f, 0.84f, 1f), 0.9f, 0.25f));
                 Animate(wing.gameObject, ArtMotion.Kind.Flap, 18f, 35f * sgn);
             }
         }

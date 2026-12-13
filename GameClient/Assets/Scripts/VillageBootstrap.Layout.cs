@@ -498,7 +498,9 @@ namespace GameClient
                 }
                 else UiTheme.Dot(new Rect(cr.x + cw * 0.5f - 18f, cr.y + 6f, 36f, 36f), col);
                 GUI.Label(new Rect(cr.x + 4f, cr.y + 42f, cw - 8f, 22f), "<size=" + (Lang.Show(title).Length > 12 ? 11 : 13) + "><b>" + title + "</b></size>", dark);
-                GUI.Label(new Rect(cr.x + 4f, cr.y + 62f, cw - 8f, ch - 62f), "<size=11>" + sub + "</size>", dark);
+                int fs = 11; // uzun çeviri kartın altından taşmasın
+                while (fs > 8 && dark.CalcHeight(new GUIContent("<size=" + fs + ">" + sub + "</size>"), cw - 8f) > ch - 62f) fs--;
+                GUI.Label(new Rect(cr.x + 4f, cr.y + 62f, cw - 8f, ch - 62f), "<size=" + fs + ">" + sub + "</size>", dark);
                 palCards[i] = (kind, type, invItem, enabled, sub.Replace("\n", " "));
                 GUI.color = Color.white;
             }

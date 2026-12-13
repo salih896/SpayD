@@ -1557,3 +1557,15 @@ Yeni haftalık görevler::Neue Wochenaufgaben
 Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::Gildennamen: nur Buchstaben, Ziffern und einzelne Leerzeichen
 Lonca savaşı saldırısı çevrim içi modda henüz yok::Gildenkriegsangriffe gibt es online noch nicht
 en az::mindestens
+Acemi::Neuling
+Eğitimli::Geschult
+Uzman::Experte
+Zırhlı::Gepanzert
+Usta::Meister
+Kahraman::Held
+GİT::LOS
+yeşil::grün
+SV::ST
+Element::Element
+Test::Test
+Meteor::Meteor

@@ -1557,3 +1557,15 @@ Yeni haftalık görevler::New weekly quests
 Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::Guild names may only use letters, digits and single spaces
 Lonca savaşı saldırısı çevrim içi modda henüz yok::Guild war attacks are not available online yet
 en az::at least
+Acemi::Novice
+Eğitimli::Trained
+Uzman::Expert
+Zırhlı::Armored
+Usta::Master
+Kahraman::Hero
+GİT::GO
+yeşil::green
+SV::LV
+Element::Element
+Test::Test
+Meteor::Meteor

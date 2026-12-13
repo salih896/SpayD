@@ -95,8 +95,29 @@ namespace GameClient
         public static void Label(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Label(r, Lang.Show(s, r.width, st), st);
         public static void Box(Rect r, string s) => UnityEngine.GUI.Box(r, Lang.Show(s, r.width, skin.box));
         public static void Box(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Box(r, Lang.Show(s, r.width, st), st);
-        public static bool Button(Rect r, string s) => UnityEngine.GUI.Button(r, Lang.Show(s, r.width, skin.button));
-        public static bool Button(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Button(r, Lang.Show(s, r.width, st), st);
+        public static bool Button(Rect r, string s) => Button(r, s, skin.button);
+        public static bool Button(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Button(r, Fitted(Lang.Show(s, r.width, st), r, st), st);
+
+        private static readonly Dictionary<(string, int, int, GUIStyle), string> fitted = new Dictionary<(string, int, int, GUIStyle), string>();
+
+        /// <summary>Düğme yazısı (uzun çeviri) düğmeye sığmıyorsa sığana kadar küçülür.</summary>
+        private static string Fitted(string s, Rect r, GUIStyle st)
+        {
+            if (string.IsNullOrEmpty(s)) return s;
+            var key = (s, (int)r.width, (int)r.height, st);
+            if (fitted.TryGetValue(key, out var v)) return v;
+            if (fitted.Count > 1500) fitted.Clear();
+            int size = st.fontSize > 0 ? st.fontSize : 14;
+            v = s;
+            for (int pct = 92; pct >= 60; pct -= 8)
+            {
+                var c = new UnityEngine.GUIContent(v);
+                if (st.CalcSize(c).x <= r.width || st.CalcHeight(c, r.width) <= r.height) break;
+                int p = pct;
+                v = "<size=" + size * p / 100 + ">" + Regex.Replace(s, "<size=(\\d+)>", m => "<size=" + int.Parse(m.Groups[1].Value) * p / 100 + ">") + "</size>";
+            }
+            return fitted[key] = v;
+        }
         public static bool Button(Rect r, UnityEngine.GUIContent c, GUIStyle st) => UnityEngine.GUI.Button(r, c, st);
         public static bool Button(Rect r, UnityEngine.GUIContent c) => UnityEngine.GUI.Button(r, c);
         public static string TextField(Rect r, string s, int max) => UnityEngine.GUI.TextField(r, s, max);

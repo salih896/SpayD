@@ -1557,3 +1557,15 @@ Yeni haftalık görevler::新しい週間クエスト
 Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::ギルド名は文字・数字・単独の空白のみ使えます
 Lonca savaşı saldırısı çevrim içi modda henüz yok::オンラインではギルド戦争の攻撃はまだできません
 en az::最低
+Acemi::新兵
+Eğitimli::訓練兵
+Uzman::熟練兵
+Zırhlı::重装兵
+Usta::達人
+Kahraman::英雄
+GİT::移動
+yeşil::緑
+SV::Lv
+Element::属性
+Test::テスト
+Meteor::隕石
