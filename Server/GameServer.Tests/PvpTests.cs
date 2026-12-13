@@ -61,15 +61,22 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
     {
         // benzersiz kupa: başka testlerin oyuncuları daha yakın olmasın
         int cups = 1_000_000 + Random.Shared.Next(1_000_000) * 100;
-        var foeGame = Village("Savunan", 5, cups, 12);
-        var a = await Player(Village("Saldiran", 5, cups, 60), TimeSpan.Zero);
+        string foe = "Savunan" + Random.Shared.Next(10_000, 99_999); // veritabanında önceki çalıştırmaların köyleri durur: ad benzersiz olmalı
+        var foeGame = Village(foe, 5, cups, 12);
         var d = await Player(foeGame, TimeSpan.FromMinutes(20));
 
-        // aday havuzunda seviye komşusu başka testler olabilir; ad tutana kadar denenmez, bu kupada tek aday Savunan değilse test anlamsız
-        var st = await J(await a.PostAsJsonAsync("/v1/battle/start", new { difficulty = 1, mode = "pvp" }));
-        Assert.True(st.TryGetProperty("target", out var tgt) && tgt.ValueKind == JsonValueKind.String, st.ToString());
-        if (st.GetProperty("name").GetString() != "Savunan") return; // en yakın 10 aday arasından rastgele seçilir
-        var t = BattleCode.ReadTarget(tgt.GetString(), "Savunan");
+        var a = await Player(Village("Saldiran", 5, cups, 60), TimeSpan.Zero);
+        // sunucu en yakın 10 aday arasından rastgele seçer: kendi savunanımıza denk gelene kadar açılan savaş askersiz bitirilir
+        JsonElement st, tgt; int tries = 0;
+        while (true)
+        {
+            st = await J(await a.PostAsJsonAsync("/v1/battle/start", new { difficulty = 1, mode = "pvp" }));
+            Assert.True(st.TryGetProperty("target", out tgt) && tgt.ValueKind == JsonValueKind.String, st.ToString());
+            if (st.GetProperty("name").GetString() == foe || ++tries == 100) break;
+            await a.PostAsJsonAsync($"/v1/battle/{st.GetProperty("battleId").GetString()}/finish", new { commands = "" });
+        }
+        Assert.Equal(foe, st.GetProperty("name").GetString());
+        var t = BattleCode.ReadTarget(tgt.GetString(), foe);
         Assert.Equal(foeGame.MakeDefense().Towers.Count, t.Defense.Towers.Count);
 
         var local = await Saved(a);
