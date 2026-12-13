@@ -11,12 +11,10 @@ namespace GameCore.Game
     public sealed class AchievementDef { public string Id, Name, Text; public int[] Tiers; public Func<GameState, int> Value; }
     public sealed class SecretDef { public string Name, Hint, Effect; public Func<GameState, bool> Found; public Action<CombatMods, bool> Apply; }
     public sealed class RegionDef { public string Name, Story; public int Seconds, LootPct, Place; public WheelPrize? Prize; }
-    public sealed class CosmeticDef { public string Id, Slot, Name, Need; public int Price; public Func<GameState, bool> Free; }
-    public struct MerchantOffer { public ResourceType Pay; public int PayPct; public WheelPrize Prize; }
 
     /// <summary>
-    /// Uzun soluklu içerik (approved #172): başarımlar, sırlar, sezon yolu, keşif haritası, gezgin tüccar, ganimet sandığı, seriler,
-    /// ansiklopedi, kozmetik, dekor ve günlük köy olayları. Tüm durum tek sayaç sözlüğünde durur ("n anahtar değer" satırları);
+    /// Uzun soluklu içerik (approved #172): başarımlar, sırlar, sezon yolu, keşif haritası, ganimet sandığı, seriler,
+    /// ansiklopedi ve günlük köy olayları. Tüm durum tek sayaç sözlüğünde durur ("n anahtar değer" satırları);
     /// yeni içerik yeni kayıt alanı gerektirmez. Sayılar GEÇİCİ.
     /// </summary>
     public sealed class Live
@@ -33,6 +31,7 @@ namespace GameCore.Game
 
         private static WheelPrize S(int i) => new WheelPrize { Kind = WheelKind.Speed, Value = i };
         private static WheelPrize T(int i) => new WheelPrize { Kind = WheelKind.TrainSpeed, Value = i };
+        private static WheelPrize A(int i) => new WheelPrize { Kind = WheelKind.ResearchSpeed, Value = i };
         private static WheelPrize P(int hour, int pct) => new WheelPrize { Kind = WheelKind.Boost, Value = DiamondShop.BoostIndex(hour, pct) };
         private static WheelPrize D(int v) => new WheelPrize { Kind = WheelKind.Diamonds, Value = v };
 
@@ -122,28 +121,66 @@ namespace GameCore.Game
         private static RegionDef R(string name, string story, int minutes, int loot, WheelPrize? prize = null, int place = -1) => new RegionDef { Name = name, Story = story, Seconds = minutes * 60, LootPct = loot, Prize = prize, Place = place };
         public static readonly RegionDef[] Regions =
         {
-            R("Sisli Çayır", "Sisin içinde eski bir araba bulundu. İçinde köyüne yetecek erzak vardı.", 5, 10),
-            R("Fısıltı Korusu", "Ağaçlar isimleri fısıldıyor. Biri senin adını söyledi.", 15, 0, S(2)),
-            R("Yıkık Tapınak", "Taş kapının ardında nöbet tutan birileri var.", 30, 0, null, 0),
-            R("Tuz Gölü", "Gölün dibinde batık bir kasa parlıyordu.", 60, 15),
-            R("Kuzgun Geçidi", "Kuzgunlar bir haritanın yarısını bıraktı. Öteki yarısı Kül Beyi'nde.", 120, 0, T(3)),
-            R("Terk Edilmiş Kule", "Kulenin ışığı her gece yanıyor, ama içeride kimse yok.", 120, 0, null, 1),
-            R("Çan Vadisi", "Rüzgâr esince gömülü çanlar çalıyor. Köylüler ganimeti taşıdı.", 180, 20),
-            R("Cam Çölü", "Yıldırım kumu cama çevirmiş. Camın içinde bir parşömen vardı.", 240, 0, S(4)),
-            R("Ejderha Yuvası", "Yuva boş değil. Yalnızca kanatlılar yaklaşabilir.", 240, 0, null, 2),
-            R("Unutulmuş Liman", "Son gemi yüz yıl önce demir almış, yükünü bırakarak.", 360, 25),
-            R("Sessiz Saray", "Tahtın üstünde bir not: Kül Beyi yalnızca bir kukladır.", 360, 0, D(15)),
-            R("Kül Kapısı", "Kapının ardında Kül Beyi'ni yöneten el bekliyor.", 480, 0, null, 3),
+            R("Sisli Çayır", "Sisin içinde eski bir araba bulundu. İçinde köyüne yetecek erzak vardı.", 5, 20),
+            R("Fısıltı Korusu", "Ağaçlar isimleri fısıldıyor. Biri senin adını söyledi.", 15, 0, S(4)),
+            R("Yıkık Tapınak", "Taş kapının ardında nöbet tutan birileri var.", 30, 0, T(4), 0),
+            R("Tuz Gölü", "Gölün dibinde batık bir kasa parlıyordu.", 60, 30),
+            R("Kuzgun Geçidi", "Kuzgunlar bir haritanın yarısını bıraktı. Öteki yarısı Kül Beyi'nde.", 120, 0, T(5)),
+            R("Terk Edilmiş Kule", "Kulenin ışığı her gece yanıyor, ama içeride kimse yok.", 120, 0, A(5), 1),
+            R("Çan Vadisi", "Rüzgâr esince gömülü çanlar çalıyor. Köylüler ganimeti taşıdı.", 180, 40),
+            R("Cam Çölü", "Yıldırım kumu cama çevirmiş. Camın içinde bir parşömen vardı.", 240, 0, S(6)),
+            R("Ejderha Yuvası", "Yuva boş değil. Yalnızca kanatlılar yaklaşabilir.", 240, 0, T(6), 2),
+            R("Unutulmuş Liman", "Son gemi yüz yıl önce demir almış, yükünü bırakarak.", 360, 60),
+            R("Sessiz Saray", "Tahtın üstünde bir not: Kül Beyi yalnızca bir kukladır.", 360, 0, D(50)),
+            R("Kül Kapısı", "Kapının ardında Kül Beyi'ni yöneten el bekliyor.", 480, 0, D(80), 3),
         };
         public int MapDone => this["map"];
         public int ExploreLeft => this["exp"];
-        public static int RegionLevel(int i) => 2 + i * 2;
-        public bool TryExplore(GameState g, out string error)
+        public static int RegionLevel(int i) => 5 + i * 2; // Sv5: ilk 30 askerin sığdığı ordu
+
+        // Keşfe asker gider (approved #181): en az 30 asker, ilk bölgede %10'u ölür; bölge ilerledikçe asker sayısı, kayıp ve bedel artar. Değerler GEÇİCİ.
+        public static int ExploreMin(int i) => 30 + 8 * i;
+        public static int ExploreLossPct(int i) => 10 + 3 * i;
+        /// <summary>Yol bedeli: açık kaynaklardan (demir hariç) deponun %5'i; her iki bölgede bir +%1.</summary>
+        public static ResourceCost ExploreCost(GameState g, int i)
+        {
+            int Part(ResourceType t) => ResourceRules.IsUnlocked(g.Config, t, g.Level) ? (int)((long)g.CapacityOf(t) * (5 + i / 2) / 100) : 0;
+            return new ResourceCost(Part(ResourceType.Wood), Part(ResourceType.Stone), Part(ResourceType.Gold));
+        }
+        private static string TeamKey(int type) => "es" + type;
+        /// <summary>Keşifteki askerler (dönene kadar orduda yer kaplar, savaşa giremez).</summary>
+        public int AwayOf(SoldierType t) => this[TeamKey((int)t)];
+        public int AwayHousing { get { int h = 0; for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) h += AwayOf((SoldierType)i) * GameRules.Housing((SoldierType)i); return h; } }
+
+        /// <summary>Hazır ekip önerisi: en az sayıyı eğitimi en kısa (kaybı en ucuz) askerlerden doldurur.</summary>
+        public static Dictionary<SoldierType, int> SuggestTeam(GameState g, int count)
+        {
+            var types = new List<SoldierType>();
+            for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) if (g.Inventory.Get((SoldierType)i) > 0) types.Add((SoldierType)i);
+            types.Sort((a, b) => { int c = ContentCatalog.Soldier(a).TrainTime.CompareTo(ContentCatalog.Soldier(b).TrainTime); return c != 0 ? c : a.CompareTo(b); });
+            var team = new Dictionary<SoldierType, int>();
+            foreach (var t in types) { int n = Math.Min(count, g.Inventory.Get(t)); if (n > 0) { team[t] = n; count -= n; } }
+            return team;
+        }
+
+        public bool TryExplore(GameState g, Dictionary<SoldierType, int> team, out string error)
         {
             error = null;
             if (ExploreLeft > 0) { error = "Keşif ekibi yolda"; return false; }
             if (MapDone >= Regions.Length) { error = "Tüm harita keşfedildi"; return false; }
             if (g.Level < RegionLevel(MapDone)) { error = "Bu bölge Sv " + RegionLevel(MapDone) + "'te açılır"; return false; }
+            long total = 0;
+            foreach (var kv in team)
+            {
+                if (kv.Value < 0 || kv.Value > g.Inventory.Get(kv.Key)) { error = "Bu kadar askerin yok"; return false; }
+                total += kv.Value;
+            }
+            if (total < ExploreMin(MapDone)) { error = "Keşfe en az " + ExploreMin(MapDone) + " asker gerekli"; return false; }
+            var cost = ExploreCost(g, MapDone);
+            foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
+                if (g.Wallet.Get(t) < cost.Get(t)) { error = "Yetersiz " + GameState.ResName(t) + ": " + g.Wallet.Get(t) + " / " + cost.Get(t); return false; }
+            g.Wallet.Plunder(cost);
+            foreach (var kv in team) { g.Inventory.TryRemove(kv.Key, kv.Value); this[TeamKey((int)kv.Key)] = kv.Value; }
             this["exp"] = Regions[MapDone].Seconds; return true;
         }
 
@@ -153,10 +190,18 @@ namespace GameCore.Game
             this["exp"] = Math.Max(0, ExploreLeft - seconds);
             if (ExploreLeft > 0 || MapDone >= Regions.Length) return;
             var r = Regions[MapDone];
+            int pct = ExploreLossPct(MapDone), sent = 0, dead = 0;
+            for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) // kayıp türlere sırayla dağılır; toplam tam %pct (aşağı yuvarlanır)
+            {
+                int n = AwayOf((SoldierType)i); if (n <= 0) continue;
+                sent += n; int d = sent * pct / 100 - dead; dead += d;
+                g.Inventory.Add((SoldierType)i, n - d); this[TeamKey(i)] = 0;
+            }
             this["map"] = MapDone + 1;
             if (r.LootPct > 0) GiveResources(g, r.LootPct);
-            if (r.Prize.HasValue) g.Shop.Grant(r.Prize.Value);
+            if (r.Prize.HasValue) g.Grant(r.Prize.Value);
             events.Add("Keşif tamamlandı: " + r.Name);
+            if (sent > 0) events.Add("Keşiften dönen asker: " + (sent - dead) + ", ölen: " + dead);
         }
 
         /// <summary>Açık kaynakların her birinden deponun yüzdesi kadar (sığan kısmı).</summary>
@@ -166,34 +211,6 @@ namespace GameCore.Game
             for (int i = 0; i < 4; i++)
                 if (ResourceRules.IsUnlocked(g.Config, (ResourceType)i, g.Level)) g.Wallet.TryAdd((ResourceType)i, (int)((long)g.CapacityOf((ResourceType)i) * pct / 100), g.Level, out a[i], out _);
             return new ResourceCost(a[0], a[1], a[2], a[3]);
-        }
-
-        // ---------- Gezgin tüccar: günde bir takas. Saat aralığı yalnızca istemcide gösterilir ----------
-        // shortcut: saat denetimi sunucuda yok (işlemlerde yalnızca gün var), gerekirse GameActions'a saat geçirilir
-        public static int MerchantHour(int day) => 8 + new DeterministicRng(day * 31 + 77).Next(13);
-        public static MerchantOffer[] MerchantOffers(int day)
-        {
-            var rng = new DeterministicRng(day * 131 + 9);
-            return new[]
-            {
-                new MerchantOffer { Pay = ResourceType.Wood, PayPct = 20, Prize = rng.Next(2) == 0 ? S(3) : T(3) },
-                new MerchantOffer { Pay = ResourceType.Stone, PayPct = 35, Prize = rng.Next(2) == 0 ? S(4) : P(1, 1) },
-            };
-        }
-        public static int MerchantPrice(GameState g, MerchantOffer o) => (int)((long)g.CapacityOf(o.Pay) * o.PayPct / 100);
-        public bool MerchantOpen(int day) => this["merch"] < day;
-        public bool TryTrade(GameState g, int day, int i, out string error)
-        {
-            error = null;
-            var offers = MerchantOffers(day);
-            if (i < 0 || i >= offers.Length) { error = "Geçersiz"; return false; }
-            if (!MerchantOpen(day)) { error = "Tüccarla bugün zaten takas yaptın"; return false; }
-            if (!ResourceRules.IsUnlocked(g.Config, offers[i].Pay, g.Level)) { error = GameState.ResName(offers[i].Pay) + " henüz açılmadı"; return false; }
-            int price = MerchantPrice(g, offers[i]), have = g.Wallet.Get(offers[i].Pay);
-            if (have < price) { error = "Yetersiz " + GameState.ResName(offers[i].Pay) + ": " + have + " / " + price; return false; }
-            g.Wallet.SetAmount(offers[i].Pay, have - price);
-            g.Shop.Grant(offers[i].Prize);
-            this["merch"] = day; return true;
         }
 
         // ---------- Ansiklopedi ----------
@@ -227,75 +244,17 @@ namespace GameCore.Game
             if (sim.Combos > 0) this["combo"] = 1;
         }
 
-        // ---------- Kozmetik: savaş gücünü değiştirmez ----------
-        private static CosmeticDef C(string id, string slot, string name, int price, string need = null, Func<GameState, bool> free = null) => new CosmeticDef { Id = id, Slot = slot, Name = name, Price = price, Need = need, Free = free };
-        public static readonly string[] CosmeticSlots = { "flag", "crest", "ground", "roof", "army" };
-        public static readonly CosmeticDef[] Cosmetics =
+        /// <summary>Kaldırılan Görünüm bölümü (approved #181): elmasla alınmış kozmetiklerin bedeli bir kez iade edilir, eski kayıt anahtarları silinir.</summary>
+        internal void RetireLook(GameState g)
         {
-            C("flag0", "flag", "Kırmızı", 0), C("flag1", "flag", "Mavi", 0), C("flag2", "flag", "Yeşil", 0), C("flag3", "flag", "Mor", 0),
-            C("flag4", "flag", "Altın", 0, "Altın Lig'e ulaş", g => Math.Max(g.Live["bestcup"], g.Trophies) >= Calendar.LeagueTrophies[2]),
-            C("crest0", "crest", "Kılıç", 0), C("crest1", "crest", "Çekiç", 0), C("crest2", "crest", "Mücevher", 0), C("crest3", "crest", "Parşömen", 0),
-            C("ground0", "ground", "Mevsim", 0), C("ground1", "ground", "Sonbahar", 40), C("ground2", "ground", "Kar", 60), C("ground3", "ground", "Çöl", 60),
-            C("roof0", "roof", "Klasik", 0), C("roof1", "roof", "Gece", 50), C("roof2", "roof", "Zümrüt", 50),
-            C("roof3", "roof", "Altın", 0, "7 gün giriş yap", g => g.Shop.LoginCount >= 7),
-            C("army0", "army", "Klasik", 0), C("army1", "army", "Kızıl", 50), C("army2", "army", "Safir", 50),
-            C("army3", "army", "Altın", 0, "Sv 20'ye ulaş", g => g.Level >= 20),
-        };
-        public bool Owns(GameState g, CosmeticDef c) => c.Free != null ? c.Free(g) : c.Price == 0 || this["own:" + c.Id] > 0;
-        /// <summary>Yuvadaki seçili kozmetiğin sırası (o yuvanın kendi listesinde; 0 = varsayılan).</summary>
-        public int Wearing(string slot) => this["use:" + slot];
-        public bool TryCosmetic(GameState g, int i, out string error)
-        {
-            error = null;
-            if (i < 0 || i >= Cosmetics.Length) { error = "Geçersiz"; return false; }
-            var c = Cosmetics[i];
-            if (!Owns(g, c))
+            foreach (var key in new List<string>(n.Keys))
             {
-                if (c.Free != null) { error = c.Need; return false; }
-                if (g.Shop.Diamonds < c.Price) { error = "Yetersiz elmas: " + g.Shop.Diamonds + " / " + c.Price; return false; }
-                g.Shop.Diamonds -= c.Price; this["own:" + c.Id] = 1;
+                if (key == "own:ground2" || key == "own:ground3") g.Shop.Diamonds += 60;
+                else if (key == "own:ground1") g.Shop.Diamonds += 40;
+                else if (key.StartsWith("own:", StringComparison.Ordinal)) g.Shop.Diamonds += 50; // çatı ve ordu renkleri
+                else if (!key.StartsWith("use:", StringComparison.Ordinal) && !key.StartsWith("decor:", StringComparison.Ordinal) && key != "merch") continue;
+                n.Remove(key);
             }
-            int k = 0; foreach (var o in Cosmetics) { if (o == c) break; if (o.Slot == c.Slot) k++; }
-            this["use:" + c.Slot] = k; return true;
-        }
-
-        // ---------- Dekor: boş kareye konur, savaşta yoktur; üstüne yapı gelirse kalkar ----------
-        public const int MaxDecor = 12;
-        public static readonly string[] DecorNames = { "Yok", "Çit", "Heykel", "Çiçek Bahçesi", "Kuyu" };
-        public static readonly int[] DecorWood = { 0, 60, 250, 120, 180 };
-        private const string DecorPrefix = "decor:";
-        private static bool DecorPos(string key, out GridPos p)
-        {
-            p = default;
-            if (!key.StartsWith(DecorPrefix, StringComparison.Ordinal)) return false;
-            var q = key.Substring(DecorPrefix.Length).Split(',');
-            if (q.Length != 2 || !int.TryParse(q[0], out int x) || !int.TryParse(q[1], out int y)) return false;
-            p = new GridPos(x, y); return true;
-        }
-        public List<KeyValuePair<GridPos, int>> Decors(GameState g)
-        {
-            var list = new List<KeyValuePair<GridPos, int>>();
-            foreach (var kv in n)
-                if (DecorPos(kv.Key, out var p) && kv.Value > 0 && kv.Value < DecorNames.Length && g.Layout.InBounds(p) && g.Layout.Get(p) == CellKind.Empty)
-                    list.Add(new KeyValuePair<GridPos, int>(p, kv.Value));
-            return list;
-        }
-        public bool TryDecor(GameState g, GridPos p, int kind, out string error)
-        {
-            error = null;
-            string key = DecorPrefix + p.X + "," + p.Y;
-            if (kind < 0 || kind >= DecorNames.Length || !g.Layout.InBounds(p)) { error = "Geçersiz"; return false; }
-            if (kind == 0) { this[key] = 0; return true; }
-            if (g.Layout.Get(p) != CellKind.Empty) { error = "Hücre dolu"; return false; }
-            var shown = Decors(g);
-            if (this[key] == 0 && shown.Count >= MaxDecor) { error = "Dekor sınırı " + MaxDecor; return false; }
-            int have = g.Wallet.Get(ResourceType.Wood);
-            if (have < DecorWood[kind]) { error = "Yetersiz Odun: " + have + " / " + DecorWood[kind]; return false; }
-            // yapıların altında kalmış eski dekor kayıtları silinir (kayıt sınırsız büyümesin)
-            foreach (var k in new List<string>(n.Keys)) if (k.StartsWith(DecorPrefix, StringComparison.Ordinal)) n.Remove(k);
-            foreach (var kv in shown) n[DecorPrefix + kv.Key.X + "," + kv.Key.Y] = kv.Value;
-            g.Wallet.SetAmount(ResourceType.Wood, have - DecorWood[kind]);
-            this[key] = kind; return true;
         }
 
         // ---------- Gün dönümü ----------

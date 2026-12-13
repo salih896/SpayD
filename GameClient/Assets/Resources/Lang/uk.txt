@@ -1,4 +1,14 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~Bu işe uyan (\S+) parşömenin yok::Немає відповідного сувою для цієї роботи
+~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::У твоїх боях б'ється із силою рів. {1}. Зростає разом із твоїм рівнем.
+~Lonca Askeri Sv (\d+) oldu::Солдат гільдії досяг рів. {1}
+~(\S+) (\d+) (\S+) bağışladı$::{1} пожертвував {2} {3}
+~Sen (\d+) (\S+) bağışladın::Ти пожертвував {1} {2}
+~Lonca deposunda bu kadar (.+) yok::На складі гільдії немає стільки: {1}
+~Keşfe en az (\d+) asker gerekli::Для розвідки потрібно щонайменше {1} солдатів
+~Keşiften dönen asker: (\d+), ölen: (\d+)::Повернулось із розвідки: {1}, загинуло: {2}
+~deponun %(\d+) kadarı::{1}% твого складу
+~(\d+) (dk|saat) araştırma parşömeni::сувій дослідження {1} {2}
 ~(\d+) sa (\d+) dk::{1}г {2}хв
 ~(\d+) dk (\d+) sn::{1}хв {2}с
 ~Hasar (\d+)$::Шкода {1}
@@ -780,7 +790,7 @@ katılmak için yer ve kupa şartı gerekir::потрібні місце й тр
 Dolu::Повно
 Kupa az::Мало трофеїв
 KATIL::ВСТУПИТИ
-Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::Поки немає сервера, гільдії й учасники — комп'ютерні гравці.
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::Поки немає онлайн-сервера, гільдії та учасники у списку - комп'ютерні.
 Katkı::Внесок
 boş yer::вільних місць
 Bağışın loncanın::Внесок іде до
@@ -790,7 +800,7 @@ gider (Merkez'deki Lonca Kulesi ve Lonca Savaşçısı bununla geliştirilir), s
 hazine::скарбниця
 para::монет
 BAĞIŞLA::ВНЕСТИ
-bağışlandı::внесено
+bağışlandı::пожертвувано
 Lonca paran::Ваші монети
 (diğer üyeler de saatte hazineye katkı verir)::(інші теж вносять щогодини)
 sonraki::далі
@@ -1419,3 +1429,131 @@ Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Торкнись �
 Komşu köyü kurtardın!::Сусіднє село врятовано!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Тепер черга твого села. Гобліни знають і про тебе: будуй вежі й навчай військо
 Topla::Зібрати
+Lonca Askeri hazır: soldaki ilk karttan seçip gönder::Солдат гільдії готовий: вибери першу картку зліва й відправ
+Lonca Askeri::Солдат гільдії
+LONCA ASKERİ::СОЛДАТ ГІЛЬДІЇ
+LONCA BİLGİLERİ::ПРО ГІЛЬДІЮ
+Geri alma oranı::Частка повернення
+Geri alma::Повернення
+Senin katkın::Твій внесок
+galibiyet::перемог
+yenilgi::поразок
+Henüz bir olay yok::Подій поки немає
+Loncadan çık::Покинути гільдію
+Çevrimiçi sunucu gelene kadar diğer üyeler yapay oyunculardır.::Поки немає онлайн-сервера, інші учасники - комп'ютерні гравці.
+Lider sensin: çıkarsan lonca başka bir üyeye kalır.::Ти лідер: якщо підеш, гільдія перейде іншому учаснику.
+Lonca paran sende kalır, savaş puanın loncada kalır. Emin misin?::Монети гільдії лишаться в тебе, очки війни - у гільдії. Точно?
+Evet, çık::Так, вийти
+Loncadan çıktın::Ти покинув гільдію
+ÜYELER::УЧАСНИКИ
+boş yer: 2 saatte bir yeni üye katılır::вільних місць: новий учасник приходить кожні 2 години
+Miktar (deponun yüzdesi)::Кількість (% складу)
+BAĞIŞ::ПОЖЕРТВУВАТИ
+Bağışladığın kaynak lonca deposuna girer, diğer üyeler alabilir. Sen de lonca parası kazanırsın.::Пожертвуване йде на склад гільдії, його можуть купити інші. Ти отримуєш монети гільдії.
+100 bağışla, aynı kaynaktan geri alacağın miktar::Віддай 100 і зможеш викупити стільки того ж ресурсу
+Bağışın onda biri Lonca Askeri'ni geliştiren hazineye de yazılır.::Десята частина йде і до скарбниці, на покращення Солдата гільдії.
+Değeri::Ціна
+Sende::У тебе
+Lonca deposu::Склад гільдії
+Bağışla::Віддати
+Bağışlayacak::Нічого віддати:
+Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.::Кожен учасник відправляє його раз за бій. Навіть якщо впаде, до наступного бою готовий.
+Geliştir::Покращити
+Sınıfını sen belirlersin. Değiştirme bedeli::Клас обираєш ти. Ціна зміни
+Lider sensin: sınıfını seç (ilk seçim ücretsiz).::Ти лідер: обери клас (перший вибір безкоштовний).
+Sınıfı lonca lideri belirler::Клас обирає лідер гільдії
+SEÇİLİ::ОБРАНО
+Seç::Обрати
+Lonca Askeri artık::Солдат гільдії тепер
+LONCA SAVAŞI::ВІЙНА ГІЛЬДІЙ
+Savaş 24 saat sürer, günde bir kez başlatılır.::Війна триває 24 години, почати можна раз на день.
+. Diğer üyeler de saldırır.::. Інші учасники теж атакують.
+Kazanılan yıldızlar loncanın puanı olur. Puanı yüksek olan lonca kazanır.::Зірки стають очками гільдії. Перемагає та, у кого їх більше.
+Kazanınca::При перемозі
+Kaybedince::При поразці
+lonca XP::досвіду гільдії
+Savaş açıldı::Оголошено війну
+Geçmiş::Історія
+Berabere::Нічия
+Öndesiniz::Ви попереду
+Gerisiniz::Ви позаду
+KAYNAK AL (lonca deposundan)::КУПИТИ РЕСУРСИ (зі складу гільдії)
+Depoda::На складі
+Lonca deposunda yok::Немає на складі гільдії
+Senin depon dolu::Твій склад повний
+PARŞÖMEN AL::КУПИТИ СУВОЇ
+Çantanda::У сумці
+parşömeni::сувій
+KENDİ LONCANI KUR::СТВОРИ СВОЮ ГІЛЬДІЮ
+Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.::Ти станеш лідером і обереш клас Солдата гільдії. Спочатку 12 місць, максимум 24.
+YA DA BİR LONCAYA KATIL::АБО ВСТУПИ ДО ГІЛЬДІЇ
+Koruyucu::Захисник
+Nişancı::Стрілець
+Dengeli: canı ve hasarı yüksek, önde dövüşür::Збалансований: багато здоров'я і шкоди, б'ється попереду
+Kalkan: kuleler önce onu vurur, ordun korunur::Щит: вежі б'ють по ньому першим, армія захищена
+Yay: uzaktan hızlı atış yapar::Лук: швидко стріляє здалеку
+Asa: alan hasarı verir, yan yana yapıları birlikte vurur::Посох: шкода по площі, б'є сусідні будівлі разом
+Bir loncada değilsin::Ти не в гільдії
+Geçersiz miktar::Неправильна кількість
+Depon bu kadarını almaz::Стільки не вміститься на складі
+Sınıfı yalnızca lonca lideri belirler::Клас обирає лише лідер гільдії
+Zaten bu sınıfta::Уже цей клас
+Bugün zaten bir lonca savaşı başlattın::Сьогодні ти вже починав війну гільдій
+Keşiften dönen bir asker: "Yol uzundu, iki arkadaşımı sisin içinde bıraktım."::Солдат повернувся з розвідки: "Шлях був довгий. Двох друзів я лишив у тумані."
+Sisin ardında ne var? Askerlerin gider, dönenler anlatır.::Що за туманом? Солдати підуть, а ті, хто повернеться, розкажуть.
+Yoldaki asker::Солдатів у дорозі
+Gereken asker: en az::Потрібно солдатів: щонайменше
+Yolda ölecek asker::Загине в дорозі
+Keşfe kimler gitsin?::Хто піде в розвідку?
+En az sayı::Мінімум
+Hepsi::Усі
+Hazır askerin yok. Önce kışlada asker eğit.::Немає готових солдатів. Спершу навчи їх у казармі.
+Giden asker::Йде солдатів
+Geri dönecek asker::Повернеться солдатів
+Yol bedeli::Ціна походу
+GÖNDER::ВІДПРАВИТИ
+Bu kadar askerin yok::У тебе немає стільки солдатів
+Eğitim parşömeni kullan::Сувій навчання
+Eğitim parşömeni::Сувій навчання
+Süre önce sıradaki askerleri anında bitirir, artanı birikir. Sonra eğittiğin askerler birikmiş süreyi kendiliğinden kullanır.::Час спершу завершує чергу, залишок накопичується. Наступні солдати використовують його самі.
+Sıra::Черга
+Birikmiş süre::Накопичено
+birikmiş süre::накопичено
+asker anında hazır::солдатів готові одразу
+Süre birikti::Час накопичено
+Birikmiş eğitim süresi dolu: önce asker eğit::Запас часу повний: спершу навчи солдатів
+Kullanacağın yapı parşömenini seç (fazla süre yanar)::Обери сувій будівництва (зайвий час згорить)
+Çantanda yapı parşömeni yok.::У сумці немає сувоїв будівництва.
+En yüksek seviye::Найвищий рівень
+Sonraki seviyeye kalan çevirme::Обертань до наступного рівня
+Çevirdikçe çark seviye atlar: nadir ödüllerin şansı, süreler ve kaynaklar artar.::Колесо росте з обертаннями: вищий шанс рідкісних призів, більше часу й ресурсів.
+Yapı / yükseltme::Будівництво / покращення
+Asker eğitimi::Навчання солдатів
+Eğitim::Навчання
+Kışladaki eğitim sırasını kısaltır.::Скорочує чергу навчання в казармі.
+Akademideki araştırmayı kısaltır.::Скорочує дослідження в Академії.
+Yapı, kule, yol ve asker yükseltmesini kısaltır.::Скорочує покращення будівель, веж, доріг і солдатів.
+parşömenleri::сувої
+(işi seçince ona uyan parşömenler görünür)::(обери роботу, і з'являться відповідні сувої)
+İptal edildi, bedeli geri geldi::Скасовано, ціну повернуто
+Ordu yeri::Місце в армії
+İnşaat hızı::Швидкість будівництва
+Saldırı arası::Інтервал атаки
+Geniş alan hasarı + yanma; 3 saniyede 1 atış::Широка шкода по площі + горіння; 1 постріл на 3 с
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::Вбиває будь-кого з одного пострілу; дальність +30%, 1 постріл на 3 с
+Baskıncının bıraktığı ganimet::Здобич нальотчика
+üretir, toplayınca depoya geçer::виробляється тут; збери, щоб відправити на склад
+Asker eğitir, ordu yeri verir::Навчає солдатів, дає місце в армії
+Akademi: araştırma yapılır::Академія: тут проводять дослідження
+Köylü (işçi) verir, inşaatı hızlandırır::Дає мешканців (робітників), прискорює будівництво
+Etki::Ефект
+KAPALI::ЗАКРИТО
+Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme::Для покращення: Академія > Розвиток села > Дороги
+TEKRAR::ПОВТОР
+NORMAL::ЗВИЧАЙНО
+Yeterli elmas yok::Не вистачає діамантів
+Ara hedef ödülü::Нагорода за етап
+Yeni haftalık görevler::Нові завдання тижня
+Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::У назві лише літери, цифри та поодинокі пробіли
+Lonca savaşı saldırısı çevrim içi modda henüz yok::Атаки війни гільдій поки недоступні онлайн
+en az::щонайменше

@@ -36,6 +36,7 @@ namespace GameCore.Game
         public static void DeployAll(BattleSim sim, int size)
         {
             int i = 0;
+            if (sim.StockOf(BattleSim.Hero) > 0) sim.Deploy(BattleSim.Hero, size / 2, 1, out _);
             foreach (var t in Order)
             {
                 int n = sim.StockOf(t);

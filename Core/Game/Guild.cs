@@ -1,5 +1,7 @@
 using System;
 using System.Collections.Generic;
+using GameCore.Combat;
+using GameCore.Economy;
 
 namespace GameCore.Game
 {
@@ -16,19 +18,20 @@ namespace GameCore.Game
         public string Name;
         public int Level, Members, MinTrophies, Seed;
         public int Capacity => Guild.CapacityOf(Level);
+        public int HeroClass => Seed % Guild.HeroNames.Length; // lideri seçmiş
     }
 
     /// <summary>
     /// Lonca (kullanıcı kararları 30.11.2026, approved #115, #116): Sv1'de 12 üye, her lonca seviyesinde +2, Sv7'de 24 üye.
-    /// Bağış → hazine (Merkez geliştirmesi) + lonca parası (mağaza) + lonca XP. Merkez: 1 Lonca Kulesi (köy kulelerine güç) ve
-    /// 1 Lonca Savaşçısı (saldırılara katılır), hazineyle Sv10'a kadar. Lonca savaşı: 24 saat, 3 saldırı, yıldızlar puan olur.
+    /// Bağış → lonca deposu (üyeler lonca parasıyla alır) + lonca parası + hazine (Lonca Askeri'ni geliştirir) + lonca XP (approved #182).
+    /// Lonca savaşı: 24 saat, 3 saldırı, yıldızlar puan olur.
     /// shortcut: sunucu yokken diğer üyeler, lonca listesi ve rakip loncalar yapaydır; Aşama 7 sunucusu gelince gerçek oyuncularla değişir.
     /// Değerler GEÇİCİ.
     /// </summary>
     public sealed class Guild
     {
         public const int UnlockLevel = 3, MaxLevel = 7, JoinSeconds = 7200, MaxNews = 12;
-        public const int MaxHqLevel = 10, WarSeconds = 86400, WarAttacks = 3, WarWinCoins = 250, WarLoseCoins = 60, WarWinXp = 150;
+        public const int MaxHeroLevel = 10, WarSeconds = 86400, WarAttacks = 3, WarWinCoins = 250, WarLoseCoins = 60, WarWinXp = 150;
         /// <summary>Seviyeye ulaşmak için gereken toplam lonca XP'si (dizin = seviye).</summary>
         public static readonly int[] LevelXp = { 0, 0, 200, 500, 1000, 1800, 3000, 4500 };
 
@@ -49,11 +52,16 @@ namespace GameCore.Game
         public int Xp, Seed;
         public long JoinAcc, HourAcc; // saniye biriktiricileri (çevrimdışı süre de sayılır)
         public bool IsLeader = true;
-        public int Treasury, Coins, TowerLevel = 1, ChampLevel = 1; // hazine (Merkez), oyuncunun lonca parası, Merkez seviyeleri
+        public int Treasury, Coins, HeroLevel = 1, HeroClass; // hazine (Lonca Askeri), oyuncunun lonca parası
+        public bool HeroPicked;                               // lider sınıfı bir kez seçti mi (ilk seçim ücretsiz)
+        public readonly int[] Stock = new int[4];             // lonca deposu: bağışlanan kaynaklar
+        public int WarWins, WarLosses;
+        /// <summary>Oyuncunun depo kapasiteleri (açılmamış kaynak 0): yapay üyelerin bağışı ve savaş ödülü buna göre. GameState yazar, kayda girmez.</summary>
+        public int[] Depot = new int[4];
         // lonca savaşı
         public bool WarActive;
         public long WarRemaining;
-        public int OurStarsMilli, RivalStarsMilli, WarAttacksLeft, RivalTowerLevel;
+        public int OurStarsMilli, RivalStarsMilli, WarAttacksLeft, RivalPower;
         public string RivalName = "";
 
         public readonly List<GuildMember> Members = new List<GuildMember>();
@@ -64,27 +72,50 @@ namespace GameCore.Game
         public int Capacity => CapacityOf(Level);
         /// <summary>Sonraki seviye için gereken toplam XP; en üst seviyede -1.</summary>
         public int NextLevelXp => Level >= MaxLevel ? -1 : LevelXp[Level + 1];
+        /// <summary>Lider: oyuncu ya da ilk yapay üye.</summary>
+        public GuildMember Leader => IsLeader ? Player : Members.Count > 0 ? Members[0] : null;
         public GuildMember Player { get { foreach (var m in Members) if (m.IsPlayer) return m; return null; } }
 
-        // ---------- Merkez ----------
-        /// <summary>Lonca Kulesi: köydeki tüm kulelere +%2 hasar ve can / seviye.</summary>
-        public int TowerBonusPermille => 20 * TowerLevel;
-        /// <summary>Lonca Savaşçısı: saldırıya katılan Atlı Kılıçlı'nın seviyesi.</summary>
-        public int ChampionSoldierLevel => 3 + 2 * ChampLevel;
-        /// <summary>Merkez yapısının bir sonraki seviyesinin hazine bedeli; en üstte -1.</summary>
-        public static int HqUpgradeCost(int current) => current >= MaxHqLevel ? -1 : 150 * (current + 1) * (current + 1);
+        // ---------- Lonca Askeri (approved #182) ----------
+        public static readonly string[] HeroNames = { "Savaşçı", "Koruyucu", "Nişancı", "Büyücü" };
+        public static readonly string[] HeroTexts =
+        {
+            "Dengeli: canı ve hasarı yüksek, önde dövüşür", "Kalkan: kuleler önce onu vurur, ordun korunur",
+            "Yay: uzaktan hızlı atış yapar", "Asa: alan hasarı verir, yan yana yapıları birlikte vurur"
+        };
+        /// <summary>Sınıfın savaşta davrandığı asker türü.</summary>
+        public static readonly SoldierType[] HeroBase = { SoldierType.Swordsman, SoldierType.Shieldbearer, SoldierType.Archer, SoldierType.Mage };
+        public const int HeroClassDiamonds = 100;
+        /// <summary>Bir sonraki seviyenin hazine bedeli; en üstte -1.</summary>
+        public static int HeroUpgradeCost(int current) => current >= MaxHeroLevel ? -1 : 150 * (current + 1) * (current + 1);
 
-        public bool TryUpgradeHq(bool tower, out string error)
+        /// <summary>Savaştaki seviyesi: küçük oyuncu büyük loncaya girince lonca askeri ordusunu ezmesin diye oyuncu seviyesiyle sınırlı.</summary>
+        public int HeroLevelFor(int playerLevel) => Math.Min(HeroLevel, 1 + playerLevel / 3);
+        public int HeroSoldierLevel(int playerLevel) => Math.Min(3 * HeroLevelFor(playerLevel), GameRules.ExpectedStructureLevel(playerLevel) + 2);
+        /// <summary>Gücü: 1 yer kaplayan askerin kaç katı (%). Ordunun yaklaşık %6-10'una denk gelir.</summary>
+        public int HeroPct(int playerLevel) { int h = HeroLevelFor(playerLevel); return (200 + 25 * h * h) / GameRules.Housing(HeroBase[HeroClass]); }
+        public void Equip(BattleSim sim, int playerLevel) { sim.ChampionType = HeroBase[HeroClass]; sim.ChampionLevel = HeroSoldierLevel(playerLevel); sim.ChampionPct = HeroPct(playerLevel); }
+
+        public bool TryUpgradeHero(out string error)
         {
             error = null;
-            int cur = tower ? TowerLevel : ChampLevel, cost = HqUpgradeCost(cur);
+            int cost = HeroUpgradeCost(HeroLevel);
             if (cost < 0) { error = "En üst seviye"; return false; }
             if (Treasury < cost) { error = "Hazine yetmiyor (" + Treasury + "/" + cost + "): bağışla doldur"; return false; }
-            Treasury -= cost;
-            if (tower) TowerLevel++; else ChampLevel++;
-            Note((tower ? "Lonca Kulesi" : "Lonca Savaşçısı") + " Sv " + (tower ? TowerLevel : ChampLevel) + " oldu");
+            Treasury -= cost; HeroLevel++;
+            Note("Lonca Askeri Sv " + HeroLevel + " oldu");
             return true;
         }
+
+        // ---------- Lonca deposu (approved #182) ----------
+        /// <summary>Kaynağın lonca parası değeri (1 birim). Alış fiyatı budur; bağışlayan bunun ReturnPct kadarını kazanır.</summary>
+        public static int ValueOf(ResourceType t) => t == ResourceType.Wood ? 1 : t == ResourceType.Stone ? 2 : t == ResourceType.Gold ? 3 : 4;
+        /// <summary>100 birim bağışın lonca parasıyla aynı kaynaktan kaç birim geri alınır (dizin = lonca seviyesi).</summary>
+        public static readonly int[] ReturnPct = { 0, 20, 23, 27, 32, 38, 44, 50 };
+        public int CoinsFor(ResourceType t, int amount) => (int)Math.Min(int.MaxValue / 4, (long)amount * ValueOf(t) * ReturnPct[Level] / 100);
+        internal void AddCoins(long n) => Coins = (int)Math.Min(int.MaxValue / 2, Coins + Math.Max(0, n));
+        /// <summary>Lonca savaşı ödülü: kereste deposunun yüzdesi kadar lonca parası, en az taban.</summary>
+        public int WarCoins(bool win) => Math.Max(win ? WarWinCoins : WarLoseCoins, (int)((long)Depot[0] * (win ? 100 : 25) / 1000));
 
         // ---------- Kurma / katılma / liste ----------
         public static Guild Create(string name, int seed, int playerLevel, int playerTrophies)
@@ -100,7 +131,7 @@ namespace GameCore.Game
             var g = new Guild { Name = l.Name, Seed = l.Seed, Xp = LevelXp[Math.Max(1, Math.Min(MaxLevel, l.Level))], IsLeader = false };
             for (int i = 0; i < l.Members; i++) g.Members.Add(g.MakeBot(i, playerLevel, playerTrophies));
             g.Members.Add(new GuildMember { Name = "Sen", IsPlayer = true, Level = playerLevel, Trophies = playerTrophies });
-            g.TowerLevel = Math.Min(MaxHqLevel, l.Level); g.ChampLevel = Math.Min(MaxHqLevel, Math.Max(1, l.Level - 1));
+            g.HeroLevel = l.Level; g.HeroClass = l.HeroClass; g.HeroPicked = true;
             g.Note("Loncaya katıldın: " + l.Name);
             return g;
         }
@@ -135,13 +166,14 @@ namespace GameCore.Game
             return AddXp(xp);
         }
 
-        /// <summary>Bağış (kaynağı GameState düşer): hazine += miktar/10, lonca parası += miktar/20, lonca XP += miktar/100.</summary>
-        public void Donated(int amount, string resName)
+        /// <summary>Bağış (kaynağı GameState düşer): lonca deposuna girer; lonca parası + hazine (miktar/10) + lonca XP (miktar/100).</summary>
+        public void Donated(ResourceType t, int amount)
         {
-            Treasury += Math.Max(1, amount / 10);
-            Coins += Math.Max(1, amount / 20);
+            AddCoins(CoinsFor(t, amount));
+            Stock[(int)t] = (int)Math.Min(int.MaxValue / 2, (long)Stock[(int)t] + amount);
+            Treasury = (int)Math.Min(int.MaxValue / 2, (long)Treasury + Math.Max(1, amount / 10));
             AddPlayerXp(Math.Max(2, amount / 100));
-            Note("Sen " + amount + " " + resName + " bağışladın");
+            Note("Sen " + amount + " " + GameState.ResName(t) + " bağışladın");
         }
 
         // ---------- Savaş ----------
@@ -149,10 +181,10 @@ namespace GameCore.Game
         {
             error = null;
             if (WarActive) { error = "Savaş sürüyor"; return false; }
-            var rng = new Random(Seed * 17 + Xp + Treasury);
+            var rng = new Random(unchecked(Seed * 17 + Xp + Treasury));
             string rival; do rival = GuildNames[rng.Next(GuildNames.Length)]; while (rival == Name);
             WarActive = true; WarRemaining = WarSeconds; OurStarsMilli = 0; RivalStarsMilli = 0; WarAttacksLeft = WarAttacks;
-            RivalName = rival; RivalTowerLevel = Math.Max(1, Math.Min(MaxHqLevel, TowerLevel + rng.Next(-1, 2)));
+            RivalName = rival; RivalPower = Math.Max(1, Level + rng.Next(-1, 2));
             Note(rival + " loncasına savaş açıldı (24 saat)");
             return true;
         }
@@ -169,7 +201,7 @@ namespace GameCore.Game
         public int RivalStars => RivalStarsMilli / 1000;
 
         // ---------- Zaman ----------
-        /// <summary>Zaman ilerler: yapay üyeler 2 saatte bir katılır (yer varsa), saatte 1-3 XP ve 2 hazine katar; savaş puanları işler, süre bitince sonuç.</summary>
+        /// <summary>Zaman ilerler: yapay üyeler 2 saatte bir katılır (yer varsa), saatte 1-3 XP, 2 hazine ve depoya kaynak katar; savaş puanları işler, süre bitince sonuç.</summary>
         public List<string> Advance(int seconds, int playerLevel, int playerTrophies)
         {
             var ev = new List<string>();
@@ -203,6 +235,7 @@ namespace GameCore.Game
                     m.Contribution += x; add += x;
                 }
                 Treasury = (int)Math.Min(int.MaxValue / 2, Treasury + hours * 2 * bots);
+                if (bots > 0) Restock(hours, bots);
                 if (add > 0) ev.AddRange(AddXp(add));
             }
             if (WarActive)
@@ -218,6 +251,21 @@ namespace GameCore.Game
             return ev;
         }
 
+        /// <summary>Yapay üyelerin bağışı: üye başına saatte oyuncunun deposunun binde 1'i, depo kadar dolunca durur.</summary>
+        private void Restock(long hours, int bots)
+        {
+            int last = -1; long gave = 0;
+            for (int t = 0; t < 4; t++)
+            {
+                if (Depot[t] <= 0 || Stock[t] >= Depot[t]) continue;
+                long n = Math.Min(Depot[t] - Stock[t], Math.Max(1, hours * bots * Depot[t] / 1000));
+                Stock[t] += (int)n; last = t; gave = n;
+            }
+            if (last < 0) return;
+            var bot = Members.FindAll(m => !m.IsPlayer)[(int)((Xp + hours) % bots)];
+            Note(bot.Name + " " + Math.Max(1, gave / bots) + " " + GameState.ResName((ResourceType)last) + " bağışladı");
+        }
+
         /// <summary>Saatlik hızın bu süreye düşen payı; savaşın geçen süresinden hesaplanır (saniyelik çağrılarda kesir kaybolmaz; approved #135).</summary>
         private long Accrued(long seconds, long perHour)
         {
@@ -230,8 +278,9 @@ namespace GameCore.Game
             WarActive = false; WarRemaining = 0;
             bool win = OurStarsMilli >= RivalStarsMilli;
             string s;
-            if (win) { Coins += WarWinCoins; AddXp(WarWinXp); s = "Lonca savaşı KAZANILDI: " + OurStars + " - " + RivalStars + " (" + RivalName + "), +" + WarWinCoins + " lonca parası"; }
-            else { Coins += WarLoseCoins; s = "Lonca savaşı kaybedildi: " + OurStars + " - " + RivalStars + " (" + RivalName + "), +" + WarLoseCoins + " lonca parası"; }
+            int coins = WarCoins(win); AddCoins(coins); if (win) WarWins++; else WarLosses++;
+            if (win) { AddXp(WarWinXp); s = "Lonca savaşı KAZANILDI: " + OurStars + " - " + RivalStars + " (" + RivalName + "), +" + coins + " lonca parası"; }
+            else s = "Lonca savaşı kaybedildi: " + OurStars + " - " + RivalStars + " (" + RivalName + "), +" + coins + " lonca parası";
             Note(s);
             return s;
         }

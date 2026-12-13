@@ -102,7 +102,7 @@ namespace GameClient
                 rs.gameObject.SetActive(true);
             }
 
-            BuildWeather(size, attackRows);
+            BuildFireflies(size, attackRows);
 
             // gölet pırıltısı (BuildEnvironment'taki gölet: köyün sol arkası)
             var pond = new Vector3(-5.2f, 0.02f, size + 2.5f);
@@ -118,33 +118,13 @@ namespace GameClient
             sp.gameObject.SetActive(true);
         }
 
-        // ---------- hava durumu (approved #136, yalnızca görsel) ----------
-        public enum Sky { Clear, Rain, Snow }
-        private const string WeatherKey = "weather_on";
-        public static bool WeatherOn
-        {
-            get => PlayerPrefs.GetInt(WeatherKey, 1) == 1;
-            set { PlayerPrefs.SetInt(WeatherKey, value ? 1 : 0); PlayerPrefs.Save(); }
-        }
-
-        /// <summary>Günün havası (approved #172): ekrandaki yağış, kuleleri etkileyen havayla aynıdır. VillageBootstrap yazar.</summary>
-        public static GameCore.Game.Weather Today;
-
-        private ParticleSystem rain, ripples, snow, fireflies;
+        // ---------- ateş böcekleri (gece) ----------
+        private ParticleSystem fireflies;
         private float nextSky;
 
-        private void BuildWeather(int size, int attackRows)
+        private void BuildFireflies(int size, int attackRows)
         {
-            var c = new Vector3((size - 1) * 0.5f, 7f, (size - attackRows) * 0.5f);
-            var area = new Vector3(size + 18f, 0.1f, size + attackRows + 18f);
-            rain = Sheet("rain", FxKit.Glow, true, c, area, 600, 0.75f, 0.09f, 0.13f, new Color(0.8f, 0.9f, 1f, 0.8f), new Vector3(-1.2f, -10f, 0f));
-            var rr = rain.GetComponent<ParticleSystemRenderer>(); rr.renderMode = ParticleSystemRenderMode.Stretch; rr.velocityScale = 0.07f; rr.lengthScale = 1f;
-            ripples = Sheet("ripple", FxKit.Ring, true, new Vector3(c.x, 0.06f, c.z), area, 120, 0.5f, 0.25f, 0.45f, new Color(0.85f, 0.93f, 1f, 0.7f), Vector3.zero);
-            ripples.GetComponent<ParticleSystemRenderer>().renderMode = ParticleSystemRenderMode.HorizontalBillboard;
-            var rs = ripples.sizeOverLifetime; rs.enabled = true; rs.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, 0.2f, 1f, 1f));
-            snow = Sheet("snow", FxKit.Glow, false, c, area, 900, 5.5f, 0.17f, 0.3f, new Color(1f, 1f, 1f, 0.85f), new Vector3(-0.25f, -1.3f, 0.1f));
-            var sn = snow.noise; sn.enabled = true; sn.strength = 0.35f; sn.frequency = 0.5f; sn.quality = ParticleSystemNoiseQuality.Low;
-            fireflies = Sheet("firefly", FxKit.Glow, true, new Vector3(c.x, 0.6f, c.z), new Vector3(size + 8f, 0.8f, size + 8f), 40, 3.5f, 0.05f, 0.1f, new Color(0.85f, 1f, 0.4f, 0.9f), Vector3.zero);
+            fireflies = Sheet("firefly", FxKit.Glow, true, new Vector3((size - 1) * 0.5f, 0.6f, (size - attackRows) * 0.5f), new Vector3(size + 8f, 0.8f, size + 8f), 40, 3.5f, 0.05f, 0.1f, new Color(0.85f, 1f, 0.4f, 0.9f), Vector3.zero);
             var fn = fireflies.noise; fn.enabled = true; fn.strength = 0.5f; fn.frequency = 0.4f; fn.quality = ParticleSystemNoiseQuality.Low;
         }
 
@@ -165,20 +145,16 @@ namespace GameClient
 
         private static void Rate(ParticleSystem ps, float r) { var e = ps.emission; e.rateOverTime = r; }
 
-        private void UpdateWeather()
+        private void UpdateFireflies()
         {
             if (Time.unscaledTime < nextSky) return;
             nextSky = Time.unscaledTime + 1f;
-            var sky = !WeatherOn ? Sky.Clear : Today == GameCore.Game.Weather.Storm ? Sky.Rain : Today == GameCore.Game.Weather.Snow ? Sky.Snow : Sky.Clear;
-            Rate(rain, sky == Sky.Rain ? 560f : 0f);
-            Rate(ripples, sky == Sky.Rain ? 160f : 0f);
-            Rate(snow, sky == Sky.Snow ? 150f : 0f);
-            Rate(fireflies, sky == Sky.Clear ? 8f * DayCycle.Night : 0f);
+            Rate(fireflies, 8f * DayCycle.Night);
         }
 
         private void Update()
         {
-            UpdateWeather();
+            UpdateFireflies();
             float t = Time.time, dt = Time.deltaTime;
             foreach (var b in birds)
             {

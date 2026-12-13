@@ -115,7 +115,6 @@ namespace GameClient
             if (GUILayout.Button("Başlangıç ekranı", W, H)) { LastSave(); tab = Tab.Village; showTitle = true; }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Hava durumu: " + (AmbientLife.WeatherOn ? "Açık" : "Kapalı"), W, H)) AmbientLife.WeatherOn = !AmbientLife.WeatherOn;
             if (GUILayout.Button("Dil / Language: " + Lang.Name, UiTheme.BtnOn, W, H)) showLang = true;
             if (GUILayout.Button("Bildirimler: " + (Notify.On ? "Açık" : "Kapalı"), Notify.On ? UiTheme.BtnOn : GUI.skin.button, W, H)) Notify.On = !Notify.On;
             GUILayout.EndHorizontal();
@@ -262,7 +261,7 @@ namespace GameClient
             if (GUILayout.Button("Elmas +1000", W, H)) { g.Shop.Diamonds = Mathf.Min(1000000, g.Shop.Diamonds + 1000); Dev("Elmas: " + g.Shop.Diamonds); }
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Lonca en üst seviye", W, H)) { if (g.DevGuildMax()) Dev("Lonca Sv " + Guild.MaxLevel + ", Merkez Sv " + Guild.MaxHqLevel + ", +1000 lonca parası"); else Notice("Önce bir lonca kur ya da katıl"); }
+            if (GUILayout.Button("Lonca en üst seviye", W, H)) { if (g.DevGuildMax()) Dev("Lonca Sv " + Guild.MaxLevel + ", Lonca Askeri Sv " + Guild.MaxHeroLevel + ", +100.000 lonca parası"); else Notice("Önce bir lonca kur ya da katıl"); }
             GUILayout.EndHorizontal();
             GUILayout.Label("<size=12><color=#c8d4e8>Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce \"Sv 30 yap\").</color></size>", GUILayout.Width(cw));
             GUILayout.Space(8);

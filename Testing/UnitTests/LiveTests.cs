@@ -35,15 +35,14 @@ namespace GameCore.Tests
         public void Takvim_HaftaSonuVeFestival()
         {
             Assert.AreEqual(3, Calendar.DayOfWeek(0), "1 Ocak 1970 perşembe");
-            int weekend = 0, festival = 0; var seen = new HashSet<Weather>();
+            int weekend = 0, festival = 0;
             for (int d = Day; d < Day + 140; d++)
             {
                 var e = Calendar.EventOf(d);
                 if (e == DayEvent.DoubleLoot) { weekend++; Assert.GreaterOrEqual(Calendar.DayOfWeek(d), 5); }
                 if (e == DayEvent.ElementFestival) festival++;
-                seen.Add(Calendar.WeatherOf(d));
             }
-            Assert.AreEqual(40, weekend); Assert.AreEqual(20, festival); Assert.AreEqual(5, seen.Count);
+            Assert.AreEqual(40, weekend); Assert.AreEqual(20, festival);
         }
 
         [Test]
@@ -58,9 +57,7 @@ namespace GameCore.Tests
         public void Kayit_SayaclarVeHaftalikGorevKorunur()
         {
             var g = Player(6);
-            g.Live["boss"] = 3; g.Live["use:flag"] = 2;
-            g.Wallet.SetAmount(ResourceType.Wood, 1000);
-            Assert.IsTrue(g.Live.TryDecor(g, new GridPos(9, 9), 2, out var err), err);
+            g.Live["boss"] = 3; g.Live["ladder"] = 2;
             var h = Reload(g);
             foreach (var kv in g.Live.All) Assert.AreEqual(kv.Value, h.Live[kv.Key], kv.Key);
             Assert.AreEqual(g.Quests.WeeklyWeek, h.Quests.WeeklyWeek);
@@ -116,18 +113,60 @@ namespace GameCore.Tests
             Assert.AreEqual(d + Calendar.LeagueDiamonds[3], g.Shop.Diamonds);
         }
 
+        private static Dictionary<SoldierType, int> Team(int swords) => new Dictionary<SoldierType, int> { { SoldierType.Swordsman, swords } };
+
         [Test]
         public void Harita_KesifSureliVeSirali()
         {
-            var g = Player(1);
-            Assert.IsFalse(g.Live.TryExplore(g, out _), "Sv 2'de açılır");
-            g = Player(6);
-            Assert.IsTrue(g.Live.TryExplore(g, out _)); Assert.IsFalse(g.Live.TryExplore(g, out _), "ekip yolda");
+            var g = Player(4, 30);
+            Assert.IsFalse(g.Live.TryExplore(g, Team(30), out _), "Sv 5'te açılır");
+            g = Player(6, 60); Fill(g);
+            Assert.IsTrue(g.Live.TryExplore(g, Team(30), out var err), err); Assert.IsFalse(g.Live.TryExplore(g, Team(30), out _), "ekip yolda");
             g.Advance(Live.Regions[0].Seconds - 1, Day); Assert.AreEqual(0, g.Live.MapDone);
             g.Advance(1, Day); Assert.AreEqual(1, g.Live.MapDone);
             g.Live["map"] = 3;
-            Assert.IsFalse(g.Live.TryExplore(g, out _), "4. bölge Sv 8 ister");
+            Assert.IsFalse(g.Live.TryExplore(g, Team(57), out _), "4. bölge Sv 11 ister");
             Assert.IsTrue(SpecialBattles.PlaceFound(g, 0)); Assert.IsFalse(SpecialBattles.PlaceFound(g, 1));
+        }
+
+        private static void Fill(GameState g) { foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType))) if (ResourceRules.IsUnlocked(g.Config, t, g.Level)) g.Wallet.SetAmount(t, g.CapacityOf(t)); }
+
+        [Test]
+        public void Kesif_AskerVeBedelIster_IlkBolgedeYuzdeOnuOlur_KalanDoner()
+        {
+            // approved #181
+            var g = Player(6, 25); g.Inventory.Add(SoldierType.Goblin, 10); Fill(g);
+            int wood = g.Wallet.Get(ResourceType.Wood), army = g.ArmySize; var cost = Live.ExploreCost(g, 0);
+            Assert.Greater(cost.Wood, 0);
+            Assert.IsFalse(g.Live.TryExplore(g, Team(25), out _), "30'dan az asker");
+            Assert.IsFalse(g.Live.TryExplore(g, Team(30), out _), "elde 25 kılıç var");
+            Assert.IsFalse(g.Live.TryExplore(g, new Dictionary<SoldierType, int> { { SoldierType.Swordsman, 25 }, { SoldierType.Goblin, 10 }, { SoldierType.Archer, -1 } }, out _), "eksi sayı");
+            g.Wallet.SetAmount(ResourceType.Wood, cost.Wood - 1);
+            var team = new Dictionary<SoldierType, int> { { SoldierType.Swordsman, 25 }, { SoldierType.Goblin, 10 } };
+            Assert.IsFalse(g.Live.TryExplore(g, team, out _), "bedel yetmez"); Assert.AreEqual(35, g.ReadySoldiers, "başarısız keşif asker almaz");
+            g.Wallet.SetAmount(ResourceType.Wood, wood);
+            Assert.IsTrue(GameActions.Apply(g, "explore 0 25 3 10", Day, out var err), err);
+            Assert.AreEqual(wood - cost.Wood, g.Wallet.Get(ResourceType.Wood)); Assert.AreEqual(0, g.ReadySoldiers); Assert.AreEqual(army, g.ArmySize, "yoldaki asker yer kaplar");
+            g = Reload(g); Assert.AreEqual(25, g.Live.AwayOf(SoldierType.Swordsman));
+            g.Advance(Live.Regions[0].Seconds, Day);
+            Assert.AreEqual(1, g.Live.MapDone); Assert.AreEqual(32, g.ReadySoldiers, "35 askerin %10'u ölür (3)"); Assert.AreEqual(0, g.Live.AwayHousing);
+            foreach (var bad in new[] { "explore", "explore 0", "explore 0 30 0 30", "explore 99 30", "explore 0 2000000000 1 2000000000" }) Assert.IsFalse(GameActions.Apply(Player(6, 60), bad, Day, out _), bad);
+            for (int i = 0; i < Live.Regions.Length; i++)
+            {
+                Assert.AreEqual(10 + 3 * i, Live.ExploreLossPct(i)); Assert.LessOrEqual(Live.RegionLevel(i), GameRules.MaxLevel);
+                Assert.Greater(GameRules.ArmyCapacity(GameRules.ExpectedBarracksLevelSum(Live.RegionLevel(i)), Live.RegionLevel(i)), Live.ExploreMin(i), "bölge " + (i + 1) + " için ordu sığmalı");
+            }
+        }
+
+        [Test]
+        public void Gorunum_KaldirildiElmasIadeEdilir()
+        {
+            var g = Player(6); int d = g.Shop.Diamonds;
+            foreach (var k in new[] { "own:army2", "own:ground1", "own:ground2", "own:roof1", "use:army", "use:flag", "decor:3:4", "merch" }) g.Live[k] = 1;
+            g.Live["boss"] = 2;
+            var h = Reload(g); Assert.AreEqual(d + 200, h.Shop.Diamonds); Assert.AreEqual(2, h.Live["boss"]);
+            foreach (var kv in h.Live.All) Assert.IsFalse(kv.Key.Contains(":") && !kv.Key.StartsWith("ach:"), kv.Key);
+            Assert.AreEqual(d + 200, Reload(h).Shop.Diamonds, "bir kez iade");
         }
 
         [Test]
@@ -139,43 +178,6 @@ namespace GameCore.Tests
             g.Advance(0, Day + 5); Assert.AreEqual(s + 1, g.Shop.Speed[3]);
             g.Advance(0, Day + 5); g.Advance(0, Day); Assert.AreEqual(s + 1, g.Shop.Speed[3]);
             Assert.AreEqual(Day + 5, g.Today);
-        }
-
-        [Test]
-        public void Tuccar_GundeBirTakas()
-        {
-            var g = Player(6);
-            g.Wallet.SetAmount(ResourceType.Wood, g.CapacityOf(ResourceType.Wood));
-            int wood = g.Wallet.Get(ResourceType.Wood);
-            Assert.IsTrue(g.Live.TryTrade(g, Day, 0, out var err), err);
-            Assert.AreEqual(wood - g.CapacityOf(ResourceType.Wood) / 5, g.Wallet.Get(ResourceType.Wood), 1);
-            Assert.IsFalse(g.Live.TryTrade(g, Day, 0, out _));
-            Assert.IsFalse(g.Live.TryTrade(g, Day + 1, 7, out _));
-        }
-
-        [Test]
-        public void Dekor_SinirVeDoluKare()
-        {
-            var g = Player(6);
-            g.Wallet.SetAmount(ResourceType.Wood, 100000);
-            Assert.IsFalse(g.Live.TryDecor(g, new GridPos(5, 3), 1, out _), "yol dolu");
-            Assert.IsFalse(g.Live.TryDecor(g, new GridPos(-1, 3), 1, out _));
-            int placed = 0;
-            for (int x = 0; x < 11 && placed < Live.MaxDecor; x++) for (int y = 0; y < 11 && placed < Live.MaxDecor; y++) if (g.Live.TryDecor(g, new GridPos(x, y), 1, out _)) placed++;
-            Assert.AreEqual(Live.MaxDecor, placed);
-            Assert.IsFalse(g.Live.TryDecor(g, new GridPos(10, 10), 1, out _), "sınır dolu");
-            var first = g.Live.Decors(g)[0].Key;
-            Assert.IsTrue(g.Live.TryDecor(g, first, 0, out _)); Assert.AreEqual(Live.MaxDecor - 1, g.Live.Decors(g).Count);
-        }
-
-        [Test]
-        public void Kozmetik_BirKezOdenir_KosulluSatilmaz()
-        {
-            var g = Player(6); g.Shop.Diamonds = 60;
-            int snow = System.Array.FindIndex(Live.Cosmetics, c => c.Id == "ground2"), gold = System.Array.FindIndex(Live.Cosmetics, c => c.Id == "army3");
-            Assert.IsTrue(g.Live.TryCosmetic(g, snow, out _)); Assert.AreEqual(0, g.Shop.Diamonds); Assert.AreEqual(2, g.Live.Wearing("ground"));
-            Assert.IsTrue(g.Live.TryCosmetic(g, snow - 2, out _)); Assert.IsTrue(g.Live.TryCosmetic(g, snow, out _), "sahip olunan yeniden seçilir");
-            Assert.IsFalse(g.Live.TryCosmetic(g, gold, out _), "Sv 20 ister");
         }
 
         // ---------- Özel savaşlar ----------
@@ -203,7 +205,7 @@ namespace GameCore.Tests
             Assert.IsTrue(GameActions.Apply(g, "special 2 0", Day, out var err), err);
             Assert.AreEqual(0, g.Live["ladder"]); Assert.AreEqual(20, g.Inventory.Get(SoldierType.Swordsman), "gönderilmeyen asker döner");
             Assert.IsFalse(GameActions.Apply(g, "special 2 0", Day, out _), "merdiven günde bir");
-            foreach (var bad in new[] { "special", "special 9 0", "special 4 99", "special 4 -1", "special 0 0 bozuk", "special 1 0", "ladder", "trade 5", "ach 0", "cosm 999", "decor 1 1 9", "title 3", "path", "book" })
+            foreach (var bad in new[] { "special", "special 9 0", "special 4 99", "special 4 -1", "special 0 0 bozuk", "special 1 0", "ladder", "trade 0", "ach 0", "cosm 1", "decor 1 1 1", "title 3", "path", "book" })
                 Assert.IsFalse(GameActions.Apply(Player(6, 20), bad, Day, out _), bad);
             Assert.IsTrue(GameActions.IsBattle("special 0 0")); Assert.IsTrue(GameActions.IsBattle("campaign 0")); Assert.IsFalse(GameActions.IsBattle("login")); Assert.IsFalse(GameActions.IsBattle(null));
         }
@@ -282,7 +284,7 @@ namespace GameCore.Tests
                 var a = sim.Result(t.Pool, g.Config, 1); var b = rep.Result(t.Pool, g.Config, 1);
                 Assert.AreEqual(sim.Tick, rep.Tick); Assert.AreEqual(a.OverallDamagePct, b.OverallDamagePct); Assert.AreEqual(BattleResult.Total(a.Returned), BattleResult.Total(b.Returned));
             }
-            foreach (var bad in new[] { null, "", "merhaba", "KS1-", "KS1-!!!!", "KS1-AAAA", "KS9-AAAA", "KS1-" + new string('A', 70000) })
+            foreach (var bad in new[] { null, "", "merhaba", "KS2-", "KS2-!!!!", "KS2-AAAA", "KS1-AAAA", "KS2-" + new string('A', 70000) })
                 Assert.IsNull(BattleCode.Decode(bad, out _), bad?.Substring(0, System.Math.Min(10, bad.Length)));
         }
 

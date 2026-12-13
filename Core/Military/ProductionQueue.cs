@@ -16,7 +16,7 @@ namespace GameCore.Military
     /// <summary>
     /// Tek ortak üretim kuyruğu (GDD Bölüm 12). Süre saniye cinsinden ilerler; çevrimdışı ilerleme için
     /// sunucu geçen süreyi Advance'e verir. Maliyet yalnızca oyuncu seviyesinde açık kaynakla ödenir.
-    /// Kuyruktaki (başlamamış) askeri iptalde maliyet tam iade; üretimdekinde iade yok (GEÇİCİ kural).
+    /// İptalde maliyet tam iade edilir (approved #181: askerin resmine dokununca iptal; yanlış dokunuş kaynak yakmasın).
     /// </summary>
     public sealed class ProductionQueue
     {
@@ -66,15 +66,11 @@ namespace GameCore.Military
             error = null;
             if (index < 0 || index >= items.Count) { error = "Geçersiz sıra"; return false; }
             var it = items[index];
-            bool refund = !(index == 0 && it.Started);
             items.RemoveAt(index);
-            if (refund)
+            foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
             {
-                foreach (ResourceType t in Enum.GetValues(typeof(ResourceType)))
-                {
-                    int n = it.Cost.Get(t);
-                    if (n > 0) wallet.TryAdd(t, n, playerLevel, out _, out _);
-                }
+                int n = it.Cost.Get(t);
+                if (n > 0) wallet.TryAdd(t, n, playerLevel, out _, out _);
             }
             return true;
         }

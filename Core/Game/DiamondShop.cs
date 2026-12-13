@@ -3,12 +3,12 @@ using GameCore.Progression;
 
 namespace GameCore.Game
 {
-    public enum WheelKind { Speed, Boost, Diamonds, TrainSpeed } // TrainSpeed: eğitim parşömeni (12.12.2026)
+    public enum WheelKind { Speed, Boost, Diamonds, TrainSpeed, ResearchSpeed, Resource } // son ikisi 13.12.2026 (approved #181)
 
     /// <summary>Süre parşömeni türü (kullanıcı isteği 11.12.2026): her tür yalnızca kendi işini kısaltır.</summary>
     public enum SpeedKind { Build = 0, Train = 1, Research = 2 }
 
-    /// <summary>Çark ödülü. Value: süre parşömeni sırası, üretim parşömeni sırası ya da elmas sayısı.</summary>
+    /// <summary>Ödül. Value: süre parşömeni sırası, üretim parşömeni sırası, elmas sayısı ya da kaynak (tür × 100 + deponun yüzdesi).</summary>
     public struct WheelPrize { public WheelKind Kind; public int Value; }
 
     /// <summary>
@@ -33,6 +33,8 @@ namespace GameCore.Game
         /// <summary>Yapı/kule/yol/asker yükseltme parşömenleri.</summary>
         public readonly int[] Speed = new int[SpeedSeconds.Length];
         public readonly int[] TrainSpeed = new int[SpeedSeconds.Length];
+        /// <summary>Kullanılmış eğitim parşömeninden artan saniye (approved #183): sonraki üretimde kendiliğinden harcanır.</summary>
+        public int TrainBank;
         public readonly int[] ResearchSpeed = new int[SpeedSeconds.Length];
         public int[] Bag(SpeedKind k) => k == SpeedKind.Train ? TrainSpeed : k == SpeedKind.Research ? ResearchSpeed : Speed;
         public static string KindName(SpeedKind k) => k == SpeedKind.Train ? "Eğitim" : k == SpeedKind.Research ? "Araştırma" : "Yapı";
@@ -112,23 +114,37 @@ namespace GameCore.Game
             return true;
         }
 
-        // ---------- Çark (approved #126, #128; ödül, ağırlık ve bedel GEÇİCİ) ----------
+        // ---------- Çark (approved #126, #128, #181; ödül, ağırlık ve bedel GEÇİCİ) ----------
         public const int SpinCost = 20;
         public static readonly string[] TierNames = { "Sıradan", "Nadir", "Destansı", "Efsane" };
-        /// <summary>Dilimlerin ödül seviyesi (renk) ve dilim başına şansı (%); toplam 100.</summary>
+        /// <summary>Dilimlerin ödül seviyesi (renk).</summary>
         public static readonly int[] WheelTiers = { 0, 1, 0, 2, 0, 1, 0, 3 };
-        public static readonly int[] TierWeights = { 16, 12, 9, 3 };
 
-        /// <summary>Ödül havuzu, seviyeye göre. +%100 üretim yalnızca mağazada (approved #125). En çok elmas çıksa bile ortalama bedelin altında kalır.</summary>
-        private static readonly WheelPrize[][] WheelPool =
+        /// <summary>Çark seviyesi: çevirdikçe artar (5, 15, 30, 50, 75, 105, 140, 180, 225 çevirme). Yükseldikçe iyi dilimlerin şansı, parşömenlerin süresi ve kaynak miktarı büyür.</summary>
+        public const int MaxWheelLevel = 10;
+        public static int SpinsFor(int wheelLevel) => 5 * wheelLevel * (wheelLevel - 1) / 2;
+        public static int WheelLevel(int spinCount) { int l = 1; while (l < MaxWheelLevel && spinCount >= SpinsFor(l + 1)) l++; return l; }
+        /// <summary>Dilim başına şans (%), ödül seviyesine göre; 8 dilimin toplamı her çark seviyesinde 100.</summary>
+        public static int[] TierWeights(int wheelLevel) => new[] { 17 - wheelLevel, 11 + wheelLevel, 8 + wheelLevel, 2 + wheelLevel };
+
+        /// <summary>Ödül havuzu, ödül seviyesine göre. up: çark seviyesiyle uzayan süre (0-2 basamak). +%100 üretim yalnızca mağazada (approved #125). En çok elmas çıksa bile ortalama bedelin altında kalır.</summary>
+        private static WheelPrize[][] WheelPool(int wheelLevel)
         {
-            new[] { S(0), S(1), S(2), T(0), P(0, 0), P(1, 0), D(2), D(3) },
-            new[] { S(3), T(2), P(0, 1), P(1, 1), P(2, 0), D(10) },
-            new[] { S(4), T(4), P(0, 2), P(1, 2), P(2, 1), D(25) },
-            new[] { S(5), P(3, 2), P(4, 1), D(100) },
-        };
+            int up = wheelLevel >= 8 ? 2 : wheelLevel >= 4 ? 1 : 0;
+            WheelPrize S(int i) => new WheelPrize { Kind = WheelKind.Speed, Value = i + up };
+            WheelPrize T(int i) => new WheelPrize { Kind = WheelKind.TrainSpeed, Value = i + up };
+            WheelPrize A(int i) => new WheelPrize { Kind = WheelKind.ResearchSpeed, Value = i + up };
+            WheelPrize P(int hour, int pct) => new WheelPrize { Kind = WheelKind.Boost, Value = BoostIndex(hour + up, pct) };
+            WheelPrize R(int type, int pct) => new WheelPrize { Kind = WheelKind.Resource, Value = type * 100 + pct * (9 + wheelLevel) / 10 };
+            return new[]
+            {
+                new[] { S(0), S(1), T(0), T(1), A(0), A(1), P(0, 0), R(0, 5), R(1, 5), D(3) },
+                new[] { S(3), T(3), A(3), P(0, 1), P(1, 1), R(0, 12), R(1, 12), R(2, 10), R(3, 10), D(10) },
+                new[] { S(4), T(4), A(4), P(0, 2), P(1, 2), P(2, 1), R(0, 25), R(1, 25), R(2, 20), R(3, 20), D(25) },
+                new[] { S(5), T(5), A(5), P(3, 2), P(3, 1), R(2, 50), R(3, 50), D(100) },
+            };
+        }
         private static WheelPrize S(int i) => new WheelPrize { Kind = WheelKind.Speed, Value = i };
-        private static WheelPrize T(int i) => new WheelPrize { Kind = WheelKind.TrainSpeed, Value = i };
         private static WheelPrize P(int hour, int pct) => new WheelPrize { Kind = WheelKind.Boost, Value = BoostIndex(hour, pct) };
         private static WheelPrize D(int n) => new WheelPrize { Kind = WheelKind.Diamonds, Value = n };
 
@@ -138,14 +154,22 @@ namespace GameCore.Game
 
         public static string PrizeName(WheelPrize p) =>
             p.Kind == WheelKind.Diamonds ? p.Value + " elmas" : p.Kind == WheelKind.Speed ? TimeName(SpeedSeconds[p.Value]) + " süre kısaltma"
-            : p.Kind == WheelKind.TrainSpeed ? TimeName(SpeedSeconds[p.Value]) + " eğitim parşömeni" : BoostName(p.Value);
+            : p.Kind == WheelKind.TrainSpeed ? TimeName(SpeedSeconds[p.Value]) + " eğitim parşömeni"
+            : p.Kind == WheelKind.ResearchSpeed ? TimeName(SpeedSeconds[p.Value]) + " araştırma parşömeni"
+            : p.Kind == WheelKind.Resource ? GameState.ResName((GameCore.Economy.ResourceType)(p.Value / 100)) + ": deponun %" + p.Value % 100 + " kadarı" : BoostName(p.Value);
 
-        /// <summary>Çarkın o anki 8 dilimi: her çevirmeden sonra yenilenir, aynı ödül iki dilimde olmaz.</summary>
-        public static WheelPrize[] WheelBoard(int spinCount)
+        /// <summary>Çarkın o anki 8 dilimi: her çevirmeden sonra yenilenir, aynı ödül iki dilimde olmaz; oyuncunun açmadığı kaynak çıkmaz.</summary>
+        public static WheelPrize[] WheelBoard(int spinCount, int playerLevel = GameRules.MaxLevel)
         {
+            var cfg = GameCore.Economy.ResourceConfig.CreateDefault();
+            var pools = WheelPool(WheelLevel(spinCount));
             var rng = new GameCore.Combat.DeterministicRng(15485863 + spinCount * 101);
-            var left = new System.Collections.Generic.List<WheelPrize>[WheelPool.Length];
-            for (int t = 0; t < left.Length; t++) left[t] = new System.Collections.Generic.List<WheelPrize>(WheelPool[t]);
+            var left = new System.Collections.Generic.List<WheelPrize>[pools.Length];
+            for (int t = 0; t < left.Length; t++) 
+            {
+                left[t] = new System.Collections.Generic.List<WheelPrize>(pools[t]);
+                left[t].RemoveAll(p => p.Kind == WheelKind.Resource && !GameCore.Economy.ResourceRules.IsUnlocked(cfg, (GameCore.Economy.ResourceType)(p.Value / 100), playerLevel));
+            }
             var board = new WheelPrize[WheelTiers.Length];
             for (int i = 0; i < board.Length; i++)
             {
@@ -160,19 +184,18 @@ namespace GameCore.Game
         public bool FreeSpin(int dayIndex) => dayIndex > LastSpinDay;
 
         /// <summary>Günün ilk çevirmesi ücretsiz, sonrakiler SpinCost elmas. Ödül hemen verilir, çark yenilenir.</summary>
-        public bool TrySpin(int dayIndex, out int slot, out string error)
+        public bool TrySpin(GameState g, int dayIndex, out int slot, out string error)
         {
             slot = -1; error = null;
             bool free = FreeSpin(dayIndex);
             if (!free && Diamonds < SpinCost) { error = "Yetersiz elmas: " + Diamonds + " / " + SpinCost + " (ücretsiz hak yarın yenilenir)"; return false; }
-            int total = 0;
-            foreach (int t in WheelTiers) total += TierWeights[t];
-            int roll = new GameCore.Combat.DeterministicRng(104729 + SpinCount * 37).Next(total);
-            for (slot = 0; roll >= TierWeights[WheelTiers[slot]]; slot++) roll -= TierWeights[WheelTiers[slot]];
-            var p = WheelBoard(SpinCount)[slot];
+            var weights = TierWeights(WheelLevel(SpinCount));
+            int roll = new GameCore.Combat.DeterministicRng(104729 + SpinCount * 37).Next(100);
+            for (slot = 0; roll >= weights[WheelTiers[slot]]; slot++) roll -= weights[WheelTiers[slot]];
+            var p = WheelBoard(SpinCount, g.Level)[slot];
             if (free) LastSpinDay = dayIndex; else Diamonds -= SpinCost;
             SpinCount++;
-            Grant(p);
+            g.Grant(p);
             return true;
         }
 
@@ -192,12 +215,14 @@ namespace GameCore.Game
             return true;
         }
 
+        /// <summary>Çantaya giren ödüller; kaynak ödülü cüzdan ister (GameState.Grant).</summary>
         public void Grant(WheelPrize p)
         {
             if (p.Kind == WheelKind.Diamonds) Diamonds += p.Value;
             else if (p.Kind == WheelKind.Speed) Speed[p.Value] = Math.Min(MaxCount, Speed[p.Value] + 1);
             else if (p.Kind == WheelKind.TrainSpeed) TrainSpeed[p.Value] = Math.Min(MaxCount, TrainSpeed[p.Value] + 1);
-            else AddBoost(p.Value);
+            else if (p.Kind == WheelKind.ResearchSpeed) ResearchSpeed[p.Value] = Math.Min(MaxCount, ResearchSpeed[p.Value] + 1);
+            else if (p.Kind == WheelKind.Boost) AddBoost(p.Value);
         }
 
         /// <summary>Süre parşömenini seçilen süren işe uygular: UpgradeJob, ActiveResearch ya da eğitim sırası (GameState.Queue).</summary>
@@ -225,9 +250,8 @@ namespace GameCore.Game
             }
             else if (work != null && ReferenceEquals(work, g.Queue))
             {
-                if (g.Queue.Items.Count == 0) { error = "Eğitim sırası boş"; return false; }
-                int trained = g.Queue.Advance(sec, g.Inventory);
-                if (trained > 0) g.Quests.Report(QuestEvent.SoldiersTrained, trained, g.Level);
+                if (TrainBank > MaxBoostSeconds) { error = "Birikmiş eğitim süresi dolu: önce asker eğit"; return false; }
+                TrainBank += sec; g.SpendTrainBank();
             }
             else { error = "Önce hızlandırılacak işi seç"; return false; }
             bag[i]--;

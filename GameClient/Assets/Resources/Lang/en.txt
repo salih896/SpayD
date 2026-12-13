@@ -1,4 +1,14 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~Bu işe uyan (\S+) parşömenin yok::You have no matching scroll for this job
+~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::Fights at Lv {1} strength in your battles. Grows with your level.
+~Lonca Askeri Sv (\d+) oldu::Guild Soldier reached Lv {1}
+~(\S+) (\d+) (\S+) bağışladı$::{1} donated {2} {3}
+~Sen (\d+) (\S+) bağışladın::You donated {1} {2}
+~Lonca deposunda bu kadar (.+) yok::The guild depot does not have that much {1}
+~Keşfe en az (\d+) asker gerekli::Exploring needs at least {1} soldiers
+~Keşiften dönen asker: (\d+), ölen: (\d+)::Back from exploring: {1} soldiers, lost: {2}
+~deponun %(\d+) kadarı::{1}% of your depot
+~(\d+) (dk|saat) araştırma parşömeni::{1} {2} research scroll
 ~(\d+) sa (\d+) dk::{1}h {2}m
 ~(\d+) dk (\d+) sn::{1}m {2}s
 ~Hasar (\d+)$::Dmg {1}
@@ -541,7 +551,7 @@ araştırma::research
 Kendi köyüne saldır::Attack your own village
 Element bilgisi::Element info
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir.::Test your defense: pick the soldiers, no rewards, no losses. Rival villages and guild members are controlled by the computer.
-SON OLAYLAR::RECENT EVENTS
+SON OLAYLAR::LATEST EVENTS
 Henüz olay yok::No events yet
 MİSAFİR HESAP::GUEST ACCOUNT
 Kupa::Trophies
@@ -780,7 +790,7 @@ katılmak için yer ve kupa şartı gerekir::joining needs a free spot and enoug
 Dolu::Full
 Kupa az::Low trophies
 KATIL::JOIN
-Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::Until there is an online server, guilds and members here are computer players.
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::Until the online server arrives, the guilds and members listed are computer players.
 Katkı::Contribution
 boş yer::empty spots
 Bağışın loncanın::Your donation goes to the guild
@@ -1419,3 +1429,131 @@ Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Tap the map: drop 
 Komşu köyü kurtardın!::You saved the neighbour village!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Now it is your village's turn. The goblins know you too: build towers and train your army
 Topla::Collect
+Lonca Askeri hazır: soldaki ilk karttan seçip gönder::Guild Soldier is ready: pick the first card on the left and send it
+Lonca Askeri::Guild Soldier
+LONCA ASKERİ::GUILD SOLDIER
+LONCA BİLGİLERİ::GUILD INFO
+Geri alma oranı::Buy-back rate
+Geri alma::Buy-back
+Senin katkın::Your contribution
+galibiyet::wins
+yenilgi::losses
+Henüz bir olay yok::No events yet
+Loncadan çık::Leave guild
+Çevrimiçi sunucu gelene kadar diğer üyeler yapay oyunculardır.::Until the online server arrives, the other members are computer players.
+Lider sensin: çıkarsan lonca başka bir üyeye kalır.::You are the leader: if you leave, the guild passes to another member.
+Lonca paran sende kalır, savaş puanın loncada kalır. Emin misin?::You keep your guild coins; your war points stay with the guild. Are you sure?
+Evet, çık::Yes, leave
+Loncadan çıktın::You left the guild
+ÜYELER::MEMBERS
+boş yer: 2 saatte bir yeni üye katılır::free places: a new member joins every 2 hours
+Miktar (deponun yüzdesi)::Amount (% of your depot)
+BAĞIŞ::DONATE
+Bağışladığın kaynak lonca deposuna girer, diğer üyeler alabilir. Sen de lonca parası kazanırsın.::What you donate goes to the guild depot, where other members can buy it. You earn guild coins.
+100 bağışla, aynı kaynaktan geri alacağın miktar::Donate 100, buy back this much of the same resource
+Bağışın onda biri Lonca Askeri'ni geliştiren hazineye de yazılır.::A tenth of your donation also goes to the treasury that upgrades the Guild Soldier.
+Değeri::Value
+Sende::You have
+Lonca deposu::Guild depot
+Bağışla::Donate
+Bağışlayacak::Nothing to donate:
+Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.::Each member sends it once per battle. Even if it falls, it is ready for the next one.
+Geliştir::Upgrade
+Sınıfını sen belirlersin. Değiştirme bedeli::You choose its class. Cost to change
+Lider sensin: sınıfını seç (ilk seçim ücretsiz).::You are the leader: choose its class (the first choice is free).
+Sınıfı lonca lideri belirler::The guild leader chooses its class
+SEÇİLİ::SELECTED
+Seç::Choose
+Lonca Askeri artık::The Guild Soldier is now
+LONCA SAVAŞI::GUILD WAR
+Savaş 24 saat sürer, günde bir kez başlatılır.::The war lasts 24 hours and can be started once a day.
+. Diğer üyeler de saldırır.::. The other members attack too.
+Kazanılan yıldızlar loncanın puanı olur. Puanı yüksek olan lonca kazanır.::Stars you win are guild points. The guild with more points wins.
+Kazanınca::If you win
+Kaybedince::If you lose
+lonca XP::guild XP
+Savaş açıldı::War declared
+Geçmiş::History
+Berabere::Tied
+Öndesiniz::You are ahead
+Gerisiniz::You are behind
+KAYNAK AL (lonca deposundan)::BUY RESOURCES (from the guild depot)
+Depoda::In stock
+Lonca deposunda yok::Not in the guild depot
+Senin depon dolu::Your depot is full
+PARŞÖMEN AL::BUY SCROLLS
+Çantanda::In your bag
+parşömeni::scroll
+KENDİ LONCANI KUR::FOUND YOUR OWN GUILD
+Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.::You become the leader and choose the Guild Soldier's class. Starts with 12 places, up to 24.
+YA DA BİR LONCAYA KATIL::OR JOIN A GUILD
+Koruyucu::Guardian
+Nişancı::Marksman
+Dengeli: canı ve hasarı yüksek, önde dövüşür::Balanced: high health and damage, fights in front
+Kalkan: kuleler önce onu vurur, ordun korunur::Shield: towers hit it first, your army is protected
+Yay: uzaktan hızlı atış yapar::Bow: shoots fast from afar
+Asa: alan hasarı verir, yan yana yapıları birlikte vurur::Staff: area damage, hits structures side by side together
+Bir loncada değilsin::You are not in a guild
+Geçersiz miktar::Invalid amount
+Depon bu kadarını almaz::Your depot cannot hold that much
+Sınıfı yalnızca lonca lideri belirler::Only the guild leader chooses the class
+Zaten bu sınıfta::Already this class
+Bugün zaten bir lonca savaşı başlattın::You already started a guild war today
+Keşiften dönen bir asker: "Yol uzundu, iki arkadaşımı sisin içinde bıraktım."::A soldier back from scouting: "The road was long. I left two friends in the fog."
+Sisin ardında ne var? Askerlerin gider, dönenler anlatır.::What lies beyond the fog? Your soldiers go, and those who return will tell.
+Yoldaki asker::Soldiers on the way
+Gereken asker: en az::Soldiers needed: at least
+Yolda ölecek asker::Soldiers lost on the way
+Keşfe kimler gitsin?::Who should go exploring?
+En az sayı::Minimum
+Hepsi::All
+Hazır askerin yok. Önce kışlada asker eğit.::You have no soldiers ready. Train some in the barracks first.
+Giden asker::Soldiers going
+Geri dönecek asker::Soldiers returning
+Yol bedeli::Travel cost
+GÖNDER::SEND
+Bu kadar askerin yok::You do not have that many soldiers
+Eğitim parşömeni kullan::Use training scroll
+Eğitim parşömeni::Training scroll
+Süre önce sıradaki askerleri anında bitirir, artanı birikir. Sonra eğittiğin askerler birikmiş süreyi kendiliğinden kullanır.::The time first finishes the soldiers in the queue; what is left is saved. Soldiers you train later use the saved time automatically.
+Sıra::Queue
+Birikmiş süre::Saved time
+birikmiş süre::saved time
+asker anında hazır::soldiers ready at once
+Süre birikti::Time saved
+Birikmiş eğitim süresi dolu: önce asker eğit::Saved training time is full: train soldiers first
+Kullanacağın yapı parşömenini seç (fazla süre yanar)::Pick a building scroll to use (extra time is lost)
+Çantanda yapı parşömeni yok.::No building scrolls in your bag.
+En yüksek seviye::Highest level
+Sonraki seviyeye kalan çevirme::Spins to the next level
+Çevirdikçe çark seviye atlar: nadir ödüllerin şansı, süreler ve kaynaklar artar.::The wheel levels up as you spin: better odds for rare prizes, longer times, more resources.
+Yapı / yükseltme::Building / upgrade
+Asker eğitimi::Soldier training
+Eğitim::Training
+Kışladaki eğitim sırasını kısaltır.::Shortens the training queue in the barracks.
+Akademideki araştırmayı kısaltır.::Shortens research in the Academy.
+Yapı, kule, yol ve asker yükseltmesini kısaltır.::Shortens building, tower, road and soldier upgrades.
+parşömenleri::scrolls
+(işi seçince ona uyan parşömenler görünür)::(pick a job to see the scrolls that fit it)
+İptal edildi, bedeli geri geldi::Cancelled, the cost was refunded
+Ordu yeri::Army space
+İnşaat hızı::Build speed
+Saldırı arası::Attack interval
+Geniş alan hasarı + yanma; 3 saniyede 1 atış::Wide area damage + burn; 1 shot every 3 s
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::Kills any unit in one shot; 30% longer range, 1 shot every 3 s
+Baskıncının bıraktığı ganimet::Loot left by the raider
+üretir, toplayınca depoya geçer::is produced here; collect it to move it to the depot
+Asker eğitir, ordu yeri verir::Trains soldiers, gives army space
+Akademi: araştırma yapılır::Academy: research is done here
+Köylü (işçi) verir, inşaatı hızlandırır::Gives villagers (workers), speeds up building
+Etki::Effect
+KAPALI::CLOSED
+Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme::To upgrade: Academy > Village Growth > Road Upgrade
+TEKRAR::REPLAY
+NORMAL::NORMAL
+Yeterli elmas yok::Not enough diamonds
+Ara hedef ödülü::Milestone reward
+Yeni haftalık görevler::New weekly quests
+Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::Guild names may only use letters, digits and single spaces
+Lonca savaşı saldırısı çevrim içi modda henüz yok::Guild war attacks are not available online yet
+en az::at least

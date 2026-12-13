@@ -17,7 +17,7 @@ namespace GameCore.Game
     public static class BattleCode
     {
         /// <summary>Savaş kuralları ya da içerik değişince artırılır: eski kod yanlış oynamasın, "eski sürüm" denilsin.</summary>
-        public const string Prefix = "KS1-";
+        public const string Prefix = "KS2-";
         private const int MaxCode = 60000, MaxText = 400000;
 
         // ---------- Savunma ----------
@@ -79,12 +79,12 @@ namespace GameCore.Game
         public static string Encode(BattleSim sim)
         {
             var sb = new StringBuilder(WriteDefense(sim.Setup));
-            sb.Append('|').Append(sim.Seed).Append(' ').Append(sim.ChampionLevel).Append(' ').Append((int)sim.ChampionType);
+            sb.Append('|').Append(sim.Seed).Append(' ').Append(sim.ChampionLevel).Append(' ').Append((int)sim.ChampionType).Append(' ').Append(sim.ChampionPct);
             sb.Append('|'); foreach (var kv in sim.StartStock) if (kv.Value > 0) sb.Append((int)kv.Key).Append(' ').Append(kv.Value).Append(' ').Append(sim.LevelOf(kv.Key)).Append(' ');
             sb.Append('|'); Mods(sb, sim.AttackerMods);
             sb.Append('|'); if (sim.AttackerElements != null) foreach (var kv in sim.AttackerElements) sb.Append((int)kv.Key).Append(' ').Append((int)kv.Value.atk).Append(' ').Append((int)kv.Value.def).Append(' ');
             var w = sim.Twist ?? new BattleTwist();
-            sb.Append('|').Append((int)w.Element).Append(' ').Append(w.ElementPct).Append(' ').Append(w.RangePct).Append(' ').Append(w.SilenceFrom).Append(' ').Append(w.SilenceTo).Append(' ').Append(w.RageFrom).Append(' ').Append(w.RageTo);
+            sb.Append('|').Append(w.SilenceFrom).Append(' ').Append(w.SilenceTo).Append(' ').Append(w.RageFrom).Append(' ').Append(w.RageTo);
             sb.Append('|').Append(sim.CommandsText());
             var raw = Encoding.UTF8.GetBytes(sb.ToString());
             using (var ms = new MemoryStream())
@@ -112,18 +112,18 @@ namespace GameCore.Game
                     text = Encoding.UTF8.GetString(buf, 0, n);
                 }
                 var s = text.Split('|'); Check(s.Length == 12);
-                var h = Ints(s[6], 3, 3); Check(h[1] >= 0 && h[1] <= 60 && h[2] >= 0 && h[2] < ContentCatalog.SoldierTypeCount);
+                var h = Ints(s[6], 4, 4); Check(h[3] >= 0 && h[3] <= 10000 && h[1] >= 0 && h[1] <= 60 && h[2] >= 0 && h[2] < ContentCatalog.SoldierTypeCount);
                 var stock = new Dictionary<SoldierType, int>(); var levels = new Dictionary<SoldierType, int>(); int total = 0;
                 var r = Ints(s[7], 3);
                 for (int i = 0; i < r.Length; i += 3) { Check(r[i] >= 0 && r[i] < ContentCatalog.SoldierTypeCount && r[i + 1] > 0 && (total += r[i + 1]) <= 2000 && Level(r[i + 2])); stock[(SoldierType)r[i]] = r[i + 1]; levels[(SoldierType)r[i]] = r[i + 2]; }
                 var els = new Dictionary<SoldierType, (TowerElement atk, TowerElement def)>();
                 var m = Ints(s[8], 7, 7);
                 r = Ints(s[9], 3); for (int i = 0; i < r.Length; i += 3) { Check(r[i] >= 0 && r[i] < ContentCatalog.SoldierTypeCount && Elem(r[i + 1]) && Elem(r[i + 2])); els[(SoldierType)r[i]] = ((TowerElement)r[i + 1], (TowerElement)r[i + 2]); }
-                r = Ints(s[10], 7, 7); Check(Elem(r[0]) && r[1] >= 0 && r[1] <= 1000 && r[2] >= 0 && r[2] <= 1000);
+                r = Ints(s[10], 4, 4);
                 var sim = new BattleSim(ReadDefense(s, 0), stock, levels, h[0])
                 {
-                    ChampionLevel = h[1], ChampionType = (SoldierType)h[2], AttackerMods = Mods(m, 0), AttackerElements = els,
-                    Twist = new BattleTwist { Element = (TowerElement)r[0], ElementPct = r[1], RangePct = r[2], SilenceFrom = r[3], SilenceTo = r[4], RageFrom = r[5], RageTo = r[6] }
+                    ChampionLevel = h[1], ChampionType = (SoldierType)h[2], ChampionPct = h[3], AttackerMods = Mods(m, 0), AttackerElements = els,
+                    Twist = new BattleTwist { SilenceFrom = r[0], SilenceTo = r[1], RageFrom = r[2], RageTo = r[3] }
                 };
                 if (sim.TryLoadCommands(s[11], out error)) return sim;
                 return null;

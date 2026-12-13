@@ -88,6 +88,15 @@ namespace GameClient
             return Get("s" + (int)t + "_" + level, p => VillageArt.BuildSoldier(p, t, level));
         }
 
+        /// <summary>Lonca Askeri (approved #182): tek karakter, sınıfına göre silahı değişir.</summary>
+        public static Texture Hero(SoldierType cls, int level)
+        {
+            string key = "h" + (int)cls + "_" + level;
+            if (inst == null) inst = new GameObject("PreviewIcons").AddComponent<PreviewIcons>();
+            inst.sizes[key] = new Vector2Int(300, 300);
+            return Get(key, p => ModelArt.BuildHero(p, cls, level));
+        }
+
         /// <summary>Savaş yüzü: savaştaki model (seviye + element rengi), saldırı hareketinin ortasında yakın çekim. Menü arka planı için.</summary>
         public static Texture BattleFace(SoldierType t, int level, TowerElement e)
         {

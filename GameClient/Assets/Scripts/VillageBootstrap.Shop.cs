@@ -81,6 +81,34 @@ namespace GameClient
             if (GUI.Button(b, "<size=" + font + "><b>Hızlandır</b></size>", UiTheme.BtnGreen)) OpenSpeed(j);
         }
 
+        /// <summary>Kışla: eğitim parşömeni seç. Süre önce sırayı bitirir, artanı birikir (approved #183).</summary>
+        private void DrawTrainPicker(float w, float h)
+        {
+            uiRects.Add(new Rect(0, 0, w, h));
+            GUI.DrawTexture(new Rect(0, 0, w, h), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0f, 0f, 0f, 0.55f), 0f, 0f);
+            var r = new Rect(w * 0.5f - 300f, h * 0.5f - 160f, 600f, 320f);
+            Panel(r);
+            if (PressBtn(new Rect(r.xMax - 40f, r.y - 12f, 40f, 40f), "X", UiTheme.BtnRed)) { trainPick = false; return; }
+            float x = r.x + 20f, iw = r.width - 40f;
+            var s = g.Shop;
+            GUI.Label(new Rect(x, r.y + 12f, iw - 40f, 28f), "Eğitim parşömeni", UiTheme.Header);
+            GUI.Label(new Rect(x, r.y + 44f, iw, 44f), "<size=13>Süre önce sıradaki askerleri anında bitirir, artanı birikir. Sonra eğittiğin askerler birikmiş süreyi kendiliğinden kullanır.</size>");
+            GUI.Label(new Rect(x, r.y + 90f, iw, 22f), "<size=13>Sıra: <color=#ffd560>" + Dur(g.Queue.TotalSecondsRemaining) + "</color>    Birikmiş süre: <color=#ffd560>" + Dur(s.TrainBank) + "</color></size>");
+            float bw = (iw - 30f) / 4f;
+            for (int i = 0; i < s.TrainSpeed.Length; i++)
+            {
+                var b = new Rect(x + (i % 4) * (bw + 10f), r.y + 120f + (i / 4) * 64f, bw, 56f);
+                if (!ScrollBtn(b, 1, DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]), s.TrainSpeed[i]) || s.TrainSpeed[i] <= 0) continue;
+                int before = InvCount(); string sl = SpeedLine(i, g.Queue);
+                if (!s.TryUseSpeed(g, i, g.Queue, out var err)) { Notice(err); continue; }
+                Sync(sl); dirty = true; LastSave();
+                int made = InvCount() - before;
+                PlayScrollFx(b, new Vector2(r.center.x, r.y + 100f), 1, made > 0 ? "+" + made + " asker" : "+" + DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]));
+                Toast((made > 0 ? made + " asker anında hazır" : "Süre birikti") + (s.TrainBank > 0 ? ", birikmiş süre " + Dur(s.TrainBank) : "")); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f);
+            }
+            if (Btn(new Rect(r.center.x - 110f, r.yMax - 62f, 220f, 44f), "Mağazaya git")) { trainPick = false; OpenShop(); shopTab = 0; shopSpeedKind = SpeedKind.Train; }
+        }
+
         private void OpenSpeed(UpgradeJob j)
         {
             if (!g.IsRunning(j)) { Notice("Bu iş sırada bekliyor: başlayınca hızlandırabilirsin"); return; }
@@ -215,14 +243,16 @@ namespace GameClient
 
         public static readonly Color[] TierColors = { new Color(0.56f, 0.60f, 0.68f), new Color(0.20f, 0.52f, 0.98f), new Color(0.64f, 0.32f, 0.92f), new Color(0.98f, 0.70f, 0.14f) };
 
-        /// <summary>Çark (approved #126, #128): dilimler ödül seviyesine göre renkli, her çevirmeden sonra yenilenir. Ödül dokunulduğu anda kaydedilir; dönüş gösteridir.</summary>
+        /// <summary>Çark (approved #126, #128, #181): dilimler ödül seviyesine göre renkli, her çevirmeden sonra yenilenir. Ödül dokunulduğu anda kaydedilir; dönüş gösteridir.</summary>
         private void DrawWheel(Rect area)
         {
             var s = g.Shop;
             float since = Time.unscaledTime - spinStart;
             bool spinning = spinSlot >= 0 && since < SpinSeconds;
             bool showOld = spinSlot >= 0 && since < SpinSeconds + SpinHold; // kazanılan dilim görülsün, sonra yeni çark
-            var board = DiamondShop.WheelBoard(showOld ? spinBoard : s.SpinCount);
+            int shownSpin = showOld ? spinBoard : s.SpinCount, level = DiamondShop.WheelLevel(shownSpin);
+            var board = DiamondShop.WheelBoard(shownSpin, g.Level);
+            var odds = DiamondShop.TierWeights(level);
             int n = board.Length;
             float step = 360f / n, d = Mathf.Min(area.height - 6f, 380f);
             var wr = new Rect(area.x + 6f, area.y + (area.height - d) * 0.5f, d, d);
@@ -244,24 +274,33 @@ namespace GameClient
                     GUI.Label(new Rect(c.x - 50f, top + 28f, 100f, 22f), "<size=15><b>" + p.Value + "</b></size>", UiTheme.Center);
                     continue;
                 }
-                string txt = p.Kind == WheelKind.Speed ? "<b>" + DiamondShop.TimeName(DiamondShop.SpeedSeconds[p.Value]) + "</b>\nsüre"
-                    : p.Kind == WheelKind.TrainSpeed ? "<b>" + DiamondShop.TimeName(DiamondShop.SpeedSeconds[p.Value]) + "</b>\neğitim"
+                if (p.Kind == WheelKind.Resource)
+                {
+                    GUI.DrawTexture(new Rect(c.x - 17f, top, 34f, 34f), UiTheme.ResIcon(p.Value / 100));
+                    GUI.Label(new Rect(c.x - 50f, top + 32f, 100f, 22f), "<size=14><b>%" + p.Value % 100 + "</b></size>", UiTheme.Center);
+                    continue;
+                }
+                bool scroll = p.Kind != WheelKind.Boost;
+                string txt = scroll ? "<b>" + DiamondShop.TimeName(DiamondShop.SpeedSeconds[p.Value]) + "</b>\n" + (p.Kind == WheelKind.Speed ? "süre" : p.Kind == WheelKind.TrainSpeed ? "eğitim" : "araştırma")
                     : "<b>+%" + DiamondShop.BoostPct[p.Value % DiamondShop.BoostPct.Length] + "</b>\n" + DiamondShop.BoostHours[p.Value / DiamondShop.BoostPct.Length] + " saat";
                 GUI.Label(new Rect(c.x - 50f, top, 100f, 44f), "<size=14>" + txt + "</size>", UiTheme.Center);
-                if (p.Kind == WheelKind.Speed || p.Kind == WheelKind.TrainSpeed) // parşömen ikonu (12.12.2026)
-                    GUI.DrawTexture(new Rect(c.x - 13f, top + 42f, 26f, 26f), UiTheme.ScrollIcon(p.Kind == WheelKind.TrainSpeed ? 1 : 0), ScaleMode.ScaleToFit, true);
+                if (scroll) // parşömen ikonu (12.12.2026)
+                    GUI.DrawTexture(new Rect(c.x - 13f, top + 42f, 26f, 26f), UiTheme.ScrollIcon(ScrollOf(p.Kind)), ScaleMode.ScaleToFit, true);
             }
             GUI.matrix = m0;
             GUI.DrawTexture(new Rect(c.x - 15f, wr.y - 12f, 30f, 26f), UiTheme.WheelPointer());
             UiTheme.Dot(new Rect(c.x - 22f, c.y - 22f, 44f, 44f), new Color(0.98f, 0.80f, 0.40f));
 
-            if (!spinning && !spinShown) { spinShown = true; Toast(DiamondShop.PrizeName(DiamondShop.WheelBoard(spinBoard)[spinSlot]) + " kazandın"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); if (DiamondShop.WheelTiers[spinSlot] == 3) { Banner("ALTIN DİLİM!", new Color(1f, 0.85f, 0.35f)); Shake(0.1f, 0.3f); } }
+            if (!spinning && !spinShown) { spinShown = true; Toast(DiamondShop.PrizeName(DiamondShop.WheelBoard(spinBoard, g.Level)[spinSlot]) + " kazandın"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); if (DiamondShop.WheelTiers[spinSlot] == 3) { Banner("ALTIN DİLİM!", new Color(1f, 0.85f, 0.35f)); Shake(0.1f, 0.3f); } }
 
             // sağ: ödüller ve şansları (mağaza kuralları gereği görünür), çevir düğmesi
             float x = wr.xMax + 24f, w = area.xMax - x, y = area.y + 2f;
-            GUI.Label(new Rect(x, y, w, 24f), "<size=13><color=#c8d4e8>Çarktaki ödüller ve şansları (her çevirmede yenilenir)</color></size>");
-            y += 26f;
-            float rowH = Mathf.Min(30f, (area.height - 150f) / n);
+            bool top10 = level >= DiamondShop.MaxWheelLevel; int from = DiamondShop.SpinsFor(level), to = DiamondShop.SpinsFor(level + 1);
+            GUI.Label(new Rect(x, y, w, 26f), "<size=17><b><color=#ffd560>Çark Sv " + level + "</color></b></size>   <size=13>" + (top10 ? "En yüksek seviye" : "Sonraki seviyeye kalan çevirme: " + (to - shownSpin)) + "</size>");
+            UiTheme.Bar(new Rect(x, y + 28f, w, 12f), top10 ? 1f : (shownSpin - from) / (float)(to - from), new Color(0.98f, 0.70f, 0.14f));
+            GUI.Label(new Rect(x, y + 42f, w, 22f), "<size=12><color=#c8d4e8>Çevirdikçe çark seviye atlar: nadir ödüllerin şansı, süreler ve kaynaklar artar.</color></size>");
+            y += 66f;
+            float rowH = Mathf.Min(30f, (area.height - 190f) / n);
             for (int i = 0; i < n; i++)
             {
                 int tier = DiamondShop.WheelTiers[i];
@@ -270,10 +309,10 @@ namespace GameClient
                 RD(row, won ? new Color(0.30f, 0.62f, 0.26f, 0.95f) : new Color(0.12f, 0.16f, 0.26f, 0.85f), 0f, 6f);
                 RD(new Rect(row.x + 4f, row.y + 4f, 10f, row.height - 8f), TierColors[tier], 0f, 3f);
                 GUI.Label(new Rect(row.x + 20f, row.y, w - 70f, row.height), "<size=12>" + DiamondShop.PrizeName(board[i]) + "  <color=#c8d4e8>(" + DiamondShop.TierNames[tier] + ")</color></size>");
-                GUI.Label(new Rect(row.xMax - 48f, row.y, 44f, row.height), "<size=12><b>%" + DiamondShop.TierWeights[tier] + "</b></size>", UiTheme.Center);
+                GUI.Label(new Rect(row.xMax - 48f, row.y, 44f, row.height), "<size=12><b>%" + odds[tier] + "</b></size>", UiTheme.Center);
             }
             y += n * rowH + 6f;
-            string result = spinShown && spinSlot >= 0 ? "Kazandın: <color=#ffd560><b>" + DiamondShop.PrizeName(DiamondShop.WheelBoard(spinBoard)[spinSlot]) + "</b></color>" : "Günün ilk çevirmesi ücretsiz, sonrakiler " + DiamondShop.SpinCost + " elmas.";
+            string result = spinShown && spinSlot >= 0 ? "Kazandın: <color=#ffd560><b>" + DiamondShop.PrizeName(DiamondShop.WheelBoard(spinBoard, g.Level)[spinSlot]) + "</b></color>" : "Günün ilk çevirmesi ücretsiz, sonrakiler " + DiamondShop.SpinCost + " elmas.";
             GUI.Label(new Rect(x, y, w, 24f), "<size=14>" + result + "</size>");
             y += 28f;
             var b = new Rect(x, y, Mathf.Min(w, 280f), 54f);
@@ -284,7 +323,7 @@ namespace GameClient
             if (!spinning && !free) GUI.DrawTexture(new Rect(b.center.x + 8f, b.center.y - 13f, 26f, 26f), UiTheme.GemIcon());
             if (!hit || spinning) return;
             int count = s.SpinCount;
-            if (s.TrySpin(DayIndex, out int slot, out var err)) { Sync("spin"); spinSlot = slot; spinBoard = count; spinStart = Time.unscaledTime; spinShown = false; LastSave(); } else Notice(err);
+            if (s.TrySpin(g, DayIndex, out int slot, out var err)) { Sync("spin"); spinSlot = slot; spinBoard = count; spinStart = Time.unscaledTime; spinShown = false; LastSave(); } else Notice(err);
         }
 
         /// <summary>Elmas paketleri (approved #124): ödeme kurulana kadar yalnızca vitrin, elmas vermez.</summary>
@@ -384,11 +423,11 @@ namespace GameClient
             var works = new List<KeyValuePair<object, string>>();
             for (int i = 0; i < g.Jobs.Count && i < g.Builders; i++) works.Add(new KeyValuePair<object, string>(g.Jobs[i], JobName(g.Jobs[i]) + "\n" + Dur(g.Jobs[i].RemainingSeconds)));
             foreach (var a in g.Research.Active) { var d = ResearchCatalog.Get(a.Id); works.Add(new KeyValuePair<object, string>(a, "Araştırma: " + (d != null ? d.Name : a.Id) + "\n" + Dur(a.RemainingSeconds))); }
-            if (g.Queue.Items.Count > 0)
+            if (g.CountBuildings(BuildingType.Barracks) > 0)
             {
                 int total = 0;
                 foreach (var q in g.Queue.Items) total += q.RemainingSeconds;
-                works.Add(new KeyValuePair<object, string>(g.Queue, "Eğitim sırası (" + g.Queue.Items.Count + ")\n" + Dur(total)));
+                works.Add(new KeyValuePair<object, string>(g.Queue, "Eğitim sırası (" + g.Queue.Items.Count + ")\n" + (total > 0 ? Dur(total) : "Birikmiş süre: " + Dur(s.TrainBank))));
             }
             if (!works.Exists(k => ReferenceEquals(k.Key, shopWork))) shopWork = null; // biten işin yerine başkası kendiliğinden seçilmez
 

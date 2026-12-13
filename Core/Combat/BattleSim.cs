@@ -29,7 +29,7 @@ namespace GameCore.Combat
         public int Id; public SoldierType Type; public int Level;
         public readonly List<GridPos> Trapped = new List<GridPos>(); // bu askeri etkilemiş tuzaklar
         public bool Boss; // kuşatma bossu (approved #177)
-        public bool Champion; // Lonca Savaşçısı: stoktan gelmez, kayıp/dönüş sayımına girmez
+        public bool Champion; // Lonca Askeri ya da boss: stoktan gelmez, kayıp/dönüş sayımına girmez
         public int Hp, MaxHp, Attack, IntervalTicks, RangeMilli, SpeedMilli, ArmorPct, FireResistPct, SplashMilli;
         public bool Flying, Mounted, Alive = true, Idle;
         public int X, Y;                       // mili-hücre
@@ -93,16 +93,18 @@ namespace GameCore.Combat
         public IReadOnlyList<SimStructure> Structures => structures;
         public IReadOnlyList<SimSoldier> Soldiers => soldiers;
         public static int TowerTypeCount => System.Enum.GetValues(typeof(TowerType)).Length;
-        public int StockOf(SoldierType t) => stock.TryGetValue(t, out var n) ? n : 0;
+        public int StockOf(SoldierType t) => t == Hero ? (ChampionLevel > 0 && !championOut ? 1 : 0) : stock.TryGetValue(t, out var n) ? n : 0;
 
         /// <summary>Saldıranın araştırma bonusları (Deploy'dan önce atanır).</summary>
         public CombatMods AttackerMods = new CombatMods();
-        /// <summary>Lonca Savaşçısı (approved #116): &gt; 0 ise ilk askerle birlikte bu seviyede bir Atlı Kılıçlı savaşa girer.</summary>
-        public int ChampionLevel;
-        public SoldierType ChampionType = SoldierType.Cavalry;
+        /// <summary>Lonca Askeri (approved #182): savaşta bir kez Deploy(Hero, ...) ile gönderilir; ordudan sayılmaz, ölse de sonraki savaşta hazırdır.</summary>
+        public static readonly SoldierType Hero = (SoldierType)ContentCatalog.SoldierTypeCount;
+        /// <summary>Level &gt; 0 ise lonca askeri vardır; Type: sınıfının davrandığı asker türü, Pct: o türün can ve hasarına göre gücü (%).</summary>
+        public int ChampionLevel, ChampionPct = 100;
+        public SoldierType ChampionType = SoldierType.Swordsman;
         private bool championOut;
 
-        /// <summary>Gün havası ve savaş ortası sürpriz (approved #172); null = etki yok. Deploy'dan önce atanır.</summary>
+        /// <summary>Savaş ortası sürpriz (approved #172); null = etki yok. Deploy'dan önce atanır.</summary>
         public BattleTwist Twist;
         /// <summary>"Kırılgan" vuruş sayısı: donmuş askere şimşek 2 kat vurur (Buz + Şimşek, approved #172).</summary>
         public int Combos { get; private set; }
@@ -130,7 +132,7 @@ namespace GameCore.Combat
         /// <summary>Bu savaşı baştan oynatan kopya; komutlar kendi adımlarında kendiliğinden verilir.</summary>
         public BattleSim NewReplay() => new BattleSim(setup, startStock, levels, seed)
         {
-            AttackerMods = AttackerMods, AttackerElements = AttackerElements, ChampionLevel = ChampionLevel, ChampionType = ChampionType, Twist = Twist, Siege = Siege,
+            AttackerMods = AttackerMods, AttackerElements = AttackerElements, ChampionLevel = ChampionLevel, ChampionType = ChampionType, ChampionPct = ChampionPct, Twist = Twist, Siege = Siege,
             script = new List<Command>(script ?? log)
         };
 
@@ -176,7 +178,7 @@ namespace GameCore.Combat
                         continue;
                     }
                     if (f.Length != 4 || !int.TryParse(f[1], out int ty) || !int.TryParse(f[2], out int x) || !int.TryParse(f[3], out int row)
-                        || ty < 0 || ty >= ContentCatalog.SoldierTypeCount) { error = "Bozuk komut"; return false; }
+                        || ty < 0 || ty > ContentCatalog.SoldierTypeCount) { error = "Bozuk komut"; return false; }
                     list.Add(new Command { Tick = tick, Type = (SoldierType)ty, X = x, Row = row });
                 }
             }
@@ -214,7 +216,7 @@ namespace GameCore.Combat
                 if (!defense.Towers.TryGetValue(p, out var spec)) spec = new TowerSpec(TowerType.Archer);
                 var def = ContentCatalog.TowerFor(spec.Type, spec.Element, spec.Science);
                 bool wall = spec.Type == TowerType.Wall;
-                int max = CombatMods.Apply(ContentCatalog.Scaled(def.Hp, spec.Level) * (wall ? spec.WallHpPct : 100) / 100, defense.Mods.TowerHp);
+                int max = CombatMods.Apply(ContentCatalog.ScaledDefense(def.Hp, spec.Level) * (wall ? spec.WallHpPct : 100) / 100, defense.Mods.TowerHp);
                 int perm = Math.Max(0, Math.Min(100, spec.PermanentDamagePct));
                 int start = Math.Max(1, max * (100 - perm) / 100);
                 structures.Add(new SimStructure
@@ -230,7 +232,7 @@ namespace GameCore.Combat
             {
                 if (!defense.Buildings.TryGetValue(p, out var spec)) spec = new BuildingSpec(BuildingType.VillagerHouse);
                 var def = ContentCatalog.Building(spec.Type);
-                int max = CombatMods.Apply(ContentCatalog.Scaled(def.Hp, spec.Level), defense.Mods.BuildingHp);
+                int max = CombatMods.Apply(ContentCatalog.ScaledDefense(def.Hp, spec.Level), defense.Mods.BuildingHp);
                 structures.Add(new SimStructure
                 {
                     Id = structures.Count, Pos = p, Kind = StructKind.Building, BuildingType = spec.Type, Level = spec.Level,
@@ -246,14 +248,21 @@ namespace GameCore.Combat
             if (Finished) { error = "Savaş bitti"; return false; }
             if (x < 0 || x >= size || row < 1 || row > VillageLayout.AttackZoneRows) { error = "Gönderim alanı dışı"; return false; }
             if (StockOf(type) <= 0) { error = "Bu türden asker kalmadı"; return false; }
-            var def = ContentCatalog.Soldier(type);
+            bool hero = type == Hero;
+            var def = ContentCatalog.Soldier(hero ? ChampionType : type);
             if (!def.Flying && entrances.Count == 0) { error = "Savunmada giriş yok"; return false; }
+            if (hero)
+            {
+                championOut = true; Spawn(ChampionType, ChampionLevel, x, row, true);
+                var h = soldiers[soldiers.Count - 1]; h.MaxHp = h.Hp = (int)Math.Min(int.MaxValue, (long)h.MaxHp * ChampionPct / 100); h.Attack = (int)((long)h.Attack * ChampionPct / 100);
+                log.Add(new Command { Tick = Tick, Type = type, X = x, Row = row });
+                return true;
+            }
 
             int lvl = levels.TryGetValue(type, out var l) ? Math.Max(1, l) : 1;
             Spawn(type, lvl, x, row, false);
             stock[type] = StockOf(type) - 1;
             log.Add(new Command { Tick = Tick, Type = type, X = x, Row = row });
-            if (ChampionLevel > 0 && !championOut && entrances.Count > 0) { championOut = true; Spawn(ChampionType, ChampionLevel, x, row, true); }
             return true;
         }
 
@@ -391,7 +400,7 @@ namespace GameCore.Combat
             if (!anyStruct || Tick >= TimeLimitTicks) { Finished = true; return; }
             if (Siege != null) { if (BossDead) Finished = true; return; } // boss ölünce kuşatma biter
 
-            int stockLeft = 0;
+            int stockLeft = StockOf(Hero);
             foreach (var kv in stock) stockLeft += kv.Value;
             if (stockLeft > 0) return;
 
@@ -407,7 +416,7 @@ namespace GameCore.Combat
         /// </summary>
         private SimSoldier PickTowerTarget(SimStructure t, TowerDef def, SimSoldier exclude = null)
         {
-            long range = (long)def.RangeMilli * t.RangePct / 100 * (Twist?.RangePct ?? 100) / 100;
+            long range = (long)def.RangeMilli * t.RangePct / 100;
             long r2 = range * range;
             SimSoldier best = null; int bestCls = int.MaxValue; long bestPct = long.MaxValue, bestD = long.MaxValue;
             for (int j = 0; j < soldiers.Count; j++)
@@ -444,12 +453,7 @@ namespace GameCore.Combat
         public bool TowersSilent => Roaring || Twist != null && Within(Twist.SilenceFrom, Twist.SilenceTo);
         public bool TowersRaging => Twist != null && Within(Twist.RageFrom, Twist.RageTo);
 
-        private int TwistDamage(SimStructure t, int dmg)
-        {
-            if (Twist == null) return dmg;
-            if (t.Element != TowerElement.None && t.Element == Twist.Element) dmg = dmg * Twist.ElementPct / 100;
-            return TowersRaging ? dmg * BattleTwist.RagePct / 100 : dmg;
-        }
+        private int TwistDamage(int dmg) => TowersRaging ? dmg * BattleTwist.RagePct / 100 : dmg;
 
         private void StepTowers()
         {
@@ -470,7 +474,7 @@ namespace GameCore.Combat
                     if (!tgt.Alive) break;
                     int dmg = CombatMods.Apply(CombatMath.TowerDamage(def, t.Level, tgt.Flying, tgt.Mounted, tgt.ArmorPct), setup.Mods.TowerDamage) * t.DamagePct / 100;
                     if (t.Element == TowerElement.Fire) dmg = dmg * (100 - tgt.FireResistPct) / 100;
-                    dmg = TwistDamage(t, dmg * CombatMath.ElementPct(cyc, tgt.DefElement) / 100); // element döngüsü / direnç
+                    dmg = TwistDamage(dmg * CombatMath.ElementPct(cyc, tgt.DefElement) / 100); // element döngüsü / direnç
                     if (t.Element == TowerElement.Lightning && tgt.FreezeStacks > 0 && Tick < tgt.FreezeUntil) { dmg *= 2; Combos++; } // Kırılgan: donmuşa şimşek 2 kat (approved #172)
                     // Ok: kritik (deterministik: adım/kule/asker kimliğinden)
                     if (def.CritPct > 0 && (Tick * 31 + t.Id * 17 + tgt.Id * 7) % 100 < def.CritPct) dmg = dmg * def.CritMultPct / 100;
@@ -543,7 +547,7 @@ namespace GameCore.Combat
                 if (next == null) return;
                 int dmg = CombatMods.Apply(CombatMath.TowerDamage(def, t.Level, next.Flying, next.Mounted, next.ArmorPct), setup.Mods.TowerDamage) * t.DamagePct / 100;
                 if (t.Element == TowerElement.Fire) dmg = dmg * (100 - next.FireResistPct) / 100;
-                dmg = TwistDamage(t, dmg * CombatMath.ElementPct(cyc, next.DefElement) / 100 * 70 / 100);
+                dmg = TwistDamage(dmg * CombatMath.ElementPct(cyc, next.DefElement) / 100 * 70 / 100);
                 Hit(next, Math.Max(1, dmg));
                 hit.Add(next.Id);
                 cur = next;
@@ -977,7 +981,7 @@ namespace GameCore.Combat
             for (int i = 0; i < soldiers.Count; i++)
             {
                 var s = soldiers[i];
-                if (s.Champion) continue; // Lonca Savaşçısı ordudan sayılmaz
+                if (s.Champion) continue; // Lonca Askeri ordudan sayılmaz
                 if (!s.Alive) Add(res.LostDead, s.Type, 1);
                 else if (s.Hp * 100 <= s.MaxHp * InjuredHpPct) Add(res.LostInjured, s.Type, 1);
                 else healthy.Add(s);

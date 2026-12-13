@@ -37,8 +37,9 @@ namespace GameCore.Game
                 sb.AppendLine("guild " + gu.Xp + " " + gu.Seed + " " + gu.JoinAcc + " " + gu.HourAcc + " " + gu.Name);
                 foreach (var m in gu.Members) sb.AppendLine("gm " + (m.IsPlayer ? 1 : 0) + " " + m.Level + " " + m.Trophies + " " + m.Contribution + " " + m.Name);
                 for (int i = gu.News.Count - 1; i >= 0; i--) sb.AppendLine("gnews " + gu.News[i]);
-                sb.AppendLine("gx " + gu.Treasury + " " + gu.Coins + " " + gu.TowerLevel + " " + gu.ChampLevel + " " + (gu.IsLeader ? 1 : 0));
-                if (gu.WarActive) sb.AppendLine("gwar " + gu.WarRemaining + " " + gu.OurStarsMilli + " " + gu.RivalStarsMilli + " " + gu.WarAttacksLeft + " " + gu.RivalTowerLevel + " " + gu.RivalName);
+                sb.AppendLine("gx " + gu.Treasury + " " + gu.Coins + " 1 " + gu.HeroLevel + " " + (gu.IsLeader ? 1 : 0));
+                sb.AppendLine("gh " + gu.HeroClass + " " + (gu.HeroPicked ? 1 : 0) + " " + gu.WarWins + " " + gu.WarLosses + " " + string.Join(" ", gu.Stock));
+                if (gu.WarActive) sb.AppendLine("gwar " + gu.WarRemaining + " " + gu.OurStarsMilli + " " + gu.RivalStarsMilli + " " + gu.WarAttacksLeft + " " + gu.RivalPower + " " + gu.RivalName);
             }
             sb.AppendLine("w " + g.Wallet.Get(ResourceType.Wood) + " " + g.Wallet.Get(ResourceType.Stone) + " " + g.Wallet.Get(ResourceType.Gold) + " " + g.Wallet.Get(ResourceType.Iron));
             sb.AppendLine("acc " + I(g.ProdAccumMilli[0]) + " " + I(g.ProdAccumMilli[1]) + " " + I(g.ProdAccumMilli[2]) + " " + I(g.ProdAccumMilli[3]));
@@ -46,6 +47,7 @@ namespace GameCore.Game
             if (g.PlayerId.Length > 0) sb.AppendLine("pid " + g.PlayerId);
             sb.AppendLine("pname " + g.PlayerName);
             sb.AppendLine("dia " + g.Shop.Diamonds);
+            if (g.Shop.TrainBank > 0) sb.AppendLine("tbank " + g.Shop.TrainBank);
             sb.AppendLine("login " + g.Shop.LastLoginDay + " " + g.Shop.LoginCount);
             sb.AppendLine("wheel " + g.Shop.LastSpinDay + " " + g.Shop.SpinCount);
             for (int i = 0; i < DiamondShop.SpeedSeconds.Length; i++)
@@ -133,16 +135,22 @@ namespace GameCore.Game
                         case "gm":
                             g.MyGuild?.Members.Add(new GuildMember { IsPlayer = p[1] == "1", Level = int.Parse(p[2]), Trophies = int.Parse(p[3]), Contribution = int.Parse(p[4]), Name = string.Join(" ", p, 5, p.Length - 5) });
                             break;
+                        case "tbank": g.Shop.TrainBank = Math.Max(0, int.Parse(p[1])); break;
                         case "gnews": g.MyGuild?.Note(l.Substring(6)); break;
                         case "gx":
-                            if (g.MyGuild != null) { g.MyGuild.Treasury = int.Parse(p[1]); g.MyGuild.Coins = int.Parse(p[2]); g.MyGuild.TowerLevel = int.Parse(p[3]); g.MyGuild.ChampLevel = int.Parse(p[4]); g.MyGuild.IsLeader = p[5] == "1"; }
+                            if (g.MyGuild != null) { g.MyGuild.Treasury = int.Parse(p[1]); g.MyGuild.Coins = int.Parse(p[2]); g.MyGuild.HeroLevel = int.Parse(p[4]); g.MyGuild.IsLeader = p[5] == "1";
+                                // kaldırılan Lonca Kulesi'ne (approved #182) harcanan hazine geri verilir
+                                for (int tl = g.MyGuild.IsLeader ? 1 : g.MyGuild.Level; tl < int.Parse(p[3]) && tl < 10; tl++) g.MyGuild.Treasury += Guild.HeroUpgradeCost(tl); }
+                            break;
+                        case "gh":
+                            if (g.MyGuild != null) { g.MyGuild.HeroClass = Math.Max(0, Math.Min(Guild.HeroNames.Length - 1, int.Parse(p[1]))); g.MyGuild.HeroPicked = p[2] == "1"; g.MyGuild.WarWins = int.Parse(p[3]); g.MyGuild.WarLosses = int.Parse(p[4]); for (int i = 0; i < 4; i++) g.MyGuild.Stock[i] = Math.Max(0, int.Parse(p[5 + i])); }
                             break;
                         case "gwar":
                             if (g.MyGuild != null)
                             {
                                 var gw = g.MyGuild;
                                 gw.WarActive = true; gw.WarRemaining = long.Parse(p[1], CultureInfo.InvariantCulture); gw.OurStarsMilli = int.Parse(p[2]); gw.RivalStarsMilli = int.Parse(p[3]);
-                                gw.WarAttacksLeft = int.Parse(p[4]); gw.RivalTowerLevel = int.Parse(p[5]); gw.RivalName = string.Join(" ", p, 6, p.Length - 6);
+                                gw.WarAttacksLeft = int.Parse(p[4]); gw.RivalPower = int.Parse(p[5]); gw.RivalName = string.Join(" ", p, 6, p.Length - 6);
                             }
                             break;
                         case "w":
@@ -252,6 +260,7 @@ namespace GameCore.Game
                 foreach (var row in qpRows) g.Quests.Restore(row[1], int.Parse(row[2]), row[3] == "1");
                 g.Quests.RestoreDaily(dailyDay, daily);
                 g.Quests.RestoreWeekly(weeklyWeek, weekly);
+                g.Live.RetireLook(g);
                 g.RecomputeCapacity();
                 return g;
             }

@@ -27,7 +27,9 @@ namespace GameCore.Tests
             int w = 0;
             for (int i = 0; i < n; i++)
             {
-                var v = TargetGenerator.Generate(BossSiege.All[chapter].Level, 1, 300 + i * 17).Defense;
+                int lv = BossSiege.All[chapter].Level, hidden = TargetGenerator.PowerPermille[1][lv];
+                var v = TargetGenerator.Generate(lv, 1, 300 + i * 17).Defense;
+                v.Mods.TowerDamage -= hidden; v.Mods.TowerHp -= hidden; v.Mods.BuildingHp -= hidden; // oyuncunun köyünde gizli güç yok (approved #180)
                 var s = BossSiege.NewSim(v, chapter);
                 if (hpPct > 0) s.Siege.HpPct = hpPct;
                 if (Run(s, powers).BossDead) w++;

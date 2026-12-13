@@ -267,13 +267,14 @@ namespace GameClient
 
             if (showLang || (showTitle && !Lang.Chosen)) { DrawLanguagePicker(w, h); return; }
             if (showTitle) { DrawTitle(w, h); return; }
-            DrawSkyTint(); DrawElementTags();
+            DrawElementTags();
             if (popups.Count > 0 && tab != Tab.Menu) { DrawHud(w, h, false); PopIn(popupOpenTime, w, h, baseM); DrawPopup(w, h); GUI.matrix = baseM; GUI.color = Color.white; return; }
             if (sim != null) { DrawHud(w, h, true); DrawBattleGui(w, h); return; }
             if (speedJob != null && !g.Jobs.Contains(speedJob)) speedJob = null; // iş bitti (asker işinin yeri yok: JobAt ile bakılınca pencere hemen kapanıyordu)
             if (tab == Tab.Village) { DrawJobTimers(w, h); DrawCollectBubbles(); }
             DrawHud(w, h, false);
             if (speedJob != null) { DrawSpeedPicker(w, h); return; }
+            if (trainPick) { if (tab == Tab.Barracks) { DrawTrainPicker(w, h); return; } trainPick = false; }
             if (LayoutMode && tab == Tab.Village) { DrawLayoutMode(w, h); return; }
             if (tab != Tab.Village) PopIn(tabOpenTime, w, h, baseM);
             switch (tab)
@@ -429,8 +430,11 @@ namespace GameClient
             if (RoundBtn(new Rect(w - 106, h - 316, 74, 74), "Lonca", new Color(0.45f, 0.30f, 0.70f), false, UiTheme.Icon.Swords)) { tab = Tab.Guild; scrollPos = Vector2.zero; }
             if (RoundBtn(new Rect(w - 106, h - 406, 74, 74), "Mağaza", new Color(0.10f, 0.25f, 0.50f), g.Shop.FreeSpin(DayIndex), UiTheme.Icon.Gem)) OpenShop();
             if (RoundBtn(new Rect(w - 106, h - 496, 74, 74), "Macera", new Color(0.80f, 0.42f, 0.12f), LiveBadge(), UiTheme.Icon.Scroll)) OpenLive(0);
-            var wp = new Rect(8, g.LastRaid != null ? 134 : 98, 214, 30); uiRects.Add(wp);
-            if (GUI.Button(wp, Fit(WeatherNames[(int)Calendar.WeatherOf(DayIndex)] + (EventName(DayIndex).Length > 0 ? " | " + EventName(DayIndex) : ""), 13, 196, UiTheme.Pill), UiTheme.Pill)) OpenLive(0);
+            if (EventName(DayIndex).Length > 0) // günün etkinliği
+            {
+                var wp = new Rect(8, g.LastRaid != null ? 134 : 98, 214, 30); uiRects.Add(wp);
+                if (GUI.Button(wp, Fit(EventName(DayIndex), 13, 196, UiTheme.Pill), UiTheme.Pill)) OpenLive(0);
+            }
             if (RoundBtn(new Rect(w - 222, h - 92, 74, 74), "Ayarlar", new Color(0.36f, 0.40f, 0.50f), false, UiTheme.Icon.Gear)) tab = Tab.Menu;
 
             int unc = g.Uncollected[0] + g.Uncollected[1] + g.Uncollected[2] + g.Uncollected[3];
@@ -447,10 +451,9 @@ namespace GameClient
                 // kapanış animasyonu yalnızca çizilir, dokunuş almaz
                 if (Event.current.type == EventType.Repaint && layout.InBounds(selCloseCell) && Time.unscaledTime - selCloseAt < SelCloseDur) DrawSelectPanel(w, h, selCloseCell, true);
                 if (guide) DrawGuideBox(w, h);
-                else if (decorTool >= 0) DrawDecorBar(w, h);
                 else if (!Tutorial.Active(g)) DrawNextStep(w, h);
             }
-            if (!dailyOpened && !Tutorial.Active(g)) { dailyOpened = true; Notify.AskOnce(); if (g.Shop.LoginReady(DayIndex)) { tab = Tab.Quests; scrollPos = Vector2.zero; } } // günün ilk açılışında giriş takvimi
+            if (!dailyOpened && !Tutorial.Active(g) && Event.current.type == EventType.Layout) { dailyOpened = true; Notify.AskOnce(); if (g.Shop.LoginReady(DayIndex)) { tab = Tab.Quests; scrollPos = Vector2.zero; } } // günün ilk açılışında giriş takvimi
 
 
             // son baskın (sol, işçi/ordunun altında)
@@ -551,7 +554,7 @@ namespace GameClient
         private List<Stat> BuildingStatList(BuildingSpec b, int lv)
         {
             var d = ContentCatalog.Building(b.Type);
-            var s = new List<Stat> { new Stat("Can", CombatMods.Apply(ContentCatalog.Scaled(d.Hp, lv), g.Research.Mods().BuildingHp).ToString()) };
+            var s = new List<Stat> { new Stat("Can", CombatMods.Apply(ContentCatalog.ScaledDefense(d.Hp, lv), g.Research.Mods().BuildingHp).ToString()) };
             var prod = GameRules.ProducedBy(b.Type);
             if (prod.HasValue) s.Add(new Stat("Üretim", (int)((long)GameRules.BasePerHour(prod.Value) * ContentCatalog.ScalePct(lv) / 100) + " " + ResName(prod.Value) + "/sa"));
             if (d.IsDepot) s.Add(new Stat("Depo", "+" + GameRules.DepotCapacity(d.Stores, lv) + " " + ResName(d.Stores)));
@@ -572,9 +575,9 @@ namespace GameClient
             var d = ContentCatalog.TowerFor(t.Type, t.Element, t.Science);
             var m = g.Research.Mods();
             bool wall = t.Type == TowerType.Wall;
-            int hp = CombatMods.Apply(ContentCatalog.Scaled(d.Hp, t.Level) * (wall ? t.WallHpPct : 100) / 100, m.TowerHp);
+            int hp = CombatMods.Apply(ContentCatalog.ScaledDefense(d.Hp, t.Level) * (wall ? t.WallHpPct : 100) / 100, m.TowerHp);
             if (wall) return new List<Stat> { new Stat("Can", hp.ToString()), new Stat("Zırh", "%" + t.WallArmorPct) };
-            int atk = CombatMods.Apply(ContentCatalog.Scaled(d.Attack, t.Level), m.TowerDamage) * t.DamagePct / 100;
+            int atk = CombatMods.Apply(ContentCatalog.ScaledDefense(d.Attack, t.Level), m.TowerDamage) * t.DamagePct / 100;
             float sec = RealSeconds(System.Math.Max(1, d.IntervalTicks * (t.Element == TowerElement.Fire ? 100 : t.IntervalPct) / 100));
             return new List<Stat>
             {
@@ -1066,6 +1069,8 @@ namespace GameClient
                     if (n > 0) { AddLog(n + " " + d.Name + " sıraya alındı"); PokeSoldier(i); if (n < 5) Toast(n + " asker sıraya alındı"); }
                     else Notice(err);
                 }
+                int made = g.Inventory.Get(t) - have; // birikmiş eğitim süresi anında bitirdi (#183)
+                if (made > 0) Toast(made + " asker anında hazır, birikmiş süre " + Dur(g.Shop.TrainBank));
                 UpgradeJob sj = null;
                 foreach (var j in g.Jobs) if (j.Kind == JobKind.Soldier && j.Soldier == t) { sj = j; break; }
                 if (sj != null) DrawJobRow(new Rect(cr.x + 8, y + 48, cr.width - 16, 32), sj, 12); // geliştirme geri sayımı + Hızlandır
@@ -1113,7 +1118,8 @@ namespace GameClient
             }
         }
 
-        private float queueScroll, queuePopTime = -10f, armyFillShown;
+        private bool trainPick; // eğitim parşömeni seçme penceresi
+        private float queueScroll, queueDrag, queuePopTime = -10f, armyFillShown;
         private int queueSeen;
 
         /// <summary>Ordu doluluk çubuğu (12.12.2026): hazır askerler dolu, eğitimdekiler açık renk; değer yumuşak ilerler, dolunca turuncu.</summary>
@@ -1166,37 +1172,22 @@ namespace GameClient
                 queueSeen = qn;
                 GUI.Label(new Rect(qr.x + 12, qr.y + 4, 180, 22), "<size=14><b>EĞİTİM SIRASI</b></size>");
                 GUI.Label(new Rect(qr.x + 12, qr.y + 24, 180, 22), qn == 0 ? "<size=12><color=#c8d4e8>boş — aşağıdan asker eğit</color></size>" : "<size=12><color=#c8d4e8>" + qn + " asker, toplam</color></size>");
-                if (qn > 0)
+                if (qn > 0) GUI.Label(new Rect(qr.x + 12, qr.y + 42, 180, 26), "<size=19><b><color=#ffd560>" + Dur(g.Queue.TotalSecondsRemaining) + "</color></b></size>");
+                // eğitim parşömeni sıra boşken de kullanılır: süre birikir, sonraki askerler anında çıkar (approved #183)
+                if (GUI.Button(new Rect(qr.x + 12, qr.yMax - 36, 178, 30), "<size=13><b>Eğitim parşömeni kullan</b></size>", UiTheme.BtnGreen)) trainPick = true;
+                if (g.Shop.TrainBank > 0)
                 {
-                    GUI.Label(new Rect(qr.x + 12, qr.y + 42, 180, 26), "<size=19><b><color=#ffd560>" + Dur(g.Queue.TotalSecondsRemaining) + "</color></b></size>");
-                    var sb = new Rect(qr.x + 12, qr.yMax - 34, 96, 28);
-                    if (GUI.Button(sb, "<size=12><b>Hızlandır</b></size>", UiTheme.BtnGreen)) OpenBagFor(g.Queue);
-                    // 1 dk eğitim parşömeni (12.12.2026): sıranın 1 dakikalık kısmı beklemeden çıkar, artan süre normal işler
-                    var tb = new Rect(sb.xMax + 6f, qr.yMax - 38, 78, 34);
-                    int have1 = g.Shop.TrainSpeed[0];
-                    if (ScrollBtn(tb, 1, "1 dk", have1))
-                    {
-                        if (have1 <= 0) { OpenShop(); shopTab = 0; shopSpeedKind = SpeedKind.Train; Notice("1 dakikalık eğitim parşömenin yok: mağazadan ya da çarktan alabilirsin"); }
-                        else
-                        {
-                            int before = InvCount();
-                            string sl = SpeedLine(0, g.Queue);
-                            if (g.Shop.TryUseSpeed(g, 0, g.Queue, out err))
-                            {
-                                Sync(sl); dirty = true; LastSave();
-                                int made = InvCount() - before;
-                                PlayScrollFx(tb, new Vector2(qr.x + 240f, qr.center.y), 1, made > 0 ? "+" + made + " asker" : "-1 dk");
-                                Toast(made > 0 ? made + " asker beklemeden hazır" : "Eğitim 1 dk kısaldı");
-                            }
-                            else Notice(err);
-                        }
-                    }
+                    var bk = new Rect(qr.xMax - 262f, qr.y - 13f, 250f, 24f);
+                    RD(bk, new Color(0.30f, 0.10f, 0.08f, 0.97f), 0f, 10f); RD(bk, UiTheme.ScrollColors[1], 1.5f, 10f);
+                    GUI.DrawTexture(new Rect(bk.x + 5f, bk.y + 1f, 22f, 22f), UiTheme.ScrollIcon(1), ScaleMode.ScaleToFit, true);
+                    GUI.Label(new Rect(bk.x + 26f, bk.y, bk.width - 30f, bk.height), "<size=13><b>Birikmiş süre: <color=#ffd560>" + Dur(g.Shop.TrainBank) + "</color></b></size>", UiTheme.Center);
                 }
                 // sıra yana kayar (kullanıcı isteği 11.12.2026): parmakla sürükle
                 float qw = 74f, qx0 = qr.x + 200f;
                 var qview = new Rect(qx0, qr.y, qr.xMax - qx0 - 6f, qr.height);
                 var e0 = Event.current;
-                if (e0.type == EventType.MouseDrag && qview.Contains(e0.mousePosition)) { queueScroll = Mathf.Max(0f, queueScroll - e0.delta.x); e0.Use(); }
+                if (e0.type == EventType.MouseDown) queueDrag = 0f;
+                if (e0.type == EventType.MouseDrag && qview.Contains(e0.mousePosition)) { queueDrag += Mathf.Abs(e0.delta.x); queueScroll = Mathf.Max(0f, queueScroll - e0.delta.x); e0.Use(); }
                 queueScroll = Mathf.Min(queueScroll, Mathf.Max(0f, qn * (qw + 6f) - qview.width));
                 GUI.BeginGroup(qview);
                 float qx = -queueScroll;
@@ -1220,11 +1211,12 @@ namespace GameClient
                     GUI.Label(nb, "<size=12><b>" + (i + 1) + "</b></size>", UiTheme.Center);
                     if (i == 0) UiTheme.Bar(new Rect(cr.x + 5, cr.yMax - 26, cr.width - 10, 6), 1f - Mathf.Clamp01(it.RemainingSeconds / (float)Mathf.Max(1, ContentCatalog.Soldier(it.Type).TrainTime)), new Color(0.45f, 0.85f, 0.4f));
                     GUI.Label(new Rect(cr.x, cr.yMax - 20, cr.width, 18), "<size=12>" + Dur(it.RemainingSeconds) + "</size>", UiTheme.Center);
-                    if (GUI.Button(new Rect(cr.xMax - 22, cr.y + 2, 20, 20), "<size=11>X</size>", UiTheme.BtnRed)) cancelIdx = i;
+                    GUI.Label(new Rect(cr.xMax - 22, cr.y + 2, 20, 20), "<size=11>X</size>", UiTheme.BtnRed);
+                    if (GUI.Button(cr, GUIContent.none, GUIStyle.none) && queueDrag < 8f) cancelIdx = i; // resme dokununca iptal (approved #181); sıra kaydırılırken değil
                     qx += qw + 6f;
                 }
                 GUI.EndGroup();
-                if (cancelIdx >= 0) { if (g.TryCancelTrain(cancelIdx, out err)) { Sync("untrain " + cancelIdx); Toast("İptal edildi"); } else Notice(err); }
+                if (cancelIdx >= 0) { if (g.TryCancelTrain(cancelIdx, out err)) { Sync("untrain " + cancelIdx); Toast("İptal edildi, bedeli geri geldi"); dirty = true; LastSave(); } else Notice(err); }
                 top += qr.height + 8;
             }
             { var area = new Rect(r.x + 12, top, r.width - 24, r.yMax - top - 10); DragScroll(area, ref scrollPos); GUILayout.BeginArea(area); }
@@ -1547,226 +1539,6 @@ namespace GameClient
             }
             questSeenInit = true; // açılışta zaten tamamlanmış olanlar sessizce işaretlenir
         }
-        private string guildNameInput = "Köy Birliği";
-        private int guildTab;
-        private List<GuildListing> guildList; private int guildListDay = -1;
-
-        /// <summary>Lonca penceresi (approved #115, #116): loncan yokken lonca listesi + kurma; varken Üyeler / Bağış / Merkez / Savaş / Mağaza.</summary>
-        private void DrawGuild(float w, float h)
-        {
-            var r = ModalRect(w, h);
-            var gu = g.MyGuild;
-            Modal(r, gu == null ? "LONCA" : "LONCA — " + gu.Name);
-            float x = r.x + 20, y = r.y + 34, iw = r.width - 40;
-            if (gu == null) { DrawGuildBrowse(r, x, y, iw); return; }
-            int lv = gu.Level, next = gu.NextLevelXp, prev = Guild.LevelXp[lv];
-            GUI.Label(new Rect(x, y, iw * 0.55f, 28), "<size=19><b>Seviye " + lv + "</b></size>   <size=14>Üye " + gu.Members.Count + "/" + gu.Capacity + "   " + (gu.IsLeader ? "Lider" : "Üye") + "</size>");
-            GUI.Label(new Rect(x + iw * 0.55f, y + 2, iw * 0.45f, 26), "<size=14><color=#ffd560>Lonca parası " + gu.Coins + "</color>   <color=#9fd0ff>Hazine " + gu.Treasury + "</color></size>");
-            y += 28;
-            UiTheme.Bar(new Rect(x, y, iw, 12), next < 0 ? 1f : Mathf.Clamp01((gu.Xp - prev) / (float)Mathf.Max(1, next - prev)), new Color(0.65f, 0.45f, 0.95f));
-            GUI.Label(new Rect(x, y + 12, iw, 20), "<size=12>Lonca XP " + gu.Xp + (next < 0 ? "  (en üst seviye, 24 kişi)" : " / " + next + "  →  Sv " + (lv + 1) + ": " + Guild.CapacityOf(lv + 1) + " kişi") + "</size>");
-            y += 36;
-            string[] tabs = { "Üyeler", "Bağış", "Merkez", "Savaş" + (gu.WarActive ? " !" : ""), "Mağaza" };
-            float tw = (iw - 4 * 6f) / tabs.Length;
-            for (int i = 0; i < tabs.Length; i++)
-            {
-                var tr = new Rect(x + i * (tw + 6f), y, tw, 38);
-                uiRects.Add(tr);
-                if (SelBtn(tr, "<size=14>" + tabs[i] + "</size>", guildTab == i)) { guildTab = i; scrollPos = Vector2.zero; }
-            }
-            y += 48;
-            var area = new Rect(x, y, iw, r.yMax - y - 14);
-            switch (guildTab)
-            {
-                case 1: DrawGuildDonate(area, gu); break;
-                case 2: DrawGuildHq(area, gu); break;
-                case 3: DrawGuildWar(area, gu); break;
-                case 4: DrawGuildShop(area, gu); break;
-                default: DrawGuildMembers(area, gu); break;
-            }
-        }
-
-        private void DrawGuildBrowse(Rect r, float x, float y, float iw)
-        {
-            if (g.Level < Guild.UnlockLevel) { GUI.Label(new Rect(x, y, iw, 30), "<color=#ffb070>Lonca Sv " + Guild.UnlockLevel + "'te açılır</color>"); return; }
-            // lonca kurma
-            var cr = new Rect(x, y, iw, 92);
-            RD(cr, new Color(0.07f, 0.10f, 0.17f, 0.85f), 0f, 10f);
-            GUI.Label(new Rect(cr.x + 12, cr.y + 6, iw - 24, 22), "<size=15><b>LONCA KUR</b></size>  <size=12><color=#c8d4e8>12 kişiyle başlar, seviye başına +2, en çok 24 kişi</color></size>");
-            GUI.Label(new Rect(cr.x + 12, cr.y + 44, 110, 30), "<size=14>Lonca adı:</size>");
-            var tf = new Rect(cr.x + 120, cr.y + 40, Mathf.Min(320f, iw - 360f), 36);
-            uiRects.Add(tf);
-            guildNameInput = GUI.TextField(tf, guildNameInput, 20);
-            var cb = new Rect(tf.xMax + 14, cr.y + 36, 180, 44);
-            uiRects.Add(cb);
-            if (GUI.Button(cb, "LONCA KUR", UiTheme.BtnGreen))
-            {
-                if (g.TryCreateGuild(guildNameInput, out var err)) { Sync("gcreate " + guildNameInput); Toast(g.MyGuild.Name + " kuruldu!"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); guildTab = 0; LastSave(); } else Notice(err);
-            }
-            y += 104;
-            // lonca listesi
-            if (guildList == null || guildListDay != DayIndex) { guildList = Guild.Browse(DayIndex, g.Level, g.Trophies); guildListDay = DayIndex; }
-            GUI.Label(new Rect(x, y, iw, 24), "<size=15><b>LONCA LİSTESİ</b></size>  <size=12><color=#c8d4e8>katılmak için yer ve kupa şartı gerekir</color></size>");
-            y += 28;
-            { var area = new Rect(x - 4, y, iw + 8, r.yMax - y - 40); DragScroll(area, ref scrollPos); GUILayout.BeginArea(area); }
-            scrollPos = GUILayout.BeginScrollView(scrollPos);
-            GuildListing join = null;
-            foreach (var l in guildList)
-            {
-                var row = GUILayoutUtility.GetRect(iw - 24, 46, GUILayout.Height(46));
-                bool full = l.Members >= l.Capacity, low = g.Trophies < l.MinTrophies;
-                RD(row, new Color(0.14f, 0.18f, 0.28f, 0.88f), 0f, 8f);
-                GUI.Label(new Rect(row.x + 12, row.y + 10, row.width * 0.36f, 26), "<size=15><b>" + l.Name + "</b></size>");
-                GUI.Label(new Rect(row.x + row.width * 0.36f, row.y + 12, 90, 24), "<size=13>Sv " + l.Level + "</size>");
-                GUI.Label(new Rect(row.x + row.width * 0.46f, row.y + 12, 110, 24), "<size=13>" + (full ? "<color=#ff9a8a>" : "") + "Üye " + l.Members + "/" + l.Capacity + (full ? "</color>" : "") + "</size>");
-                GUI.Label(new Rect(row.x + row.width * 0.60f, row.y + 12, 140, 24), "<size=13>" + (low ? "<color=#ff9a8a>" : "<color=#e8c070>") + "Kupa şartı " + l.MinTrophies + "</color></size>");
-                var jb = new Rect(row.xMax - 130, row.y + 5, 120, 36);
-                GUI.enabled = !full && !low;
-                if (GUI.Button(jb, full ? "Dolu" : low ? "Kupa az" : "KATIL", UiTheme.BtnGreen)) join = l;
-                GUI.enabled = true;
-                GUILayout.Space(6);
-            }
-            GUILayout.EndScrollView();
-            GUILayout.EndArea();
-            GUI.Label(new Rect(x, r.yMax - 36, iw, 24), "<size=12><color=#9aa6bc>Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.</color></size>");
-            if (join != null) { int ji = guildList.IndexOf(join); if (g.TryJoinGuild(join, out var err)) { Sync("gjoin " + ji); Toast(join.Name + " loncasına katıldın!"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); guildTab = 0; LastSave(); } else Notice(err); }
-        }
-
-        private void DrawGuildMembers(Rect area, Guild gu)
-        {
-            var la = new Rect(area.x - 4, area.y, area.width + 8, area.height - 104);
-            DragScroll(la, ref scrollPos); GUILayout.BeginArea(la);
-            scrollPos = GUILayout.BeginScrollView(scrollPos);
-            var members = new List<GuildMember>(gu.Members);
-            members.Sort((a, b2) => b2.Contribution.CompareTo(a.Contribution));
-            float iw = area.width;
-            for (int i = 0; i < members.Count; i++)
-            {
-                var m = members[i];
-                var row = GUILayoutUtility.GetRect(iw - 24, 32, GUILayout.Height(32));
-                RD(row, m.IsPlayer ? new Color(0.30f, 0.24f, 0.10f, 0.9f) : new Color(0.14f, 0.18f, 0.28f, 0.85f), 0f, 8f);
-                GUI.Label(new Rect(row.x + 10, row.y + 5, 40, 24), "<b>" + (i + 1) + ".</b>");
-                GUI.Label(new Rect(row.x + 50, row.y + 5, row.width * 0.4f, 24), m.IsPlayer ? "<color=#ffd560><b>" + m.Name + "</b></color>" : m.Name);
-                GUI.Label(new Rect(row.x + row.width * 0.45f, row.y + 5, 90, 24), "<size=13>Sv " + m.Level + "</size>");
-                GUI.Label(new Rect(row.x + row.width * 0.58f, row.y + 5, 120, 24), "<size=13><color=#e8c070>Kupa " + m.Trophies + "</color></size>");
-                GUI.Label(new Rect(row.x + row.width * 0.76f, row.y + 5, row.width * 0.24f, 24), "<size=13>Katkı " + m.Contribution + "</size>");
-                GUILayout.Space(4);
-            }
-            for (int i = members.Count; i < gu.Capacity; i++)
-            {
-                var row = GUILayoutUtility.GetRect(iw - 24, 26, GUILayout.Height(26));
-                RD(row, new Color(0.10f, 0.12f, 0.18f, 0.6f), 0f, 8f);
-                GUI.Label(new Rect(row.x + 50, row.y + 3, row.width, 22), "<size=12><color=#7f8aa0>boş yer</color></size>");
-                GUILayout.Space(4);
-            }
-            GUILayout.EndScrollView();
-            GUILayout.EndArea();
-            var nb = new Rect(area.x, area.yMax - 96, area.width, 96);
-            RD(nb, new Color(0.07f, 0.10f, 0.17f, 0.85f), 0f, 10f);
-            var sbn = new StringBuilder("<size=13><b>SON OLAYLAR</b></size>\n<size=12>");
-            for (int i = 0; i < gu.News.Count && i < 4; i++) sbn.Append("• ").Append(gu.News[i]).Append("\n");
-            sbn.Append("</size>");
-            GUI.Label(new Rect(nb.x + 10, nb.y + 6, nb.width - 20, nb.height - 10), sbn.ToString());
-        }
-
-        private void DrawGuildDonate(Rect area, Guild gu)
-        {
-            GUI.Label(new Rect(area.x, area.y, area.width, 46), "<size=14>Bağışın loncanın <color=#9fd0ff>hazinesine</color> gider (Merkez'deki Lonca Kulesi ve Lonca Savaşçısı bununla geliştirilir), sana <color=#ffd560>lonca parası</color> (mağaza) ve loncaya XP kazandırır.</size>");
-            var res = new[] { ResourceType.Wood, ResourceType.Stone, ResourceType.Gold, ResourceType.Iron };
-            float bw = (area.width - 3 * 12f) / 4f, by = area.y + 60;
-            for (int i = 0; i < 4; i++)
-            {
-                var t = res[i];
-                var br = new Rect(area.x + i * (bw + 12f), by, bw, 150);
-                RD(br, new Color(0.12f, 0.16f, 0.26f, 0.9f), 0f, 10f);
-                bool open = ResourceRules.IsUnlocked(g.Config, t, g.Level);
-                int amt = g.DonationAmount(t);
-                GUI.DrawTexture(new Rect(br.center.x - 20, br.y + 10, 40, 40), UiTheme.ResIcon(i));
-                GUI.Label(new Rect(br.x, br.y + 54, br.width, 22), "<b>" + ResName(t) + "</b>", UiTheme.Center);
-                GUI.Label(new Rect(br.x, br.y + 76, br.width, 20), "<size=12>" + (open ? amt + " → hazine +" + Mathf.Max(1, amt / 10) + ", para +" + Mathf.Max(1, amt / 20) : "henüz açılmadı") + "</size>", UiTheme.Center);
-                var db = new Rect(br.x + 10, br.yMax - 48, br.width - 20, 40);
-                uiRects.Add(db);
-                GUI.enabled = open;
-                if (GUI.Button(db, "BAĞIŞLA", UiTheme.BtnGreen)) { if (g.TryDonate(t, out var err)) { Sync("gdonate " + (int)t); Toast(amt + " " + ResName(t) + " bağışlandı"); Sfx.Play(Sfx.Id.Reward, 0.6f, 0.1f); } else Notice(err); }
-                GUI.enabled = true;
-            }
-            GUI.Label(new Rect(area.x, by + 166, area.width, 40), "<size=13>Hazine: <color=#9fd0ff>" + gu.Treasury + "</color>    Lonca paran: <color=#ffd560>" + gu.Coins + "</color>    <color=#c8d4e8>(diğer üyeler de saatte hazineye katkı verir)</color></size>");
-        }
-
-        private void DrawGuildHq(Rect area, Guild gu)
-        {
-            GUI.Label(new Rect(area.x, area.y, area.width, 26), "<size=14>Lonca Merkezi: hazineyle geliştirilir (en çok Sv " + Guild.MaxHqLevel + ").  Hazine: <color=#9fd0ff>" + gu.Treasury + "</color></size>");
-            float cw = (area.width - 16f) / 2f;
-            for (int k = 0; k < 2; k++)
-            {
-                bool tower = k == 0;
-                int lv = tower ? gu.TowerLevel : gu.ChampLevel, cost = Guild.HqUpgradeCost(lv);
-                var cr = new Rect(area.x + k * (cw + 16f), area.y + 34, cw, area.height - 40);
-                RD(cr, new Color(0.12f, 0.16f, 0.26f, 0.92f), 0f, 12f);
-                RD(cr, new Color(0.85f, 0.70f, 0.38f), 1.5f, 12f);
-                Texture pv = tower ? PreviewIcons.Tower(TowerType.Archer, TowerElement.None, Mathf.Max(1, lv * 3)) : PreviewIcons.Soldier(SoldierType.Cavalry, gu.ChampionSoldierLevel);
-                if (pv != null) GUI.DrawTexture(new Rect(cr.center.x - 60, cr.y + 12, 120, 120), pv, ScaleMode.ScaleToFit);
-                GUI.Label(new Rect(cr.x, cr.y + 138, cr.width, 28), "<size=18><b>" + (tower ? "Lonca Kulesi" : "Lonca Savaşçısı") + "</b>  Sv " + lv + "</size>", UiTheme.Center);
-                string eff = tower ? "Köyündeki tüm kulelere +%" + (gu.TowerBonusPermille / 10) + " hasar ve can" + (cost > 0 ? "\n<color=#c8d4e8>sonraki: +%" + ((gu.TowerBonusPermille + 20) / 10) + "</color>" : "")
-                    : "Her saldırına ilk askerinle katılır: Atlı Kılıçlı Sv " + gu.ChampionSoldierLevel + (cost > 0 ? "\n<color=#c8d4e8>sonraki: Sv " + (gu.ChampionSoldierLevel + 2) + "</color>" : "");
-                GUI.Label(new Rect(cr.x + 12, cr.y + 168, cr.width - 24, 44), "<size=13>" + eff + "</size>", UiTheme.Center);
-                var ub = new Rect(cr.x + 20, cr.yMax - 62, cr.width - 40, 50);
-                uiRects.Add(ub);
-                if (cost < 0) { GUI.Label(ub, "<size=14>En üst seviye</size>", UiTheme.Pill); continue; }
-                bool can = gu.Treasury >= cost;
-                if (can ? UpgradeButton(ub, "YÜKSELT → Sv " + (lv + 1) + "\n<size=12>Hazine " + cost + "</size>") : GUI.Button(ub, "<size=13>YÜKSELT → Sv " + (lv + 1) + "\nHazine " + gu.Treasury + "/" + cost + "</size>"))
-                {
-                    if (gu.TryUpgradeHq(tower, out var err)) { Sync("ghq " + (tower ? 1 : 0)); Toast((tower ? "Lonca Kulesi" : "Lonca Savaşçısı") + " Sv " + (lv + 1)); Sfx.Play(Sfx.Id.Reward, 0.8f, 0f); dirty = true; LastSave(); } else Notice(err);
-                }
-            }
-        }
-
-        private void DrawGuildWar(Rect area, Guild gu)
-        {
-            if (!gu.WarActive)
-            {
-                GUI.Label(new Rect(area.x, area.y, area.width, 80), "<size=15>Lonca savaşı <b>24 saat</b> sürer. Her üyenin <b>" + Guild.WarAttacks + "</b> savaş saldırısı vardır; kazanılan yıldızlar loncanın puanına eklenir (diğer üyeler de saldırır). Rakip kalenin kuleleri, rakibin Lonca Kulesi kadar güçlüdür.\nKazanan lonca: <color=#ffd560>+" + Guild.WarWinCoins + " lonca parası</color>, loncaya +" + Guild.WarWinXp + " XP. Kaybeden: +" + Guild.WarLoseCoins + " lonca parası.</size>");
-                var sb2 = new Rect(area.center.x - 130, area.y + 110, 260, 56);
-                uiRects.Add(sb2);
-                if (GUI.Button(sb2, "<size=18>SAVAŞ BAŞLAT</size>", UiTheme.BtnRed)) { if (g.TryStartGuildWar(out var err)) { Sync("gwar"); Toast(gu.RivalName + " loncasına savaş açıldı!"); Sfx.Play(Sfx.Id.Reward, 0.8f, 0f); LastSave(); } else Notice(err); }
-                return;
-            }
-            GUI.Label(new Rect(area.x, area.y, area.width, 30), "<size=18><b>" + gu.Name + "</b>  vs  <b><color=#ff9a8a>" + gu.RivalName + "</color></b></size>   <size=13>kalan süre " + Dur((int)gu.WarRemaining) + "   rakip Lonca Kulesi Sv " + gu.RivalTowerLevel + "</size>");
-            int our = gu.OurStars, riv = gu.RivalStars, tot = Mathf.Max(1, our + riv);
-            var bar = new Rect(area.x, area.y + 40, area.width, 26);
-            RD(bar, new Color(0.55f, 0.18f, 0.15f, 0.95f), 0f, 8f);
-            RD(new Rect(bar.x, bar.y, bar.width * our / tot, bar.height), new Color(0.25f, 0.55f, 0.95f, 0.95f), 0f, 8f);
-            GUI.Label(bar, "<b>Biz " + our + "  -  " + riv + " Rakip   (yıldız)</b>", UiTheme.Center);
-            GUI.Label(new Rect(area.x, area.y + 74, area.width, 24), "<size=14>Saldırı hakkın: <b>" + gu.WarAttacksLeft + "/" + Guild.WarAttacks + "</b>   ·   " + (our >= riv ? "<color=#9fe88a>öndesiniz</color>" : "<color=#ff9a8a>gerisiniz</color>") + "</size>");
-            var ab = new Rect(area.center.x - 140, area.y + 112, 280, 60);
-            uiRects.Add(ab);
-            string block = g.GuildWarBlock();
-            GUI.enabled = block == null;
-            if (GUI.Button(ab, "<size=18>SAVAŞ SALDIRISI</size>", UiTheme.BtnRed)) { tab = Tab.Village; StartGuildWarBattle(); }
-            GUI.enabled = true;
-            if (block != null) GUI.Label(new Rect(area.x, area.y + 180, area.width, 24), "<size=13><color=#ffb070>" + block + "</color></size>", UiTheme.Center);
-        }
-
-        private void DrawGuildShop(Rect area, Guild gu)
-        {
-            GUI.Label(new Rect(area.x, area.y, area.width, 26), "<size=15>Lonca paran: <color=#ffd560><b>" + gu.Coins + "</b></color>   <size=12><color=#c8d4e8>(bağış ve lonca savaşından kazanılır)</color></size></size>");
-            float cw = (area.width - 3 * 12f) / 4f;
-            for (int i = 0; i < GameState.GuildShopCosts.Length; i++)
-            {
-                var cr = new Rect(area.x + i * (cw + 12f), area.y + 36, cw, 190);
-                RD(cr, new Color(0.12f, 0.16f, 0.26f, 0.92f), 0f, 12f);
-                GUI.Label(new Rect(cr.x + 8, cr.y + 12, cr.width - 16, 44), "<size=16><b>" + GameState.GuildShopNames[i] + "</b></size>", UiTheme.Center);
-                GUI.Label(new Rect(cr.x + 8, cr.y + 58, cr.width - 16, 50), "<size=13>" + GameState.GuildShopDescs[i] + "</size>", UiTheme.Center);
-                var bb = new Rect(cr.x + 12, cr.yMax - 58, cr.width - 24, 46);
-                uiRects.Add(bb);
-                bool can = gu.Coins >= GameState.GuildShopCosts[i];
-                GUI.enabled = can;
-                if (GUI.Button(bb, "<size=15>" + GameState.GuildShopCosts[i] + " lonca parası</size>", UiTheme.BtnGreen))
-                { if (g.TryBuyGuildItem(i, out var err)) { Sync("gbuy " + i); Toast(GameState.GuildShopNames[i] + " alındı"); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f); dirty = true; LastSave(); } else Notice(err); }
-                GUI.enabled = true;
-            }
-        }
-
         /// <summary>Günlük giriş ödülü (approved #138): 7 kutu; bugünkü parlar, alınanlar yeşil.</summary>
         private void DrawLogin(float rowW)
         {
@@ -2045,6 +1817,7 @@ namespace GameClient
                 if (!used && sim.Siege == null) foreach (var s in sim.Soldiers) if (s.Type == st) { used = true; break; }
                 if (used) shown.Add(st);
             }
+            if (sim.ChampionLevel > 0 && sim.Siege == null) shown.Insert(0, BattleSim.Hero); // Lonca Askeri (approved #182)
             int n = Mathf.Max(1, shown.Count);
             float bw = Mathf.Min(120f, (w - 8f) / n - 3f);
             for (int i = 0; i < shown.Count; i++)
@@ -2052,12 +1825,13 @@ namespace GameClient
                 var t = shown[i];
                 if (sim.StockOf(t) <= 0 && t != selSoldier) GUI.color = new Color(1f, 1f, 1f, 0.45f);
                 var br = new Rect(4 + i * (bw + 3), 64, bw, 52);
-                string nm = ContentCatalog.Soldier(t).Name;
+                bool hero = t == BattleSim.Hero;
+                string nm = hero ? "Lonca Askeri" : ContentCatalog.Soldier(t).Name;
                 if (bw < 110f) nm = nm.Split(' ')[0]; // dar kartta ad sığmıyor
                 if (SelBtn(br, "<size=15>      " + sim.StockOf(t) + "</size>\n<size=10>" + nm + "</size>", t == selSoldier)) selSoldier = t;
-                var sp = PreviewIcons.Soldier(t, g.SoldierLevel(t)); // askerin küçük 3B görseli
+                var sp = hero ? PreviewIcons.Hero(sim.ChampionType, sim.ChampionLevel) : PreviewIcons.Soldier(t, g.SoldierLevel(t)); // askerin küçük 3B görseli
                 if (sp != null) GUI.DrawTexture(new Rect(br.x + 2, br.y + 2, 26, 26), sp, ScaleMode.ScaleToFit, true);
-                else UiTheme.Dot(new Rect(br.x + 4, br.y + 4, 12, 12), VillageArt.TunicOf(t));
+                else if (!hero) UiTheme.Dot(new Rect(br.x + 4, br.y + 4, 12, 12), VillageArt.TunicOf(t));
                 GUI.color = Color.white;
             }
             if (!battleOver)
@@ -2072,7 +1846,7 @@ namespace GameClient
             int aliveSoldiers = 0;
             foreach (var s in sim.Soldiers) if (s.Alive) aliveSoldiers++;
             var rs = new Rect(6, h - 46, w - 12, 40);
-            bool stockLeft = false;
+            bool stockLeft = sim.StockOf(BattleSim.Hero) > 0;
             for (int i = 0; i < ContentCatalog.SoldierTypeCount && !stockLeft; i++) stockLeft = sim.StockOf((SoldierType)i) > 0;
             string msg = Time.time < toastUntil ? toast : curTarget.Name + " (Sv " + curTarget.Level + ")  |  " + (int)RealSeconds(sim.Tick) + " sn / " + (int)RealSeconds(BattleSim.TimeLimitTicks) + "  |  Hasar %" + LiveDamagePct() + " (zafer %75)  |  Sahada " + aliveSoldiers + (battleOver || sim.IsReplay || Watching || !stockLeft ? "" : "   [kırmızı alana dokun/basılı tut]");
             if (sim.Siege == null) { GUI.Label(rs, msg, UiTheme.Pill); uiRects.Add(rs); }

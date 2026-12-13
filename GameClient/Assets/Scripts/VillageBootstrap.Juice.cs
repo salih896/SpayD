@@ -277,27 +277,6 @@ namespace GameClient
 #endif
         }
 
-        // ---------- günün havası: ekranı saran renk ve fırtına şimşeği ----------
-        private float nextFlash, flashAt = -9f;
-        private void DrawSkyTint()
-        {
-            if (!AmbientLife.WeatherOn || LayoutMode) return;
-            var wt = AmbientLife.Today = GameCore.Game.Calendar.WeatherOf(DayIndex); float day = 1f - 0.6f * DayCycle.Night, now = Time.unscaledTime;
-            var c = wt == GameCore.Game.Weather.Storm ? new Color(0.08f, 0.13f, 0.28f, 0.2f * day) : wt == GameCore.Game.Weather.Drought ? new Color(1f, 0.55f, 0.15f, 0.09f + 0.02f * Mathf.Sin(now * 0.8f))
-                : wt == GameCore.Game.Weather.Eclipse ? new Color(0.07f, 0.02f, 0.18f, 0.34f * day) : Color.clear;
-            if (c.a <= 0f) return;
-            var m = GUI.matrix; GUI.matrix = Matrix4x4.identity;
-            var full = new Rect(0f, 0f, Screen.width, Screen.height);
-            GUI.DrawTexture(full, UiTheme.White, ScaleMode.StretchToFill, true, 0f, c, 0f, 0f);
-            if (wt == GameCore.Game.Weather.Storm)
-            {
-                if (now > nextFlash) { if (nextFlash > 0f) flashAt = now; nextFlash = now + Random.Range(9f, 20f); }
-                float k = 1f - (now - flashAt) / 0.35f; // tek ve yumuşak parlama (art arda yanıp sönmez)
-                if (k > 0f) GUI.DrawTexture(full, UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.85f, 0.9f, 1f, 0.16f * k), 0f, 0f);
-            }
-            GUI.matrix = m;
-        }
-
         // ---------- renk körü desteği: elementli kulenin üstünde adı yazar ----------
         private static bool ElementTags { get => PlayerPrefs.GetInt("element_tags", 0) == 1; set { PlayerPrefs.SetInt("element_tags", value ? 1 : 0); PlayerPrefs.Save(); } }
         private void DrawElementTags()

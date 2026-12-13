@@ -1,4 +1,14 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~Bu işe uyan (\S+) parşömenin yok::No tienes un pergamino para este trabajo
+~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::En tus batallas lucha con fuerza de nivel {1}. Crece con tu nivel.
+~Lonca Askeri Sv (\d+) oldu::El Soldado del gremio subió al nivel {1}
+~(\S+) (\d+) (\S+) bağışladı$::{1} donó {2} {3}
+~Sen (\d+) (\S+) bağışladın::Donaste {1} {2}
+~Lonca deposunda bu kadar (.+) yok::El almacén del gremio no tiene tanto {1}
+~Keşfe en az (\d+) asker gerekli::Para explorar hacen falta al menos {1} soldados
+~Keşiften dönen asker: (\d+), ölen: (\d+)::De vuelta de explorar: {1} soldados, caídos: {2}
+~deponun %(\d+) kadarı::{1}% de tu almacén
+~(\d+) (dk|saat) araştırma parşömeni::pergamino de investigación de {1} {2}
 ~(\d+) sa (\d+) dk::{1}h {2}m
 ~(\d+) dk (\d+) sn::{1}m {2}s
 ~Hasar (\d+)$::Daño {1}
@@ -541,7 +551,7 @@ araştırma::investigación
 Kendi köyüne saldır::Atacar tu aldea
 Element bilgisi::Info de elementos
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir.::Prueba tu defensa: elige soldados, sin premios ni pérdidas. Las aldeas rivales y miembros del gremio los maneja el ordenador.
-SON OLAYLAR::EVENTOS RECIENTES
+SON OLAYLAR::ÚLTIMOS EVENTOS
 Henüz olay yok::Sin eventos
 MİSAFİR HESAP::CUENTA DE INVITADO
 Kupa::Trofeos
@@ -780,7 +790,7 @@ katılmak için yer ve kupa şartı gerekir::hace falta sitio y trofeos
 Dolu::Lleno
 Kupa az::Pocos trofeos
 KATIL::UNIRSE
-Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::Hasta que haya servidor, gremios y miembros son jugadores del ordenador.
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::Hasta que llegue el servidor en línea, los gremios y miembros de la lista son virtuales.
 Katkı::Aporte
 boş yer::plazas libres
 Bağışın loncanın::Tu donación va al
@@ -1419,3 +1429,131 @@ Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Toca el mapa: ¡la
 Komşu köyü kurtardın!::¡Salvaste la aldea vecina!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Ahora le toca a tu aldea. Los goblins ya te conocen: levanta torres y entrena tu ejército
 Topla::Recoger
+Lonca Askeri hazır: soldaki ilk karttan seçip gönder::El Soldado del gremio está listo: elige la primera carta de la izquierda y envíalo
+Lonca Askeri::Soldado del gremio
+LONCA ASKERİ::SOLDADO DEL GREMIO
+LONCA BİLGİLERİ::DATOS DEL GREMIO
+Geri alma oranı::Tasa de recompra
+Geri alma::Recompra
+Senin katkın::Tu aporte
+galibiyet::victorias
+yenilgi::derrotas
+Henüz bir olay yok::Aún no hay eventos
+Loncadan çık::Salir del gremio
+Çevrimiçi sunucu gelene kadar diğer üyeler yapay oyunculardır.::Hasta que llegue el servidor en línea, los demás miembros son jugadores virtuales.
+Lider sensin: çıkarsan lonca başka bir üyeye kalır.::Eres el líder: si te vas, el gremio pasa a otro miembro.
+Lonca paran sende kalır, savaş puanın loncada kalır. Emin misin?::Conservas tus monedas del gremio; tus puntos de guerra se quedan. ¿Seguro?
+Evet, çık::Sí, salir
+Loncadan çıktın::Saliste del gremio
+ÜYELER::MIEMBROS
+boş yer: 2 saatte bir yeni üye katılır::plazas libres: entra un miembro nuevo cada 2 horas
+Miktar (deponun yüzdesi)::Cantidad (% del almacén)
+BAĞIŞ::DONAR
+Bağışladığın kaynak lonca deposuna girer, diğer üyeler alabilir. Sen de lonca parası kazanırsın.::Lo que donas va al almacén del gremio y otros miembros pueden comprarlo. Ganas monedas del gremio.
+100 bağışla, aynı kaynaktan geri alacağın miktar::Dona 100 y podrás recomprar esta cantidad del mismo recurso
+Bağışın onda biri Lonca Askeri'ni geliştiren hazineye de yazılır.::Una décima parte también va al tesoro que mejora al Soldado del gremio.
+Değeri::Valor
+Sende::Tienes
+Lonca deposu::Almacén del gremio
+Bağışla::Donar
+Bağışlayacak::Nada que donar:
+Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.::Cada miembro lo envía una vez por batalla. Aunque caiga, estará listo para la siguiente.
+Geliştir::Mejorar
+Sınıfını sen belirlersin. Değiştirme bedeli::Tú eliges su clase. Coste de cambiarla
+Lider sensin: sınıfını seç (ilk seçim ücretsiz).::Eres el líder: elige su clase (la primera elección es gratis).
+Sınıfı lonca lideri belirler::El líder del gremio elige su clase
+SEÇİLİ::ELEGIDO
+Seç::Elegir
+Lonca Askeri artık::El Soldado del gremio ahora es
+LONCA SAVAŞI::GUERRA DE GREMIOS
+Savaş 24 saat sürer, günde bir kez başlatılır.::La guerra dura 24 horas y se puede iniciar una vez al día.
+. Diğer üyeler de saldırır.::. Los demás miembros también atacan.
+Kazanılan yıldızlar loncanın puanı olur. Puanı yüksek olan lonca kazanır.::Las estrellas ganadas son puntos del gremio. Gana el que tenga más.
+Kazanınca::Si ganáis
+Kaybedince::Si perdéis
+lonca XP::XP del gremio
+Savaş açıldı::Guerra declarada
+Geçmiş::Historial
+Berabere::Empate
+Öndesiniz::Vais ganando
+Gerisiniz::Vais perdiendo
+KAYNAK AL (lonca deposundan)::COMPRAR RECURSOS (del almacén del gremio)
+Depoda::En almacén
+Lonca deposunda yok::No hay en el almacén
+Senin depon dolu::Tu almacén está lleno
+PARŞÖMEN AL::COMPRAR PERGAMINOS
+Çantanda::En tu bolsa
+parşömeni::pergamino
+KENDİ LONCANI KUR::FUNDA TU PROPIO GREMIO
+Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.::Serás el líder y elegirás la clase del Soldado del gremio. Empieza con 12 plazas, hasta 24.
+YA DA BİR LONCAYA KATIL::O ÚNETE A UN GREMIO
+Koruyucu::Guardián
+Nişancı::Tirador
+Dengeli: canı ve hasarı yüksek, önde dövüşür::Equilibrado: mucha vida y daño, lucha al frente
+Kalkan: kuleler önce onu vurur, ordun korunur::Escudo: las torres le disparan primero y tu ejército queda protegido
+Yay: uzaktan hızlı atış yapar::Arco: dispara rápido desde lejos
+Asa: alan hasarı verir, yan yana yapıları birlikte vurur::Bastón: daño en área, golpea a la vez edificios contiguos
+Bir loncada değilsin::No estás en ningún gremio
+Geçersiz miktar::Cantidad no válida
+Depon bu kadarını almaz::Tu almacén no tiene tanto espacio
+Sınıfı yalnızca lonca lideri belirler::Solo el líder del gremio elige la clase
+Zaten bu sınıfta::Ya es de esta clase
+Bugün zaten bir lonca savaşı başlattın::Hoy ya iniciaste una guerra de gremios
+Keşiften dönen bir asker: "Yol uzundu, iki arkadaşımı sisin içinde bıraktım."::Un soldado que vuelve de explorar: "El camino fue largo. Dejé a dos amigos en la niebla."
+Sisin ardında ne var? Askerlerin gider, dönenler anlatır.::¿Qué hay tras la niebla? Tus soldados van y los que vuelven lo cuentan.
+Yoldaki asker::Soldados en camino
+Gereken asker: en az::Soldados necesarios: al menos
+Yolda ölecek asker::Bajas en el camino
+Keşfe kimler gitsin?::¿Quién va a explorar?
+En az sayı::Mínimo
+Hepsi::Todos
+Hazır askerin yok. Önce kışlada asker eğit.::No tienes soldados listos. Entrena primero en el cuartel.
+Giden asker::Soldados enviados
+Geri dönecek asker::Soldados que vuelven
+Yol bedeli::Coste del viaje
+GÖNDER::ENVIAR
+Bu kadar askerin yok::No tienes tantos soldados
+Eğitim parşömeni kullan::Usar pergamino de entrenamiento
+Eğitim parşömeni::Pergamino de entrenamiento
+Süre önce sıradaki askerleri anında bitirir, artanı birikir. Sonra eğittiğin askerler birikmiş süreyi kendiliğinden kullanır.::El tiempo termina primero a los soldados en cola; lo que sobra se guarda. Los que entrenes después lo usan solos.
+Sıra::Cola
+Birikmiş süre::Tiempo guardado
+birikmiş süre::tiempo guardado
+asker anında hazır::soldados listos al instante
+Süre birikti::Tiempo guardado
+Birikmiş eğitim süresi dolu: önce asker eğit::El tiempo guardado está lleno: entrena soldados primero
+Kullanacağın yapı parşömenini seç (fazla süre yanar)::Elige un pergamino de construcción (el tiempo sobrante se pierde)
+Çantanda yapı parşömeni yok.::No tienes pergaminos de construcción.
+En yüksek seviye::Nivel máximo
+Sonraki seviyeye kalan çevirme::Giros para el siguiente nivel
+Çevirdikçe çark seviye atlar: nadir ödüllerin şansı, süreler ve kaynaklar artar.::La rueda sube de nivel al girar: más suerte con premios raros, más tiempo y más recursos.
+Yapı / yükseltme::Construcción / mejora
+Asker eğitimi::Entrenamiento
+Eğitim::Entrenamiento
+Kışladaki eğitim sırasını kısaltır.::Acorta la cola de entrenamiento del cuartel.
+Akademideki araştırmayı kısaltır.::Acorta la investigación de la Academia.
+Yapı, kule, yol ve asker yükseltmesini kısaltır.::Acorta las mejoras de edificios, torres, caminos y soldados.
+parşömenleri::pergaminos
+(işi seçince ona uyan parşömenler görünür)::(elige un trabajo para ver los pergaminos que sirven)
+İptal edildi, bedeli geri geldi::Cancelado, coste devuelto
+Ordu yeri::Espacio de ejército
+İnşaat hızı::Velocidad de construcción
+Saldırı arası::Intervalo de ataque
+Geniş alan hasarı + yanma; 3 saniyede 1 atış::Gran daño en área + quemadura; 1 disparo cada 3 s
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::Mata a cualquier unidad de un disparo; 30% más alcance, 1 disparo cada 3 s
+Baskıncının bıraktığı ganimet::Botín que dejó el saqueador
+üretir, toplayınca depoya geçer::se produce aquí; recógelo para pasarlo al almacén
+Asker eğitir, ordu yeri verir::Entrena soldados y da espacio de ejército
+Akademi: araştırma yapılır::Academia: aquí se investiga
+Köylü (işçi) verir, inşaatı hızlandırır::Da aldeanos (obreros) y acelera la construcción
+Etki::Efecto
+KAPALI::CERRADO
+Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme::Para mejorar: Academia > Desarrollo > Caminos
+TEKRAR::REPETIR
+NORMAL::NORMAL
+Yeterli elmas yok::No hay suficientes diamantes
+Ara hedef ödülü::Premio de etapa
+Yeni haftalık görevler::Nuevas misiones semanales
+Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::El nombre solo admite letras, números y espacios simples
+Lonca savaşı saldırısı çevrim içi modda henüz yok::Los ataques de guerra aún no están disponibles en línea
+en az::al menos

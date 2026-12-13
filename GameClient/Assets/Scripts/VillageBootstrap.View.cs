@@ -117,7 +117,6 @@ namespace GameClient
                                 var bt = view.Buildings.TryGetValue(p, out var bs) ? bs.Type : BuildingType.VillagerHouse;
                                 int bl = bs != null ? bs.Level : 1;
                                 var bT = VillageArt.BuildBuilding(viewRoot, bt, bl, seed, c);
-                                if (sim == null && RoofColor(g.Live.Wearing("roof")).HasValue) VillageArt.TintRoof(bT, RoofColor(g.Live.Wearing("roof")).Value);
                                 if (bT != null) FxKit.BuildingIdle(bT, bt, c, ModelLibrary.WorldHeight(bT), bl); // baca dumanı, pırıltı, kıvılcım...
                                 if (bT != null && DayCycle.Night > 0.5f) FxKit.NightGlow(bT, c + new Vector3(0f, ModelLibrary.WorldHeight(bT) * 0.45f, -0.3f)); // gece pencere ışığı
                                 if (sim == null && g.IsUpgrading(JobKind.Building, p, SoldierType.Swordsman)) FxKit.Construction(viewRoot, c); // inşaat sürüyor
@@ -181,7 +180,7 @@ namespace GameClient
                     VillageArt.Part(grp, VillageArt.Shape.Cyl, new Vector3(0f, 0.3f, 0f), new Vector3(0.13f, 0.22f, 0.13f), red);
                     VillageArt.Animate(grp.gameObject, ArtMotion.Kind.Bob, 4f, 0.12f);
                 }
-            BuildLook(); // bayrak, arma, süsler
+            BuildFlag();
             BatchStatic(viewRoot.gameObject);
             BuildPlanGrid();
             dirty = false;

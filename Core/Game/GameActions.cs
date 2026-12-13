@@ -51,7 +51,7 @@ namespace GameCore.Game
                             var d = LayoutDraft.FromOps(g, rest, out error);
                             return d != null && g.TryApplyLayout(d, out error);
                         }
-                    case "spin": N(0); return g.Shop.TrySpin(dayIndex, out _, out error);
+                    case "spin": N(0); return g.Shop.TrySpin(g, dayIndex, out _, out error);
                     case "login": N(0); return g.Shop.TryClaimLogin(dayIndex, out _, out error);
                     case "buyspeed": if (a.Length == 2) return g.Shop.TryBuySpeed(I(0), out error, I(1)); N(3); return g.Shop.TryBuySpeed(I(0), out error, I(1), (SpeedKind)I(2));
                     case "buyboost": N(1); return g.Shop.TryBuyBoost(I(0), out error);
@@ -66,26 +66,29 @@ namespace GameCore.Game
                             if (i < 0 || i >= list.Count) { error = "Lonca yok"; return false; }
                             return g.TryJoinGuild(list[i], out error);
                         }
-                    case "gdonate": N(1); return g.TryDonate(E<ResourceType>(0, 4), out error);
-                    case "gbuy": N(1); return g.TryBuyGuildItem(I(0), out error);
+                    case "gdonate": N(2); return g.TryDonate(E<ResourceType>(0, 4), I(1), out error);
+                    case "gtake": N(2); return g.TryTakeFromGuild(E<ResourceType>(0, 4), I(1), out error);
+                    case "gscroll": N(2); return g.TryBuyGuildScroll((SpeedKind)I(0), I(1), out error);
+                    case "gleave": N(0); return g.TryLeaveGuild(out error);
+                    case "ghero": N(0); return g.TryUpgradeGuildHero(out error);
+                    case "gclass": N(1); return g.TrySetGuildHeroClass(I(0), out error);
                     case "gwar": N(0); return g.TryStartGuildWar(out error);
-                    case "ghq":
-                        N(1);
-                        if (g.MyGuild == null) { error = "Lonca yok"; return false; }
-                        return g.MyGuild.TryUpgradeHq(I(0) == 1, out error);
                     case "campaign": return Campaign(g, a, out error);
                     // uzun soluklu içerik (approved #172)
                     case "special": return Special(g, a, out error);
                     case "siege": return BossSiege.Replay(g, a, out error);
                     case "ladder": N(0); return SpecialBattles.TryCashLadder(g, out _, out error);
-                    case "explore": N(0); return g.Live.TryExplore(g, out error);
-                    case "trade": N(1); return g.Live.TryTrade(g, dayIndex, I(0), out error);
+                    case "explore": // explore tür adet tür adet ...
+                        {
+                            if (a.Length % 2 != 0) throw new FormatException();
+                            var team = new Dictionary<SoldierType, int>();
+                            for (int k = 0; k < a.Length; k += 2) { var t = E<SoldierType>(k, ContentCatalog.SoldierTypeCount); if (team.ContainsKey(t)) throw new FormatException(); team[t] = I(k + 1); }
+                            return g.Live.TryExplore(g, team, out error);
+                        }
                     case "ach": N(1); return g.Live.TryClaimAch(g, I(0), out error);
                     case "title": N(1); return g.Live.TrySetTitle(I(0), out error);
                     case "path": N(0); return g.Live.TryClaimPath(g, out _, out error);
                     case "book": N(0); return g.Live.TryClaimBook(g, out error);
-                    case "cosm": N(1); return g.Live.TryCosmetic(g, I(0), out error);
-                    case "decor": N(3); return g.Live.TryDecor(g, P(0), I(2), out error);
                     default: error = "Bilinmeyen işlem"; return false;
                 }
             }

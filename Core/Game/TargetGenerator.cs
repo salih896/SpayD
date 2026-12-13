@@ -39,11 +39,11 @@ namespace GameCore.Game
         /// Kolay ≈ %65, Normal ≈ %45, Zor ≈ %25 için kalibre edilir (approved #148; BalanceSimTests.CalibrateLevelPower).
         /// Oyuncu seviyesine bağlı: eskiden hedef seviyesine bağlıydı, bir değer üç zorluğu birden etkiliyordu.
         /// </summary>
-        public static int[][] PowerPermille = // kalibre 12.12.2026 (#172: asker ve Kışla için ayrı tipik eğri, 3x3 tuzak, uyum), seviye başına 300 savaş × 12; 9000 = arama sınırı (Kolay yüksek seviyede %90+ kazanılır, hedef zaten %90+)
+        public static int[][] PowerPermille = // kalibre 13.12.2026 (approved #180: asker, kule ve duvar değerleri yenilendi, kuleler seviyeyle daha hızlı büyüyor), seviye başına 400 savaş
         {
-            new[] { 0, 0, 0, 1400, 1000, 2375, 3875, 5850, 8075, 8975, 8375, 9000, 8950, 9000, 6950, 4875, 6425, 8975, 9000, 8950, 9000, 8925, 8950, 8850, 9000, 9000, 9000, 9000, 9000, 9000, 9000 },
-            new[] { 0, 0, 0, 150, 1300, 2475, 1625, 3025, 3675, 3125, 2225, 3900, 3900, 3375, 2525, 2825, 3875, 6700, 4100, 5325, 3425, 4050, 5125, 5825, 5575, 6675, 6850, 8025, 8025, 7375, 8700 },
-            new[] { 0, 0, 0, -75, -250, 325, 500, 950, 325, 575, 375, 375, 325, 425, 375, 750, 875, 1650, 750, 1400, 1200, 1750, 1650, 2325, 2425, 3150, 3725, 4400, 5200, 5975, 8000 },
+            new[] { 0, 0, 0, 325, 75, 675, 1675, 2700, 4475, 5250, 4075, 4400, 3275, 4775, 2175, 1800, 1950, 2700, 2475, 3325, 2875, 3425, 2150, 2650, 2625, 2900, 2575, 3125, 2600, 2625, 2425 },
+            new[] { 0, 0, 0, 175, 500, 1075, 1050, 1850, 2150, 1800, 350, 875, 775, 525, 175, 150, 425, 1050, 925, 1325, -25, 125, 225, 425, 300, 500, 350, 650, 525, 425, 625 },
+            new[] { 0, 0, 0, 25, -300, -100, 0, 25, -350, -275, -400, -450, -500, -475, -575, -475, -525, -325, -625, -575, -575, -475, -500, -375, -425, -250, -125, 0, 100, 375, 800 },
         };
         public static readonly int[] TargetWinPct = { 65, 45, 25 };
 
@@ -113,10 +113,10 @@ namespace GameCore.Game
             int rp = Math.Max(-700, ExpectedDefenseResearchPermille(level) + PowerPermille[Math.Max(0, Math.Min(2, difficulty))][Math.Max(1, Math.Min(30, playerLevel))]);
             int bp = rp + (600 - 375) * ExpectedResearchShare(level) / 1000; // Mimarlık ağacı bina canı %60, kule %37,5
             var setup = new DefenseSetup(layout) { TrapPowerPct = GameRules.TrapPowerPct(level), Mods = new CombatMods { TowerDamage = rp, TowerHp = rp, BuildingHp = bp, TowerArmor = ExpectedArmor(level, ResearchStat.TowerArmor) } };
-            // Kule sayısı: o seviyedeki oyuncunun kule hakkının bir oranı (Kolay %50, Normal %80, Zor %100).
+            // Kule sayısı: o seviyedeki oyuncunun kule hakkının bir oranı (Kolay %70, Normal %85, Zor %100; yukarı yuvarlanır).
             // Seviyeler: tipik oyuncunun kule seviyesi (GameRules.ExpectedTowerLevel), Kolay -1 / Zor +1.
-            int countPct = difficulty == 0 ? 50 : (difficulty == 2 ? 100 : 80);
-            int towerTarget = Math.Max(1, GameRules.ExpectedTowerSlots(level) * countPct / 100 * TowerScalePct / 100);
+            int countPct = difficulty == 0 ? 70 : (difficulty == 2 ? 100 : 85); // 13.12.2026 (#180): az ama aşırı güçlü kule yerine biraz daha çok, normal güçte kule
+            int towerTarget = Math.Max(1, (GameRules.ExpectedTowerSlots(level) * countPct + 99) / 100 * TowerScalePct / 100);
             int structLevel = Math.Max(1, Math.Min(GameRules.MaxStructureLevel(level), GameRules.ExpectedTowerLevel(level) + (difficulty == 0 ? -1 : difficulty == 2 ? (level >= 20 ? 3 : 2) : (level >= 20 ? 1 : 0))));
             var towerTypes = new List<TowerType>();
             foreach (TowerType t in Enum.GetValues(typeof(TowerType))) if (ContentCatalog.Tower(t).UnlockLevel <= level) towerTypes.Add(t);

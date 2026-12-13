@@ -1,4 +1,14 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~Bu işe uyan (\S+) parşömenin yok::你没有适用于此工作的卷轴
+~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::在你的战斗中以{1}级实力参战,随你的等级提升。
+~Lonca Askeri Sv (\d+) oldu::公会士兵升至{1}级
+~(\S+) (\d+) (\S+) bağışladı$::{1}捐献了{2} {3}
+~Sen (\d+) (\S+) bağışladın::你捐献了{1} {2}
+~Lonca deposunda bu kadar (.+) yok::公会仓库没有这么多{1}
+~Keşfe en az (\d+) asker gerekli::探索至少需要{1}名士兵
+~Keşiften dönen asker: (\d+), ölen: (\d+)::探索归来:{1}人,阵亡:{2}人
+~deponun %(\d+) kadarı::仓库的{1}%
+~(\d+) (dk|saat) araştırma parşömeni::{1}{2}研究卷轴
 ~(\d+) sa (\d+) dk::{1}小时{2}分
 ~(\d+) dk (\d+) sn::{1}分{2}秒
 ~Hasar (\d+)$::伤害 {1}
@@ -1419,3 +1429,131 @@ Haritaya dokun: göktaşını goblinlerin üstüne düşür!::点击地图:把�
 Komşu köyü kurtardın!::你救下了邻村!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::现在轮到你的村庄了。哥布林也知道你了:建塔并训练军队
 Topla::收集
+Lonca Askeri hazır: soldaki ilk karttan seçip gönder::公会士兵已就绪:选择左边第一张卡片并派出
+Lonca Askeri::公会士兵
+LONCA ASKERİ::公会士兵
+LONCA BİLGİLERİ::公会信息
+Geri alma oranı::换回比例
+Geri alma::换回
+Senin katkın::你的贡献
+galibiyet::胜
+yenilgi::负
+Henüz bir olay yok::暂无事件
+Loncadan çık::退出公会
+Çevrimiçi sunucu gelene kadar diğer üyeler yapay oyunculardır.::在线服务器上线前,其他成员均为电脑玩家。
+Lider sensin: çıkarsan lonca başka bir üyeye kalır.::你是会长:离开后公会将交给其他成员。
+Lonca paran sende kalır, savaş puanın loncada kalır. Emin misin?::公会币归你,战争积分留在公会。确定吗?
+Evet, çık::确定退出
+Loncadan çıktın::你已退出公会
+ÜYELER::成员
+boş yer: 2 saatte bir yeni üye katılır::个空位:每2小时加入一名新成员
+Miktar (deponun yüzdesi)::数量(仓库百分比)
+BAĞIŞ::捐献
+Bağışladığın kaynak lonca deposuna girer, diğer üyeler alabilir. Sen de lonca parası kazanırsın.::捐献的资源进入公会仓库,其他成员可以购买。你会获得公会币。
+100 bağışla, aynı kaynaktan geri alacağın miktar::捐献100,可换回同种资源的数量
+Bağışın onda biri Lonca Askeri'ni geliştiren hazineye de yazılır.::捐献的十分之一也会进入金库,用于升级公会士兵。
+Değeri::价值
+Sende::你拥有
+Lonca deposu::公会仓库
+Bağışla::捐献
+Bağışlayacak::没有可捐献的:
+Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.::每位成员每场战斗可派出一次。阵亡后下一场仍可出战。
+Geliştir::升级
+Sınıfını sen belirlersin. Değiştirme bedeli::职业由你决定。更换费用
+Lider sensin: sınıfını seç (ilk seçim ücretsiz).::你是会长:选择职业(首次免费)。
+Sınıfı lonca lideri belirler::职业由会长决定
+SEÇİLİ::已选
+Seç::选择
+Lonca Askeri artık::公会士兵现为
+LONCA SAVAŞI::公会战
+Savaş 24 saat sürer, günde bir kez başlatılır.::战争持续24小时,每天可发起一次。
+. Diğer üyeler de saldırır.::。其他成员也会进攻。
+Kazanılan yıldızlar loncanın puanı olur. Puanı yüksek olan lonca kazanır.::获得的星星计为公会积分,积分高的公会获胜。
+Kazanınca::获胜
+Kaybedince::失败
+lonca XP::公会经验
+Savaş açıldı::已宣战
+Geçmiş::战绩
+Berabere::平局
+Öndesiniz::领先
+Gerisiniz::落后
+KAYNAK AL (lonca deposundan)::购买资源(来自公会仓库)
+Depoda::库存
+Lonca deposunda yok::公会仓库无货
+Senin depon dolu::你的仓库已满
+PARŞÖMEN AL::购买卷轴
+Çantanda::背包中
+parşömeni::卷轴
+KENDİ LONCANI KUR::创建自己的公会
+Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.::你将成为会长并决定公会士兵的职业。初始12人,最多24人。
+YA DA BİR LONCAYA KATIL::或加入公会
+Koruyucu::守护者
+Nişancı::神射手
+Dengeli: canı ve hasarı yüksek, önde dövüşür::均衡:生命和伤害都高,在前排作战
+Kalkan: kuleler önce onu vurur, ordun korunur::盾:塔优先攻击他,保护你的军队
+Yay: uzaktan hızlı atış yapar::弓:远距离快速射击
+Asa: alan hasarı verir, yan yana yapıları birlikte vurur::法杖:范围伤害,同时击中相邻建筑
+Bir loncada değilsin::你不在公会中
+Geçersiz miktar::数量无效
+Depon bu kadarını almaz::你的仓库放不下这么多
+Sınıfı yalnızca lonca lideri belirler::只有会长可以决定职业
+Zaten bu sınıfta::已是该职业
+Bugün zaten bir lonca savaşı başlattın::今天已发起过公会战
+Keşiften dönen bir asker: "Yol uzundu, iki arkadaşımı sisin içinde bıraktım."::侦察归来的士兵:“路很长,我把两个朋友留在了雾里。”
+Sisin ardında ne var? Askerlerin gider, dönenler anlatır.::雾的另一边有什么?士兵出发,归来者会告诉你。
+Yoldaki asker::途中的士兵
+Gereken asker: en az::所需士兵:至少
+Yolda ölecek asker::途中阵亡
+Keşfe kimler gitsin?::派谁去探索?
+En az sayı::最少人数
+Hepsi::全部
+Hazır askerin yok. Önce kışlada asker eğit.::没有可用的士兵。请先在兵营训练。
+Giden asker::出发士兵
+Geri dönecek asker::返回士兵
+Yol bedeli::路费
+GÖNDER::派出
+Bu kadar askerin yok::你没有这么多士兵
+Eğitim parşömeni kullan::使用训练卷轴
+Eğitim parşömeni::训练卷轴
+Süre önce sıradaki askerleri anında bitirir, artanı birikir. Sonra eğittiğin askerler birikmiş süreyi kendiliğinden kullanır.::时间先完成队列中的士兵,剩余部分会储存。之后训练的士兵会自动使用。
+Sıra::队列
+Birikmiş süre::储存时间
+birikmiş süre::储存时间
+asker anında hazır::名士兵立即完成
+Süre birikti::时间已储存
+Birikmiş eğitim süresi dolu: önce asker eğit::储存时间已满:请先训练士兵
+Kullanacağın yapı parşömenini seç (fazla süre yanar)::选择要使用的建造卷轴(多余时间作废)
+Çantanda yapı parşömeni yok.::背包中没有建造卷轴。
+En yüksek seviye::最高等级
+Sonraki seviyeye kalan çevirme::距下一级还需转动
+Çevirdikçe çark seviye atlar: nadir ödüllerin şansı, süreler ve kaynaklar artar.::转得越多转盘等级越高:稀有奖励概率、时间和资源都会提升。
+Yapı / yükseltme::建造/升级
+Asker eğitimi::士兵训练
+Eğitim::训练
+Kışladaki eğitim sırasını kısaltır.::缩短兵营的训练队列。
+Akademideki araştırmayı kısaltır.::缩短学院的研究时间。
+Yapı, kule, yol ve asker yükseltmesini kısaltır.::缩短建筑、塔、道路和士兵的升级时间。
+parşömenleri::卷轴
+(işi seçince ona uyan parşömenler görünür)::(选择工作后显示适用的卷轴)
+İptal edildi, bedeli geri geldi::已取消,费用已退还
+Ordu yeri::军队容量
+İnşaat hızı::建造速度
+Saldırı arası::攻击间隔
+Geniş alan hasarı + yanma; 3 saniyede 1 atış::大范围伤害+燃烧;每3秒1发
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::一发击杀任何单位;射程+30%,每3秒1发
+Baskıncının bıraktığı ganimet::袭击者留下的战利品
+üretir, toplayınca depoya geçer::在此生产,收集后进入仓库
+Asker eğitir, ordu yeri verir::训练士兵,增加军队容量
+Akademi: araştırma yapılır::学院:在此进行研究
+Köylü (işçi) verir, inşaatı hızlandırır::提供村民(工人),加快建造
+Etki::效果
+KAPALI::关闭
+Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme::升级需要:学院 > 村庄发展 > 道路升级
+TEKRAR::重玩
+NORMAL::普通
+Yeterli elmas yok::钻石不足
+Ara hedef ödülü::阶段奖励
+Yeni haftalık görevler::新的每周任务
+Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::公会名只能包含字母、数字和单个空格
+Lonca savaşı saldırısı çevrim içi modda henüz yok::在线模式暂不支持公会战进攻
+en az::至少

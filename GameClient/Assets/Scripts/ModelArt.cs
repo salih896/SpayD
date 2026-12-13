@@ -408,6 +408,62 @@ namespace GameClient
         }
 
         /// <summary>
+        /// Lonca Askeri (approved #182): hiçbir askere benzemeyen tek karakter. Altın zırhlı, taçlı, sırtında lonca sancağı taşıyan iri şövalye;
+        /// sınıfı yalnızca elindeki silahı değiştirir. Model yoksa sınıfın normal askeri çizilir.
+        /// </summary>
+        public static Transform BuildHero(Transform parent, SoldierType cls, int level)
+        {
+            var look = LookOf(cls, 30);
+            if (cls == SoldierType.Shieldbearer) { look.Right = "sword_1handed"; look.Left = "shield_badge_color"; }
+            else if (cls == SoldierType.Mage) { look.Right = "staff"; look.Left = "spellbook_open"; }
+            look.Model = "Knight"; look.Height = 0.84f; look.Tint = Color.white;
+            var root = VillageArt.Group(parent, "hero", Vector3.zero);
+            var body = ModelLibrary.Available ? Character(root, look, level, look.Height * 1.25f, cls == SoldierType.Archer || cls == SoldierType.Mage ? 0.3f : 0.45f) : null;
+            if (body == null) { Object.Destroy(root.gameObject); return VillageArt.BuildSoldier(parent, cls, level); }
+            var gold = VillageArt.Mat(new Color(1f, 0.78f, 0.28f), 0.85f, 0.25f);
+            var red = VillageArt.Mat(new Color(0.72f, 0.1f, 0.12f), 0.3f, 0.1f);
+            foreach (var r in body.GetComponentsInChildren<Renderer>(true))
+            {
+                if (!r.name.StartsWith("Knight_") || r.name.Contains("Head") && !r.name.Contains("Helmet")) continue; // silah ve yüz dokusu kalsın
+                var m = r.name.Contains("Cape") ? red : r.name.Contains("Body") || r.name.Contains("Helmet") ? gold : null;
+                if (m == null) { foreach (var q in r.materials) q.color *= new Color(1f, 0.88f, 0.6f); continue; }
+                var mats = r.sharedMaterials;
+                for (int i = 0; i < mats.Length; i++) mats[i] = m;
+                r.sharedMaterials = mats;
+            }
+            Transform On(string bone, string name)
+            {
+                var b = ModelLibrary.FindDeep(body, bone);
+                if (b == null) return null;
+                var g = new GameObject(name).transform; g.SetParent(b, false);
+                var ls = b.lossyScale; g.localScale = new Vector3(1f / Mathf.Max(ls.x, 1e-5f), 1f / Mathf.Max(ls.y, 1e-5f), 1f / Mathf.Max(ls.z, 1e-5f));
+                return g;
+            }
+            float k = look.Height / 0.48f;
+            var crown = On("head", "crown");
+            if (crown != null)
+            {
+                VillageArt.Part(crown, VillageArt.Shape.Cyl, new Vector3(0f, 0.19f, 0f) * k, new Vector3(0.17f, 0.022f, 0.17f) * k, gold);
+                for (int i = 0; i < 8; i++)
+                {
+                    float a = i * 45f * Mathf.Deg2Rad;
+                    VillageArt.Part(crown, VillageArt.Shape.Cone, new Vector3(Mathf.Sin(a) * 0.078f, 0.225f, Mathf.Cos(a) * 0.078f) * k, new Vector3(0.035f, i % 2 == 0 ? 0.07f : 0.045f, 0.035f) * k, i % 2 == 0 ? gold : red);
+                }
+            }
+            var flag = On("chest", "guildFlag");
+            if (flag != null) // sırtta sancak: direk, kumaş, altın uç
+            {
+                VillageArt.Part(flag, VillageArt.Shape.Cyl, new Vector3(0.06f, 0.22f, -0.11f) * k, new Vector3(0.014f, 0.24f, 0.014f) * k, VillageArt.Mat(new Color(0.42f, 0.27f, 0.13f)));
+                VillageArt.Part(flag, VillageArt.Shape.Box, new Vector3(0.15f, 0.36f, -0.11f) * k, new Vector3(0.17f, 0.15f, 0.008f) * k, red);
+                VillageArt.Part(flag, VillageArt.Shape.Box, new Vector3(0.15f, 0.285f, -0.11f) * k, new Vector3(0.17f, 0.016f, 0.01f) * k, gold);
+                VillageArt.Part(flag, VillageArt.Shape.Ball, new Vector3(0.15f, 0.365f, -0.115f) * k, new Vector3(0.06f, 0.06f, 0.014f) * k, gold);
+                VillageArt.Part(flag, VillageArt.Shape.Cone, new Vector3(0.06f, 0.49f, -0.11f) * k, new Vector3(0.035f, 0.055f, 0.035f) * k, gold);
+            }
+            VillageArt.LevelEffectsPublic(root, 30, 1.4f, look.Height * 1.1f);
+            return root;
+        }
+
+        /// <summary>
         /// Goblin görünümü (kullanıcı isteği 16.11.2026): yeşil deri (baş), yırtık kahverengi giysi, pelerin yok,
         /// sivri büyük kulaklar, iri burun, sarı gözler ve sırtta yağma çuvalı (depolara saldırır).
         /// </summary>

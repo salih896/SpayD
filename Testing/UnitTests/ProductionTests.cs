@@ -116,10 +116,10 @@ namespace GameCore.Tests
         {
             var w = Funded(5);
             var q = new ProductionQueue(); var inv = new SoldierInventory();
-            q.TryEnqueue(SoldierType.Swordsman, w, 5, out _);   // 20 sn (katalog 120 / 6, #156)
-            q.TryEnqueue(SoldierType.Goblin, w, 5, out _);      // 20 sn
-            Assert.AreEqual(20, q.Items[0].RemainingSeconds);
-            Assert.AreEqual(0, q.Advance(19, inv));
+            q.TryEnqueue(SoldierType.Swordsman, w, 5, out _);   // 30 sn (#184)
+            q.TryEnqueue(SoldierType.Goblin, w, 5, out _);      // 30 sn
+            Assert.AreEqual(30, q.Items[0].RemainingSeconds);
+            Assert.AreEqual(0, q.Advance(29, inv));
             Assert.AreEqual(1, q.Advance(1, inv));
             Assert.AreEqual(1, inv.Get(SoldierType.Swordsman));
             Assert.AreEqual(0, inv.Get(SoldierType.Goblin));
@@ -129,7 +129,7 @@ namespace GameCore.Tests
         }
 
         [Test]
-        public void Cancel_WaitingItem_RefundsFully_StartedItem_DoesNot()
+        public void Cancel_RefundsFully_WaitingOrStarted()
         {
             var w = Funded(5);
             var q = new ProductionQueue(); var inv = new SoldierInventory();
@@ -140,8 +140,8 @@ namespace GameCore.Tests
             Assert.AreEqual(afterBoth + 20, w.Get(ResourceType.Wood));
             q.Advance(10, inv);                                    // ilk sıra başladı
             int before = w.Get(ResourceType.Wood);
-            Assert.IsTrue(q.Cancel(0, w, 5, out _));               // üretimdeki: iade yok
-            Assert.AreEqual(before, w.Get(ResourceType.Wood));
+            Assert.IsTrue(q.Cancel(0, w, 5, out _));               // üretimdeki de tam iade (approved #181)
+            Assert.AreEqual(before + 40, w.Get(ResourceType.Wood));
         }
 
         [Test]

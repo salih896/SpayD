@@ -52,9 +52,9 @@ namespace GameCore.Tests
         }
 
         [Test]
-        public void Guild_ListJoin_Donate_Hq_War_Shop_Champion_AndSaves()
+        public void Guild_ListJoin_Donate_Take_Scroll_War_Leave_AndSaves()
         {
-            // approved #116: lonca listesi + katılma, bağış → hazine/para, Merkez (kule + savaşçı), savaş, mağaza, kayıt
+            // approved #116, #182: liste + katılma, bağış → lonca deposu ve parası, depodan alma, parşömen, savaş, çıkış, kayıt
             var g = GameState.NewGame();
             g.AddXp(200000);
             string err;
@@ -63,54 +63,93 @@ namespace GameCore.Tests
             var open = list.Find(l => l.Members < l.Capacity && l.MinTrophies <= g.Trophies);
             Assert.IsNotNull(open, "katılınabilir lonca olmalı");
             Assert.IsTrue(g.TryJoinGuild(open, out err), err);
-            Assert.IsFalse(g.MyGuild.IsLeader);
-            Assert.AreEqual(open.Members + 1, g.MyGuild.Members.Count);
+            var gu = g.MyGuild;
+            Assert.IsFalse(gu.IsLeader);
+            Assert.AreEqual(open.Members + 1, gu.Members.Count);
             // bağış
-            g.Wallet.SetAmount(ResourceType.Wood, g.CapacityOf(ResourceType.Wood));
-            int t0 = g.MyGuild.Treasury, c0 = g.MyGuild.Coins;
-            Assert.IsTrue(g.TryDonate(ResourceType.Wood, out err), err);
-            Assert.Greater(g.MyGuild.Treasury, t0); Assert.Greater(g.MyGuild.Coins, c0);
-            // Merkez: kule köy kulelerine güç verir
-            int before = g.MakeDefense().Mods.TowerDamage, tl = g.MyGuild.TowerLevel;
-            g.MyGuild.Treasury = 100000;
-            Assert.IsTrue(g.MyGuild.TryUpgradeHq(true, out err), err);
-            Assert.AreEqual(tl + 1, g.MyGuild.TowerLevel);
-            Assert.AreEqual(before + 20, g.MakeDefense().Mods.TowerDamage);
-            Assert.IsTrue(g.MyGuild.TryUpgradeHq(false, out err), err);
-            // savaşçı ilk askerle savaşa girer ve ordudan sayılmaz
-            g.Inventory.Add(SoldierType.Swordsman, 3);
-            var sim = g.StartAttack(TargetGenerator.Generate(g.Level, 0, 5).Defense, 1, out err);
-            Assert.AreEqual(g.MyGuild.ChampionSoldierLevel, sim.ChampionLevel);
-            Assert.IsTrue(sim.Deploy(SoldierType.Swordsman, 5, 1, out err), err);
-            Assert.AreEqual(2, sim.Soldiers.Count, "asker + Lonca Savaşçısı");
-            Assert.IsTrue(sim.Soldiers[1].Champion);
+            const ResourceType W = ResourceType.Wood;
+            int cap = g.CapacityOf(W), t0 = gu.Treasury, s0 = gu.Stock[0];
+            g.Wallet.SetAmount(W, cap);
+            Assert.AreEqual(0, gu.Coins);
+            Assert.IsFalse(g.TryDonate(W, cap + 1, out err)); Assert.IsFalse(g.TryDonate(W, -5, out err)); Assert.IsFalse(g.TryDonate(W, 0, out err));
+            Assert.IsTrue(g.TryDonate(W, 100, out err), err);
+            Assert.AreEqual(cap - 100, g.Wallet.Get(W)); Assert.AreEqual(s0 + 100, gu.Stock[0]); Assert.Greater(gu.Treasury, t0);
+            Assert.AreEqual(Guild.ReturnPct[gu.Level], gu.Coins);
+            // depodan alma: stok, para ve depo yeri denetlenir
+            int back = gu.Coins;
+            Assert.IsFalse(g.TryTakeFromGuild(W, back + 1, out err), "para yetmez"); Assert.IsFalse(g.TryTakeFromGuild(W, -1, out err));
+            Assert.IsTrue(g.TryTakeFromGuild(W, back, out err), err);
+            Assert.AreEqual(0, gu.Coins); Assert.AreEqual(s0 + 100 - back, gu.Stock[0]); Assert.AreEqual(cap - 100 + back, g.Wallet.Get(W));
+            gu.Coins = 1000000;
+            g.Wallet.SetAmount(W, cap); Assert.IsFalse(g.TryTakeFromGuild(W, 1, out err), "depo dolu"); Assert.AreEqual(1000000, gu.Coins);
+            g.Wallet.SetAmount(W, 0); gu.Stock[0] = 5; Assert.IsFalse(g.TryTakeFromGuild(W, 6, out err), "stokta yok");
+            // parşömen
+            Assert.IsTrue(g.TryBuyGuildScroll(SpeedKind.Train, 1, out err), err);
+            Assert.AreEqual(1, g.Shop.TrainSpeed[1]); Assert.AreEqual(1000000 - g.GuildScrollPrice(1), gu.Coins);
+            Assert.IsFalse(g.TryBuyGuildScroll((SpeedKind)9, 0, out err)); Assert.IsFalse(g.TryBuyGuildScroll(SpeedKind.Train, 99, out err));
             // savaş
             Assert.IsTrue(g.TryStartGuildWar(out err), err);
-            Assert.AreEqual(Guild.WarAttacks, g.MyGuild.WarAttacksLeft);
-            g.MyGuild.AddWarStars(3);
-            Assert.AreEqual(3, g.MyGuild.OurStars);
-            // mağaza
-            g.MyGuild.Coins = 1000;
-            g.Wallet.SetAmount(ResourceType.Wood, 0);
-            Assert.IsTrue(g.TryBuyGuildItem(0, out err), err);
-            Assert.Greater(g.Wallet.Get(ResourceType.Wood), 0);
-            // depo doluyken lonca parası boşa gitmez (12.12.2026)
-            foreach (ResourceType rt in System.Enum.GetValues(typeof(ResourceType))) g.Wallet.SetAmount(rt, g.CapacityOf(rt));
-            int coinsBefore = g.MyGuild.Coins;
-            Assert.IsFalse(g.TryBuyGuildItem(0, out err));
-            Assert.AreEqual(coinsBefore, g.MyGuild.Coins);
+            Assert.AreEqual(Guild.WarAttacks, gu.WarAttacksLeft);
+            gu.AddWarStars(3);
+            Assert.AreEqual(3, gu.OurStars);
             // kayıt (savaş sürerken)
             var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
-            Assert.AreEqual(g.MyGuild.Treasury, h.MyGuild.Treasury);
-            Assert.AreEqual(g.MyGuild.TowerLevel, h.MyGuild.TowerLevel);
+            Assert.AreEqual(gu.Treasury, h.MyGuild.Treasury); Assert.AreEqual(gu.HeroLevel, h.MyGuild.HeroLevel); Assert.AreEqual(gu.HeroClass, h.MyGuild.HeroClass); Assert.AreEqual(gu.Stock, h.MyGuild.Stock);
             Assert.IsTrue(h.MyGuild.WarActive);
-            Assert.AreEqual(g.MyGuild.RivalName, h.MyGuild.RivalName);
+            Assert.AreEqual(gu.RivalName, h.MyGuild.RivalName);
             Assert.AreEqual(GameSave.Save(g, 1), GameSave.Save(h, 1), "kayıt birebir");
             // savaş süresi bitince sonuç ve para
             int coins = h.MyGuild.Coins;
             h.Advance(Guild.WarSeconds + 10, 0);
-            Assert.IsFalse(h.MyGuild.WarActive);
+            Assert.IsFalse(h.MyGuild.WarActive); Assert.AreEqual(1, h.MyGuild.WarWins + h.MyGuild.WarLosses);
             Assert.Greater(h.MyGuild.Coins, coins);
+            // çıkış: para oyuncuda kalır, yeni loncada geçer
+            coins = h.MyGuild.Coins;
+            Assert.IsTrue(h.TryLeaveGuild(out err), err); Assert.IsNull(h.MyGuild); Assert.IsFalse(h.TryLeaveGuild(out err));
+            h = GameSave.Load(GameSave.Save(h, 1), ResourceConfig.CreateDefault(), out _);
+            Assert.IsTrue(h.TryCreateGuild("Yeni Ocak", out err), err); Assert.AreEqual(coins, h.MyGuild.Coins);
+        }
+
+        [Test]
+        public void Guild_ReturnRate_From20To50_ForEveryResource()
+        {
+            // kullanıcı örneği 13.12.2026: 100 demir bağışla → ilk lonca seviyesinde 20, en gelişmişinde 50 demir geri alınır
+            var want = new[] { 20, 23, 27, 32, 38, 44, 50 };
+            for (int lv = 1; lv <= Guild.MaxLevel; lv++)
+                foreach (ResourceType t in new[] { ResourceType.Wood, ResourceType.Stone, ResourceType.Gold, ResourceType.Iron })
+                {
+                    var gu = new Guild { Xp = Guild.LevelXp[lv] };
+                    Assert.AreEqual(lv, gu.Level);
+                    Assert.AreEqual(want[lv - 1], gu.CoinsFor(t, 100) / Guild.ValueOf(t), t + " lonca Sv " + lv);
+                }
+        }
+
+        [Test]
+        public void Guild_Hero_LeaderPicksClass_ChangeCostsDiamonds_SentOncePerBattle()
+        {
+            var g = GameState.NewGame();
+            g.AddXp(200000);
+            string err;
+            Assert.IsTrue(g.TryCreateGuild("Kartallar", out err), err);
+            g.Shop.Diamonds = 150;
+            Assert.IsTrue(g.TrySetGuildHeroClass(2, out err), err); Assert.AreEqual(150, g.Shop.Diamonds, "ilk seçim ücretsiz");
+            Assert.IsFalse(g.TrySetGuildHeroClass(2, out err), "aynı sınıf"); Assert.IsFalse(g.TrySetGuildHeroClass(4, out err));
+            Assert.IsTrue(g.TrySetGuildHeroClass(1, out err), err); Assert.AreEqual(50, g.Shop.Diamonds);
+            Assert.IsFalse(g.TrySetGuildHeroClass(0, out err), "elmas yetmez");
+            g.MyGuild.IsLeader = false; g.Shop.Diamonds = 500; Assert.IsFalse(g.TrySetGuildHeroClass(0, out err), "yalnızca lider"); g.MyGuild.IsLeader = true;
+            g.MyGuild.Treasury = Guild.HeroUpgradeCost(1) - 1; Assert.IsFalse(g.TryUpgradeGuildHero(out err));
+            g.MyGuild.Treasury++; Assert.IsTrue(g.TryUpgradeGuildHero(out err), err); Assert.AreEqual(2, g.MyGuild.HeroLevel); Assert.AreEqual(0, g.MyGuild.Treasury);
+            // savaş: ordudan ayrı, bir kez gönderilir, kayba yazılmaz
+            g.Inventory.Add(SoldierType.Swordsman, 3);
+            var sim = g.StartAttack(TargetGenerator.Generate(g.Level, 0, 5).Defense, 1, out err);
+            Assert.AreEqual(1, sim.StockOf(BattleSim.Hero)); Assert.AreEqual(SoldierType.Shieldbearer, sim.ChampionType);
+            Assert.IsTrue(sim.Deploy(BattleSim.Hero, 5, 1, out err), err);
+            Assert.IsTrue(sim.Soldiers[0].Champion); Assert.AreEqual(0, sim.StockOf(BattleSim.Hero));
+            Assert.IsFalse(sim.Deploy(BattleSim.Hero, 5, 1, out err), "bir kez");
+            Assert.IsTrue(sim.Deploy(SoldierType.Swordsman, 5, 1, out err), err); Assert.AreEqual(2, sim.Soldiers.Count);
+            while (!sim.Finished) sim.Step();
+            var rep = sim.NewReplay(); while (!rep.Finished) rep.Step();
+            Assert.AreEqual(sim.Tick, rep.Tick); Assert.AreEqual(sim.Soldiers[0].Hp, rep.Soldiers[0].Hp);
         }
 
         [Test]
@@ -259,12 +298,45 @@ namespace GameCore.Tests
             foreach (var a in g.Research.Active) { Assert.IsTrue(g.Shop.TryUseSpeed(g, 3, a, out err), err); Assert.AreEqual(400, a.RemainingSeconds); break; }
             Assert.AreEqual(0, g.Shop.ResearchSpeed[3]); Assert.AreEqual(2, g.Shop.Speed[3]);
             g.Shop.TrainSpeed[3] = 1;
-            Assert.IsFalse(g.Shop.TryUseSpeed(g, 3, g.Queue, out _), "eğitim sırası boş");
             g.Queue.RestoreItem(new GameCore.Military.ProductionItem { Type = SoldierType.Swordsman, RemainingSeconds = 500, Started = true });
             int have = g.Inventory.Get(SoldierType.Swordsman);
             Assert.IsTrue(g.Shop.TryUseSpeed(g, 3, g.Queue, out err), err);
             Assert.AreEqual(0, g.Shop.TrainSpeed[3]);
             Assert.AreEqual(have + 1, g.Inventory.Get(SoldierType.Swordsman));
+        }
+
+        [Test]
+        public void TrainScroll_LeftoverIsBanked_AndSpentByNextSoldiers()
+        {
+            // kullanıcı örneği 13.12.2026: dev 1 dk, 10 dk'lık parşömen, 8 dev → hepsi hazır, 2 dk birikir; ertesi gün 3 dev → 2'si anında, 1'i bekler
+            var g = GameState.NewGame(ResourceConfig.CreateDefault());
+            void Devs(int n) { for (int i = 0; i < n; i++) g.Queue.RestoreItem(new GameCore.Military.ProductionItem { Type = SoldierType.Giant, RemainingSeconds = 60 }); }
+            int k = System.Array.IndexOf(DiamondShop.SpeedSeconds, 600); Assert.GreaterOrEqual(k, 0, "10 dk parşömen");
+            Devs(8); g.Shop.TrainSpeed[k] = 1;
+            Assert.IsTrue(g.Shop.TryUseSpeed(g, k, g.Queue, out var err), err);
+            Assert.AreEqual(8, g.Inventory.Get(SoldierType.Giant)); Assert.AreEqual(120, g.Shop.TrainBank);
+            g.Advance(86400, 1); Assert.AreEqual(120, g.Shop.TrainBank, "süre kendiliğinden erimez");
+            g = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _); Assert.AreEqual(120, g.Shop.TrainBank, "kayda girer");
+            int have = g.Inventory.Get(SoldierType.Giant);
+            Devs(3); Assert.AreEqual(2, g.SpendTrainBank());
+            Assert.AreEqual(have + 2, g.Inventory.Get(SoldierType.Giant)); Assert.AreEqual(1, g.Queue.Items.Count); Assert.AreEqual(60, g.Queue.Items[0].RemainingSeconds); Assert.AreEqual(0, g.Shop.TrainBank);
+            // sıra boşken kullanılan parşömen tümüyle birikir
+            g.Queue.Advance(60, g.Inventory); g.Shop.TrainSpeed[k] = 1;
+            Assert.IsTrue(g.Shop.TryUseSpeed(g, k, g.Queue, out err), err); Assert.AreEqual(600, g.Shop.TrainBank);
+        }
+
+        [Test]
+        public void TrainTime_GrowsWithHousingAndUnlockLevel()
+        {
+            // approved #184: yer × (28 + açılma seviyesi / 2) sn; aynı yeri kaplayanlardan geç açılan daha uzun
+            for (int a = 0; a < ContentCatalog.SoldierTypeCount; a++)
+                for (int b = 0; b < ContentCatalog.SoldierTypeCount; b++)
+                {
+                    var x = ContentCatalog.Soldier((SoldierType)a); var y = ContentCatalog.Soldier((SoldierType)b);
+                    int hx = GameRules.Housing(x.Type), hy = GameRules.Housing(y.Type);
+                    if (hx == hy && x.UnlockLevel <= y.UnlockLevel || hx < hy) Assert.LessOrEqual(x.TrainTime, y.TrainTime, x.Name + " / " + y.Name);
+                }
+            Assert.AreEqual(30, ContentCatalog.Soldier(SoldierType.Swordsman).TrainTime); Assert.AreEqual(140, ContentCatalog.Soldier(SoldierType.Giant).TrainTime); Assert.AreEqual(460, ContentCatalog.Soldier(SoldierType.DragonRider).TrainTime);
         }
 
         [Test]
@@ -351,29 +423,33 @@ namespace GameCore.Tests
         public void Wheel_FreeDaily_ThenCostsDiamonds_RenewsEachSpin_ReloadSafe()
         {
             // approved #126, #128
-            int total = 0; foreach (int t in DiamondShop.WheelTiers) total += DiamondShop.TierWeights[t];
-            Assert.AreEqual(100, total, "ekrandaki şanslar yüzde");
+            for (int l = 1; l <= DiamondShop.MaxWheelLevel; l++)
+            {
+                int total = 0; foreach (int t in DiamondShop.WheelTiers) total += DiamondShop.TierWeights(l)[t];
+                Assert.AreEqual(100, total, "ekrandaki şanslar yüzde");
+                Assert.AreEqual(l, DiamondShop.WheelLevel(DiamondShop.SpinsFor(l))); if (l > 1) Assert.AreEqual(l - 1, DiamondShop.WheelLevel(DiamondShop.SpinsFor(l) - 1));
+            }
             var g = GameState.NewGame();
             string save = GameSave.Save(g, 1);
-            Assert.IsTrue(g.Shop.TrySpin(100, out int a, out var err), err);
+            Assert.IsTrue(g.Shop.TrySpin(g, 100, out int a, out var err), err);
             Assert.AreEqual(1, g.Shop.SpinCount);
-            var prize = DiamondShop.WheelBoard(0)[a];
+            var prize = DiamondShop.WheelBoard(0, g.Level)[a];
             Assert.AreEqual(prize.Kind == WheelKind.Diamonds ? prize.Value : 0, g.Shop.Diamonds, "ilk çevirme ücretsiz");
             g.Shop.Diamonds = DiamondShop.SpinCost - 1;
-            Assert.IsFalse(g.Shop.TrySpin(100, out _, out _), "elmas yetmez");
-            Assert.IsFalse(g.Shop.TrySpin(99, out _, out _), "saat geri alınınca ücretsiz hak yok");
+            Assert.IsFalse(g.Shop.TrySpin(g, 100, out _, out _), "elmas yetmez");
+            Assert.IsFalse(g.Shop.TrySpin(g, 99, out _, out _), "saat geri alınınca ücretsiz hak yok");
             Assert.AreEqual(1, g.Shop.SpinCount, "başarısız çevirme çarkı değiştirmez");
             Assert.AreEqual(DiamondShop.SpinCost - 1, g.Shop.Diamonds);
             g.Shop.Diamonds = 1000;
-            Assert.IsTrue(g.Shop.TrySpin(100, out int b, out err), err);
-            prize = DiamondShop.WheelBoard(1)[b];
+            Assert.IsTrue(g.Shop.TrySpin(g, 100, out int b, out err), err);
+            prize = DiamondShop.WheelBoard(1, g.Level)[b];
             Assert.AreEqual(1000 - DiamondShop.SpinCost + (prize.Kind == WheelKind.Diamonds ? prize.Value : 0), g.Shop.Diamonds);
             var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
             Assert.AreEqual(2, h.Shop.SpinCount);
             Assert.IsFalse(h.Shop.FreeSpin(100));
             Assert.IsTrue(h.Shop.FreeSpin(101));
             var again = GameSave.Load(save, ResourceConfig.CreateDefault(), out _);
-            Assert.IsTrue(again.Shop.TrySpin(100, out int a2, out err), err);
+            Assert.IsTrue(again.Shop.TrySpin(again, 100, out int a2, out err), err);
             Assert.AreEqual(a, a2, "yeniden yüklemek ödülü değiştirmez");
         }
 
@@ -383,7 +459,10 @@ namespace GameCore.Tests
             int changed = 0;
             var seen = new int[DiamondShop.WheelTiers.Length];
             long won = 0;
-            var shop = new DiamondShop { Diamonds = 1000000 };
+            var rich = GameState.NewGame(); for (int l = 1; l < 30; l++) rich.TotalXp += ProgressionRules.XpToNextLevel(l);
+            rich.RecomputeCapacity(); var shop = rich.Shop; shop.Diamonds = 1000000; var low = DiamondShop.WheelBoard(3, 1);
+            foreach (var p in low) Assert.IsFalse(p.Kind == WheelKind.Resource && p.Value >= 100, "kilitli kaynak çarkta çıkmaz");
+            var weights = DiamondShop.TierWeights(DiamondShop.MaxWheelLevel); int research = 0, resource = 0;
             for (int k = 0; k < 4000; k++)
             {
                 var board = DiamondShop.WheelBoard(k); var next = DiamondShop.WheelBoard(k + 1);
@@ -391,18 +470,20 @@ namespace GameCore.Tests
                 for (int i = 0; i < board.Length; i++)
                 {
                     Assert.IsTrue(names.Add(DiamondShop.PrizeName(board[i])), "aynı ödül iki dilimde");
+                    if (board[i].Kind == WheelKind.ResearchSpeed) research++; if (board[i].Kind == WheelKind.Resource) resource++;
                     if (board[i].Kind == WheelKind.Boost) Assert.Less(DiamondShop.BoostPct[board[i].Value % 4], 100);
                     if (DiamondShop.PrizeName(board[i]) != DiamondShop.PrizeName(next[i])) diff = true;
                 }
                 if (diff) changed++;
                 shop.LastSpinDay = 5;
-                Assert.IsTrue(shop.TrySpin(5, out int s, out var err), err);
+                Assert.IsTrue(shop.TrySpin(rich, 5, out int s, out var err), err);
                 seen[s]++;
                 if (board[s].Kind == WheelKind.Diamonds) won += board[s].Value;
             }
             Assert.GreaterOrEqual(changed, 3990, "her çevirmede yenilenir");
-            for (int i = 0; i < seen.Length; i++) Assert.AreEqual(DiamondShop.TierWeights[DiamondShop.WheelTiers[i]] * 40, seen[i], 110, "dilim " + i);
-            Assert.Less(won, 4000L * DiamondShop.SpinCost / 2, "çark elmas basmaz");
+            for (int i = 0; i < seen.Length; i++) Assert.AreEqual(weights[DiamondShop.WheelTiers[i]] * 40, seen[i], 130, "dilim " + i);
+            Assert.Less(won, 4000L * DiamondShop.SpinCost * 7 / 10, "çark elmas basmaz");
+            Assert.Greater(research, 1000); Assert.Greater(resource, 1000); Assert.Greater(rich.Wallet.Get(ResourceType.Wood), rich.CapacityOf(ResourceType.Wood), "kaynak ödülü dolu depoda boşa gitmez");
         }
 
         [Test]
@@ -508,16 +589,16 @@ namespace GameCore.Tests
         public void Determinism_SameAsServer()
         {
             // Aşama 7: Server/GameServer.Tests/DeterminismTests.Expected ile aynı sayı (Unity Mono = .NET sunucu)
-            Assert.AreEqual(794347293962072197L, DeterminismProbe.Run());
+            Assert.AreEqual(841158141590481326L, DeterminismProbe.Run());
         }
 
         [Test]
         public void NewTexts_TranslatedInEveryLanguage()
         {
-            // approved #136-138 metinleri: tekrar, özet, giriş ödülü, hava durumu
+            // approved #136-138 metinleri: tekrar, özet, giriş ödülü
             var texts = new[] { "TEKRAR: savaş baştan oynatılıyor, sonuç sayılmaz", "Tekrar İzle", "Köye Dön", "Yeni Saldırı", "Bitir",
                 "En çok hasar: Büyücü (%40)", "Günlük giriş ödülü: 3. gün", "<size=12><color=#8fe07a><b>ALINDI</b></color></size>",
-                "<size=13><b>AL</b></size>", "Hava durumu: Açık", "Hava durumu: Kapalı",
+                "<size=13><b>AL</b></size>",
                 "(Sv 5)  |  12 sn / 180  |  Hasar %40 (zafer %75)  |  Sahada 8", "<size=12><b>REHBER 3/6</b></size>", "<size=11>Rehberi geç</size>",
                 "Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin." };
             var tg = GameState.NewGame(); var tl = new List<string>(texts);
@@ -910,11 +991,11 @@ namespace GameCore.Tests
         [Test]
         public void RangeBranch_And_VillagerHouseBuildSpeed()
         {
-            // approved #107: tek yükseltmede menzil +%1/yükseltme (en çok +%30); köylü evi her seviye +%1,5 inşaat hızı (en çok +%50)
+            // approved #107, #180: tek yükseltmede menzil +%3/yükseltme (en çok +%45); köylü evi her seviye +%1,5 inşaat hızı (en çok +%50)
             var spec = new TowerSpec(TowerType.Archer, 5, 0) { BranchC = 4 };
-            Assert.AreEqual(104, spec.RangePct);
+            Assert.AreEqual(112, spec.RangePct); // yükseltme başına +%3, en çok +%45 (13.12.2026, #180)
             spec.BranchC = 40;
-            Assert.AreEqual(130, spec.RangePct);
+            Assert.AreEqual(145, spec.RangePct);
             var g = GameState.NewGame();
             Assert.AreEqual(0, g.BuildSpeedPermille);
             int before = g.WithBuildSpeed(1000);

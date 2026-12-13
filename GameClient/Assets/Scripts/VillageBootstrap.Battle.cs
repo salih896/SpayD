@@ -37,7 +37,7 @@ namespace GameClient
             if (s == null) { Notice(err); return; }
             sim = s; curTarget = t; onlineBattleId = null;
             battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; tickAcc = 0f;
-            if (sim.ChampionLevel > 0) Toast("Lonca Savaşçısı (Atlı Kılıçlı Sv " + sim.ChampionLevel + ") ilk askerinle birlikte savaşa girer");
+            if (sim.ChampionLevel > 0) Toast("Lonca Askeri hazır: soldaki ilk karttan seçip gönder");
             // İlk bulunan stoklu türü seç
             for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++)
                 if (sim.StockOf((SoldierType)i) > 0) { selSoldier = (SoldierType)i; break; }
@@ -127,6 +127,7 @@ namespace GameClient
                 }
             }
             sim = new BattleSim(target.Defense, stock, levels, seed) { AttackerMods = g.Research.Mods(), AttackerElements = new Dictionary<SoldierType, (TowerElement, TowerElement)>(g.SoldierElements) };
+            g.MyGuild?.Equip(sim, g.Level);
             curTarget = target;
             testBattle = true;
             battleOver = false; lastResult = null; lastOutcome = null; lastAlive = -1; tickAcc = 0f;
@@ -538,9 +539,9 @@ namespace GameClient
             while (soldierViews.Count < sim.Soldiers.Count)
             {
                 var st = sim.Soldiers[soldierViews.Count];
-                var tr = VillageArt.BuildSoldier(root, st.Type, st.Level);
+                bool hero = st.Champion && sim.Siege == null;
+                var tr = hero ? ModelArt.BuildHero(root, st.Type, st.Level) : VillageArt.BuildSoldier(root, st.Type, st.Level);
                 if (st.Boss) tr.localScale *= 2.1f; // kuşatma bossu
-                else { var army = sim.Siege == null && !Watching ? ArmyColor(g.Live.Wearing("army")) : null; if (army.HasValue) VillageArt.Tint(tr, army.Value, 0.35f); }
                 if (soldierViews.Count < 12 || soldierViews.Count % 4 == 0) FxKit.DeployPuff(root, new Vector3(st.X / 1000f, 0.05f, st.Y / 1000f)); // toplu gönderimde her 4 askerde bir
                 if (st.AtkElement != TowerElement.None) { if (!ModelArt.ElementGear(tr, st.Type, st.AtkElement)) VillageArt.TintElement(tr, st.AtkElement); FxKit.SoldierAura(tr, st.AtkElement, st.Flying ? 0.45f : 0.28f); } // approved #121
                 soldierViews.Add(tr);
@@ -867,7 +868,7 @@ namespace GameClient
             for (int x = 0; x < layout.Size; x++) if (layout.IsEntrance(new GameCore.Grid.GridPos(x, 0))) xs.Add(x);
             if (xs.Count == 0) xs.Add(layout.Size / 2);
             int k = 0, guard = 0;
-            for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++)
+            for (int i = 0; i <= ContentCatalog.SoldierTypeCount; i++) // sonuncusu Lonca Askeri
             {
                 var t = (SoldierType)i;
                 while (sim.StockOf(t) > 0 && guard++ < 600)

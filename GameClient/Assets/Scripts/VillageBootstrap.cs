@@ -370,6 +370,7 @@ namespace GameClient
             {
                 if (popups.Count > 0) popups.RemoveAt(0);
                 else if (speedJob != null) speedJob = null;
+                else if (trainPick) trainPick = false;
                 else if (tab != Tab.Village) { tab = Tab.Village; selCell = new GridPos(-1, -1); dirty = true; }
                 else if (selCell.X >= 0) { selCell = new GridPos(-1, -1); dirty = true; }
                 else if (draft == null && !showTitle) // geri tuşu: oturum özeti, ikinci basışta çıkış
@@ -394,7 +395,6 @@ namespace GameClient
                 if (tool == Tool.Select && released && !dragging && !dragBlocked && tab == Tab.Village)
                 {
                     selCell = TryGetCell(pos, out var tapCell) ? tapCell : new GridPos(-1, -1);
-                    if (decorTool >= 0) { if (selCell.X >= 0) PlaceDecor(selCell); selCell = new GridPos(-1, -1); return; }
                     towerTab = 0; // kuleye dokununca önce hız/hasar/menzil görünsün (approved #121)
                     // tuzağa dokununca nasıl çalıştığını göster (yalnızca görsel önizleme)
                     if (g.Traps.TryGetValue(selCell, out var tapTrap))

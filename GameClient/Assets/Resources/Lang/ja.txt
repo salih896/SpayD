@@ -1,4 +1,14 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~Bu işe uyan (\S+) parşömenin yok::この作業に合う巻物がありません
+~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::あなたの戦いではLv {1}の強さで戦います。レベルとともに上がります。
+~Lonca Askeri Sv (\d+) oldu::ギルド兵がLv {1}になりました
+~(\S+) (\d+) (\S+) bağışladı$::{1}が{2} {3}を寄付しました
+~Sen (\d+) (\S+) bağışladın::{1} {2}を寄付しました
+~Lonca deposunda bu kadar (.+) yok::ギルド倉庫に{1}がそれだけありません
+~Keşfe en az (\d+) asker gerekli::探索には兵士が最低{1}人必要です
+~Keşiften dönen asker: (\d+), ölen: (\d+)::探索から帰還:{1}人、戦死:{2}人
+~deponun %(\d+) kadarı::倉庫の{1}%
+~(\d+) (dk|saat) araştırma parşömeni::{1}{2}研究の巻物
 ~(\d+) sa (\d+) dk::{1}時間{2}分
 ~(\d+) dk (\d+) sn::{1}分{2}秒
 ~Hasar (\d+)$::攻撃 {1}
@@ -780,7 +790,7 @@ katılmak için yer ve kupa şartı gerekir::加入には空きとトロフィ�
 Dolu::満員
 Kupa az::トロフィー不足
 KATIL::加入
-Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::オンラインサーバーができるまで、ギルドとメンバーはコンピューターです。
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::オンラインサーバー開始まで、一覧のギルドとメンバーはコンピューターです。
 Katkı::貢献
 boş yer::空き
 Bağışın loncanın::寄付はギルドの
@@ -1419,3 +1429,131 @@ Haritaya dokun: göktaşını goblinlerin üstüne düşür!::地図をタップ
 Komşu köyü kurtardın!::隣の村を救いました!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::次はあなたの村の番です。ゴブリンに知られました:タワーを建て、軍を訓練しましょう
 Topla::回収
+Lonca Askeri hazır: soldaki ilk karttan seçip gönder::ギルド兵の準備完了:左の最初のカードを選んで送り出そう
+Lonca Askeri::ギルド兵
+LONCA ASKERİ::ギルド兵
+LONCA BİLGİLERİ::ギルド情報
+Geri alma oranı::買い戻し率
+Geri alma::買い戻し
+Senin katkın::あなたの貢献
+galibiyet::勝
+yenilgi::敗
+Henüz bir olay yok::まだ出来事はありません
+Loncadan çık::ギルドを脱退
+Çevrimiçi sunucu gelene kadar diğer üyeler yapay oyunculardır.::オンラインサーバー開始まで、他のメンバーはコンピューターです。
+Lider sensin: çıkarsan lonca başka bir üyeye kalır.::あなたはリーダーです:脱退すると別のメンバーが引き継ぎます。
+Lonca paran sende kalır, savaş puanın loncada kalır. Emin misin?::ギルドコインは残り、戦争ポイントはギルドに残ります。本当に脱退しますか?
+Evet, çık::脱退する
+Loncadan çıktın::ギルドを脱退しました
+ÜYELER::メンバー
+boş yer: 2 saatte bir yeni üye katılır::人分の空き:2時間ごとに新メンバーが加わります
+Miktar (deponun yüzdesi)::量(倉庫の割合)
+BAĞIŞ::寄付
+Bağışladığın kaynak lonca deposuna girer, diğer üyeler alabilir. Sen de lonca parası kazanırsın.::寄付した資源はギルド倉庫に入り、他のメンバーが買えます。あなたはギルドコインを得ます。
+100 bağışla, aynı kaynaktan geri alacağın miktar::100寄付すると、同じ資源を買い戻せる量
+Bağışın onda biri Lonca Askeri'ni geliştiren hazineye de yazılır.::寄付の10分の1は、ギルド兵を強化する金庫にも入ります。
+Değeri::価値
+Sende::所持
+Lonca deposu::ギルド倉庫
+Bağışla::寄付する
+Bağışlayacak::寄付できるものがありません:
+Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.::各メンバーは1戦に1回送り出せます。倒れても次の戦いでは復活します。
+Geliştir::強化
+Sınıfını sen belirlersin. Değiştirme bedeli::クラスはあなたが決めます。変更費用
+Lider sensin: sınıfını seç (ilk seçim ücretsiz).::あなたはリーダーです:クラスを選びましょう(初回無料)。
+Sınıfı lonca lideri belirler::クラスはリーダーが決めます
+SEÇİLİ::選択中
+Seç::選ぶ
+Lonca Askeri artık::ギルド兵の新クラス:
+LONCA SAVAŞI::ギルド戦争
+Savaş 24 saat sürer, günde bir kez başlatılır.::戦争は24時間続き、1日1回始められます。
+. Diğer üyeler de saldırır.::。他のメンバーも攻撃します。
+Kazanılan yıldızlar loncanın puanı olur. Puanı yüksek olan lonca kazanır.::獲得した星がギルドの得点になり、多いほうが勝ちます。
+Kazanınca::勝利時
+Kaybedince::敗北時
+lonca XP::ギルドXP
+Savaş açıldı::宣戦布告
+Geçmiş::戦績
+Berabere::引き分け
+Öndesiniz::リード中
+Gerisiniz::劣勢
+KAYNAK AL (lonca deposundan)::資源を買う(ギルド倉庫から)
+Depoda::在庫
+Lonca deposunda yok::ギルド倉庫にありません
+Senin depon dolu::あなたの倉庫は満杯です
+PARŞÖMEN AL::巻物を買う
+Çantanda::バッグ内
+parşömeni::巻物
+KENDİ LONCANI KUR::自分のギルドを作る
+Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.::あなたがリーダーになり、ギルド兵のクラスを決めます。12人から始まり最大24人。
+YA DA BİR LONCAYA KATIL::またはギルドに加入
+Koruyucu::守護者
+Nişancı::射手
+Dengeli: canı ve hasarı yüksek, önde dövüşür::バランス型:体力も攻撃も高く、前線で戦う
+Kalkan: kuleler önce onu vurur, ordun korunur::盾:タワーが最初に狙い、軍を守る
+Yay: uzaktan hızlı atış yapar::弓:遠くから素早く撃つ
+Asa: alan hasarı verir, yan yana yapıları birlikte vurur::杖:範囲攻撃で隣り合う建物をまとめて攻撃
+Bir loncada değilsin::ギルドに入っていません
+Geçersiz miktar::無効な量です
+Depon bu kadarını almaz::倉庫に入りきりません
+Sınıfı yalnızca lonca lideri belirler::クラスを決められるのはリーダーだけです
+Zaten bu sınıfta::すでにこのクラスです
+Bugün zaten bir lonca savaşı başlattın::今日はすでにギルド戦争を始めました
+Keşiften dönen bir asker: "Yol uzundu, iki arkadaşımı sisin içinde bıraktım."::探索から戻った兵士:「長い道のりだった。友を二人、霧の中に残してきた。」
+Sisin ardında ne var? Askerlerin gider, dönenler anlatır.::霧の向こうには何がある?兵士が向かい、戻った者が語る。
+Yoldaki asker::移動中の兵士
+Gereken asker: en az::必要な兵士:最低
+Yolda ölecek asker::道中の損失
+Keşfe kimler gitsin?::誰を探索に送る?
+En az sayı::最低人数
+Hepsi::全員
+Hazır askerin yok. Önce kışlada asker eğit.::出撃できる兵士がいません。先に兵舎で訓練しましょう。
+Giden asker::出発する兵士
+Geri dönecek asker::帰還する兵士
+Yol bedeli::旅費
+GÖNDER::送り出す
+Bu kadar askerin yok::それだけの兵士がいません
+Eğitim parşömeni kullan::訓練の巻物を使う
+Eğitim parşömeni::訓練の巻物
+Süre önce sıradaki askerleri anında bitirir, artanı birikir. Sonra eğittiğin askerler birikmiş süreyi kendiliğinden kullanır.::時間はまず列の兵士を完成させ、余りは貯まります。次に訓練する兵士が自動で使います。
+Sıra::待ち列
+Birikmiş süre::貯めた時間
+birikmiş süre::貯めた時間
+asker anında hazır::人の兵士がすぐ完成
+Süre birikti::時間を貯めました
+Birikmiş eğitim süresi dolu: önce asker eğit::貯めた時間が満杯です:先に兵士を訓練しましょう
+Kullanacağın yapı parşömenini seç (fazla süre yanar)::使う建築の巻物を選択(余った時間は消えます)
+Çantanda yapı parşömeni yok.::バッグに建築の巻物がありません。
+En yüksek seviye::最高レベル
+Sonraki seviyeye kalan çevirme::次のレベルまでの回数
+Çevirdikçe çark seviye atlar: nadir ödüllerin şansı, süreler ve kaynaklar artar.::回すほどルーレットのレベルが上がり、レア確率・時間・資源が増えます。
+Yapı / yükseltme::建築/強化
+Asker eğitimi::兵士の訓練
+Eğitim::訓練
+Kışladaki eğitim sırasını kısaltır.::兵舎の訓練待ちを短縮します。
+Akademideki araştırmayı kısaltır.::アカデミーの研究を短縮します。
+Yapı, kule, yol ve asker yükseltmesini kısaltır.::建物・タワー・道・兵士の強化を短縮します。
+parşömenleri::の巻物
+(işi seçince ona uyan parşömenler görünür)::(作業を選ぶと合う巻物が表示されます)
+İptal edildi, bedeli geri geldi::取り消しました。費用は戻りました
+Ordu yeri::軍の枠
+İnşaat hızı::建築速度
+Saldırı arası::攻撃間隔
+Geniş alan hasarı + yanma; 3 saniyede 1 atış::広範囲ダメージ+炎上、3秒に1発
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::どんなユニットも一撃で倒す。射程+30%、3秒に1発
+Baskıncının bıraktığı ganimet::襲撃者が残した戦利品
+üretir, toplayınca depoya geçer::を生産。集めると倉庫へ入ります
+Asker eğitir, ordu yeri verir::兵士を訓練し、軍の枠を増やす
+Akademi: araştırma yapılır::アカデミー:ここで研究します
+Köylü (işçi) verir, inşaatı hızlandırır::村人(作業員)を増やし、建築を速める
+Etki::効果
+KAPALI::閉鎖
+Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme::強化するには:アカデミー > 村の発展 > 道の強化
+TEKRAR::もう一度
+NORMAL::普通
+Yeterli elmas yok::ダイヤが足りません
+Ara hedef ödülü::中間目標の報酬
+Yeni haftalık görevler::新しい週間クエスト
+Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::ギルド名は文字・数字・単独の空白のみ使えます
+Lonca savaşı saldırısı çevrim içi modda henüz yok::オンラインではギルド戦争の攻撃はまだできません
+en az::最低

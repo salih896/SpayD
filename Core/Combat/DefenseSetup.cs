@@ -39,10 +39,10 @@ namespace GameCore.Combat
             var d = DefElement; DefElement = AltDef; AltDef = d;
         }
 
-        // Etkiler (GEÇİCİ, approved #107): her yükseltme saldırı hızı +%2 (en az %55 aralık), hasar +%3, menzil +%1 (en çok +%30); Duvar can +%5/puan, zırh %2/puan (en çok %60).
+        // Etkiler (GEÇİCİ, approved #107): her yükseltme saldırı hızı +%2 (en az %55 aralık), hasar +%3, menzil +%3 (en çok +%45); Duvar can +%5/puan, zırh %2/puan (en çok %60).
         public int IntervalPct => System.Math.Max(55, 100 - 2 * BranchA);
         public int DamagePct => 100 + 3 * BranchB;
-        public int RangePct => System.Math.Min(130, 100 + BranchC);
+        public int RangePct => System.Math.Min(145, 100 + 3 * BranchC); // yüksek seviye kule Arbaletli'ye yetişir (approved #180)
         public int WallHpPct => 100 + 4 * BranchA;                          // Duvar tek yükseltme (approved #112): her yükseltme can +%4
         public int WallArmorPct => System.Math.Min(60, 3 * BranchB / 2);   // ve zırh +%1,5 (en çok %60)
     }

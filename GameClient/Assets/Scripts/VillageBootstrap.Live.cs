@@ -9,16 +9,16 @@ using GameCore.Progression;
 
 namespace GameClient
 {
-    /// <summary>MACERA penceresi (approved #172): bugün, sisli harita, sezon, başarımlar, ansiklopedi, görünüm. Kurallar Core'daki Live sınıfında.</summary>
+    /// <summary>MACERA penceresi (approved #172): bugün, sisli harita, sezon, başarımlar, ansiklopedi. Kurallar Core'daki Live sınıfında.</summary>
     public sealed partial class VillageBootstrap
     {
-        private static readonly string[] LivePages = { "Bugün", "Harita", "Sezon", "Başarım", "Kitap", "Görünüm", "Oyuncular" };
-        public const int PageMap = 1, PageSeason = 2, PageAch = 3, PageBook = 4, PageLook = 5, PagePlayers = 6;
-        private int livePage, mapSel = -1, bookSel, cosmAsk = -1, decorTool = -1;
+        private static readonly string[] LivePages = { "Bugün", "Harita", "Sezon", "Başarım", "Kitap", "Oyuncular" };
+        public const int PageMap = 1, PageSeason = 2, PageAch = 3, PageBook = 4, PagePlayers = 5;
+        private int livePage, mapSel = -1, bookSel;
         private Vector2 liveScroll;
         private static readonly Color CardBg = new Color(0.12f, 0.16f, 0.26f, 0.92f), CardLine = new Color(0.45f, 0.52f, 0.66f), GoldLine = new Color(1f, 0.85f, 0.35f), DoneBg = new Color(0.16f, 0.36f, 0.2f, 0.95f);
 
-        private void OpenLive(int page) { tab = Tab.Live; livePage = page; liveScroll = Vector2.zero; cosmAsk = -1; selCell = new GridPos(-1, -1); if (page == PagePlayers) LoadPlayers(); }
+        private void OpenLive(int page) { tab = Tab.Live; livePage = page; liveScroll = Vector2.zero; team = null; selCell = new GridPos(-1, -1); if (page == PagePlayers) LoadPlayers(); }
 
         private static void CardBox(Rect r, Color bg, Color line, float border = 1.5f) { RD(r, bg, 0f, 10f); RD(r, line, border, 10f); }
 
@@ -29,9 +29,12 @@ namespace GameClient
         private static void PrizeIcon(Rect r, WheelPrize p)
         {
             if (p.Kind == WheelKind.Diamonds) GUI.DrawTexture(r, UiTheme.GemIcon(), ScaleMode.ScaleToFit, true);
-            else if (p.Kind == WheelKind.Speed || p.Kind == WheelKind.TrainSpeed) GUI.DrawTexture(r, UiTheme.ScrollIcon(p.Kind == WheelKind.TrainSpeed ? 1 : 0), ScaleMode.ScaleToFit, true);
+            else if (p.Kind == WheelKind.Resource) GUI.DrawTexture(r, UiTheme.ResIcon(p.Value / 100), ScaleMode.ScaleToFit, true);
+            else if (p.Kind != WheelKind.Boost) GUI.DrawTexture(r, UiTheme.ScrollIcon(ScrollOf(p.Kind)), ScaleMode.ScaleToFit, true);
             else GUI.Label(new Rect(r.x - 14f, r.y, r.width + 28f, r.height), "<size=13><b><color=#8fe07a>+%" + DiamondShop.BoostPct[p.Value % DiamondShop.BoostPct.Length] + "</color></b></size>", UiTheme.Center);
         }
+
+        private static int ScrollOf(WheelKind k) => k == WheelKind.TrainSpeed ? 1 : k == WheelKind.ResearchSpeed ? 2 : 0;
 
         private static string PrizeText(WheelPrize[] ps) { var s = new string[ps.Length]; for (int i = 0; i < ps.Length; i++) s[i] = DiamondShop.PrizeName(ps[i]); return string.Join(" + ", s); }
 
@@ -60,8 +63,7 @@ namespace GameClient
             Add(SpecialBattles.Block(g, SpecialKind.Revenge, 0) == null, "Baskıncıdan intikam alabilirsin", () => OpenSpecial());
             Add(g.Live["ladder"] > 0, "Merdiven seni bekliyor", () => OpenSpecial());
             Add(SpecialBattles.Block(g, SpecialKind.Boss, 0) == null, "Kara Kale bu hafta ayakta", () => OpenSpecial());
-            Add(MerchantHere && g.Live.MerchantOpen(DayIndex), "Gezgin tüccar köyde", () => OpenLive(0));
-            Add(g.Live.ExploreLeft <= 0 && g.Live.MapDone < Live.Regions.Length && g.Level >= Live.RegionLevel(g.Live.MapDone), "Keşif ekibi gönderebilirsin", () => OpenLive(PageMap));
+            Add(g.Live.ExploreLeft <= 0 && g.Live.MapDone < Live.Regions.Length && g.Level >= Live.RegionLevel(g.Live.MapDone) && g.ReadySoldiers >= Live.ExploreMin(g.Live.MapDone), "Keşif ekibi gönderebilirsin", () => OpenLive(PageMap));
             Add(RaidSimulator.DepotsTempting(g), "Depoların çok dolu: baskına daha çok goblin gelir. Harcayarak korun", () => tab = Tab.Village);
             Add(g.FreeBuilders > 0, "İşçin boş: bir yapı yükselt", () => tab = Tab.Village);
             Add(g.CountBuildings(BuildingType.University) > 0 && g.Research.Active.Count < g.Research.Slots, "Araştırma başlatabilirsin", () => { tab = Tab.Research; scrollPos = Vector2.zero; });
@@ -69,7 +71,7 @@ namespace GameClient
             return l;
         }
 
-        private bool LiveBadge() { foreach (var r in ReadyList()) if (r.Claim && r.Text != "Giriş ödülün hazır" && r.Text != "Görev ödülün hazır" && r.Text != "Ücretsiz çark hazır") return true; return MerchantHere && g.Live.MerchantOpen(DayIndex); }
+        private bool LiveBadge() { foreach (var r in ReadyList()) if (r.Claim && r.Text != "Giriş ödülün hazır" && r.Text != "Görev ödülün hazır" && r.Text != "Ücretsiz çark hazır") return true; return false; }
 
         // ---------- Pencere ----------
         private void DrawLive(float w, float h)
@@ -86,17 +88,12 @@ namespace GameClient
                 case PageSeason: DrawSeason(a); break;
                 case PageAch: DrawAchievements(a); break;
                 case PageBook: DrawBook(a); break;
-                case PageLook: DrawLook(a); break;
                 case PagePlayers: DrawPlayers(a); break;
                 default: DrawToday(a); break;
             }
         }
 
         // ---------- Bugün ----------
-        private static readonly string[] WeatherNames = { "Açık hava", "Fırtına", "Kar", "Kuraklık", "Tutulma" };
-        private static readonly string[] WeatherTexts = { "Bugün kulelere hava etkisi yok", "Şimşek kuleleri %20 güçlü", "Buz kuleleri %20 güçlü", "Ateş kuleleri %20 güçlü", "Kulelerin menzili %10 kısa" };
-        private static readonly Color[] WeatherColors = { new Color(1f, 0.85f, 0.4f), new Color(0.75f, 0.7f, 1f), new Color(0.8f, 0.95f, 1f), new Color(1f, 0.55f, 0.2f), new Color(0.35f, 0.25f, 0.5f) };
-
         private static readonly string[] Letters =
         {
             "Komşu köyün lideri sana meydan okudu. Kabul edersen kupan iki katına oynar.",
@@ -107,27 +104,18 @@ namespace GameClient
             "Çocuklar meydanda senin son zaferini oynuyor. Rolün için kura çekmişler.",
             "Çiftçiler: \"Depolar doldukça goblinler yaklaşıyor. Harca ya da yükselt.\"",
             "Eski bir savaşçı: \"Donmuş düşmana şimşek düşerse taş gibi kırılır.\"",
-            "Tüccar haber saldı: \"Bugün yolum köyünden geçiyor.\"",
+            "Keşiften dönen bir asker: \"Yol uzundu, iki arkadaşımı sisin içinde bıraktım.\"",
         };
-
-        /// <summary>Tüccar günde 2 saat köyde (saat UTC'den hesaplanır, yerel saatle gösterilir).</summary>
-        private static bool MerchantHere { get { int hr = (int)(NowUnix % 86400 / 3600), m = Live.MerchantHour(DayIndex); return hr >= m && hr < m + 2; } }
-        private static string MerchantTime(int plus) => DateTimeOffset.FromUnixTimeSeconds(DayIndex * 86400L + (Live.MerchantHour(DayIndex) + plus) * 3600L).ToLocalTime().ToString("HH:mm");
 
         private void DrawToday(Rect a)
         {
             float half = (a.width - 10f) * 0.5f;
-            int wi = (int)Calendar.WeatherOf(DayIndex);
-            var wr = new Rect(a.x, a.y, half, 62f);
-            CardBox(wr, CardBg, WeatherColors[wi]);
-            UiTheme.Dot(new Rect(wr.x + 12f, wr.y + 12f, 38f, 38f), WeatherColors[wi]);
-            GUI.Label(new Rect(wr.x + 62f, wr.y + 6f, half - 70f, 52f), "<size=16><b>" + WeatherNames[wi] + "</b></size>\n<size=13>" + WeatherTexts[wi] + "</size>", LiveWrap);
-            var er = new Rect(a.x + half + 10f, a.y, half, 62f);
+            var er = new Rect(a.x, a.y, a.width, 62f);
             bool ev = Calendar.EventOf(DayIndex) != DayEvent.None;
             CardBox(er, ev ? new Color(0.45f, 0.28f, 0.08f, 0.95f) : CardBg, ev ? GoldLine : CardLine);
-            GUI.Label(new Rect(er.x + 14f, er.y + 6f, half - 24f, 52f), "<size=16><b>" + (ev ? EventName(DayIndex) : "Etkinlik") + "</b></size>\n<size=13>" + EventText(DayIndex) + "</size>", LiveWrap);
+            GUI.Label(new Rect(er.x + 14f, er.y + 6f, er.width - 28f, 52f), "<size=16><b>" + (ev ? EventName(DayIndex) : "Etkinlik") + "</b></size>\n<size=13>" + EventText(DayIndex) + "</size>", LiveWrap);
 
-            // sol: hazır olanlar; sağ: mektuplar ve tüccar
+            // sol: hazır olanlar; sağ: mektuplar
             float y = a.y + 72f, hh = a.yMax - y;
             GUI.Label(new Rect(a.x, y, half, 24f), "<size=15><b><color=#ffd560>SENİN İÇİN HAZIR</color></b></size>");
             var ready = ReadyList();
@@ -148,33 +136,13 @@ namespace GameClient
 
             float x = a.x + half + 10f;
             GUI.Label(new Rect(x, y, half, 24f), "<size=15><b><color=#ffd560>MEKTUPLAR</color></b></size>");
-            for (int i = 0; i < 2; i++)
+            for (int i = 0; i < 3; i++)
             {
                 var lr = new Rect(x, y + 26f + i * 66f, half, 60f);
                 GUI.Box(lr, "", UiTheme.Parchment);
-                int li = (DayIndex * 2 + i) % Letters.Length;
+                int li = (DayIndex * 3 + i) % Letters.Length;
                 GUI.Label(new Rect(lr.x + 12f, lr.y + 8f, half - 24f - (li == 0 ? 96f : 0f), 48f), "<size=13>" + Letters[li] + "</size>", new GUIStyle(LiveWrap) { normal = { textColor = new Color(0.25f, 0.15f, 0.07f) } });
                 if (li == 0 && GUI.Button(new Rect(lr.xMax - 98f, lr.y + 14f, 86f, 32f), "<size=13>KABUL ET</size>", UiTheme.BtnRed)) OpenSpecial();
-            }
-            float my = y + 164f;
-            bool here = MerchantHere, open = g.Live.MerchantOpen(DayIndex);
-            GUI.Label(new Rect(x, my, half, 24f), "<size=15><b><color=#ffd560>GEZGİN TÜCCAR</color></b></size>");
-            GUI.Label(new Rect(x, my + 22f, half, 22f), "<size=13>" + (!open ? "Bugünkü takasını yaptın. Yarın yine gelir." : here ? "Tüccar köyde. Günde bir takas." : "Bugün köyde olacağı saat: " + MerchantTime(0) + " - " + MerchantTime(2)) + "</size>");
-            var offers = Live.MerchantOffers(DayIndex);
-            for (int i = 0; i < offers.Length; i++)
-            {
-                var o = offers[i];
-                var or = new Rect(x, my + 48f + i * 56f, half, 50f);
-                CardBox(or, CardBg, here && open ? GoldLine : CardLine);
-                GUI.DrawTexture(new Rect(or.x + 8f, or.y + 11f, 28f, 28f), UiTheme.ResIcon((int)o.Pay));
-                GUI.Label(new Rect(or.x + 42f, or.y + 13f, 90f, 24f), "<size=14>" + Short(Live.MerchantPrice(g, o)) + "</size>");
-                GUI.Label(new Rect(or.x + 118f, or.y + 13f, 24f, 24f), "<size=15><b>></b></size>");
-                PrizeIcon(new Rect(or.x + 144f, or.y + 9f, 32f, 32f), o.Prize);
-                GUI.Label(new Rect(or.x + 182f, or.y + 6f, half - 280f, 40f), "<size=12>" + DiamondShop.PrizeName(o.Prize) + "</size>", new GUIStyle(LiveWrap) { alignment = TextAnchor.MiddleLeft });
-                GUI.enabled = here && open;
-                if (GUI.Button(new Rect(or.xMax - 92f, or.y + 8f, 84f, 34f), "<size=13>TAKAS</size>", UiTheme.BtnGreen))
-                { if (g.Live.TryTrade(g, DayIndex, i, out var err)) Did("trade " + i, DiamondShop.PrizeName(o.Prize) + " kazandın"); else Notice(err); }
-                GUI.enabled = true;
             }
         }
 
@@ -190,6 +158,7 @@ namespace GameClient
             var L = g.Live;
             float mh = a.height - 150f;
             var m = new Rect(a.x, a.y, a.width, mh);
+            if (team != null) { DrawTeam(m, new Rect(a.x, m.yMax + 8f, a.width, a.yMax - m.yMax - 8f)); return; }
             GUI.Box(m, "", UiTheme.Parchment);
             Vector2 P(int i) { var v = MapAt(i); return new Vector2(m.x + v.x * m.width, m.y + v.y * m.height); }
             for (int i = 0; i + 1 < Live.Regions.Length; i++) // noktalı yol
@@ -238,17 +207,69 @@ namespace GameClient
             {
                 head = "Bilinmeyen bölge";
                 int lv = Live.RegionLevel(sel);
-                body = "Sisin ardında ne var? Keşif ekibi gider, döndüğünde anlatır.\nYolculuk: " + Dur(reg.Seconds);
+                int away = 0; for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) away += L.AwayOf((SoldierType)i);
+                body = "Sisin ardında ne var? Askerlerin gider, dönenler anlatır.\nYolculuk: " + Dur(reg.Seconds) + "\n" + (L.ExploreLeft > 0 ? "Yoldaki asker: " + away : "Gereken asker: en az " + Live.ExploreMin(sel)) + "\n<color=#ffb0a0>Yolda ölecek asker: %" + Live.ExploreLossPct(sel) + "</color>";
                 if (L.ExploreLeft > 0)
                 {
                     GUI.Label(new Rect(btn.x, btn.y - 6f, btn.width, 24f), "<size=13>Ekip yolda: " + Dur(L.ExploreLeft) + "</size>", UiTheme.Center);
                     UiTheme.Bar(new Rect(btn.x, btn.y + 22f, btn.width, 16f), 1f - (float)L.ExploreLeft / reg.Seconds, new Color(0.95f, 0.75f, 0.25f));
                 }
                 else if (g.Level < lv) GUI.Label(btn, "<size=14>Sv " + lv + "'te açılır</size>", UiTheme.Center);
-                else if (GUI.Button(btn, "<size=17>KEŞFET</size>", UiTheme.BtnGreen)) { if (L.TryExplore(g, out var err)) Did("explore", "Keşif ekibi yola çıktı"); else Notice(err); }
+                else if (GUI.Button(btn, "<size=17>KEŞFET</size>", UiTheme.BtnGreen)) { team = Live.SuggestTeam(g, Live.ExploreMin(sel)); }
             }
             else { head = "Sisli bölge"; body = "Önce önceki bölgeyi keşfet."; }
             GUI.Label(new Rect(b.x + 16f, b.y + 10f, b.width - 236f, b.height - 16f), "<size=17><b>" + head + "</b></size>\n<size=13>" + body + "</size>", LiveWrap);
+        }
+
+        // ---------- Keşif ekibi (approved #181): hangi askerden kaç tane gidecek ----------
+        private Dictionary<SoldierType, int> team;
+
+        private void DrawTeam(Rect m, Rect b)
+        {
+            int region = g.Live.MapDone, min = Live.ExploreMin(region), sum = 0;
+            foreach (var kv in team) sum += kv.Value;
+            CardBox(m, CardBg, CardLine);
+            GUI.Label(new Rect(m.x + 14f, m.y + 8f, m.width - 400f, 28f), "<size=16><b>Keşfe kimler gitsin?</b></size>");
+            if (GUI.Button(new Rect(m.xMax - 378f, m.y + 6f, 118f, 32f), "<size=13>En az sayı</size>")) team = Live.SuggestTeam(g, min);
+            if (GUI.Button(new Rect(m.xMax - 254f, m.y + 6f, 118f, 32f), "<size=13>Hepsi</size>")) team = Live.SuggestTeam(g, int.MaxValue);
+            if (GUI.Button(new Rect(m.xMax - 130f, m.y + 6f, 118f, 32f), "<size=13>Temizle</size>")) team.Clear();
+            float cw = (m.width - 28f - 7f * 6f) / 8f, ch = (m.height - 56f - 6f) * 0.5f; int k = 0;
+            for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++)
+            {
+                var t = (SoldierType)i; int have = g.Inventory.Get(t); if (have <= 0) continue;
+                team.TryGetValue(t, out int n);
+                var r = new Rect(m.x + 14f + k % 8 * (cw + 6f), m.y + 46f + k / 8 * (ch + 6f), cw, ch); k++;
+                CardBox(r, n > 0 ? DoneBg : new Color(0.1f, 0.12f, 0.17f, 0.95f), n > 0 ? GoldLine : CardLine);
+                float ps = Mathf.Min(cw - 16f, ch - 84f);
+                var pv = PreviewIcons.Soldier(t, g.SoldierLevel(t));
+                if (pv != null && ps > 10f) GUI.DrawTexture(new Rect(r.center.x - ps * 0.5f, r.y + 4f, ps, ps), pv, ScaleMode.ScaleToFit);
+                GUI.Label(new Rect(r.x + 2f, r.yMax - 80f, cw - 4f, 20f), Fit(ContentCatalog.Soldier(t).Name, 12, cw - 6f, UiTheme.Center), UiTheme.Center);
+                GUI.Label(new Rect(r.x, r.yMax - 61f, cw, 22f), "<size=14><b>" + n + " / " + have + "</b></size>", UiTheme.Center);
+                int step = have >= 100 ? 10 : have >= 20 ? 5 : 1; float bw = (cw - 14f) * 0.5f;
+                if (GUI.Button(new Rect(r.x + 5f, r.yMax - 37f, bw, 32f), "<size=14>-" + step + "</size>")) team[t] = Mathf.Max(0, n - step);
+                if (GUI.Button(new Rect(r.x + 9f + bw, r.yMax - 37f, bw, 32f), "<size=14>+" + step + "</size>")) team[t] = Mathf.Min(have, n + step);
+            }
+            if (k == 0) GUI.Label(m, "<size=15>Hazır askerin yok. Önce kışlada asker eğit.</size>", UiTheme.Center);
+
+            CardBox(b, CardBg, GoldLine);
+            int pct = Live.ExploreLossPct(region), dead = sum * pct / 100;
+            GUI.Label(new Rect(b.x + 16f, b.y + 10f, 400f, 28f), "<size=17><b>Giden asker: <color=" + (sum >= min ? "#8fe07a" : "#ff9a8a") + ">" + sum + "</color> / en az " + min + "</b></size>");
+            GUI.Label(new Rect(b.x + 16f, b.y + 38f, 460f, 48f), "<size=13>Yolda ölecek asker: <color=#ff9a8a><b>" + dead + "</b></color> (%" + pct + ")\nGeri dönecek asker: <b>" + (sum - dead) + "</b>   Yolculuk: " + Dur(Live.Regions[region].Seconds) + "</size>", LiveWrap);
+            var cost = Live.ExploreCost(g, region); bool pay = true; float cx = b.x + 16f;
+            GUI.Label(new Rect(cx, b.y + 92f, 90f, 28f), "<size=14>Yol bedeli</size>"); cx += 94f;
+            for (int i = 0; i < 4; i++)
+            {
+                int need = cost.Get((ResourceType)i); if (need <= 0) continue;
+                bool ok = g.Wallet.Get((ResourceType)i) >= need; pay &= ok;
+                GUI.DrawTexture(new Rect(cx, b.y + 92f, 26f, 26f), UiTheme.ResIcon(i));
+                GUI.Label(new Rect(cx + 30f, b.y + 94f, 90f, 24f), "<size=14><color=" + (ok ? "#ffffff" : "#ff9a8a") + ">" + Short(need) + "</color></size>"); cx += 116f;
+            }
+            if (GUI.Button(new Rect(b.xMax - 320f, b.center.y - 26f, 120f, 52f), "<size=15>Vazgeç</size>")) { team = null; return; }
+            if (!GUI.Button(new Rect(b.xMax - 192f, b.center.y - 26f, 178f, 52f), "<size=17>GÖNDER</size>", sum >= min && pay ? UiTheme.BtnGreen : GUI.skin.button)) return;
+            if (!g.Live.TryExplore(g, team, out var err)) { Notice(err); return; }
+            var line = new System.Text.StringBuilder("explore");
+            foreach (var kv in team) if (kv.Value > 0) line.Append(' ').Append((int)kv.Key).Append(' ').Append(kv.Value);
+            team = null; Did(line.ToString(), "Keşif ekibi yola çıktı");
         }
 
         // ---------- Sezon ----------
@@ -368,147 +389,27 @@ namespace GameClient
             else { name = "Kırılgan"; text = "Buz ve Şimşek birlikte: donmuş askere şimşek 2 kat vurur. Kendi savunmanda iki kuleyi yan yana kur."; seen = g.Live["combo"] > 0; }
         }
 
-        // ---------- Görünüm: ad, kozmetik, dekor ----------
-        private static readonly string[] SlotNames = { "Bayrak", "Arma", "Zemin", "Çatı", "Ordu" };
-        private static readonly Color[] FlagColors = { new Color(0.85f, 0.18f, 0.14f), new Color(0.2f, 0.42f, 0.9f), new Color(0.2f, 0.62f, 0.28f), new Color(0.55f, 0.25f, 0.75f), new Color(1f, 0.78f, 0.2f) };
-
-        private void DrawLook(Rect a)
-        {
-            GUI.Label(new Rect(a.x, a.y + 6f, 110f, 26f), "<size=14>Köyünün adı</size>");
-            nameInput = GUI.TextField(new Rect(a.x + 116f, a.y, 220f, 36f), nameInput ?? g.PlayerName, GameState.MaxNameLength);
-            if (GUI.Button(new Rect(a.x + 344f, a.y, 130f, 36f), "<size=14>Adı değiştir</size>", UiTheme.BtnGreen)) { if (g.TrySetPlayerName(nameInput, out var err)) { Did("name " + nameInput, "Adın: " + g.PlayerName); nameInput = g.PlayerName; } else Notice(err); }
-            GUI.Label(new Rect(a.x + 490f, a.y, a.width - 490f, 40f), "<size=12><color=#c8d4e8>Görünüm savaş gücünü değiştirmez." + (g.Live.Title.Length > 0 ? " Unvanın: " + g.Live.Title : "") + "</color></size>", LiveWrap);
-            float y = a.y + 46f, step = (a.height - 46f - 92f) / SlotNames.Length;
-            for (int s = 0; s < SlotNames.Length; s++, y += step)
-            {
-                GUI.Label(new Rect(a.x, y + step * 0.5f - 14f, 74f, 26f), "<size=15><b>" + SlotNames[s] + "</b></size>");
-                int k = 0; float bw = (a.width - 78f - 4f * 8f) / 5f;
-                for (int i = 0; i < Live.Cosmetics.Length; i++)
-                {
-                    var c = Live.Cosmetics[i]; if (c.Slot != Live.CosmeticSlots[s]) continue;
-                    var r = new Rect(a.x + 78f + k * (bw + 8f), y + 3f, bw, step - 8f);
-                    bool own = g.Live.Owns(g, c), on = own && g.Live.Wearing(c.Slot) == k, ask = cosmAsk == i;
-                    CardBox(r, on ? new Color(0.5f, 0.36f, 0.1f, 0.96f) : own ? CardBg : new Color(0.1f, 0.12f, 0.17f, 0.95f), on ? GoldLine : CardLine, on ? 3f : 1.5f);
-                    var sw = new Rect(r.x + 8f, r.center.y - 12f, 24f, 24f);
-                    if (c.Slot == "crest") GUI.DrawTexture(sw, UiTheme.IconTex((UiTheme.Icon)CrestIcon(k)), ScaleMode.ScaleToFit, true); else UiTheme.Dot(sw, SwatchColor(c.Slot, k));
-                    string sub = on ? "Takılı" : own ? "Sahipsin" : c.Free != null ? c.Need : ask ? "Satın al: " + c.Price + " elmas?" : c.Price + " elmas";
-                    GUI.Label(new Rect(r.x + 38f, r.y + 2f, bw - 42f, r.height - 4f), "<size=13><b>" + c.Name + "</b></size>\n<size=11><color=" + (ask ? "#ffd560" : "#c8d4e8") + ">" + sub + "</color></size>", new GUIStyle(LiveWrap) { alignment = TextAnchor.MiddleLeft });
-                    if (GUI.Button(r, GUIContent.none, GUIStyle.none))
-                    {
-                        if (!own && c.Free == null && !ask) cosmAsk = i; // yanlış dokunuş elmas harcamasın: ikinci dokunuş satın alır
-                        else { if (g.Live.TryCosmetic(g, i, out var err)) Did("cosm " + i, c.Name + " takıldı"); else Notice(err); cosmAsk = -1; }
-                    }
-                    k++;
-                }
-            }
-            var dr = new Rect(a.x, a.yMax - 86f, a.width, 86f);
-            CardBox(dr, CardBg, GoldLine);
-            GUI.Label(new Rect(dr.x + 12f, dr.y + 4f, dr.width - 24f, 24f), "<size=14><b>Köy süsleri " + g.Live.Decors(g).Count + " / " + Live.MaxDecor + "</b></size>   <size=12><color=#c8d4e8>Seç, sonra köyde boş bir kareye dokun</color></size>");
-            float dw = (dr.width - 24f - 4f * 8f) / 5f;
-            for (int i = 0; i < 5; i++)
-            {
-                int kind = (i + 1) % 5; // sonda "Kaldır"
-                if (Btn(new Rect(dr.x + 12f + i * (dw + 8f), dr.y + 32f, dw, 44f), "<size=13>" + (kind == 0 ? "Kaldır" : Live.DecorNames[kind] + "\n" + Live.DecorWood[kind] + " odun") + "</size>")) { decorTool = kind; tab = Tab.Village; selCell = new GridPos(-1, -1); dirty = true; }
-            }
-        }
-
-        private static int CrestIcon(int k) => k == 0 ? 0 : k == 1 ? 1 : k == 2 ? 4 : 2; // Kılıç, Çekiç, Mücevher, Parşömen
-
-        private static Color SwatchColor(string slot, int k)
-        {
-            if (slot == "flag") return FlagColors[k];
-            if (slot == "ground") return k == 1 ? new Color(0.8f, 0.5f, 0.2f) : k == 2 ? new Color(0.93f, 0.96f, 1f) : k == 3 ? new Color(0.9f, 0.78f, 0.5f) : VillageArt.Grass;
-            if (slot == "roof") return k == 0 ? VillageArt.RoofRed : RoofColor(k).Value;
-            return k == 0 ? VillageArt.StoneLight : ArmyColor(k).Value;
-        }
-
-        private static Color? RoofColor(int k) => k == 1 ? new Color(0.22f, 0.24f, 0.48f) : k == 2 ? new Color(0.12f, 0.55f, 0.4f) : k == 3 ? new Color(0.95f, 0.72f, 0.2f) : (Color?)null;
-        private static Color? ArmyColor(int k) => k == 1 ? new Color(0.85f, 0.15f, 0.12f) : k == 2 ? new Color(0.15f, 0.35f, 0.9f) : k == 3 ? new Color(1f, 0.78f, 0.2f) : (Color?)null;
-
-        // ---------- Dekor yerleştirme (köyde) ----------
-        private void PlaceDecor(GridPos p)
-        {
-            bool had = false; foreach (var kv in g.Live.Decors(g)) if (kv.Key.Equals(p)) had = true;
-            if (decorTool == 0 && !had) { Toast("Burada süs yok"); return; }
-            if (!g.Live.TryDecor(g, p, decorTool, out var err)) { Notice(err); return; }
-            Did("decor " + Pos(p) + " " + decorTool);
-            DropPuff(new Vector3(p.X, 0f, p.Y));
-        }
-
-        private void DrawDecorBar(float w, float h)
-        {
-            var r = new Rect(w * 0.5f - 260f, h - 70f, 520f, 54f);
-            uiRects.Add(r);
-            GUI.Box(r, "", UiTheme.Parchment);
-            GUI.Label(new Rect(r.x + 18f, r.y + 8f, 350f, 38f), "<size=14><color=#3a2208>" + (decorTool == 0 ? "Kaldırmak için bir süse dokun" : "<b>" + Live.DecorNames[decorTool] + "</b>: boş bir kareye dokun") + "</color></size>", new GUIStyle(LiveWrap) { alignment = TextAnchor.MiddleLeft });
-            if (GUI.Button(new Rect(r.xMax - 136f, r.y + 8f, 122f, 38f), "Bitti", UiTheme.BtnGreen)) decorTool = -1;
-        }
-
-        // ---------- Köy görünümü: bayrak, arma, süsler, zemin ----------
+        // ---------- Köy girişindeki bayrak ve mevsim zemini ----------
         private static readonly Color[] SeasonGround = { new Color(0.56f, 0.76f, 0.36f), new Color(0.62f, 0.72f, 0.30f), new Color(0.72f, 0.56f, 0.28f), new Color(0.80f, 0.87f, 0.90f) };
 
-        /// <summary>Çim karosunun rengi: seçili zemin, yoksa sezonun mevsimi (sezon dönünce köy değişir).</summary>
-        private Color GroundTint(Color c)
-        {
-            if (sim != null) return c; // rakip köyde oyuncunun zemini görünmez
-            int k = g.Live.Wearing("ground");
-            if (k == 0) return Color.Lerp(c, SeasonGround[Calendar.Season(DayIndex) % 4], 0.4f);
-            return Color.Lerp(c, SwatchColor("ground", k), k == 2 ? 0.85f : 0.7f);
-        }
+        /// <summary>Çim karosunun rengi sezonun mevsimine döner (sezon bitince köy değişir).</summary>
+        private Color GroundTint(Color c) => sim != null ? c : Color.Lerp(c, SeasonGround[Calendar.Season(DayIndex) % 4], 0.4f);
 
-        private void BuildLook()
+        private void BuildFlag()
         {
             if (sim != null) return;
-            foreach (var kv in g.Live.Decors(g)) BuildDecor(new Vector3(kv.Key.X, 0f, kv.Key.Y), kv.Value);
-            // girişin yanında bayrak direği: renk + arma
+            // girişin yanında bayrak direği
             int ex = 0; for (int x = 0; x < layout.Size; x++) if (layout.IsEntrance(new GridPos(x, 0))) { ex = x; break; }
-            var col = FlagColors[Mathf.Clamp(g.Live.Wearing("flag"), 0, FlagColors.Length - 1)];
             var grp = VillageArt.Group(viewRoot, "flag", new Vector3(ex + (ex > 1 ? -1f : 1f), 0f, -0.62f));
             VillageArt.Part(grp, VillageArt.Shape.Cyl, new Vector3(0f, 0.75f, 0f), new Vector3(0.05f, 1.5f, 0.05f), VillageArt.WoodDark);
             VillageArt.Part(grp, VillageArt.Shape.Ball, new Vector3(0f, 1.52f, 0f), Vector3.one * 0.1f, VillageArt.GoldC);
             var cloth = VillageArt.Group(grp, "cloth", new Vector3(0.02f, 1.25f, 0f));
-            VillageArt.Part(cloth, VillageArt.Shape.Box, new Vector3(0.32f, 0f, 0f), new Vector3(0.6f, 0.4f, 0.025f), col);
+            VillageArt.Part(cloth, VillageArt.Shape.Box, new Vector3(0.32f, 0f, 0f), new Vector3(0.6f, 0.4f, 0.025f), new Color(0.85f, 0.18f, 0.14f));
             var q = GameObject.CreatePrimitive(PrimitiveType.Quad); // arma: iki yüzde de görünen düz resim
             Destroy(q.GetComponent<Collider>());
             q.transform.SetParent(cloth, false); q.transform.localPosition = new Vector3(0.32f, 0f, -0.02f); q.transform.localScale = new Vector3(0.3f, 0.3f, 1f);
-            var mr = q.GetComponent<MeshRenderer>(); mr.sharedMaterial = FxKit.Mat(UiTheme.IconTex((UiTheme.Icon)CrestIcon(g.Live.Wearing("crest"))), false); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            var mr = q.GetComponent<MeshRenderer>(); mr.sharedMaterial = FxKit.Mat(UiTheme.IconTex(UiTheme.Icon.Swords), false); mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             VillageArt.Animate(cloth.gameObject, ArtMotion.Kind.Sway, 2f, 6f);
-        }
-
-        private void BuildDecor(Vector3 c, int kind)
-        {
-            var d = VillageArt.Group(viewRoot, "decor", c);
-            if (kind == 1) // çit
-            {
-                for (int i = -1; i <= 1; i++) VillageArt.Part(d, VillageArt.Shape.Box, new Vector3(i * 0.38f, 0.17f, 0f), new Vector3(0.07f, 0.34f, 0.07f), VillageArt.WoodDark);
-                for (int i = 0; i < 2; i++) VillageArt.Part(d, VillageArt.Shape.Box, new Vector3(0f, 0.12f + i * 0.13f, 0f), new Vector3(0.86f, 0.05f, 0.04f), VillageArt.WoodLight);
-            }
-            else if (kind == 2) // heykel: kaide üstünde taş şövalye
-            {
-                VillageArt.Part(d, VillageArt.Shape.Box, new Vector3(0f, 0.07f, 0f), new Vector3(0.6f, 0.14f, 0.6f), VillageArt.StoneDark);
-                VillageArt.Part(d, VillageArt.Shape.Box, new Vector3(0f, 0.25f, 0f), new Vector3(0.4f, 0.24f, 0.4f), VillageArt.Stone);
-                VillageArt.Part(d, VillageArt.Shape.Cyl, new Vector3(0f, 0.56f, 0f), new Vector3(0.2f, 0.4f, 0.2f), VillageArt.StoneLight);
-                VillageArt.Part(d, VillageArt.Shape.Ball, new Vector3(0f, 0.84f, 0f), Vector3.one * 0.19f, VillageArt.StoneLight);
-                VillageArt.Part(d, VillageArt.Shape.Box, new Vector3(0.17f, 0.72f, 0f), new Vector3(0.05f, 0.62f, 0.05f), VillageArt.GoldC, new Vector3(0f, 0f, -14f));
-            }
-            else if (kind == 3) // çiçek bahçesi
-            {
-                VillageArt.Part(d, VillageArt.Shape.Box, new Vector3(0f, 0.03f, 0f), new Vector3(0.82f, 0.06f, 0.82f), VillageArt.DirtDark);
-                var cols = new[] { new Color(0.95f, 0.35f, 0.45f), new Color(1f, 0.85f, 0.3f), new Color(0.8f, 0.5f, 1f), Color.white };
-                for (int i = 0; i < 9; i++)
-                {
-                    var p = new Vector3((i % 3 - 1) * 0.25f, 0f, (i / 3 - 1) * 0.25f);
-                    VillageArt.Part(d, VillageArt.Shape.Cyl, p + new Vector3(0f, 0.13f, 0f), new Vector3(0.025f, 0.16f, 0.025f), VillageArt.Leaf);
-                    VillageArt.Part(d, VillageArt.Shape.Ball, p + new Vector3(0f, 0.23f, 0f), Vector3.one * 0.1f, cols[(i + (int)c.x) % cols.Length]);
-                }
-            }
-            else // kuyu
-            {
-                VillageArt.Part(d, VillageArt.Shape.Cyl, new Vector3(0f, 0.16f, 0f), new Vector3(0.52f, 0.32f, 0.52f), VillageArt.Stone);
-                VillageArt.Part(d, VillageArt.Shape.Cyl, new Vector3(0f, 0.325f, 0f), new Vector3(0.4f, 0.01f, 0.4f), new Color(0.2f, 0.5f, 0.75f));
-                foreach (float x in new[] { -0.24f, 0.24f }) VillageArt.Part(d, VillageArt.Shape.Box, new Vector3(x, 0.5f, 0f), new Vector3(0.05f, 0.5f, 0.05f), VillageArt.WoodDark);
-                VillageArt.Part(d, VillageArt.Shape.Roof, new Vector3(0f, 0.82f, 0f), new Vector3(0.62f, 0.2f, 0.5f), VillageArt.RoofRed);
-            }
         }
     }
 }

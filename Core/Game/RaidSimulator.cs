@@ -36,13 +36,14 @@ namespace GameCore.Game
         {
             int level = g.Level, towerLevels = 0, archers = 0;
             foreach (var t in g.Towers.Values) if (t.Type != TowerType.Wall) { towerLevels += t.Level; archers++; }
-            int raiderLevel = Math.Min(GameRules.ExpectedStructureLevel(level), (archers > 0 ? towerLevels / archers : 1) + 1);
+            int avg = archers > 0 ? towerLevels / archers : 1, raiderLevel = Math.Min(GameRules.ExpectedStructureLevel(level), avg + 1);
             var levels = new Dictionary<SoldierType, int>();
             for (int i = 0; i < ContentCatalog.SoldierTypeCount; i++) levels[(SoldierType)i] = raiderLevel;
             int ap = TargetGenerator.ExpectedAttackResearchPermille(level) * 72 / 100;
+            ap = (1000 + ap) * ContentCatalog.DefenseGrowth(avg) / 100 - 1000; // kuleler seviyeyle daha hızlı büyüyor (approved #180)
             var army = RaiderArmy(level);
             if (DepotsTempting(g)) army[SoldierType.Goblin] = (army.TryGetValue(SoldierType.Goblin, out var gob) ? gob : 0) + 1 + level / 8;
-            return new BattleSim(defense, army, levels, seed) { Twist = g.Today > 0 ? Calendar.Twist(g.Today, seed, false) : null, AttackerMods = new CombatMods { SoldierDamage = ap, SoldierHp = ap } };
+            return new BattleSim(defense, army, levels, seed) { AttackerMods = new CombatMods { SoldierDamage = ap, SoldierHp = ap } };
         }
 
         /// <summary>Depo riski (approved #172): depolar toplamda %80'den doluysa baskına fazladan goblin gelir; harcayan oyuncu korunur.</summary>

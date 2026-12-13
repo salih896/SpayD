@@ -43,11 +43,11 @@ namespace GameCore.Game
         {
             switch (t)
             {
-                case SoldierType.Spearman: case SoldierType.Assassin: case SoldierType.Bomber: case SoldierType.Mage: case SoldierType.Crossbowman: return 2;
-                case SoldierType.Cavalry: case SoldierType.Shieldbearer: case SoldierType.Healer: return 3;
+                case SoldierType.Spearman: case SoldierType.Assassin: case SoldierType.Bomber: case SoldierType.Mage: case SoldierType.Fairy: return 2;
+                case SoldierType.Cavalry: case SoldierType.Shieldbearer: case SoldierType.Healer: case SoldierType.Crossbowman: return 3;
                 case SoldierType.Giant: case SoldierType.Catapult: case SoldierType.Ram: return 4;
                 case SoldierType.DragonRider: return 12;
-                default: return 1; // Uzun Kılıç, Okçu, Goblin, Peri
+                default: return 1; // Uzun Kılıç, Okçu, Goblin
             }
         }
 

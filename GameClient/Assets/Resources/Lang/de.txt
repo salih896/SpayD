@@ -1,4 +1,14 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~Bu işe uyan (\S+) parşömenin yok::Du hast keine passende Rolle für diese Arbeit
+~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::Kämpft in deinen Schlachten mit Stufe-{1}-Stärke. Wächst mit deiner Stufe.
+~Lonca Askeri Sv (\d+) oldu::Gildensoldat hat Stufe {1} erreicht
+~(\S+) (\d+) (\S+) bağışladı$::{1} hat {2} {3} gespendet
+~Sen (\d+) (\S+) bağışladın::Du hast {1} {2} gespendet
+~Lonca deposunda bu kadar (.+) yok::So viel {1} ist nicht im Gildenlager
+~Keşfe en az (\d+) asker gerekli::Für die Erkundung brauchst du mindestens {1} Soldaten
+~Keşiften dönen asker: (\d+), ölen: (\d+)::Von der Erkundung zurück: {1} Soldaten, gefallen: {2}
+~deponun %(\d+) kadarı::{1}% deines Lagers
+~(\d+) (dk|saat) araştırma parşömeni::{1} {2} Forschungsrolle
 ~(\d+) sa (\d+) dk::{1}h {2}m
 ~(\d+) dk (\d+) sn::{1}m {2}s
 ~Hasar (\d+)$::Schad. {1}
@@ -780,7 +790,7 @@ katılmak için yer ve kupa şartı gerekir::Beitritt braucht Platz und Trophäe
 Dolu::Voll
 Kupa az::Zu wenig Trophäen
 KATIL::BEITRETEN
-Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::Bis es einen Server gibt, sind Gilden und Mitglieder Computerspieler.
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::Bis der Online-Server kommt, sind die Gilden und Mitglieder der Liste Computerspieler.
 Katkı::Beitrag
 boş yer::freie Plätze
 Bağışın loncanın::Deine Spende geht in die
@@ -1419,3 +1429,131 @@ Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Tippe auf die Kart
 Komşu köyü kurtardın!::Du hast das Nachbardorf gerettet!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Jetzt ist dein Dorf dran. Die Goblins kennen dich nun auch: baue Türme und bilde eine Armee aus
 Topla::Sammeln
+Lonca Askeri hazır: soldaki ilk karttan seçip gönder::Gildensoldat ist bereit: wähle die erste Karte links und schicke ihn los
+Lonca Askeri::Gildensoldat
+LONCA ASKERİ::GILDENSOLDAT
+LONCA BİLGİLERİ::GILDENINFO
+Geri alma oranı::Rückkaufrate
+Geri alma::Rückkauf
+Senin katkın::Dein Beitrag
+galibiyet::Siege
+yenilgi::Niederlagen
+Henüz bir olay yok::Noch keine Ereignisse
+Loncadan çık::Gilde verlassen
+Çevrimiçi sunucu gelene kadar diğer üyeler yapay oyunculardır.::Bis der Online-Server kommt, sind die anderen Mitglieder Computerspieler.
+Lider sensin: çıkarsan lonca başka bir üyeye kalır.::Du bist der Anführer: Wenn du gehst, übernimmt ein anderes Mitglied.
+Lonca paran sende kalır, savaş puanın loncada kalır. Emin misin?::Deine Gildenmünzen behältst du, deine Kriegspunkte bleiben in der Gilde. Sicher?
+Evet, çık::Ja, verlassen
+Loncadan çıktın::Du hast die Gilde verlassen
+ÜYELER::MITGLIEDER
+boş yer: 2 saatte bir yeni üye katılır::freie Plätze: alle 2 Stunden tritt ein neues Mitglied bei
+Miktar (deponun yüzdesi)::Menge (% deines Lagers)
+BAĞIŞ::SPENDEN
+Bağışladığın kaynak lonca deposuna girer, diğer üyeler alabilir. Sen de lonca parası kazanırsın.::Deine Spende kommt ins Gildenlager, andere Mitglieder können sie kaufen. Du erhältst Gildenmünzen.
+100 bağışla, aynı kaynaktan geri alacağın miktar::Spende 100, so viel vom selben Rohstoff kannst du zurückkaufen
+Bağışın onda biri Lonca Askeri'ni geliştiren hazineye de yazılır.::Ein Zehntel deiner Spende geht auch in die Schatzkammer, die den Gildensoldaten verbessert.
+Değeri::Wert
+Sende::Du hast
+Lonca deposu::Gildenlager
+Bağışla::Spenden
+Bağışlayacak::Nichts zu spenden:
+Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.::Jedes Mitglied schickt ihn einmal pro Schlacht. Selbst wenn er fällt, ist er beim nächsten Mal bereit.
+Geliştir::Verbessern
+Sınıfını sen belirlersin. Değiştirme bedeli::Du wählst seine Klasse. Kosten für einen Wechsel
+Lider sensin: sınıfını seç (ilk seçim ücretsiz).::Du bist der Anführer: Wähle seine Klasse (die erste Wahl ist kostenlos).
+Sınıfı lonca lideri belirler::Der Gildenanführer wählt die Klasse
+SEÇİLİ::GEWÄHLT
+Seç::Wählen
+Lonca Askeri artık::Der Gildensoldat ist jetzt
+LONCA SAVAŞI::GILDENKRIEG
+Savaş 24 saat sürer, günde bir kez başlatılır.::Der Krieg dauert 24 Stunden und kann einmal am Tag begonnen werden.
+. Diğer üyeler de saldırır.::. Die anderen Mitglieder greifen auch an.
+Kazanılan yıldızlar loncanın puanı olur. Puanı yüksek olan lonca kazanır.::Gewonnene Sterne sind Gildenpunkte. Die Gilde mit mehr Punkten gewinnt.
+Kazanınca::Bei Sieg
+Kaybedince::Bei Niederlage
+lonca XP::Gilden-EP
+Savaş açıldı::Krieg erklärt
+Geçmiş::Verlauf
+Berabere::Unentschieden
+Öndesiniz::Ihr führt
+Gerisiniz::Ihr liegt zurück
+KAYNAK AL (lonca deposundan)::ROHSTOFFE KAUFEN (aus dem Gildenlager)
+Depoda::Auf Lager
+Lonca deposunda yok::Nicht im Gildenlager
+Senin depon dolu::Dein Lager ist voll
+PARŞÖMEN AL::SCHRIFTROLLEN KAUFEN
+Çantanda::In deiner Tasche
+parşömeni::Schriftrolle
+KENDİ LONCANI KUR::GRÜNDE DEINE EIGENE GILDE
+Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.::Du wirst Anführer und wählst die Klasse des Gildensoldaten. Beginnt mit 12 Plätzen, höchstens 24.
+YA DA BİR LONCAYA KATIL::ODER TRITT EINER GILDE BEI
+Koruyucu::Beschützer
+Nişancı::Schütze
+Dengeli: canı ve hasarı yüksek, önde dövüşür::Ausgewogen: viel Leben und Schaden, kämpft vorne
+Kalkan: kuleler önce onu vurur, ordun korunur::Schild: Türme treffen ihn zuerst, deine Armee ist geschützt
+Yay: uzaktan hızlı atış yapar::Bogen: schießt schnell aus der Ferne
+Asa: alan hasarı verir, yan yana yapıları birlikte vurur::Stab: Flächenschaden, trifft benachbarte Gebäude zusammen
+Bir loncada değilsin::Du bist in keiner Gilde
+Geçersiz miktar::Ungültige Menge
+Depon bu kadarını almaz::So viel passt nicht in dein Lager
+Sınıfı yalnızca lonca lideri belirler::Nur der Gildenanführer wählt die Klasse
+Zaten bu sınıfta::Hat diese Klasse schon
+Bugün zaten bir lonca savaşı başlattın::Du hast heute schon einen Gildenkrieg begonnen
+Keşiften dönen bir asker: "Yol uzundu, iki arkadaşımı sisin içinde bıraktım."::Ein Soldat, zurück von der Erkundung: "Der Weg war lang. Zwei Freunde blieben im Nebel."
+Sisin ardında ne var? Askerlerin gider, dönenler anlatır.::Was liegt hinter dem Nebel? Deine Soldaten ziehen los, die Rückkehrer erzählen es.
+Yoldaki asker::Soldaten unterwegs
+Gereken asker: en az::Benötigte Soldaten: mindestens
+Yolda ölecek asker::Verluste unterwegs
+Keşfe kimler gitsin?::Wer soll erkunden?
+En az sayı::Minimum
+Hepsi::Alle
+Hazır askerin yok. Önce kışlada asker eğit.::Keine Soldaten bereit. Bilde zuerst welche in der Kaserne aus.
+Giden asker::Ausziehende Soldaten
+Geri dönecek asker::Rückkehrende Soldaten
+Yol bedeli::Reisekosten
+GÖNDER::LOSSCHICKEN
+Bu kadar askerin yok::So viele Soldaten hast du nicht
+Eğitim parşömeni kullan::Trainingsrolle nutzen
+Eğitim parşömeni::Trainingsrolle
+Süre önce sıradaki askerleri anında bitirir, artanı birikir. Sonra eğittiğin askerler birikmiş süreyi kendiliğinden kullanır.::Die Zeit beendet zuerst die Soldaten in der Schlange, der Rest wird gespart. Spätere Soldaten nutzen die gesparte Zeit automatisch.
+Sıra::Warteschlange
+Birikmiş süre::Gesparte Zeit
+birikmiş süre::gesparte Zeit
+asker anında hazır::Soldaten sofort bereit
+Süre birikti::Zeit gespart
+Birikmiş eğitim süresi dolu: önce asker eğit::Gesparte Trainingszeit ist voll: bilde zuerst Soldaten aus
+Kullanacağın yapı parşömenini seç (fazla süre yanar)::Wähle eine Baurolle (überschüssige Zeit verfällt)
+Çantanda yapı parşömeni yok.::Keine Baurollen in deiner Tasche.
+En yüksek seviye::Höchste Stufe
+Sonraki seviyeye kalan çevirme::Drehungen bis zur nächsten Stufe
+Çevirdikçe çark seviye atlar: nadir ödüllerin şansı, süreler ve kaynaklar artar.::Das Rad steigt mit jeder Drehung auf: bessere Chancen auf Seltenes, längere Zeiten, mehr Rohstoffe.
+Yapı / yükseltme::Bau / Ausbau
+Asker eğitimi::Soldatentraining
+Eğitim::Training
+Kışladaki eğitim sırasını kısaltır.::Verkürzt die Trainingsschlange in der Kaserne.
+Akademideki araştırmayı kısaltır.::Verkürzt die Forschung in der Akademie.
+Yapı, kule, yol ve asker yükseltmesini kısaltır.::Verkürzt Ausbau von Gebäuden, Türmen, Straßen und Soldaten.
+parşömenleri::Schriftrollen
+(işi seçince ona uyan parşömenler görünür)::(wähle eine Arbeit, dann erscheinen passende Rollen)
+İptal edildi, bedeli geri geldi::Abgebrochen, Kosten erstattet
+Ordu yeri::Armeeplatz
+İnşaat hızı::Baugeschwindigkeit
+Saldırı arası::Angriffsabstand
+Geniş alan hasarı + yanma; 3 saniyede 1 atış::Großer Flächenschaden + Brand; 1 Schuss alle 3 s
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::Tötet jede Einheit mit einem Schuss; 30% mehr Reichweite, 1 Schuss alle 3 s
+Baskıncının bıraktığı ganimet::Beute des Plünderers
+üretir, toplayınca depoya geçer::wird hier produziert; einsammeln bringt es ins Lager
+Asker eğitir, ordu yeri verir::Bildet Soldaten aus, gibt Armeeplatz
+Akademi: araştırma yapılır::Akademie: hier wird geforscht
+Köylü (işçi) verir, inşaatı hızlandırır::Gibt Dorfbewohner (Arbeiter), beschleunigt den Bau
+Etki::Wirkung
+KAPALI::ZU
+Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme::Zum Ausbau: Akademie > Dorfentwicklung > Straßenausbau
+TEKRAR::ERNEUT
+NORMAL::NORMAL
+Yeterli elmas yok::Nicht genug Diamanten
+Ara hedef ödülü::Etappenbelohnung
+Yeni haftalık görevler::Neue Wochenaufgaben
+Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::Gildennamen: nur Buchstaben, Ziffern und einzelne Leerzeichen
+Lonca savaşı saldırısı çevrim içi modda henüz yok::Gildenkriegsangriffe gibt es online noch nicht
+en az::mindestens

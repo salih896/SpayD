@@ -52,7 +52,7 @@ namespace GameCore.Combat
 
         public static int TowerDamage(TowerDef def, int level, bool targetFlying, bool targetMounted, int targetArmorPct)
         {
-            int raw = ContentCatalog.Scaled(def.Attack, level);
+            int raw = ContentCatalog.ScaledDefense(def.Attack, level);
             int bonus = 0;
             if (targetFlying) bonus += def.BonusVsAirPct;
             if (targetMounted) bonus += def.BonusVsMountedPct;

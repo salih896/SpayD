@@ -1,4 +1,14 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~Bu işe uyan (\S+) parşömenin yok::ليس لديك مخطوطة مناسبة لهذا العمل
+~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::يقاتل في معاركك بقوة المستوى {1} وتزداد مع مستواك.
+~Lonca Askeri Sv (\d+) oldu::وصل جندي النقابة إلى المستوى {1}
+~(\S+) (\d+) (\S+) bağışladı$::تبرع {1} بـ {2} {3}
+~Sen (\d+) (\S+) bağışladın::تبرعت بـ {1} {2}
+~Lonca deposunda bu kadar (.+) yok::لا يوجد هذا القدر في مخزن النقابة: {1}
+~Keşfe en az (\d+) asker gerekli::يحتاج الاستكشاف إلى {1} جنديا على الأقل
+~Keşiften dönen asker: (\d+), ölen: (\d+)::عاد من الاستكشاف: {1}، قتلى: {2}
+~deponun %(\d+) kadarı::{1}% من مخزنك
+~(\d+) (dk|saat) araştırma parşömeni::مخطوطة بحث {1} {2}
 ~(\d+) sa (\d+) dk::{1}س {2}د
 ~(\d+) dk (\d+) sn::{1}د {2}ث
 ~Hasar (\d+)$::الضرر {1}
@@ -780,7 +790,7 @@ katılmak için yer ve kupa şartı gerekir::يلزم مكان وكؤوس كاف
 Dolu::ممتلئة
 Kupa az::كؤوس قليلة
 KATIL::انضم
-Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::حتى يتوفر خادم، النقابات والأعضاء لاعبون آليون.
+Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.::حتى يصل الخادم، النقابات والأعضاء في القائمة آليون.
 Katkı::المساهمة
 boş yer::أماكن شاغرة
 Bağışın loncanın::تبرعك يذهب إلى
@@ -1419,3 +1429,131 @@ Haritaya dokun: göktaşını goblinlerin üstüne düşür!::المس الخر�
 Komşu köyü kurtardın!::لقد أنقذت القرية المجاورة!
 Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::والآن دور قريتك. الغوبلن يعرفونك أيضا: ابن الأبراج ودرب جيشك
 Topla::اجمع
+Lonca Askeri hazır: soldaki ilk karttan seçip gönder::جندي النقابة جاهز: اختر البطاقة الأولى على اليسار وأرسله
+Lonca Askeri::جندي النقابة
+LONCA ASKERİ::جندي النقابة
+LONCA BİLGİLERİ::معلومات النقابة
+Geri alma oranı::نسبة الاسترداد
+Geri alma::الاسترداد
+Senin katkın::مساهمتك
+galibiyet::انتصارات
+yenilgi::هزائم
+Henüz bir olay yok::لا أحداث بعد
+Loncadan çık::مغادرة النقابة
+Çevrimiçi sunucu gelene kadar diğer üyeler yapay oyunculardır.::حتى يصل الخادم، الأعضاء الآخرون لاعبون آليون.
+Lider sensin: çıkarsan lonca başka bir üyeye kalır.::أنت القائد: إذا غادرت تنتقل النقابة إلى عضو آخر.
+Lonca paran sende kalır, savaş puanın loncada kalır. Emin misin?::تبقى عملات النقابة معك ونقاط الحرب للنقابة. هل أنت متأكد؟
+Evet, çık::نعم، غادر
+Loncadan çıktın::غادرت النقابة
+ÜYELER::الأعضاء
+boş yer: 2 saatte bir yeni üye katılır::أماكن شاغرة: ينضم عضو جديد كل ساعتين
+Miktar (deponun yüzdesi)::الكمية (نسبة من مخزنك)
+BAĞIŞ::التبرع
+Bağışladığın kaynak lonca deposuna girer, diğer üyeler alabilir. Sen de lonca parası kazanırsın.::يذهب تبرعك إلى مخزن النقابة ويمكن للأعضاء شراؤه، وتكسب أنت عملات النقابة.
+100 bağışla, aynı kaynaktan geri alacağın miktar::تبرع بـ 100 واسترد هذا القدر من المورد نفسه
+Bağışın onda biri Lonca Askeri'ni geliştiren hazineye de yazılır.::ويذهب عُشر التبرع إلى الخزينة التي تطور جندي النقابة.
+Değeri::القيمة
+Sende::لديك
+Lonca deposu::مخزن النقابة
+Bağışla::تبرع
+Bağışlayacak::لا شيء للتبرع:
+Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.::يرسله كل عضو مرة في كل معركة، وإن سقط فهو جاهز للمعركة التالية.
+Geliştir::تطوير
+Sınıfını sen belirlersin. Değiştirme bedeli::أنت تختار فئته. تكلفة التغيير
+Lider sensin: sınıfını seç (ilk seçim ücretsiz).::أنت القائد: اختر فئته (الاختيار الأول مجاني).
+Sınıfı lonca lideri belirler::قائد النقابة يختار فئته
+SEÇİLİ::مختار
+Seç::اختر
+Lonca Askeri artık::جندي النقابة أصبح
+LONCA SAVAŞI::حرب النقابات
+Savaş 24 saat sürer, günde bir kez başlatılır.::تدوم الحرب 24 ساعة ويمكن بدؤها مرة يوميا.
+. Diğer üyeler de saldırır.::. ويهاجم الأعضاء الآخرون أيضا.
+Kazanılan yıldızlar loncanın puanı olur. Puanı yüksek olan lonca kazanır.::النجوم التي تفوز بها نقاط للنقابة، والأكثر نقاطا تفوز.
+Kazanınca::عند الفوز
+Kaybedince::عند الخسارة
+lonca XP::خبرة النقابة
+Savaş açıldı::أعلنت الحرب
+Geçmiş::السجل
+Berabere::تعادل
+Öndesiniz::أنتم متقدمون
+Gerisiniz::أنتم متأخرون
+KAYNAK AL (lonca deposundan)::شراء الموارد (من مخزن النقابة)
+Depoda::في المخزن
+Lonca deposunda yok::غير متوفر في المخزن
+Senin depon dolu::مخزنك ممتلئ
+PARŞÖMEN AL::شراء المخطوطات
+Çantanda::في حقيبتك
+parşömeni::مخطوطة
+KENDİ LONCANI KUR::أسس نقابتك
+Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.::تصبح القائد وتختار فئة جندي النقابة. تبدأ بـ 12 عضوا وتصل إلى 24.
+YA DA BİR LONCAYA KATIL::أو انضم إلى نقابة
+Koruyucu::الحارس
+Nişancı::الرامي
+Dengeli: canı ve hasarı yüksek, önde dövüşür::متوازن: صحة وضرر عاليان ويقاتل في المقدمة
+Kalkan: kuleler önce onu vurur, ordun korunur::درع: تضربه الأبراج أولا فيحمي جيشك
+Yay: uzaktan hızlı atış yapar::قوس: يطلق بسرعة من بعيد
+Asa: alan hasarı verir, yan yana yapıları birlikte vurur::عصا: ضرر مساحي يصيب المباني المتجاورة معا
+Bir loncada değilsin::لست في نقابة
+Geçersiz miktar::كمية غير صالحة
+Depon bu kadarını almaz::مخزنك لا يتسع لهذا القدر
+Sınıfı yalnızca lonca lideri belirler::قائد النقابة فقط يختار الفئة
+Zaten bu sınıfta::هو بهذه الفئة بالفعل
+Bugün zaten bir lonca savaşı başlattın::بدأت حرب نقابات اليوم بالفعل
+Keşiften dönen bir asker: "Yol uzundu, iki arkadaşımı sisin içinde bıraktım."::جندي عائد من الاستكشاف: "كان الطريق طويلا، تركت صديقين في الضباب."
+Sisin ardında ne var? Askerlerin gider, dönenler anlatır.::ماذا وراء الضباب؟ يذهب جنودك ويحكي العائدون.
+Yoldaki asker::جنود في الطريق
+Gereken asker: en az::الجنود المطلوبون: على الأقل
+Yolda ölecek asker::خسائر الطريق
+Keşfe kimler gitsin?::من يذهب للاستكشاف؟
+En az sayı::الحد الأدنى
+Hepsi::الكل
+Hazır askerin yok. Önce kışlada asker eğit.::لا جنود جاهزون. درّب بعضهم في الثكنة أولا.
+Giden asker::الجنود الذاهبون
+Geri dönecek asker::الجنود العائدون
+Yol bedeli::تكلفة الرحلة
+GÖNDER::أرسل
+Bu kadar askerin yok::ليس لديك هذا العدد من الجنود
+Eğitim parşömeni kullan::استخدم مخطوطة تدريب
+Eğitim parşömeni::مخطوطة تدريب
+Süre önce sıradaki askerleri anında bitirir, artanı birikir. Sonra eğittiğin askerler birikmiş süreyi kendiliğinden kullanır.::ينهي الوقت أولا جنود الطابور ويحفظ الباقي، ويستخدمه الجنود التالون تلقائيا.
+Sıra::الطابور
+Birikmiş süre::الوقت المحفوظ
+birikmiş süre::الوقت المحفوظ
+asker anında hazır::جنود جاهزون فورا
+Süre birikti::تم حفظ الوقت
+Birikmiş eğitim süresi dolu: önce asker eğit::الوقت المحفوظ ممتلئ: درّب الجنود أولا
+Kullanacağın yapı parşömenini seç (fazla süre yanar)::اختر مخطوطة بناء (الوقت الزائد يضيع)
+Çantanda yapı parşömeni yok.::لا مخطوطات بناء في حقيبتك.
+En yüksek seviye::أعلى مستوى
+Sonraki seviyeye kalan çevirme::دورات حتى المستوى التالي
+Çevirdikçe çark seviye atlar: nadir ödüllerin şansı, süreler ve kaynaklar artar.::ترتفع العجلة مع كل دورة: فرص أفضل للجوائز النادرة وأوقات وموارد أكبر.
+Yapı / yükseltme::البناء / التطوير
+Asker eğitimi::تدريب الجنود
+Eğitim::التدريب
+Kışladaki eğitim sırasını kısaltır.::يقصر طابور التدريب في الثكنة.
+Akademideki araştırmayı kısaltır.::يقصر البحث في الأكاديمية.
+Yapı, kule, yol ve asker yükseltmesini kısaltır.::يقصر تطوير المباني والأبراج والطرق والجنود.
+parşömenleri::مخطوطات
+(işi seçince ona uyan parşömenler görünür)::(اختر عملا لترى المخطوطات المناسبة)
+İptal edildi, bedeli geri geldi::ألغي وأعيدت التكلفة
+Ordu yeri::سعة الجيش
+İnşaat hızı::سرعة البناء
+Saldırı arası::الفاصل بين الهجمات
+Geniş alan hasarı + yanma; 3 saniyede 1 atış::ضرر مساحي واسع + حرق؛ طلقة كل 3 ثوان
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::يقتل أي وحدة بطلقة واحدة؛ مدى أطول 30%، طلقة كل 3 ثوان
+Baskıncının bıraktığı ganimet::غنيمة تركها المغير
+üretir, toplayınca depoya geçer::ينتج هنا؛ اجمعه لينتقل إلى المخزن
+Asker eğitir, ordu yeri verir::يدرب الجنود ويزيد سعة الجيش
+Akademi: araştırma yapılır::الأكاديمية: هنا تجرى الأبحاث
+Köylü (işçi) verir, inşaatı hızlandırır::يمنح قرويين (عمالا) ويسرع البناء
+Etki::التأثير
+KAPALI::مغلق
+Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme::للتطوير: الأكاديمية > تنمية القرية > تطوير الطرق
+TEKRAR::إعادة
+NORMAL::عادي
+Yeterli elmas yok::لا يوجد ألماس كاف
+Ara hedef ödülü::مكافأة المرحلة
+Yeni haftalık görevler::مهام أسبوعية جديدة
+Lonca adında yalnızca harf, rakam ve tek boşluk olabilir::اسم النقابة: أحرف وأرقام ومسافات مفردة فقط
+Lonca savaşı saldırısı çevrim içi modda henüz yok::هجمات حرب النقابات غير متاحة عبر الإنترنت بعد
+en az::على الأقل
