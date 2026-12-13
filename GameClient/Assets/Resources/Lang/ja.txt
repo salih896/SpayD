@@ -1540,7 +1540,7 @@ Ordu yeri::軍の枠
 İnşaat hızı::建築速度
 Saldırı arası::攻撃間隔
 Geniş alan hasarı + yanma; 3 saniyede 1 atış::広範囲ダメージ+炎上、3秒に1発
-Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::どんなユニットも一撃で倒す。射程+30%、3秒に1発
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış::どんなユニットも一撃で倒す。射程+30%、3.5秒に1発
 Baskıncının bıraktığı ganimet::襲撃者が残した戦利品
 üretir, toplayınca depoya geçer::を生産。集めると倉庫へ入ります
 Asker eğitir, ordu yeri verir::兵士を訓練し、軍の枠を増やす

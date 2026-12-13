@@ -1540,7 +1540,7 @@ Ordu yeri::Army space
 İnşaat hızı::Build speed
 Saldırı arası::Attack interval
 Geniş alan hasarı + yanma; 3 saniyede 1 atış::Wide area damage + burn; 1 shot every 3 s
-Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::Kills any unit in one shot; 30% longer range, 1 shot every 3 s
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış::Kills any unit in one shot; 30% longer range, 1 shot every 3.5 s
 Baskıncının bıraktığı ganimet::Loot left by the raider
 üretir, toplayınca depoya geçer::is produced here; collect it to move it to the depot
 Asker eğitir, ordu yeri verir::Trains soldiers, gives army space

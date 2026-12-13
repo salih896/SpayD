@@ -202,6 +202,15 @@ namespace GameClient
                 float hh = sh != null ? sh.Value : b.max.y - model.position.y;
                 b = new Bounds(model.position + Vector3.up * hh * 0.64f, new Vector3(hh * 0.5f, hh * 0.66f, hh * 0.5f));
             }
+            if (key.StartsWith("h")) // Lonca Askeri: tüm boy, yüzü kameraya dönük (sancak ucu dahil)
+            {
+                var fwd = Vector3.ProjectOnPlane(rot * Vector3.forward, Vector3.up).normalized;
+                rot = Quaternion.LookRotation(fwd) * Quaternion.Euler(10f, 0f, 0f);
+                model.rotation = Quaternion.LookRotation(-fwd) * Quaternion.Euler(0f, 24f, 0f);
+                float hh = 0.3f;
+                foreach (var r in model.GetComponentsInChildren<MeshRenderer>()) hh = Mathf.Max(hh, r.bounds.max.y - model.position.y);
+                b = new Bounds(model.position + Vector3.up * hh * 0.5f, new Vector3(hh * 0.7f, hh * 1.02f, hh * 0.7f));
+            }
             if (key.StartsWith("f"))
             {
                 var fwd = Vector3.ProjectOnPlane(rot * Vector3.forward, Vector3.up).normalized;

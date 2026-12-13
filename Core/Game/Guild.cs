@@ -171,8 +171,8 @@ namespace GameCore.Game
         {
             AddCoins(CoinsFor(t, amount));
             Stock[(int)t] = (int)Math.Min(int.MaxValue / 2, (long)Stock[(int)t] + amount);
-            Treasury = (int)Math.Min(int.MaxValue / 2, (long)Treasury + Math.Max(1, amount / 10));
-            AddPlayerXp(Math.Max(2, amount / 100));
+            Treasury = (int)Math.Min(int.MaxValue / 2, (long)Treasury + amount / 10);
+            if (amount >= 100) AddPlayerXp(Math.Max(2, amount / 100)); // küçük parçalara bölünmüş bağışla lonca seviyesi kasılmasın
             Note("Sen " + amount + " " + GameState.ResName(t) + " bağışladın");
         }
 

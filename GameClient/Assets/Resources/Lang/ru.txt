@@ -1540,7 +1540,7 @@ Ordu yeri::Место в армии
 İnşaat hızı::Скорость стройки
 Saldırı arası::Интервал атаки
 Geniş alan hasarı + yanma; 3 saniyede 1 atış::Широкий урон по области + горение; 1 выстрел в 3 с
-Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::Убивает любого с одного выстрела; дальность +30%, 1 выстрел в 3 с
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış::Убивает любого с одного выстрела; дальность +30%, 1 выстрел в 3,5 с
 Baskıncının bıraktığı ganimet::Добыча налётчика
 üretir, toplayınca depoya geçer::производится здесь; собери, чтобы отправить на склад
 Asker eğitir, ordu yeri verir::Обучает солдат, даёт место в армии

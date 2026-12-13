@@ -151,7 +151,7 @@ namespace GameCore.Combat
                 case TowerElement.Poison: return "Zehirler (zamanla hasar), askerin hasarını %30 düşürür";
                 case TowerElement.Magic: return "Uçanlara +%100 hasar, zırhı kısmen deler";
                 case TowerElement.Lightning: return "Vurduğu askerin yanındaki 2 askere sıçrar";
-                case TowerElement.Ballista: return "Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış";
+                case TowerElement.Ballista: return "Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış";
                 default: return "Elementsiz okçu";
             }
         }

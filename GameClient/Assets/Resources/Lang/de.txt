@@ -1540,7 +1540,7 @@ Ordu yeri::Armeeplatz
 İnşaat hızı::Baugeschwindigkeit
 Saldırı arası::Angriffsabstand
 Geniş alan hasarı + yanma; 3 saniyede 1 atış::Großer Flächenschaden + Brand; 1 Schuss alle 3 s
-Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::Tötet jede Einheit mit einem Schuss; 30% mehr Reichweite, 1 Schuss alle 3 s
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış::Tötet jede Einheit mit einem Schuss; 30% mehr Reichweite, 1 Schuss alle 3,5 s
 Baskıncının bıraktığı ganimet::Beute des Plünderers
 üretir, toplayınca depoya geçer::wird hier produziert; einsammeln bringt es ins Lager
 Asker eğitir, ordu yeri verir::Bildet Soldaten aus, gibt Armeeplatz

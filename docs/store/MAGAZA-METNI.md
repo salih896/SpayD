@@ -12,7 +12,7 @@ Yolu sen çizersin, düşman o yoldan gelir. Köyünü kur, kulelerini yerleşti
 - 12 bölümlü boss kuşatması: göktaşı, ayaz ve onarım güçlerini sen kullan
 - Ateş, buz, zehir ve şimşek kuleleri, gizli tuzaklar
 - 16 asker türü ve 15 bölümlük hikâyeli sefer
-- Her gün değişen hava, haftalık etkinlikler, keşif haritası
+- Lonca Askeri, haftalık etkinlikler, asker gönderdiğin keşif haritası
 - Küçük indirme boyutu, 10 dil
 
 ## English
@@ -22,7 +22,7 @@ You draw the road, and the enemy walks it. Build your village, place your towers
 - 12 boss sieges: call down meteors, frost and repairs yourself
 - Fire, ice, poison and lightning towers, plus hidden traps
 - 16 soldier types and a 15-chapter story campaign
-- Weather that changes daily, weekly events and a map to explore
+- A Guild Soldier, weekly events and a map you explore with your army
 - Small download, 10 languages
 
 ## Deutsch
@@ -32,7 +32,7 @@ Du legst den Weg fest, und der Feind muss ihn gehen. Baue dein Dorf, platziere T
 - 12 Boss-Belagerungen: Meteor, Frost und Reparatur setzt du selbst ein
 - Feuer-, Eis-, Gift- und Blitztürme, dazu versteckte Fallen
 - 16 Soldatentypen und eine Kampagne mit 15 Kapiteln
-- Täglich anderes Wetter, wöchentliche Ereignisse und eine Entdeckungskarte
+- Ein Gildensoldat, wöchentliche Ereignisse und eine Karte, die deine Armee erkundet
 - Kleiner Download, 10 Sprachen
 
 ## Français
@@ -42,7 +42,7 @@ Tu traces la route, l'ennemi la suit. Bâtis ton village, place tes tours et for
 - 12 sièges de boss : lance toi-même météores, givre et réparations
 - Tours de feu, de glace, de poison et de foudre, et des pièges cachés
 - 16 types de soldats et une campagne en 15 chapitres
-- Une météo différente chaque jour, des événements et une carte à explorer
+- Un Soldat de guilde, des événements et une carte à explorer avec ton armée
 - Petit téléchargement, 10 langues
 
 ## Español
@@ -52,7 +52,7 @@ Tú trazas el camino y el enemigo lo recorre. Crea tu aldea, coloca torres y ent
 - 12 asedios de jefes: lanza tú mismo meteoros, escarcha y reparaciones
 - Torres de fuego, hielo, veneno y rayo, además de trampas ocultas
 - 16 tipos de soldados y una campaña de 15 capítulos
-- Clima distinto cada día, eventos semanales y un mapa por explorar
+- Un Soldado del gremio, eventos semanales y un mapa que explora tu ejército
 - Descarga pequeña, 10 idiomas
 
 ## Русский
@@ -62,7 +62,7 @@ Tam:
 - 12 осад с боссами: метеор, мороз и ремонт в твоих руках
 - Башни огня, льда, яда и молний и скрытые ловушки
 - 16 видов солдат и кампания из 15 глав
-- Новая погода каждый день, события недели и карта для исследования
+- Солдат гильдии, события недели и карта, которую исследует твоя армия
 - Небольшой размер, 10 языков
 
 ## Українська
@@ -72,7 +72,7 @@ Tam:
 - 12 облог із босами: метеор, мороз і ремонт у твоїх руках
 - Вежі вогню, льоду, отрути й блискавки та приховані пастки
 - 16 видів солдатів і кампанія з 15 розділів
-- Нова погода щодня, події тижня й мапа для дослідження
+- Солдат гільдії, події тижня й мапа, яку досліджує твоя армія
 - Невеликий розмір, 10 мов
 
 ## العربية
@@ -82,7 +82,7 @@ Tam:
 - 12 حصارا للزعماء: استخدم النيزك والصقيع والإصلاح بنفسك
 - أبراج النار والجليد والسم والبرق وفخاخ مخفية
 - 16 نوعا من الجنود وحملة من 15 فصلا
-- طقس يتغير كل يوم وفعاليات أسبوعية وخريطة للاستكشاف
+- جندي النقابة وفعاليات أسبوعية وخريطة يستكشفها جيشك
 - حجم تنزيل صغير و10 لغات
 
 ## 中文
@@ -92,7 +92,7 @@ Tam:
 - 12场首领攻城战:亲手释放陨石、寒霜和修复
 - 火、冰、毒、雷四种元素塔,还有隐藏陷阱
 - 16种士兵,15章剧情战役
-- 每天变化的天气、每周活动和探索地图
+- 公会士兵、每周活动和由军队探索的地图
 - 下载体积小,支持10种语言
 
 ## 日本語
@@ -102,5 +102,5 @@ Tam:
 - 12章のボス襲来:隕石、冷気、修理を自分の手で使う
 - 炎、氷、毒、雷のタワーと隠し罠
 - 16種類の兵士と全15章のキャンペーン
-- 毎日変わる天気、週ごとのイベント、探索マップ
+- ギルド兵、週ごとのイベント、軍で探索するマップ
 - 小さなダウンロードサイズ、10言語対応

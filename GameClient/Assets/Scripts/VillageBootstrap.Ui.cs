@@ -1056,7 +1056,7 @@ namespace GameClient
             else
             {
                 int ts = Mathf.Max(5, (int)((long)d.TrainTime * (1000 - g.Research.Total(ResearchStat.TrainTime)) / 1000));
-                if (GUI.Button(new Rect(cr.x + 8, y, cr.width - 66, 44), "EĞİT\n<size=12>" + d.Cost + " | " + Dur(ts) + "</size>", UiTheme.BtnGreen))
+                if (GUI.Button(new Rect(cr.x + 8, y, cr.width - 66, 44), "EĞİT  <size=12>" + Dur(ts) + "</size>\n" + Fit(d.Cost.ToString(), 12, cr.width - 80f, UiTheme.BtnGreen), UiTheme.BtnGreen))
                 {
                     if (g.TryTrain(t, out err)) { Sync("train " + (int)t); AddLog(d.Name + " eğitimi sıraya alındı"); PokeSoldier(i); }
                     else Notice(err);
@@ -1153,14 +1153,18 @@ namespace GameClient
             if (!g.Buildings.TryGetValue(bpos, out var bsel) || bsel.Type != BuildingType.Barracks)
                 foreach (var kv in g.Buildings) if (kv.Value.Type == BuildingType.Barracks) { bpos = kv.Key; bsel = kv.Value; break; }
             float top = r.y + 30;
-            DrawArmyBar(new Rect(r.x + 330f, top + 1f, r.xMax - r.x - 350f, 22f));
+            DrawArmyBar(new Rect(r.x + 440f, top + 1f, r.width - 460f, 22f));
             if (bsel != null && bsel.Type == BuildingType.Barracks)
             {
-                GUI.Label(new Rect(r.x + 20, top, 300, 24), "Kışla Sv " + bsel.Level + "   <size=12>(" + g.CountBuildings(BuildingType.Barracks) + "/" + g.MaxCountOf(BuildingType.Barracks) + " kışla; 2. ve 3. Akademi araştırmasıyla)</size>", UiTheme.Header);
+                GUI.Label(new Rect(r.x + 20, top, 412, 24), "Kışla Sv " + bsel.Level + "   <size=12>(" + g.CountBuildings(BuildingType.Barracks) + "/" + g.MaxCountOf(BuildingType.Barracks) + " kışla; 2. ve 3. Akademi araştırmasıyla)</size>", UiTheme.Header);
                 DrawUpgradeRow(r.x + 20, top + 24, r.width - 40, JobKind.Building, bpos, SoldierType.Swordsman);
                 top += 88;
             }
-            else GUI.Label(new Rect(r.x + 20, top, 300, 22), "<color=#ffb070>Önce KÖY DÜZENİ'nden Kışla kur</color>", UiTheme.Small);
+            else
+            {
+                GUI.Label(new Rect(r.x + 20, top, 300, 22), "<color=#ffb070>Önce KÖY DÜZENİ'nden Kışla kur</color>", UiTheme.Small);
+                top += 30;
+            }
             string err;
             // eğitim sırası en üstte (kullanıcı isteği 29.11.2026): sıra no + portre + kalan süre; ilkinde ilerleme çubuğu, X = iptal
             {
@@ -1174,7 +1178,7 @@ namespace GameClient
                 GUI.Label(new Rect(qr.x + 12, qr.y + 24, 180, 22), qn == 0 ? "<size=12><color=#c8d4e8>boş — aşağıdan asker eğit</color></size>" : "<size=12><color=#c8d4e8>" + qn + " asker, toplam</color></size>");
                 if (qn > 0) GUI.Label(new Rect(qr.x + 12, qr.y + 42, 180, 26), "<size=19><b><color=#ffd560>" + Dur(g.Queue.TotalSecondsRemaining) + "</color></b></size>");
                 // eğitim parşömeni sıra boşken de kullanılır: süre birikir, sonraki askerler anında çıkar (approved #183)
-                if (GUI.Button(new Rect(qr.x + 12, qr.yMax - 36, 178, 30), "<size=13><b>Eğitim parşömeni kullan</b></size>", UiTheme.BtnGreen)) trainPick = true;
+                if (GUI.Button(new Rect(qr.x + 12, qr.yMax - 36, 178, 30), Fit("<b>Eğitim parşömeni kullan</b>", 13, 164f, UiTheme.BtnGreen), UiTheme.BtnGreen)) trainPick = true;
                 if (g.Shop.TrainBank > 0)
                 {
                     var bk = new Rect(qr.xMax - 262f, qr.y - 13f, 250f, 24f);
@@ -1211,7 +1215,8 @@ namespace GameClient
                     GUI.Label(nb, "<size=12><b>" + (i + 1) + "</b></size>", UiTheme.Center);
                     if (i == 0) UiTheme.Bar(new Rect(cr.x + 5, cr.yMax - 26, cr.width - 10, 6), 1f - Mathf.Clamp01(it.RemainingSeconds / (float)Mathf.Max(1, ContentCatalog.Soldier(it.Type).TrainTime)), new Color(0.45f, 0.85f, 0.4f));
                     GUI.Label(new Rect(cr.x, cr.yMax - 20, cr.width, 18), "<size=12>" + Dur(it.RemainingSeconds) + "</size>", UiTheme.Center);
-                    GUI.Label(new Rect(cr.xMax - 22, cr.y + 2, 20, 20), "<size=11>X</size>", UiTheme.BtnRed);
+                    var xb = new Rect(cr.xMax - 23, cr.y + 3, 20, 20);
+                    UiTheme.Dot(xb, new Color(0.85f, 0.25f, 0.2f)); GUI.Label(xb, "<size=11><b>X</b></size>", UiTheme.Center);
                     if (GUI.Button(cr, GUIContent.none, GUIStyle.none) && queueDrag < 8f) cancelIdx = i; // resme dokununca iptal (approved #181); sıra kaydırılırken değil
                     qx += qw + 6f;
                 }

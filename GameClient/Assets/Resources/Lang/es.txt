@@ -1540,7 +1540,7 @@ Ordu yeri::Espacio de ejército
 İnşaat hızı::Velocidad de construcción
 Saldırı arası::Intervalo de ataque
 Geniş alan hasarı + yanma; 3 saniyede 1 atış::Gran daño en área + quemadura; 1 disparo cada 3 s
-Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::Mata a cualquier unidad de un disparo; 30% más alcance, 1 disparo cada 3 s
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış::Mata a cualquier unidad de un disparo; 30% más alcance, 1 disparo cada 3,5 s
 Baskıncının bıraktığı ganimet::Botín que dejó el saqueador
 üretir, toplayınca depoya geçer::se produce aquí; recógelo para pasarlo al almacén
 Asker eğitir, ordu yeri verir::Entrena soldados y da espacio de ejército

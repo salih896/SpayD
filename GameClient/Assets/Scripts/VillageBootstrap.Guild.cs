@@ -130,13 +130,13 @@ namespace GameClient
                 GBox(row, m.IsPlayer);
                 UiTheme.Dot(new Rect(row.x + 8f, row.y + 7f, 24f, 24f), i == 0 ? new Color(1f, 0.82f, 0.3f) : i == 1 ? new Color(0.78f, 0.82f, 0.88f) : i == 2 ? new Color(0.82f, 0.55f, 0.32f) : new Color(0.36f, 0.20f, 0.18f));
                 GUI.Label(new Rect(row.x + 8f, row.y + 7f, 24f, 24f), "<size=12><b>" + (i + 1) + "</b></size>", UiTheme.Center);
-                GUI.Label(new Rect(row.x + 42f, row.y + 8f, row.width * 0.40f, 24f), Fit((m.IsPlayer ? "<color=#ffd560><b>" + m.Name + "</b></color>" : m.Name) + (m == lead ? "  <color=#ffb84a>Lider</color>" : ""), 15, row.width * 0.40f, GUI.skin.label));
+                GUI.Label(new Rect(row.x + 42f, row.y + 8f, row.width * 0.40f, 24f), Fit((m.IsPlayer ? "<color=#ffd560><b>Sen</b></color>" : m.Name) + (m == lead ? "  <color=#ffb84a>Lider</color>" : ""), 15, row.width * 0.40f, GUI.skin.label));
                 GUI.Label(new Rect(row.x + row.width * 0.48f, row.y + 9f, 80f, 24f), "<size=13>Sv " + m.Level + "</size>");
                 GUI.Label(new Rect(row.x + row.width * 0.60f, row.y + 9f, 120f, 24f), "<size=13><color=#e8c070>Kupa " + m.Trophies + "</color></size>");
                 GUI.Label(new Rect(row.x + row.width * 0.77f, row.y + 9f, row.width * 0.23f, 24f), "<size=13>Katkı " + m.Contribution + "</size>");
                 GUILayout.Space(5f);
             }
-            if (members.Count < gu.Capacity) GUILayout.Label("<size=13><color=#b08a80>" + (gu.Capacity - members.Count) + " boş yer: 2 saatte bir yeni üye katılır</color></size>");
+            if (members.Count < gu.Capacity) GUILayout.Label("<size=13><color=#d9bdb2>" + (gu.Capacity - members.Count) + " boş yer: 2 saatte bir yeni üye katılır</color></size>");
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }
@@ -185,7 +185,7 @@ namespace GameClient
                 GUI.Label(new Rect(c.x + 4f, c.y + 124f, cw - 8f, 20f), "<size=12>Lonca deposu: " + Short(gu.Stock[(int)t]) + "</size>", UiTheme.Center);
                 if (open && amt > 0) GUI.Label(new Rect(c.x + 4f, c.yMax - 78f, cw - 8f, 22f), "<size=14><b><color=#ffd560>+" + Short(gu.CoinsFor(t, amt)) + " lonca parası</color></b></size>", UiTheme.Center);
                 var bb = new Rect(c.x + 10f, c.yMax - 52f, cw - 20f, 42f);
-                if (!open) { GUI.Label(bb, "<size=13><color=#b08a80>henüz açılmadı</color></size>", UiTheme.Center); continue; }
+                if (!open) { GUI.Label(bb, "<size=13><color=#d9bdb2>henüz açılmadı</color></size>", UiTheme.Center); continue; }
                 if (!GBtn(bb, "<size=15><b>Bağışla " + Short(Mathf.Max(0, amt)) + "</b></size>", amt > 0 ? UiTheme.BtnGreen : GUI.skin.button)) continue;
                 int coins = gu.Coins;
                 if (amt <= 0) Notice("Bağışlayacak " + ResName(t) + " yok");
@@ -210,7 +210,7 @@ namespace GameClient
             GUI.Label(new Rect(l.x, y, l.width, 28f), "<size=19><b><color=#ffe08a>" + Guild.HeroNames[gu.HeroClass] + "</color>  Sv " + hl + "</b></size>", UiTheme.Center);
             GUI.Label(new Rect(l.x + 8f, y + 28f, l.width - 16f, 22f), "<size=14>Can <b>" + (int)((long)CombatMods.Apply(ContentCatalog.Scaled(d.Hp, sl), mods.SoldierHp) * pct / 100) + "</b>    Hasar <b>" + (int)((long)CombatMods.Apply(ContentCatalog.Scaled(d.Attack, sl), mods.SoldierDamage) * pct / 100) + "</b></size>", UiTheme.Center);
             int my = gu.HeroLevelFor(g.Level);
-            GUI.Label(new Rect(l.x + 8f, y + 50f, l.width - 16f, 36f), my < hl ? "<size=12><color=#ffb070>Senin savaşlarında Sv " + my + " gücüyle gelir. Seviyen yükseldikçe artar.</color></size>" : "<size=12><color=#e0b890>Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.</color></size>", UiTheme.Center);
+            GUI.Label(new Rect(l.x + 8f, y + 50f, l.width - 16f, 36f), my < hl ? "<size=12><color=#ffb070>Senin savaşlarında Sv " + my + " gücüyle gelir. Seviyen yükseldikçe artar.</color></size>" : "<size=12><color=#fff0d0>Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.</color></size>", UiTheme.Center);
             var ub = new Rect(l.x + 14f, l.yMax - 62f, l.width - 28f, 50f);
             uiRects.Add(ub);
             if (cost < 0) GUI.Label(ub, "<size=15><b>En üst seviye</b></size>", UiTheme.Center);
@@ -297,7 +297,7 @@ namespace GameClient
                 GUI.DrawTexture(new Rect(c.x + 10f, c.y + 10f, 40f, 40f), UiTheme.ResIcon(i), ScaleMode.ScaleToFit, true);
                 GUI.Label(new Rect(c.x + 54f, c.y + 8f, cw - 58f, 22f), "<size=15><b>" + ResName(t) + "</b></size>");
                 GUI.Label(new Rect(c.x + 54f, c.y + 30f, cw - 58f, 20f), Fit("<color=#e0b890>Depoda: " + Short(gu.Stock[(int)t]) + "</color>", 12, cw - 60f, GUI.skin.label));
-                if (!open) { GUI.Label(new Rect(c.x, c.y + 70f, cw, 40f), "<size=13><color=#b08a80>henüz açılmadı</color></size>", UiTheme.Center); continue; }
+                if (!open) { GUI.Label(new Rect(c.x, c.y + 70f, cw, 40f), "<size=13><color=#d9bdb2>henüz açılmadı</color></size>", UiTheme.Center); continue; }
                 string why = gu.Stock[(int)t] <= 0 ? "Lonca deposunda yok" : space <= 0 ? "Senin depon dolu" : null;
                 GUI.Label(new Rect(c.x + 4f, c.y + 58f, cw - 8f, 24f), why != null ? "<size=13><color=#ffb070>" + why + "</color></size>" : "<size=16><b>+" + Short(amt) + "</b></size>", UiTheme.Center);
                 if (why != null) continue;
@@ -333,7 +333,7 @@ namespace GameClient
             GBox(cr, true);
             GUI.DrawTexture(new Rect(cr.x + 10f, cr.y + 8f, 80f, 80f), Crest(7), ScaleMode.ScaleToFit, true);
             GUI.Label(new Rect(cr.x + 100f, cr.y + 6f, iw - 110f, 24f), "<size=17><b><color=#ffe08a>KENDİ LONCANI KUR</color></b></size>");
-            GUI.Label(new Rect(cr.x + 320f, cr.y + 6f, iw - 330f, 36f), "<size=12><color=#e0b890>Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.</color></size>");
+            GUI.Label(new Rect(cr.x + 320f, cr.y + 6f, iw - 330f, 36f), "<size=12><color=#fff0d0>Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.</color></size>");
             GUI.Label(new Rect(cr.x + 100f, cr.y + 54f, 90f, 30f), "<size=14>Lonca adı:</size>");
             var tf = new Rect(cr.x + 190f, cr.y + 48f, Mathf.Min(320f, iw - 410f), 38f);
             uiRects.Add(tf);
@@ -367,7 +367,7 @@ namespace GameClient
             }
             GUILayout.EndScrollView();
             GUILayout.EndArea();
-            GUI.Label(new Rect(x, r.yMax - 38f, iw, 24f), "<size=12><color=#b08a80>Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.</color></size>");
+            GUI.Label(new Rect(x, r.yMax - 38f, iw, 24f), "<size=12><color=#d9bdb2>Çevrimiçi sunucu gelene kadar listedeki loncalar ve üyeler yapay oyunculardır.</color></size>");
             if (join == null) return;
             int ji = guildList.IndexOf(join);
             if (g.TryJoinGuild(join, out var jerr)) { Sync("gjoin " + ji); Toast("Loncaya katıldın: " + join.Name); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); guildTab = 0; scrollPos = Vector2.zero; LastSave(); } else Notice(jerr);

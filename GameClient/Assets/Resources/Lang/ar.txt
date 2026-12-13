@@ -1540,7 +1540,7 @@ Ordu yeri::سعة الجيش
 İnşaat hızı::سرعة البناء
 Saldırı arası::الفاصل بين الهجمات
 Geniş alan hasarı + yanma; 3 saniyede 1 atış::ضرر مساحي واسع + حرق؛ طلقة كل 3 ثوان
-Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::يقتل أي وحدة بطلقة واحدة؛ مدى أطول 30%، طلقة كل 3 ثوان
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış::يقتل أي وحدة بطلقة واحدة؛ مدى أطول 30%، طلقة كل 3.5 ثوان
 Baskıncının bıraktığı ganimet::غنيمة تركها المغير
 üretir, toplayınca depoya geçer::ينتج هنا؛ اجمعه لينتقل إلى المخزن
 Asker eğitir, ordu yeri verir::يدرب الجنود ويزيد سعة الجيش

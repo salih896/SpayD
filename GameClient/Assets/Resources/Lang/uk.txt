@@ -1540,7 +1540,7 @@ Ordu yeri::Місце в армії
 İnşaat hızı::Швидкість будівництва
 Saldırı arası::Інтервал атаки
 Geniş alan hasarı + yanma; 3 saniyede 1 atış::Широка шкода по площі + горіння; 1 постріл на 3 с
-Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::Вбиває будь-кого з одного пострілу; дальність +30%, 1 постріл на 3 с
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış::Вбиває будь-кого з одного пострілу; дальність +30%, 1 постріл на 3,5 с
 Baskıncının bıraktığı ganimet::Здобич нальотчика
 üretir, toplayınca depoya geçer::виробляється тут; збери, щоб відправити на склад
 Asker eğitir, ordu yeri verir::Навчає солдатів, дає місце в армії

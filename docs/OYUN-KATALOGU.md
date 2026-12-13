@@ -1,23 +1,31 @@
-# Oyun Kataloğu (15.11.2026)
+# Oyun Kataloğu (asker ve kule tabloları 13.12.2026)
 Tüm sayılar GEÇİCİ (dengeleme). Seviye ölçeği: can/hasar/üretim = taban × (100 + 20l + 2l²)% (l = seviye−1; Sv10 ≈ 4,4×, Sv30 ≈ 23,6×).
 
-## 1. Askerler (10)
+## 1. Askerler (16)
 Can/hasar Sv1 değeri. Hedef: Goblin önce kaynak depoları, Atlı Kılıçlı önce kuleler; diğer tüm yer askerleri (Okçu ve Büyücü dahil) yol boyunca en yakın yapıya, uçanlar kuş uçuşu en yakın yapıya saldırır (Duvar yakındaki yer askerlerini üstüne çeker). Aralık = saldırı arası (tick; savaş ekranda saniyede 6 tick ilerler, yani 10 tick ≈ 1,7 sn). Savaş süresi 5 dk. Menzil/hız hücre cinsinden.
 
-| Asker | Açılış | Can | Hasar | Aralık | Menzil | Hız | Özellik | Eğitim maliyeti | Eğitim |
+| Asker | Açılış | Yer | Can | Hasar | İki vuruş arası | Menzil | Zırh | Eğitim | Maliyet |
 |---|---|---|---|---|---|---|---|---|---|
-| Uzun Kılıç | Sv2 | 70 | 14 | 8 | 1,5 | 0,07 | Zırh %10, en yakın yapıya saldırır | 40 odun | 2 dk |
-| Okçu | Sv3 | 60 | 17 | 10 | 2,0 | 0,07 | Uzaktan, kırılgan, en yakın yapı | 45 odun | 3 dk |
-| Goblin | Sv4 | 35 | 13 | 6 | 1,5 | 0,16 | Çok hızlı, önce kaynak depoları, sonra diğer yapılar; tuzaklardan etkilenmez | 20 odun | 2 dk |
-| Mızraklı | Sv5 | 150 | 12 | 10 | 2,0 | 0,04 | Zırh %30 | 60 odun, 15 taş | 5 dk |
-| Büyücü | Sv7 | 50 | 43 | 18 | 2,0 | 0,06 | Alan hasarı 1,5, ateş direnci %25 | 70 odun, 30 taş | 5 dk |
-| Atlı Kılıçlı | Sv9 | 260 | 22 | 10 | 1,5 | 0,15 | Zırh %20, atlı, önce kuleler, sonra diğer yapılar | 90 odun, 60 taş | 10 dk |
-| Peri | Sv11 | 55 | 9 | 8 | 2,0 | 0,10 | Uçar, yolu izlemez | 100 odun, 80 taş | 5 dk |
-| Dev | Sv13 | 600 | 30 | 15 | 1,5 | 0,03 | Zırh %25, en yakın yapı | 160 odun, 110 taş | 10 dk |
-| Mancınık | Sv17 | 140 | 70 | 35 | 2,0 | 0,03 | Kuşatma, alan 1,5 | 220 odun, 140 taş, 60 altın | 10 dk |
-| Ejderha Binicisi | Sv21 | 420 | 34 | 12 | 2,0 | 0,09 | Uçar, alan 1,0, ateş direnci %50 | 260 odun, 200 taş, 110 altın | 10 dk |
+| Uzun Kılıç | Sv3 | 1 | 94 | 17 | 1,33 sn | 1,5 | %10 | 30 sn | 40 odun |
+| Okçu | Sv3 | 1 | 43 | 14 | 1,67 sn | 2 | %0 | 30 sn | 45 odun |
+| Büyücü | Sv7 | 2 | 60 | 53 | 3 sn | 2 | %0 | 1 dk 5 sn | 70 odun, 30 taş |
+| Goblin | Sv4 | 1 | 60 | 26 | 1 sn | 1,5 | %0 | 30 sn | 20 odun |
+| Atlı Kılıçlı | Sv9 | 3 | 348 | 30 | 1,67 sn | 1,5 | %20 | 1 dk 35 sn | 90 odun, 60 taş |
+| Mızraklı | Sv5 | 2 | 290 | 22 | 1,67 sn | 2 | %30 | 1 dk | 60 odun, 15 taş |
+| Peri | Sv11 | 2 | 66 | 15 | 1,33 sn | 2 | %0 | 1 dk 5 sn | 100 odun, 80 taş |
+| Dev | Sv13 | 4 | 907 | 46 | 2,5 sn | 1,5 | %25 | 2 dk 20 sn | 160 odun, 110 taş |
+| Mancınık | Sv17 | 4 | 256 | 135 | 5,83 sn | 2 | %0 | 2 dk 25 sn | 220 odun, 140 taş, 60 altın |
+| Ejderha Binicisi | Sv21 | 12 | 964 | 87 | 2 sn | 2 | %0 | 7 dk 40 sn | 250 odun, 200 taş, 110 altın |
+| Kalkanlı | Sv19 | 3 | 294 | 10 | 1,67 sn | 1,5 | %40 | 1 dk 50 sn | 80 odun |
+| Suikastçı | Sv4 | 2 | 117 | 38 | 1,33 sn | 1,5 | %0 | 1 dk | 90 odun, 40 taş |
+| Şifacı | Sv14 | 3 | 84 | 0 | 1,67 sn | 2 | %0 | 1 dk 45 sn | 120 odun, 80 taş |
+| Arbaletli | Sv19 | 3 | 76 | 20 | 1,67 sn | 3 | %0 | 1 dk 50 sn | 150 odun, 90 taş, 40 altın |
+| Bombacı | Sv9 | 2 | 150 | 578 | 1,67 sn | 1,5 | %0 | 1 dk 5 sn | 160 odun, 100 taş, 50 altın |
+| Koçbaşı | Sv5 | 4 | 609 | 26 | 2,5 sn | 1,5 | %30 | 2 dk | 110 odun, 70 taş |
 
-**Orduda kapladığı yer:** Uzun Kılıç/Okçu/Goblin 1, Mızraklı/Peri 2, Büyücü/Atlı 3, Dev 5, Mancınık 6, Ejderha Binicisi 10. Ordu kapasitesi = 20 + 4 × kışla seviyeleri toplamı (yer). Yolda: askerler 3 şeride dağılır, üst üste binmez (Dev ve Mancınık 2 şerit); birbirini engellemez.
+"Açılış": Kalkanlı ve sonrası Akademi araştırmasıyla açılır. Süreler savaşın ekrandaki hızına göredir (saniyede 6 adım).
+
+**Orduda kapladığı yer:** tablodaki "Yer" sütunu. Ordu kapasitesi = 20 + 4 × kışla seviyeleri toplamı (yer). Yolda: askerler 3 şeride dağılır, üst üste binmez (Dev ve Mancınık 2 şerit); birbirini engellemez.
 
 **Geliştirme:** Kışlaya dokununca açılan pencerede tür başına yapılır; işçi + kaynak (eğitim maliyeti × 8 × seviye çarpanı) + süre gerekir. Süre eğitim süresiyle orantılıdır (Goblin hızlı, Dev/Mancınık/Ejderha yavaş). Hedef seviye, kışla seviyesini ve oyuncu seviyesini aşamaz.
 
@@ -45,37 +53,28 @@ Can/hasar Sv1 değeri. Hedef: Goblin önce kaynak depoları, Atlı Kılıçlı �
 
 Atlı'da zırhı binici giyer ve ata da zırh takılır; Ejderha'da binici giyer; Mancınık'ta gövdeye levha ve bayrak eklenir.
 
-**Araştırmayla açılan askerler** (Askerî ağaç; kullanıcı kararı 25.11.2026, değerler GEÇİCİ):
-
-| Asker | Araştırma | Can | Hasar | Aralık | Menzil | Hız | Özellik | Yer |
-|---|---|---|---|---|---|---|---|---|
-| Kalkanlı | Sv4 | 380 | 8 | 10 | 1,5 | 50 | Zırh %40; kuleler önce onu hedefler | 3 |
-| Suikastçı | Sv9 | 80 | 26 | 8 | 1,5 | 140 | Önce kuleler | 2 |
-| Şifacı | Sv14 | 140 | 0 | 10 | 2,0 | 70 | 2 hücredeki askerleri 2 sn'de bir %5 iyileştirir | 3 |
-| Arbaletli | Sv19 | 90 | 26 | 36 | 3,0 | 60 | Kulelere +%40 | 3 |
-| Bombacı | Sv24 | 110 | 200 | — | 1,5 | 110 | Yapıya ulaşınca alan 1,5'te patlar, ölür | 2 |
-
 **Elementler:** Döngü Ateş > Zehir > Buz > Ateş (zayıf elementle saldıran %40 az; aynı savunma elementi %35 direnç; Ok/Büyü/Şimşek nötr). Askerlere saldırı/savunma elementi kışladan, savunma elementi (Ateş/Buz/Zehir Kalkanı) yalnızca Duvara, element menüsünden verilir; Okçu Kulesi yalnızca saldırı elementi alır.
 
-## 2. Kuleler (2 tür + 6 element) — kullanıcı kararı 25.11.2026
+## 2. Kuleler (2 tür + 7 element) — kullanıcı kararı 25.11.2026
 Hedef: önce yakın dövüşçüler, yoksa uzaktan saldıranlar; aynı grupta canı (yüzde) en az olan. Hakkı: başta 3, Akademi "Kule Hakkı I-V" (Sv3/6/10/15/20) ile en çok 8. Kuleler yola bağlı olmalıdır (yalnızca sağ/sol/üst/alt).
 
 | Kule | Açılış | Can | Hasar | Aralık | Menzil | Özellik | Kurulum |
 |---|---|---|---|---|---|---|---|
 | Okçu Kulesi | Sv2 | 1000 | 20 | 5 | 2,5 | Havayı da vurur; element alabilir | 120 odun |
-| Duvar | Sv4 | 3200 | — | — | — | Saldırmaz; 2,5 hücredeki yer askerlerini üstüne çeker | 160 odun |
+| Duvar | Sv4 | 5000 | — | — | — | Saldırmaz; 2,5 hücredeki yer askerlerini üstüne çeker | 160 odun |
 
 **Okçu Kulesi elementleri** (önce Akademi > Element ağacı Sv1'de araştırılır; sonra kuleye tıklanıp 90 sn + biraz kaynakla uygulanır, istenince değiştirilir). Değerler GEÇİCİ:
 
-| Element | Hasar | Aralık | Etki |
-|---|---|---|---|
-| Yok | 20 | 5 | Temel okçu |
-| Ok | 26 | 4 | %20 kritik vuruş (×2) |
-| Ateş | 52 | 25 | Alan 1,2 (yarım hasar) + 3 sn yanma; çok yavaş |
-| Buz | 18 | 7 | 2,5 sn yavaşlatma; 3 sn içinde tekrar vurdukça +%15 donma hasarı (en çok 5 yığın) |
-| Zehir | 14 | 8 | 4 sn zehir (zamanla hasar) + askerin hasarı -%30 |
-| Büyü | 26 | 9 | Uçanlara +%100, zırh delme %30 |
-| Şimşek | 24 | 12 | 2 askere daha sıçrar (%70) |
+| Element | Hasar | İki atış arası | Menzil | Etki |
+|---|---|---|---|---|
+| Yok | 20 | 0,83 sn | 2,5 | Temel okçu |
+| Ok | 9 | 0,67 sn | 2,5 | Her atışta 2 ok (iki askere), hızlı atış, %20 kritik (x2) |
+| Ateş | 16 | 3 sn | 2,5 | Geniş alan hasarı + yanma; 3 saniyede 1 atış |
+| Buz | 41 | 1,17 sn | 2,5 | Yavaşlatır; üst üste vurdukça donma hasarı artar |
+| Zehir | 48 | 1,33 sn | 2,5 | Zehirler (zamanla hasar), askerin hasarını %30 düşürür |
+| Büyü | 58 | 1,5 sn | 2,5 | Uçanlara +%100 hasar, zırhı kısmen deler |
+| Şimşek | 29 | 2 sn | 2,5 | Vurduğu askerin yanındaki 2 askere sıçrar |
+| Balista | 132 | 3,5 sn | 3,25 | Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış |
 
 **Kule geliştirme (kuleye tıkla):** her yükseltme seviye +1 ve seçilen dal +1. Okçu: Saldırı hızı (aralık -%3/puan, en az %40) veya Saldırı hasarı (+%4/puan); can seviyeyle artar. Duvar: Can (+%5/puan) veya Zırh (askerin duvara verdiği hasar -%2/puan, en çok %60).
 

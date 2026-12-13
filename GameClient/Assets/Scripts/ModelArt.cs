@@ -447,19 +447,19 @@ namespace GameClient
                 for (int i = 0; i < 8; i++)
                 {
                     float a = i * 45f * Mathf.Deg2Rad;
-                    VillageArt.Part(crown, VillageArt.Shape.Cone, new Vector3(Mathf.Sin(a) * 0.078f, 0.225f, Mathf.Cos(a) * 0.078f) * k, new Vector3(0.035f, i % 2 == 0 ? 0.07f : 0.045f, 0.035f) * k, i % 2 == 0 ? gold : red);
+                    VillageArt.Part(crown, VillageArt.Shape.Cone, new Vector3(Mathf.Sin(a) * 0.078f, i % 2 == 0 ? 0.225f : 0.213f, Mathf.Cos(a) * 0.078f) * k, new Vector3(0.035f, i % 2 == 0 ? 0.07f : 0.045f, 0.035f) * k, i % 2 == 0 ? gold : red);
                 }
             }
             var flag = On("chest", "guildFlag");
             if (flag != null) // sırtta sancak: direk, kumaş, altın uç
             {
-                VillageArt.Part(flag, VillageArt.Shape.Cyl, new Vector3(0.06f, 0.22f, -0.11f) * k, new Vector3(0.014f, 0.24f, 0.014f) * k, VillageArt.Mat(new Color(0.42f, 0.27f, 0.13f)));
+                VillageArt.Part(flag, VillageArt.Shape.Cyl, new Vector3(0.06f, 0.2f, -0.11f) * k, new Vector3(0.014f, 0.54f, 0.014f) * k, VillageArt.Mat(new Color(0.42f, 0.27f, 0.13f)));
                 VillageArt.Part(flag, VillageArt.Shape.Box, new Vector3(0.15f, 0.36f, -0.11f) * k, new Vector3(0.17f, 0.15f, 0.008f) * k, red);
                 VillageArt.Part(flag, VillageArt.Shape.Box, new Vector3(0.15f, 0.285f, -0.11f) * k, new Vector3(0.17f, 0.016f, 0.01f) * k, gold);
                 VillageArt.Part(flag, VillageArt.Shape.Ball, new Vector3(0.15f, 0.365f, -0.115f) * k, new Vector3(0.06f, 0.06f, 0.014f) * k, gold);
                 VillageArt.Part(flag, VillageArt.Shape.Cone, new Vector3(0.06f, 0.49f, -0.11f) * k, new Vector3(0.035f, 0.055f, 0.035f) * k, gold);
             }
-            VillageArt.LevelEffectsPublic(root, 30, 1.4f, look.Height * 1.1f);
+            VillageArt.LevelEffectsPublic(root, Mathf.Min(level, 19), 1.4f, look.Height * 1.1f); // hale yok: yerinde taç var
             return root;
         }
 

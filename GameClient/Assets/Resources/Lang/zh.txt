@@ -1540,7 +1540,7 @@ Ordu yeri::军队容量
 İnşaat hızı::建造速度
 Saldırı arası::攻击间隔
 Geniş alan hasarı + yanma; 3 saniyede 1 atış::大范围伤害+燃烧;每3秒1发
-Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::一发击杀任何单位;射程+30%,每3秒1发
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış::一发击杀任何单位;射程+30%,每3.5秒1发
 Baskıncının bıraktığı ganimet::袭击者留下的战利品
 üretir, toplayınca depoya geçer::在此生产,收集后进入仓库
 Asker eğitir, ordu yeri verir::训练士兵,增加军队容量

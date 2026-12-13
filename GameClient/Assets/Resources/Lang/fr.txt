@@ -1540,7 +1540,7 @@ Ordu yeri::Places d'armée
 İnşaat hızı::Vitesse de construction
 Saldırı arası::Intervalle d'attaque
 Geniş alan hasarı + yanma; 3 saniyede 1 atış::Larges dégâts de zone + brûlure ; 1 tir toutes les 3 s
-Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3 saniyede 1 atış::Tue toute unité en un tir ; portée +30%, 1 tir toutes les 3 s
+Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış::Tue toute unité en un tir ; portée +30%, 1 tir toutes les 3,5 s
 Baskıncının bıraktığı ganimet::Butin laissé par le pillard
 üretir, toplayınca depoya geçer::est produit ici ; récolte pour l'envoyer au dépôt
 Asker eğitir, ordu yeri verir::Entraîne des soldats, donne des places d'armée

@@ -111,6 +111,21 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void Guild_TinyDonations_GiveNoXpOrTreasury()
+        {
+            var g = GameState.NewGame();
+            for (int l = 1; l < 5; l++) g.TotalXp += GameCore.Progression.ProgressionRules.XpToNextLevel(l);
+            Assert.IsTrue(g.TryCreateGuild("Deneme", out var err), err);
+            g.Wallet.SetAmount(ResourceType.Wood, 400);
+            int xp = g.MyGuild.Xp, tr = g.MyGuild.Treasury;
+            for (int i = 0; i < 50; i++) Assert.IsTrue(g.TryDonate(ResourceType.Wood, 1, out err), err);
+            Assert.AreEqual(xp, g.MyGuild.Xp); Assert.AreEqual(tr, g.MyGuild.Treasury);
+            Assert.IsTrue(g.TryDonate(ResourceType.Wood, 100, out err), err);
+            Assert.AreEqual(xp + 2, g.MyGuild.Xp); Assert.AreEqual(tr + 10, g.MyGuild.Treasury);
+            Assert.IsFalse(g.TryDonate(ResourceType.Wood, -5, out _)); Assert.IsFalse(g.TryTakeFromGuild(ResourceType.Wood, -5, out _));
+        }
+
+        [Test]
         public void Guild_ReturnRate_From20To50_ForEveryResource()
         {
             // kullanıcı örneği 13.12.2026: 100 demir bağışla → ilk lonca seviyesinde 20, en gelişmişinde 50 demir geri alınır
