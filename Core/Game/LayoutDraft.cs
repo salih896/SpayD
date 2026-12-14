@@ -245,6 +245,8 @@ namespace GameCore.Game
         public DraftItem AddNew(DraftKind kind, int type, out string error)
         {
             error = null;
+            // güvenilmeyen istemciden gelebilir (FromOps): tanımsız numara katalog dizisinden taşmasın
+            if (kind == DraftKind.Building && !Enum.IsDefined(typeof(BuildingType), type) || kind == DraftKind.Tower && !Enum.IsDefined(typeof(TowerType), type)) { error = "Bozuk düzenleme"; return null; }
             int lvl = g.Level;
             var it = new DraftItem { Kind = kind };
             switch (kind)

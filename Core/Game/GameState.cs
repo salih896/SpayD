@@ -208,8 +208,9 @@ namespace GameCore.Game
             return true;
         }
 
-        /// <summary>Parşömenin lonca parası fiyatı: elmas fiyatı × depo boyu (deposu büyüyen oyuncunun lonca parası da büyür).</summary>
-        public int GuildScrollPrice(int i) => DiamondShop.SpeedCosts[i] * Math.Max(5, CapacityOf(ResourceType.Wood) / 400);
+        private static readonly int[] GuildScrollBase = { 1, 3, 5, 9, 45, 85, 240, 450 }; // elmas fiyatından bağımsız (#186 elması ucuzlattı, lonca parası aynı kaldı)
+        /// <summary>Parşömenin lonca parası fiyatı: taban × depo boyu (deposu büyüyen oyuncunun lonca parası da büyür).</summary>
+        public int GuildScrollPrice(int i) => GuildScrollBase[i] * Math.Max(5, CapacityOf(ResourceType.Wood) / 400);
 
         public bool TryBuyGuildScroll(SpeedKind kind, int i, out string error)
         {

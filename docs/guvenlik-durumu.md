@@ -27,3 +27,7 @@
 - `Auth:Key` ve veritabanı parolası ortam değişkeni / gizli kasada; `ASPNETCORE_ENVIRONMENT=Production`.
 - Veritabanı yedeği ve sunucu günlükleri.
 - Elmas satın alma: mağaza fişi sunucuda doğrulanmadan elmas verilmez (şu an satın alma yok).
+
+## 15.12.2026 rastgele oyuncu denemesi
+- 600 oyuncu, yaklaşık 900 bin rastgele ve bozuk komut; 1500 oynanmış savaş kodu. Çökme, eksi kaynak ve kayıtta kaybolan bilgi arandı.
+- **Bulunan ve düzeltilen:** Köy Düzeni paketinde olmayan bir bina/kule numarası sunucu hatasına (500) yol açıyordu; artık "Bozuk düzenleme" diye reddedilir. Küçük hali her testte çalışır (`RandomPlayTests`).

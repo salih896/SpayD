@@ -277,5 +277,5 @@
 185. **Peri iyileştirmesi sınırlı (13.12.2026, #180 denge isteğinin devamı):** her Peri yakındaki askerleri iyileştiriyordu ve bu sınırsız üst üste biniyordu. Yalnız Peri üreten oyuncu Sv25'te 100 dengeli savaşın 73'ünü kazanıyordu. Artık bir askeri 2 saniyelik sürede en çok 2 Peri iyileştirir (`MaxFairyHeals`). Şifacı bu sınıra girmez. Hasarı da 15'ten 13'e indi. Sonuç (yalnız Peri, 100 savaşta zafer): Sv25'te 73'ten 28'e, Sv30'da 42'den 37'ye.
 186. **Elmas fiyatları (kullanıcı isteği 15.12.2026: "elmas fiyatlarını da belirle ögelerin elmas sayısını arttırıp azaltabilirsin"):** #123, #124, #125 ve #128'deki fiyatların yerine geçer.
     - **Gerçek para:** 100 / 550 / 1200 / 2500 / 6500 / 14000 elmas = 0,99 / 4,99 / 9,99 / 19,99 / 49,99 / 99,99 $. Büyük pakette elmas hep daha ucuz (500'lük paket bu yüzden 550 oldu). Ödeme hâlâ kurulu değil, satış yok.
-    - **Süre kısaltma:** 1/3/5/10 dk, 1/2/6/12 saat = 1/2/3/5/20/36/96/180 elmas. **Üretim +%100:** 1/2/3/6/12/24 saat = 10/19/27/52/98/180. **Çark:** 15. Lonca Askeri sınıf değişimi 100 kalır.
+    - **Süre kısaltma:** 1/3/5/10 dk, 1/2/6/12 saat = 1/2/3/5/20/36/96/180 elmas. **Üretim +%100:** 1/2/3/6/12/24 saat = 10/19/27/52/98/180. **Çark:** 15. Lonca Askeri sınıf değişimi 100 kalır. Lonca mağazasındaki parşömenlerin lonca parası fiyatı değişmez.
     - Satış adımları: docs/store/ELMAS-SATIS-REHBERI.md.

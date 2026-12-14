@@ -8,7 +8,7 @@
 - Gizlilik sayfası: `gizlilik.html` (10 dil, tek dosya). Yayınlanmadı; bir siteye koyup adresini yaz.
 - Elmas fiyatları ve satış adımları: `ELMAS-SATIS-REHBERI.md`.
 
-## Senden gerekenler
+## Senden gerekenler (adım adım: `YAYIN-ADIMLARI.md`)
 1. Oyun adı ve paket kimliği (ilk yayından sonra değişmez).
 2. Destek e-postası ve herkese açık gizlilik sayfası adresi: `VillageBootstrap.Menu.cs` içindeki `SupportEmail`, `PrivacyUrl`.
 3. Google Play Console ve Apple Developer hesabı (ücretli, kimlik doğrulamalı).

@@ -437,6 +437,7 @@ namespace GameCore.Tests
         [Test]
         public void DiamondPrices_BiggerIsAlwaysBetterValue()
         {
+            var gs = GameState.NewGame(); Assert.AreEqual(45 * gs.GuildScrollPrice(0), gs.GuildScrollPrice(4), "lonca fiyatı elmas fiyatına bağlı değil");
             for (int i = 1; i < DiamondShop.SpeedCosts.Length; i++)
                 Assert.Less((long)DiamondShop.SpeedCosts[i] * DiamondShop.SpeedSeconds[i - 1], (long)DiamondShop.SpeedCosts[i - 1] * DiamondShop.SpeedSeconds[i], "uzun parşömenin dakikası ucuz: " + i);
             for (int i = 1; i < DiamondShop.BoostHours.Length; i++)
