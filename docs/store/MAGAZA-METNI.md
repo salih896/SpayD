@@ -104,3 +104,20 @@ Tam:
 - 16種類の兵士と全15章のキャンペーン
 - ギルド兵、週ごとのイベント、軍で探索するマップ
 - 小さなダウンロードサイズ、10言語対応
+
+## App Store alanları (15.12.2026)
+
+Alt başlık en çok 30, anahtar kelimeler en çok 100 karakter (hepsi sınırın içinde). Uzun açıklama ve görseller yukarıdakiyle aynı. "Yenilikler": ilk sürümde istenmez.
+
+| Dil | Alt başlık | Anahtar kelimeler |
+|---|---|---|
+| Türkçe | Köyünü kur, bossları durdur | kule savunma,strateji,köy,ordu,boss,tuzak,lonca,kale,asker,savaş,sefer,büyücü,çevrimdışı |
+| English | Build towers, stop 12 bosses | tower defense,strategy,village,army,boss,trap,guild,castle,soldier,battle,campaign,offline |
+| Deutsch | Türme bauen, 12 Bosse stoppen | Tower Defense,Strategie,Dorf,Armee,Boss,Falle,Gilde,Burg,Soldat,Kampf,Kampagne,offline |
+| Français | Bâtis des tours, bats 12 boss | tower defense,stratégie,village,armée,boss,piège,guilde,château,soldat,combat,hors ligne |
+| Español | Crea torres y frena a 12 jefes | tower defense,estrategia,aldea,ejército,jefe,trampa,gremio,castillo,soldado,batalla,offline |
+| Русский | Башни, деревня и 12 боссов | башни,защита,стратегия,деревня,армия,босс,ловушка,гильдия,замок,солдат,битва,офлайн |
+| Українська | Вежі, село та 12 босів | вежі,захист,стратегія,село,армія,бос,пастка,гільдія,замок,солдат,битва,офлайн |
+| العربية | ابن أبراجك وأوقف 12 زعيما | دفاع,أبراج,استراتيجية,قرية,جيش,زعيم,فخ,نقابة,قلعة,جندي,معركة,بدون إنترنت |
+| 中文 | 建塔防守，击败12个首领 | 塔防,策略,村庄,军队,首领,陷阱,公会,城堡,士兵,战斗,单机,离线 |
+| 日本語 | タワーを築き12体のボスを倒せ | タワーディフェンス,戦略,村,軍隊,ボス,罠,ギルド,城,兵士,バトル,オフライン |

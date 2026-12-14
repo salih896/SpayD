@@ -67,7 +67,11 @@ namespace GameClient
             if (inflightN <= 0) inflightId = null;
         }
 
+#if STORE_BUILD
+        private static void ReadOnlineFlag() { online = false; } // sunucu açılana kadar: test sürümünden kalan ayar oyunu "BAĞLANTI YOK" ekranında kilitlemesin
+#else
         private static void ReadOnlineFlag() { online = PlayerPrefs.GetInt("online", 0) == 1; }
+#endif
 
         /// <summary>Başarılı yerel işlemin satırını sunucu kuyruğuna ekler (çevrimdışı modda hiçbir şey yapmaz).</summary>
         private void Sync(string line)

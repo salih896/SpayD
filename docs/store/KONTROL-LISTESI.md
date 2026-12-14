@@ -1,7 +1,7 @@
 # Mağaza kontrol listesi (15.12.2026)
 
 ## Hazır
-- Google Play paketi: `Tools > Android > AAB Olustur (Play)`; hedef API 36 (31.08.2026'dan beri zorunlu), arm64, 16 KB sayfa uyumlu, internet izni yok, test araçları ve çevrim içi "Oyuncular" sekmesi yok.
+- Google Play paketi: `Tools > Android > AAB Olustur (Play)`; hedef API 36 (31.08.2026'dan beri zorunlu), arm64, 16 KB sayfa uyumlu, oyun kategorisi, test araçları ve çevrim içi "Oyuncular" sekmesi yok.
 - iOS Xcode projesi: `Tools > iOS > Xcode Projesi Olustur`; iOS 15+, PrivacyInfo, ITSAppUsesNonExemptEncryption=false, 1024 simge, 10 dil bildirilir.
 - Uygulama içi: gizlilik, koşullar, lisanslar, hesap/veri silme, çark şansları.
 - Görseller: `play-icon-512.png`, `play-feature-1024x500.png`, `ekran/` klasöründe mağaza ölçülerinde ekran görüntüleri.
@@ -19,6 +19,7 @@
 6. Google Play: yeni kişisel hesapta 12 kişiyle 14 gün kapalı test şart (kaynak: support.google.com/googleplay/android-developer/answer/14151465). 12 Android kullanıcısını şimdiden bul.
 
 ## Konsol cevapları (bu sürüm için)
+- İzinler (pakette ölçüldü, 15.12.2026): INTERNET ve ACCESS_NETWORK_STATE de var (Unity ağ kodu ekliyor); mağaza sürümünde çevrim içi mod kapalı olduğu için hiçbir yere bağlanılmaz.
 - İzinler (12.12.2026): yerel bildirim için POST_NOTIFICATIONS (Android 13+) ve ilk zafer titreşimi için VIBRATE eklendi. Bildirimler cihazda kurulur, veri göndermez.
 - Play Veri güvenliği: veri toplanmıyor, paylaşılmıyor. Apple App Privacy: Data Not Collected.
 - Reklam: yok. Uygulama içi satın alma: yok. Hesap: yerel misafir, uygulama içinden silinir.
