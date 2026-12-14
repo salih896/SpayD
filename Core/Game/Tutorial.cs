@@ -1,3 +1,4 @@
+using GameCore.Progression;
 using GameCore.Combat;
 
 namespace GameCore.Game
@@ -51,7 +52,7 @@ namespace GameCore.Game
                 case Campaign1: return "Saldırmayı öğren: SALDIR'a bas, SEFER sekmesinde ilk bölümü kazan. Ordu bölümden gelir, kendi askerlerin harcanmaz.";
                 case Barracks:
                     return Waiting(g)
-                        ? "Kışla Sv " + ContentCatalog.Building(BuildingType.Barracks).UnlockLevel + "'te açılır. Yapılarını geliştir, görevleri tamamla ve Sefer bölümlerini kazan: hepsi XP verir."
+                        ? "Kışla Sv " + ProgressionRules.At(ContentCatalog.Building(BuildingType.Barracks).UnlockLevel) + " açılır. Yapılarını geliştir, görevleri tamamla ve Sefer bölümlerini kazan: hepsi XP verir."
                         : "Kışla kur: KÖY DÜZENİ'nde Bina sekmesinden Kışlayı yerleştir ve ONAYLA.";
                 case Train: return "Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.";
                 case PlayerAttack: return "İlk gerçek saldırın: SALDIR'a bas, OYUNCULAR sekmesinden bir rakip seç. Kazanınca yağma ve kupa alırsın.";

@@ -435,6 +435,18 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void DiamondPrices_BiggerIsAlwaysBetterValue()
+        {
+            for (int i = 1; i < DiamondShop.SpeedCosts.Length; i++)
+                Assert.Less((long)DiamondShop.SpeedCosts[i] * DiamondShop.SpeedSeconds[i - 1], (long)DiamondShop.SpeedCosts[i - 1] * DiamondShop.SpeedSeconds[i], "uzun parşömenin dakikası ucuz: " + i);
+            for (int i = 1; i < DiamondShop.BoostHours.Length; i++)
+                Assert.Less(DiamondShop.BoostCost(i) * DiamondShop.BoostHours[i - 1], DiamondShop.BoostCost(i - 1) * DiamondShop.BoostHours[i], "uzun üretim artışının saati ucuz: " + i);
+            Assert.AreEqual(DiamondShop.PackDiamonds.Length, DiamondShop.PackUsdCents.Length);
+            for (int i = 1; i < DiamondShop.PackDiamonds.Length; i++)
+                Assert.Greater((long)DiamondShop.PackDiamonds[i] * DiamondShop.PackUsdCents[i - 1], (long)DiamondShop.PackDiamonds[i - 1] * DiamondShop.PackUsdCents[i], "büyük pakette elmas ucuz: " + i);
+        }
+
+        [Test]
         public void Wheel_FreeDaily_ThenCostsDiamonds_RenewsEachSpin_ReloadSafe()
         {
             // approved #126, #128
@@ -586,14 +598,17 @@ namespace GameCore.Tests
             Assert.AreEqual("Sieg III: Gewinne 10 Kämpfe", de.T("Zafer III: 10 savaş kazan"));
             Assert.AreEqual("24 Std. Produktion +100%", de.T("24 saat üretim +%100"));
             Assert.AreEqual("Cavalier Niv. 5", fr.T("Atlı Kılıçlı Sv 5"));
-            Assert.AreEqual("Pas assez de Bois: 3200 / 4050", fr.T("Yetersiz Odun: 3200 / 4050"));
+            Assert.AreEqual("Pas assez de bois: 3200 / 4050", fr.T("Yetersiz Odun: 3200 / 4050"));
             var ru = new Translator(LangFile("ru")); var uk = new Translator(LangFile("uk")); var es = new Translator(LangFile("es")); var ar = new Translator(LangFile("ar"));
-            Assert.AreEqual("Не хватает Дерево: 3200 / 4050", ru.T("Yetersiz Odun: 3200 / 4050"));
+            Assert.AreEqual("3 алмаза", ru.T("3 elmas")); Assert.AreEqual("12 алмазов", ru.T("12 elmas")); Assert.AreEqual("22 діаманти", uk.T("22 elmas"));
+            Assert.AreEqual("Вы пожертвовали 100 камня", ru.T("Sen 100 " + GameState.ResLow(ResourceType.Stone) + " bağışladın"));
+            Assert.AreEqual("Дорога «Камень» открывается на ур. 5", ru.T("Taş yol Sv 5'te açılır"));
+            Assert.AreEqual("Не хватает дерева: 3200 / 4050", ru.T("Yetersiz Odun: 3200 / 4050"));
             Assert.AreEqual("Вершник Рів. 5", uk.T("Atlı Kılıçlı Sv 5"));
             Assert.AreEqual("Victoria III: Gana 10 batallas", es.T("Zafer III: 10 savaş kazan"));
             var zh = new Translator(LangFile("zh")); var ja = new Translator(LangFile("ja"));
             Assert.AreEqual("骑兵 等级 5", zh.T("Atlı Kılıçlı Sv 5"));
-            Assert.AreEqual("不足 木材: 3200 / 4050", zh.T("Yetersiz Odun: 3200 / 4050"));
+            Assert.AreEqual("木材不足: 3200 / 4050", zh.T("Yetersiz Odun: 3200 / 4050"));
             Assert.AreEqual("騎兵 Lv 5", ja.T("Atlı Kılıçlı Sv 5"));
             Assert.AreEqual("勝利 III: 10回勝利する", ja.T("Zafer III: 10 savaş kazan"));
             foreach (var r in ResearchCatalog.All) foreach (var t in new[] { de, fr, es, ru, uk, ar, zh, ja })
@@ -644,6 +659,13 @@ namespace GameCore.Tests
             Assert.AreEqual("12/30 \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام 12/30"));
             Assert.AreEqual("+25% \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام +25%"));
             Assert.AreEqual("(5) \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام (5)"));
+            // ayrı sayılar sağdan sola sıralanır ("Sv 2 | 5 sn" ters okunmasın); kesir ve saat bütün kalır, ok yönü döner
+            Assert.AreEqual("5 | 2 \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام 2 | 5"));
+            Assert.AreEqual("23% :2 \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام 2: 23%"));
+            Assert.AreEqual("48 / 200 XP   2 \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام 2   48 / 200 XP"));
+            Assert.AreEqual("1:30 \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام 1:30"));
+            Assert.AreEqual("2 \uFEE1\uFEFC\uFEB3 ← 1 \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام 1 → سلام 2"));
+            Assert.AreEqual("147 → 188 \uFEE1\uFEFC\uFEB3", RtlText.Visual("سلام 147 → 188"));
             // etiketler dengeli kalır
             Assert.AreEqual("<b>5</b><size=14> \uFEE1\uFEFC\uFEB3</size>".Length, RtlText.Visual("<size=14>سلام </size><b>5</b>").Length);
             Assert.AreEqual("abc <b>12</b>", RtlText.Visual("abc <b>12</b>"));
@@ -654,15 +676,40 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void LevelSuffix_FollowsTurkishPronunciation()
+        {
+            var want = new[] { "1'de", "3'te", "6'da", "7'de", "9'da", "10'da", "19'da", "20'de", "24'te", "26'da", "30'da", "40'ta", "100'de" };
+            foreach (var w in want) Assert.AreEqual(w, GameCore.Progression.ProgressionRules.At(int.Parse(w.Split('\'')[0])));
+        }
+
+        [Test]
         public void English_ComposedTexts()
         {
             // approved #131: parçalardan birleşen metinler
             var t = English();
             Assert.AreEqual("<size=14>Cavalry Lv 5</size>", t.T("<size=14>Atlı Kılıçlı Sv 5</size>"));
-            Assert.AreEqual("Not enough Wood: 3200 / 4050", t.T("Yetersiz Odun: 3200 / 4050"));
+            Assert.AreEqual("Not enough wood: 3200 / 4050", t.T("Yetersiz Odun: 3200 / 4050"));
             Assert.AreEqual("Not enough storage: 4050 wood needed but you can hold only 4000. Upgrade Lumber Depot first.", t.T("Depo yetersiz: 4050 odun gerekli ama depon en çok 4000 alır. Önce Kereste Deposu yükselt."));
             Assert.AreEqual("Not enough storage: 4050 wood needed but you can hold only 4000. Lumber Depot is maxed: research storage or level up.", t.T("Depo yetersiz: 4050 odun gerekli ama depon en çok 4000 alır. Kereste Deposu en üst seviyede: depo araştırması yap ya da seviye atla."));
             Assert.AreEqual("Archer unlocks at Lv 7", t.T("Okçu Sv 7'de açılır"));
+            Assert.AreEqual("Stores: Wood", t.T("Odun saklar"));
+            Assert.AreEqual("1 soldier trained", t.T("1 asker eğitildi"));
+            Assert.AreEqual("12 soldiers trained", t.T("12 asker eğitildi"));
+            Assert.AreEqual("up to Lv 14  ", t.T("en çok Sv 14  "));
+            Assert.AreEqual("(9 in training)", t.T("(9 yer eğitimde)"));
+            Assert.AreEqual("Win 1 battle", t.T("1 savaş kazan"));
+            Assert.AreEqual("Collected: +120 wood  (depot full, 50 left in the buildings)", t.T("Toplandı: +120 odun  (depo doldu, 50 binada kaldı)"));
+            Assert.AreEqual("Blast trap unlocks at Lv 15: Explodes once: heavy damage around", t.T("Patlayıcı tuzağı Sv 15'te açılır: Bir kez patlar: çevresindeki askerlere büyük hasar"));
+            Assert.AreEqual("My Village Defense invite code: ABC123", t.T("Köy Savunması davet kodum: ABC123"));
+            Assert.AreEqual("This region needs Lv 8", t.T("Bu bölge Sv 8'de açılır"));
+            Assert.AreEqual("Nothing to collect", t.T("Toplanacak kaynak yok"));
+            Assert.AreEqual("North Wind is full", t.T("Kuzey Rüzgarı dolu")); Assert.AreEqual("Storage full", t.T("Depo dolu"));
+            Assert.AreEqual("Win 25 battles", t.T("25 savaş kazan"));
+            Assert.AreEqual("+1 Tower slot", t.T("+1 Kule hakkı"));
+            Assert.AreEqual("+2 trap slots", t.T("+2 tuzak hakkı"));
+            Assert.AreEqual("Blast trap", t.T("Patlayıcı tuzak"));
+            Assert.AreEqual("3 min building scroll", t.T("3 dk yapı parşömeni"));
+            Assert.AreEqual("North Wind guild founded", t.T("Kuzey Rüzgarı loncası kuruldu"));
             Assert.AreEqual("Win 12 battles this week", t.T("Bu hafta 12 savaş kazan")); // tam cümle kalıptan önce gelir
             Assert.AreEqual("Raids start at Lv 5", t.T("Baskınlar Sv5'te başlar"));
             Assert.AreEqual("(unlocks at Lv 21 for you; free in the test)", t.T("(senin için Sv 21'de açılır; testte serbest)"));

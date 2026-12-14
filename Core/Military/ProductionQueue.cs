@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using GameCore.Progression;
 using GameCore.Combat;
 using GameCore.Economy;
 
@@ -34,7 +35,7 @@ namespace GameCore.Military
         public bool TryEnqueue(SoldierType type, Wallet wallet, int playerLevel, out string error)
         {
             var def = ContentCatalog.Soldier(type);
-            if (playerLevel < def.UnlockLevel) { error = def.Name + " Sv " + def.UnlockLevel + "'da açılır"; return false; }
+            if (playerLevel < def.UnlockLevel) { error = def.Name + " Sv " + ProgressionRules.At(def.UnlockLevel) + " açılır"; return false; }
             if (!wallet.TrySpend(def.Cost, playerLevel, SpendArea.Training, out error)) return false;
             items.Add(new ProductionItem { Type = type, RemainingSeconds = def.TrainTime, Cost = def.Cost });
             return true;

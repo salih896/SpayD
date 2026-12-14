@@ -142,7 +142,7 @@ namespace GameCore.Game
         {
             error = null;
             if (MyGuild != null) { error = "Zaten bir loncadasın"; return false; }
-            if (Level < Guild.UnlockLevel) { error = "Lonca Sv " + Guild.UnlockLevel + "'te açılır"; return false; }
+            if (Level < Guild.UnlockLevel) { error = "Lonca Sv " + ProgressionRules.At(Guild.UnlockLevel) + " açılır"; return false; }
             name = (name ?? "").Trim().Replace('\n', ' ').Replace('\r', ' ');
             if (name.Length < 3 || name.Length > 20) { error = "Lonca adı 3-20 harf olmalı"; return false; }
             for (int i = 0; i < name.Length; i++)
@@ -169,7 +169,7 @@ namespace GameCore.Game
         {
             error = null;
             if (MyGuild != null) { error = "Zaten bir loncadasın"; return false; }
-            if (Level < Guild.UnlockLevel) { error = "Lonca Sv " + Guild.UnlockLevel + "'te açılır"; return false; }
+            if (Level < Guild.UnlockLevel) { error = "Lonca Sv " + ProgressionRules.At(Guild.UnlockLevel) + " açılır"; return false; }
             if (l.Members >= l.Capacity) { error = l.Name + " dolu"; return false; }
             if (Trophies < l.MinTrophies) { error = "Kupa şartı " + l.MinTrophies + " (sende " + Trophies + ")"; return false; }
             MyGuild = Guild.Join(l, Level, Trophies);
@@ -199,7 +199,7 @@ namespace GameCore.Game
             if (MyGuild == null) { error = "Önce bir loncaya katıl"; return false; }
             if (!ResourceRules.IsUnlocked(Config, t, Level)) { error = ResName(t) + " henüz açılmadı"; return false; }
             if (amount <= 0) { error = "Geçersiz miktar"; return false; }
-            if (MyGuild.Stock[(int)t] < amount) { error = "Lonca deposunda bu kadar " + ResName(t) + " yok"; return false; }
+            if (MyGuild.Stock[(int)t] < amount) { error = "Lonca deposunda bu kadar " + ResLow(t) + " yok"; return false; }
             if (amount > CapacityOf(t) - Wallet.Get(t)) { error = "Depon bu kadarını almaz"; return false; }
             long price = (long)amount * Guild.ValueOf(t);
             if (MyGuild.Coins < price) { error = "Lonca parası yetmiyor (" + MyGuild.Coins + "/" + price + ")"; return false; }
@@ -535,7 +535,7 @@ namespace GameCore.Game
             if (RoadRules.IsMax(cur)) { error = "Bu yol zaten en üst seviyede (Kristal)"; return false; }
             if (IsUpgrading(JobKind.Road, p, SoldierType.Swordsman)) { error = "Bu yol zaten geliştiriliyor"; return false; }
             var next = RoadRules.Next(cur);
-            if (Level < RoadRules.MinLevel(next)) { error = RoadRules.Name(next) + " yol Sv " + RoadRules.MinLevel(next) + "'te açılır"; return false; }
+            if (Level < RoadRules.MinLevel(next)) { error = RoadRules.Name(next) + " yol Sv " + ProgressionRules.At(RoadRules.MinLevel(next)) + " açılır"; return false; }
             if (!RoadTierResearched(next)) { error = "Akademi: Köy Gelişimi'nde Yol Geliştirme " + RoadRules.Rank(next) + " (" + RoadRules.Name(next) + ") araştırması gerekli"; return false; }
             if (FreeBuilders <= 0) { error = "Boşta köylü yok (hepsi çalışıyor)"; return false; }
             var cost = RoadRules.UpgradeCost(next);
@@ -757,7 +757,7 @@ namespace GameCore.Game
                 if (need[i] <= 0) continue;
                 if (!ResourceRules.IsUnlocked(Config, t, Level)) return ResName(t) + " henüz açılmadı";
                 if (need[i] > Wallet.Get(t) && need[i] > CapacityOf(t))
-                    return "Depo yetersiz: " + need[i] + " " + ResName(t).ToLowerInvariant() + " gerekli ama depon en çok " + CapacityOf(t) + " alır. "
+                    return "Depo yetersiz: " + need[i] + " " + ResLow(t) + " gerekli ama depon en çok " + CapacityOf(t) + " alır. "
                         + (DepotCanGrow(t) ? "Önce " + DepotNames[i] + " yükselt." : DepotNames[i] + " en üst seviyede: depo araştırması yap ya da seviye atla.");
             }
             for (int i = 0; i < 4; i++)
@@ -768,6 +768,8 @@ namespace GameCore.Game
             return null;
         }
 
+        /// <summary>Sayının yanında: "5 odun". Çekimli diller küçük harfli yazıdan doğru eki bulur.</summary>
+        public static string ResLow(ResourceType t) => ResName(t).ToLowerInvariant();
         public static string ResName(ResourceType t)
         {
             switch (t) { case ResourceType.Wood: return "Odun"; case ResourceType.Stone: return "Taş"; case ResourceType.Gold: return "Altın"; default: return "Demir"; }
@@ -928,7 +930,7 @@ namespace GameCore.Game
         {
             var def = ContentCatalog.Building(t);
             int lvl = Level;
-            if (lvl < def.UnlockLevel) { error = def.Name + " Sv " + def.UnlockLevel + "'de açılır"; return false; }
+            if (lvl < def.UnlockLevel) { error = def.Name + " Sv " + ProgressionRules.At(def.UnlockLevel) + " açılır"; return false; }
             if (CountBuildings(t) >= MaxCountOf(t))
             {
                 error = def.Name + " sınırı " + MaxCountOf(t) + LimitHint(t);
@@ -952,7 +954,7 @@ namespace GameCore.Game
         {
             var def = ContentCatalog.Tower(t);
             int lvl = Level;
-            if (lvl < def.UnlockLevel) { error = def.Name + " Sv " + def.UnlockLevel + "'de açılır"; return false; }
+            if (lvl < def.UnlockLevel) { error = def.Name + " Sv " + ProgressionRules.At(def.UnlockLevel) + " açılır"; return false; }
             if (Towers.Count >= MaxTowers) { error = "Kule sınırı " + MaxTowers + (MaxTowers < GameRules.MaxTowerSlots ? " — " + SlotResearchHint(ResearchStat.TowerSlot) : ""); return false; }
             var cost = BuildDiscount(GameRules.BuildCost(def.BuildCost, Config, lvl));
             if (!Wallet.CanAfford(cost, lvl, SpendArea.Building, out error)) return false;
@@ -975,7 +977,7 @@ namespace GameCore.Game
             var d = TrapCatalog.Get(t);
             if (d == null) { error = "Geçersiz tuzak"; return false; }
             int lvl = Level;
-            if (lvl < d.UnlockLevel) { error = d.Name + " tuzağı Sv " + d.UnlockLevel + "'te açılır"; return false; }
+            if (lvl < d.UnlockLevel) { error = d.Name + " tuzağı Sv " + ProgressionRules.At(d.UnlockLevel) + " açılır"; return false; }
             if (!Traps.ContainsKey(p) && Traps.Count >= MaxTraps)
             { error = "Tuzak hakkı " + MaxTraps + (MaxTraps < GameRules.ResearchTrapSlots ? " — " + SlotResearchHint(ResearchStat.TrapSlot) : ""); return false; }
             var cost = GameRules.BuildCost(d.Cost, Config, lvl);
@@ -1006,7 +1008,7 @@ namespace GameCore.Game
                 var it = kv.Value;
                 if (!it.IsNew) continue;
                 int unlock = it.Kind == DraftKind.Building ? ContentCatalog.Building(it.Building).UnlockLevel : ContentCatalog.Tower(it.Tower).UnlockLevel;
-                if (lvl < unlock) { error = LayoutDraft.NameOf(it) + " Sv " + unlock + "'de açılır"; return false; }
+                if (lvl < unlock) { error = LayoutDraft.NameOf(it) + " Sv " + ProgressionRules.At(unlock) + " açılır"; return false; }
             }
             foreach (var kv in d.Traps)
                 if (kv.Value.IsNew && lvl < TrapCatalog.Get(kv.Value.Trap).UnlockLevel) { error = LayoutDraft.NameOf(kv.Value) + " henüz açılmadı"; return false; }
@@ -1313,7 +1315,7 @@ namespace GameCore.Game
             var d = ContentCatalog.Soldier(t);
             var r = ResearchCatalog.FindSpecial(ResearchStat.SoldierUnlock, (int)t);
             if (r != null && !Research.IsDone(r.Id)) return d.Name + ": Akademi > " + ResearchCatalog.TreeName(r.Tree) + " ağacında " + r.Name + " araştırması gerekli (Akademi Sv" + r.Level + ")";
-            return d.Name + " Sv " + d.UnlockLevel + "'de açılır";
+            return d.Name + " Sv " + ProgressionRules.At(d.UnlockLevel) + " açılır";
         }
 
         public bool TryCancelTrain(int index, out string error) => Queue.Cancel(index, Wallet, Level, out error);

@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
+using GameCore.Progression;
 using GameCore.Combat;
 using GameCore.Economy;
 using GameCore.Game;
@@ -16,7 +17,7 @@ namespace GameClient
         private static readonly string[] GuildTabs = { "Lonca", "Üyeler", "Bağış", "Lonca Askeri", "Savaş", "Mağaza" };
         private static readonly Color GuildCard = new Color(0.20f, 0.09f, 0.09f, 0.94f), GuildLine = new Color(0.80f, 0.60f, 0.28f), GuildCloth = new Color(0.50f, 0.07f, 0.10f, 0.98f), GuildDeep = new Color(0.12f, 0.05f, 0.06f, 0.93f);
         private static readonly ResourceType[] GuildRes = { ResourceType.Wood, ResourceType.Stone, ResourceType.Gold, ResourceType.Iron };
-        private string guildNameInput = "Köy Birliği";
+        private string guildNameInput;
         private int guildTab, guildAmt, guildScroll;
         private bool guildLeaveAsk;
         private List<GuildListing> guildList; private int guildListDay = -1;
@@ -188,8 +189,8 @@ namespace GameClient
                 if (!open) { GUI.Label(bb, "<size=13><color=#d9bdb2>henüz açılmadı</color></size>", UiTheme.Center); continue; }
                 if (!GBtn(bb, "<size=15><b>Bağışla " + Short(Mathf.Max(0, amt)) + "</b></size>", amt > 0 ? UiTheme.BtnGreen : GUI.skin.button)) continue;
                 int coins = gu.Coins;
-                if (amt <= 0) Notice("Bağışlayacak " + ResName(t) + " yok");
-                else if (g.TryDonate(t, amt, out var err)) { Sync("gdonate " + (int)t + " " + amt); Toast(amt + " " + ResName(t) + " bağışlandı, +" + (gu.Coins - coins) + " lonca parası"); Sfx.Play(Sfx.Id.Reward, 0.6f, 0.1f); LastSave(); }
+                if (amt <= 0) Notice("Bağışlayacak " + GameState.ResLow(t) + " yok");
+                else if (g.TryDonate(t, amt, out var err)) { Sync("gdonate " + (int)t + " " + amt); Toast(amt + " " + GameState.ResLow(t) + " bağışlandı, +" + (gu.Coins - coins) + " lonca parası"); Sfx.Play(Sfx.Id.Reward, 0.6f, 0.1f); LastSave(); }
                 else Notice(err);
             }
         }
@@ -303,7 +304,7 @@ namespace GameClient
                 if (why != null) continue;
                 var bb = new Rect(c.x + 8f, c.yMax - 52f, cw - 16f, 44f);
                 if (!GBtn(bb, "<size=14><b>" + Short((int)System.Math.Min(int.MaxValue, price)) + " lonca parası</b></size>", gu.Coins >= price ? UiTheme.BtnGreen : GUI.skin.button)) continue;
-                if (g.TryTakeFromGuild(t, amt, out var err)) { Sync("gtake " + (int)t + " " + amt); Toast(amt + " " + ResName(t) + " alındı"); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f); dirty = true; LastSave(); } else Notice(err);
+                if (g.TryTakeFromGuild(t, amt, out var err)) { Sync("gtake " + (int)t + " " + amt); Toast(amt + " " + GameState.ResLow(t) + " alındı"); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f); dirty = true; LastSave(); } else Notice(err);
             }
             float y = a.y + 76f + ch + 12f;
             UiTheme.SectionHeader(new Rect(a.x, y, a.width - 390f, 30f), "PARŞÖMEN AL");
@@ -328,16 +329,18 @@ namespace GameClient
         // ---------- Lonca yokken: kur ya da katıl ----------
         private void DrawGuildBrowse(Rect r, float x, float y, float iw)
         {
-            if (g.Level < Guild.UnlockLevel) { GUI.Label(new Rect(x, y, iw, 30f), "<color=#ffb070>Lonca Sv " + Guild.UnlockLevel + "'te açılır</color>"); return; }
+            if (g.Level < Guild.UnlockLevel) { GUI.Label(new Rect(x, y, iw, 30f), "<color=#ffb070>Lonca Sv " + ProgressionRules.At(Guild.UnlockLevel) + " açılır</color>"); return; }
             var cr = new Rect(x, y, iw, 96f);
             GBox(cr, true);
             GUI.DrawTexture(new Rect(cr.x + 10f, cr.y + 8f, 80f, 80f), Crest(7), ScaleMode.ScaleToFit, true);
-            GUI.Label(new Rect(cr.x + 100f, cr.y + 6f, iw - 110f, 24f), "<size=17><b><color=#ffe08a>KENDİ LONCANI KUR</color></b></size>");
-            GUI.Label(new Rect(cr.x + 320f, cr.y + 6f, iw - 330f, 36f), "<size=12><color=#fff0d0>Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.</color></size>");
+            const string head = "<size=17><b><color=#ffe08a>KENDİ LONCANI KUR</color></b></size>";
+            GUI.Label(new Rect(cr.x + 100f, cr.y + 6f, iw - 110f, 24f), head);
+            float hw = GUI.skin.label.CalcSize(new GUIContent(head)).x + 114f; // açıklama başlığın bittiği yerden başlar (uzun diller)
+            GUI.Label(new Rect(cr.x + hw, cr.y + 6f, iw - hw - 10f, 40f), "<size=12><color=#fff0d0>Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.</color></size>");
             GUI.Label(new Rect(cr.x + 100f, cr.y + 54f, 90f, 30f), "<size=14>Lonca adı:</size>");
             var tf = new Rect(cr.x + 190f, cr.y + 48f, Mathf.Min(320f, iw - 410f), 38f);
             uiRects.Add(tf);
-            guildNameInput = GUI.TextField(tf, guildNameInput, 20);
+            guildNameInput = GUI.TextField(tf, guildNameInput ?? (Lang.Code == "ar" ? "Köy Birliği" : Lang.Show("Köy Birliği")), 20); // yazı kutusu Arapça harfleri birleştirmez
             if (GBtn(new Rect(tf.xMax + 14f, cr.y + 44f, 180f, 46f), "<size=16><b>LONCA KUR</b></size>", UiTheme.BtnGreen))
             {
                 if (g.TryCreateGuild(guildNameInput, out var err)) { Sync("gcreate " + guildNameInput); Toast(g.MyGuild.Name + " kuruldu!"); Sfx.Play(Sfx.Id.Reward, 0.9f, 0f); guildTab = 0; LastSave(); } else Notice(err);
@@ -359,7 +362,7 @@ namespace GameClient
                 GUI.Label(new Rect(row.x + 60f, row.y + 29f, row.width * 0.40f, 20f), "<size=12><color=#e0b890>Lonca Askeri: " + Guild.HeroNames[l.HeroClass] + "   Geri alma %" + Guild.ReturnPct[Mathf.Clamp(l.Level, 1, Guild.MaxLevel)] + "</color></size>");
                 GUI.Label(new Rect(row.x + row.width * 0.47f, row.y + 17f, 70f, 24f), "<size=14>Sv " + l.Level + "</size>");
                 GUI.Label(new Rect(row.x + row.width * 0.55f, row.y + 17f, 100f, 24f), "<size=13>" + (full ? "<color=#ff9a8a>" : "<color=#ffffff>") + "Üye " + l.Members + "/" + l.Capacity + "</color></size>");
-                GUI.Label(new Rect(row.x + row.width * 0.68f, row.y + 17f, 140f, 24f), "<size=13>" + (low ? "<color=#ff9a8a>" : "<color=#e8c070>") + "Kupa şartı " + l.MinTrophies + "</color></size>");
+                GUI.Label(new Rect(row.x + row.width * 0.68f, row.y + 17f, 140f, 24f), Fit((low ? "<color=#ff9a8a>" : "<color=#e8c070>") + "Kupa şartı " + l.MinTrophies + "</color>", 13, 138f, GUI.skin.label));
                 GUI.enabled = !full && !low;
                 if (GUI.Button(new Rect(row.xMax - 132f, row.y + 8f, 122f, 38f), full ? "Dolu" : low ? "Kupa az" : "KATIL", UiTheme.BtnGreen)) join = l;
                 GUI.enabled = true;

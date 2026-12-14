@@ -17,7 +17,7 @@ namespace GameClient.EditorTools
     {
         // shortcut: oyun adı ve paket kimliği henüz onaylı değil (geçici); mağaza öncesi kullanıcıyla belirlenir.
         private const string Company = "GameStudio";
-        private const string Product = "Koy Savunmasi";
+        private const string Product = "Köy Savunması";
         private const string PackageId = "com.gamestudio.koysavunmasi";
         private const string Version = "0.1.0";
         private const int VersionCode = 1;
@@ -135,13 +135,13 @@ namespace GameClient.EditorTools
 
         private static void BuildStore(BuildTarget target, string path)
         {
+            PlayerSettings.insecureHttpOption = InsecureHttpOption.NotAllowed; // mağaza sürümü yalnızca HTTPS
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
                 scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
                 locationPathName = path, target = target, targetGroup = BuildPipeline.GetBuildTargetGroup(target),
                 options = BuildOptions.None, extraScriptingDefines = new[] { "STORE_BUILD" }
             });
-            PlayerSettings.insecureHttpOption = InsecureHttpOption.NotAllowed; // mağaza sürümü yalnızca HTTPS
             Debug.Log($"[Store] {target}: {report.summary.result}, {report.summary.totalErrors} hata, {path}");
             if (Application.isBatchMode) EditorApplication.Exit(report.summary.result == BuildResult.Succeeded ? 0 : 1);
         }

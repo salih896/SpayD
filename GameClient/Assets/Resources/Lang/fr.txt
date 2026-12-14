@@ -1,25 +1,49 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~^en çok Sv (\d+)(?!\w)::jusqu'au niv. {1}
+~^(Odun|Taş|Altın|Demir) saklar::Stocke : {1}
 ~Bu işe uyan (\S+) parşömenin yok::Tu n'as pas de parchemin adapté à ce travail
 ~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::Combat à la force du niv. {1} dans tes batailles. Augmente avec ton niveau.
 ~Lonca Askeri Sv (\d+) oldu::Le Soldat de guilde passe au niv. {1}
 ~(\S+) (\d+) (\S+) bağışladı$::{1} a donné {2} {3}
 ~Sen (\d+) (\S+) bağışladın::Tu as donné {1} {2}
-~Lonca deposunda bu kadar (.+) yok::Le dépôt de guilde n'a pas autant de {1}
+~Lonca deposunda bu kadar (.+) yok::Stock de guilde insuffisant : {1}
 ~Keşfe en az (\d+) asker gerekli::Il faut au moins {1} soldats pour explorer
 ~Keşiften dönen asker: (\d+), ölen: (\d+)::De retour d'exploration : {1} soldats, perdus : {2}
 ~deponun %(\d+) kadarı::{1}% de ton dépôt
-~(\d+) (dk|saat) araştırma parşömeni::parchemin de recherche {1} {2}
+~(\d+) (dk|saat) araştırma parşömeni::Parchemin de recherche {1} {2}
 ~(\d+) sa (\d+) dk::{1}h {2}m
 ~(\d+) dk (\d+) sn::{1}m {2}s
 ~Hasar (\d+)$::Dég. {1}
 ~^Savaş( !)?$::Guerre{1}
-~\(senin için Sv (\d+)'de açılır; testte serbest\)::(pour toi au niv. {1} ; libre en test)
+~\(senin için Sv (\d+)'[dt][ea] açılır; testte serbest\)::(pour toi au niv. {1} ; libre en test)
 ~Baskınlar Sv ?(\d+)'te başlar::Les raids commencent au niv. {1}
+~^Sv (\d+) yükselt(?= \|)::Améliorer : niv. {1}
+~Bağışlayacak (\S+) yok::Rien à donner : {1}
+~Yetersiz [Oo]dun::Pas assez de bois
+~Yetersiz [Tt]aş::Pas assez de pierre
+~Yetersiz [Aa]ltın::Pas assez d'or
+~Yetersiz [Dd]emir::Pas assez de fer
+~Oyuncu seviyesi (\d+) gerekli::Niveau de joueur {1} requis
+~(Akademi|Kışla) Sv (\d+) gerekli::{1} niv. {2} requise
+~\((\d+) gerekli\)::({1} requis)
+~Saldırı ([\d.,]+) sn::Attaque {1} s
+~^Bu bölge Sv (\d+)'[dt][ea] açılır::Cette région demande le niv. {1}
+~^(Tahta|Taş|Altın\+Tahta|Demir|Kristal) yol Sv (\d+)'[dt][ea] açılır::Route « {1} » disponible au niv. {2}
+~^Toplanacak kaynak yok$::Rien à récolter
+~^Savaş saldırın\: (\d+) yıldız::Ton attaque de guerre : {1} étoile(s)
+~^([^\d()]+[^\d\s()]) dolu$::{1} : complet
+~(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzağı Sv (\d+)'[dt][ea] açılır::Piège {1} disponible au niv. {2}
 ~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::disponible au niv. {1}
 ~'[dt][ea] (?:açılır|inşa edilir)::disponible
 ~(\d+) saat üretim \+%(\d+)::{1} h production +{2}%
 ~(\d+) (dk|saat) süre kısaltma::{1} {2} d'accélération
 ~(\d+) (dk|saat) eğitim parşömeni::Parchemin d'entraînement {1} {2}
+~\(depo doldu, (\d+) binada kaldı\)::(dépôt plein, {1} restent dans les bâtiments)
+~Loncaya 1 yeni üye katıldı::1 nouveau membre
+~(\d+) (dk|saat) yapı parşömeni::Parchemin de construction {1} {2}
+~\+1 (\p{Lu}[\p{L} ]+?) hakkı(?!\w)::+1 emplacement : {1}
+~^(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzak$::Piège {1}
+~([^•\s][^•]*) loncası kuruldu::Guilde {1} fondée
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Stockage insuffisant : il faut {1} {2}, capacité {3}. Améliore d'abord {4}.
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::Stockage insuffisant : il faut {1} {2}, capacité {3}. {4} est au maximum : recherche le stockage ou monte de niveau.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requiert Académie > Village : Amélioration de route {1} ({2})
@@ -59,6 +83,8 @@
 ~Araştırma Sv (\d+)'e kadar::Recherche jusqu'au niv. {1}
 ~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::Recherches : toutes (jusqu'au niv. {1})
 ~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::Premier tour du jour gratuit, puis {1} diamants.
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) elmas(?!\w| /)::{1} diamants
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) lonca parası(?!\w)::{1} pièces de guilde
 ~(\d+) adet =::{1} pcs =
 ~(.+) kazandın$::Tu as gagné {1}
 ~(.+) alındı \(Çantam\)::Acheté : {1} (Mon sac)
@@ -748,6 +774,7 @@ hakkı::emplacement
 yol hakkı::routes
 tuzak hakkı::emplacements de pièges
 araştırma yuvası::emplacement de recherche
+Köy alanı +1 kare::Village +1 case
 Köy alanı +1 kare (11x11'den 17x17'ye)::Village +1 case (11x11 à 17x17)
 Kuleler savunmadan sonra kendiliğinden onarılır::Les tours se réparent seules après une défense
 Köylü başına +1 sıralı iş::+1 tâche en file par ouvrier
@@ -996,7 +1023,7 @@ Yavaşım ama kapı tanımam.::Je suis lent, mais aucune porte ne m'arrête.
 eğitim::entraîn.
 Askeri 3 sn yavaşlatır, az hasar verir::Ralentit le soldat 3 s, dégâts légers
 Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::Inflige des dégâts, gèle 1,5 s, puis ralentit 3 s
-yer eğitimde::place en formation
+yer eğitimde::en formation
 DOLU::PLEIN
 beklemeden hazır::prêts aussitôt
 Eğitim 1 dk kısaldı::Formation réduite de 1 min
@@ -1162,6 +1189,7 @@ Yapıştır::Coller
 Önerilen Sv::Conseillé Niv.
 Önce önceki bossu yen::Bats d'abord le boss précédent
 Gücü::Pouvoir
+3 elmas / yıldız::3 diamants par étoile
 elmas / yıldız::diamants par étoile
 Boss köyüne yürür, kulelerin ateş eder. Sen güçleri haritaya dokunarak kullan. Köyün zarar görmez::Le boss marche vers ton village et tes tours tirent. Touche la carte pour utiliser tes pouvoirs. Ton village ne garde aucun dégât
 SAVUN::DÉFENDRE
@@ -1480,6 +1508,7 @@ Gerisiniz::Vous êtes derrière
 KAYNAK AL (lonca deposundan)::ACHETER DES RESSOURCES (dépôt de guilde)
 Depoda::En stock
 Lonca deposunda yok::Absent du dépôt de guilde
+Depo dolu::Stockage plein
 Senin depon dolu::Ton dépôt est plein
 PARŞÖMEN AL::ACHETER DES PARCHEMINS
 Çantanda::Dans ton sac
@@ -1513,7 +1542,7 @@ Geri dönecek asker::Soldats de retour
 Yol bedeli::Coût du voyage
 GÖNDER::ENVOYER
 Bu kadar askerin yok::Tu n'as pas autant de soldats
-Eğitim parşömeni kullan::Utiliser un parchemin d'entraînement
+Eğitim parşömeni kullan::Utiliser un parchemin
 Eğitim parşömeni::Parchemin d'entraînement
 Süre önce sıradaki askerleri anında bitirir, artanı birikir. Sonra eğittiğin askerler birikmiş süreyi kendiliğinden kullanır.::Le temps termine d'abord les soldats de la file, le reste est mis de côté. Les soldats suivants l'utilisent automatiquement.
 Sıra::File
@@ -1569,3 +1598,22 @@ SV::NIV
 Element::Élément
 Test::Test
 Meteor::Météore
+~^1 asker eğitildi$::1 soldat formé
+~^1 asker, toplam$::1 soldat, total
+~(?<![\d/])1 yer(?!\w| eğitimde)::1 place
+~^(\d+) asker eğitildi$::{1} soldats formés
+~^(\d+) asker, toplam$::{1} soldats, total
+~^(\d+) asker hazır \((\d+) yer\)$::{1} soldats prêts ({2} places)
+~(?<![\d/])(\d+) yer(?!\w| eğitimde)::{1} places
+1 savaş kazan::Gagne 1 combat
+1 araştırma tamamla::Termine 1 recherche
+Yapı parşömeni::Parchemin de construction
+Araştırma parşömeni::Parchemin de recherche
+Yapı parşömenleri::Parchemins de construction
+Eğitim parşömenleri::Parchemins d'entraînement
+Araştırma parşömenleri::Parchemins de recherche
+Değeri: 1 lonca parası::Valeur: 1 pièce de guilde
+Köylü::Villageois
+Toplandı::Récolté
+Köy Savunması davet kodum::Mon code d'invitation Défense du village
+Bu iş yok::Tâche introuvable

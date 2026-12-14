@@ -163,7 +163,7 @@ namespace GameCore.Progression
         {
             if (done.Contains(d.Id)) return "Tamamlandı";
             if (IsActive(d.Id)) return "Sürüyor";
-            if (playerLevel < UniversityUnlockLevel || universityLevel < 1) return "Akademi Sv" + UniversityUnlockLevel + "'te açılır";
+            if (playerLevel < UniversityUnlockLevel || universityLevel < 1) return "Akademi Sv" + ProgressionRules.At(UniversityUnlockLevel) + " açılır";
             if (universityLevel < d.Level) return "Akademi Sv " + d.Level + " gerekli";
             if (d.Column >= 2)
             {

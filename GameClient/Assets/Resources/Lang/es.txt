@@ -1,25 +1,49 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~^en çok Sv (\d+)(?!\w)::hasta nv. {1}
+~^(Odun|Taş|Altın|Demir) saklar::Almacena: {1}
 ~Bu işe uyan (\S+) parşömenin yok::No tienes un pergamino para este trabajo
 ~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::En tus batallas lucha con fuerza de nivel {1}. Crece con tu nivel.
 ~Lonca Askeri Sv (\d+) oldu::El Soldado del gremio subió al nivel {1}
 ~(\S+) (\d+) (\S+) bağışladı$::{1} donó {2} {3}
 ~Sen (\d+) (\S+) bağışladın::Donaste {1} {2}
-~Lonca deposunda bu kadar (.+) yok::El almacén del gremio no tiene tanto {1}
+~Lonca deposunda bu kadar (.+) yok::El almacén del gremio no tiene suficiente {1}
 ~Keşfe en az (\d+) asker gerekli::Para explorar hacen falta al menos {1} soldados
 ~Keşiften dönen asker: (\d+), ölen: (\d+)::De vuelta de explorar: {1} soldados, caídos: {2}
 ~deponun %(\d+) kadarı::{1}% de tu almacén
-~(\d+) (dk|saat) araştırma parşömeni::pergamino de investigación de {1} {2}
+~(\d+) (dk|saat) araştırma parşömeni::Pergamino de investigación {1} {2}
 ~(\d+) sa (\d+) dk::{1}h {2}m
 ~(\d+) dk (\d+) sn::{1}m {2}s
 ~Hasar (\d+)$::Daño {1}
 ~^Savaş( !)?$::Guerra{1}
-~\(senin için Sv (\d+)'de açılır; testte serbest\)::(para ti al nv. {1}; libre en la prueba)
+~\(senin için Sv (\d+)'[dt][ea] açılır; testte serbest\)::(para ti al nv. {1}; libre en la prueba)
 ~Baskınlar Sv ?(\d+)'te başlar::Las incursiones empiezan al nv. {1}
+~^Sv (\d+) yükselt(?= \|)::Mejorar: nv. {1}
+~Bağışlayacak (\S+) yok::Nada que donar: {1}
+~Yetersiz [Oo]dun::Falta madera
+~Yetersiz [Tt]aş::Falta piedra
+~Yetersiz [Aa]ltın::Falta oro
+~Yetersiz [Dd]emir::Falta hierro
+~Oyuncu seviyesi (\d+) gerekli::Se necesita nivel de jugador {1}
+~(Akademi|Kışla) Sv (\d+) gerekli::Se necesita {1} nv. {2}
+~\((\d+) gerekli\)::(se necesitan {1})
+~Saldırı ([\d.,]+) sn::Ataque {1} s
+~^Bu bölge Sv (\d+)'[dt][ea] açılır::Esta región pide nv. {1}
+~^(Tahta|Taş|Altın\+Tahta|Demir|Kristal) yol Sv (\d+)'[dt][ea] açılır::Camino «{1}»: se desbloquea al nv. {2}
+~^Toplanacak kaynak yok$::Nada que recoger
+~^Savaş saldırın\: (\d+) yıldız::Tu ataque de guerra: {1} estrella(s)
+~^([^\d()]+[^\d\s()]) dolu$::{1}: completo
+~(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzağı Sv (\d+)'[dt][ea] açılır::Trampa {1} se desbloquea al nv. {2}
 ~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::se desbloquea al nv. {1}
 ~'[dt][ea] (?:açılır|inşa edilir)::se desbloquea
 ~(\d+) saat üretim \+%(\d+)::{1} h producción +{2}%
 ~(\d+) (dk|saat) süre kısaltma::Acelerador {1} {2}
 ~(\d+) (dk|saat) eğitim parşömeni::Pergamino de entrenamiento {1} {2}
+~\(depo doldu, (\d+) binada kaldı\)::(almacén lleno, {1} quedan en los edificios)
+~Loncaya 1 yeni üye katıldı::1 nuevo miembro
+~(\d+) (dk|saat) yapı parşömeni::Pergamino de construcción {1} {2}
+~\+1 (\p{Lu}[\p{L} ]+?) hakkı(?!\w)::+1 hueco: {1}
+~^(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzak$::Trampa {1}
+~([^•\s][^•]*) loncası kuruldu::Gremio {1} fundado
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Almacén insuficiente: hacen falta {1} {2} y solo caben {3}. Mejora antes {4}.
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::Almacén insuficiente: hacen falta {1} {2} y solo caben {3}. {4} está al máximo: investiga almacenamiento o sube de nivel.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requiere Academia > Aldea: Mejora de camino {1} ({2})
@@ -59,6 +83,8 @@
 ~Araştırma Sv (\d+)'e kadar::Investigación hasta nv. {1}
 ~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::Research: all (up to Lv {1})
 ~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::Primer giro del día gratis, luego {1} diamantes.
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) elmas(?!\w| /)::{1} diamantes
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) lonca parası(?!\w)::{1} monedas de gremio
 ~(\d+) adet =::{1} uds. =
 ~(.+) kazandın$::Has ganado {1}
 ~(.+) alındı \(Çantam\)::Comprado: {1} (Mi bolsa)
@@ -382,7 +408,7 @@ Fırtına Birliği::Unión tormenta
 Ejder Yuvası::Nido del dragón
 Gümüş Mızrak::Lanza de plata
 Kuzey Rüzgarı::Viento del norte
-Ulu Çınar::Gran plátano
+Ulu Çınar::Gran sicomoro
 Hazine yetmiyor::Tesoro insuficiente
 bağışla doldur::llénalo con donaciones
 Lonca Kulesi::Torre del gremio
@@ -748,6 +774,7 @@ hakkı::hueco
 yol hakkı::caminos
 tuzak hakkı::huecos de trampa
 araştırma yuvası::hueco de investigación
+Köy alanı +1 kare::Aldea +1 casilla
 Köy alanı +1 kare (11x11'den 17x17'ye)::Aldea +1 casilla (11x11 a 17x17)
 Kuleler savunmadan sonra kendiliğinden onarılır::Las torres se reparan solas tras la defensa
 Köylü başına +1 sıralı iş::+1 tarea en cola por obrero
@@ -784,7 +811,7 @@ Merkez::Sede
 LONCA KUR::FUNDAR GREMIO
 12 kişiyle başlar, seviye başına +2, en çok 24 kişi::empieza con 12, +2 por nivel, máx. 24
 Lonca adı::Nombre del gremio
-kuruldu!::¡fundado!
+kuruldu!::fundado
 LONCA LİSTESİ::LISTA DE GREMIOS
 katılmak için yer ve kupa şartı gerekir::hace falta sitio y trofeos
 Dolu::Lleno
@@ -996,7 +1023,7 @@ Yavaşım ama kapı tanımam.::Soy lento, pero ninguna puerta me detiene.
 eğitim::entren.
 Askeri 3 sn yavaşlatır, az hasar verir::Ralentiza al soldado 3 s, daño leve
 Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::Hace daño, congela 1,5 s y luego ralentiza 3 s
-yer eğitimde::espacio entrenando
+yer eğitimde::en entrenamiento
 DOLU::LLENO
 beklemeden hazır::listos al instante
 Eğitim 1 dk kısaldı::Entrenamiento 1 min más corto
@@ -1162,6 +1189,7 @@ Yapıştır::Pegar
 Önerilen Sv::Recomendado Nv.
 Önce önceki bossu yen::Vence antes al jefe anterior
 Gücü::Poder
+3 elmas / yıldız::3 diamantes por estrella
 elmas / yıldız::diamantes por estrella
 Boss köyüne yürür, kulelerin ateş eder. Sen güçleri haritaya dokunarak kullan. Köyün zarar görmez::El jefe marcha hacia tu aldea y tus torres disparan. Toca el mapa para usar poderes. Tu aldea no sufre daño permanente
 SAVUN::DEFENDER
@@ -1210,7 +1238,7 @@ ALTIN DİLİM!::¡CASILLA DORADA!
 HAFTALIK GÖREVLER::MISIONES SEMANALES
 Ordun eğitimde. Çıkmak için bir daha bas::Tu ejército se está entrenando. Pulsa otra vez para salir
 Çıkmak için bir daha bas::Pulsa otra vez para salir
-KÖY PLANI::PLANO DE LA ALDEA
+KÖY PLANI::PLANO ALDEA
 Rakip köy okunamadı::No se pudo leer la aldea rival
 Yıkılan kule::Torres destruidas
 Kusursuz::Impecable
@@ -1480,6 +1508,7 @@ Gerisiniz::Vais perdiendo
 KAYNAK AL (lonca deposundan)::COMPRAR RECURSOS (del almacén del gremio)
 Depoda::En almacén
 Lonca deposunda yok::No hay en el almacén
+Depo dolu::Almacén lleno
 Senin depon dolu::Tu almacén está lleno
 PARŞÖMEN AL::COMPRAR PERGAMINOS
 Çantanda::En tu bolsa
@@ -1513,7 +1542,7 @@ Geri dönecek asker::Soldados que vuelven
 Yol bedeli::Coste del viaje
 GÖNDER::ENVIAR
 Bu kadar askerin yok::No tienes tantos soldados
-Eğitim parşömeni kullan::Usar pergamino de entrenamiento
+Eğitim parşömeni kullan::Usar pergamino
 Eğitim parşömeni::Pergamino de entrenamiento
 Süre önce sıradaki askerleri anında bitirir, artanı birikir. Sonra eğittiğin askerler birikmiş süreyi kendiliğinden kullanır.::El tiempo termina primero a los soldados en cola; lo que sobra se guarda. Los que entrenes después lo usan solos.
 Sıra::Cola
@@ -1569,3 +1598,22 @@ SV::NV
 Element::Elemento
 Test::Prueba
 Meteor::Meteoro
+~^1 asker eğitildi$::1 soldado entrenado
+~^1 asker, toplam$::1 soldado, total
+~(?<![\d/])1 yer(?!\w| eğitimde)::1 plaza
+~^(\d+) asker eğitildi$::{1} soldados entrenados
+~^(\d+) asker, toplam$::{1} soldados, total
+~^(\d+) asker hazır \((\d+) yer\)$::{1} soldados listos ({2} plazas)
+~(?<![\d/])(\d+) yer(?!\w| eğitimde)::{1} plazas
+1 savaş kazan::Gana 1 batalla
+1 araştırma tamamla::Completa 1 investigación
+Yapı parşömeni::Pergamino de construcción
+Araştırma parşömeni::Pergamino de investigación
+Yapı parşömenleri::Pergaminos de construcción
+Eğitim parşömenleri::Pergaminos de entrenamiento
+Araştırma parşömenleri::Pergaminos de investigación
+Değeri: 1 lonca parası::Valor: 1 moneda de gremio
+Köylü::Aldeanos
+Toplandı::Recogido
+Köy Savunması davet kodum::Mi código de invitación de Defensa de la aldea
+Bu iş yok::Esa tarea no existe

@@ -114,7 +114,7 @@ namespace GameCore.Game
                     while (a >= 0 && !strong[a] && !IsRtl(sh[a].C)) a--;
                     while (b < n && !strong[b] && !IsRtl(sh[b].C)) b++;
                     bool left = a >= 0 && strong[a], right = b < n && strong[b];
-                    if (left && right && !Bracket(sh, a, b)) ltr[i] = true;
+                    if (left && right && !Split(sh, a, b)) ltr[i] = true;
                     else if ("+-%".IndexOf(sh[i].C) >= 0 && ((i + 1 < n && char.IsDigit(sh[i + 1].C)) || (i > 0 && char.IsDigit(sh[i - 1].C)))) ltr[i] = true;
                 }
             }
@@ -140,9 +140,11 @@ namespace GameCore.Game
             return sb.ToString();
         }
 
-        private static bool Bracket(List<Ch> s, int a, int b)
+        /// <summary>İki sayı arasındaki işaret onları ayırıyor mu: "2 | 5", "2: 23%", "2   48" ayrı okunur; "48 / 200", "1:30" bütün kalır.</summary>
+        private static bool Split(List<Ch> s, int a, int b)
         {
-            for (int i = a + 1; i < b; i++) if ("()[]،؛".IndexOf(s[i].C) >= 0) return true;
+            for (int i = a + 1; i < b; i++)
+                if ("()[]،؛|—".IndexOf(s[i].C) >= 0 || (s[i].C == ' ' && i > a + 1 && " :,".IndexOf(s[i - 1].C) >= 0)) return true;
             return false;
         }
 
@@ -163,7 +165,7 @@ namespace GameCore.Game
 
         private static char Mirror(char c)
         {
-            switch (c) { case '(': return ')'; case ')': return '('; case '[': return ']'; case ']': return '['; case '<': return '>'; case '>': return '<'; default: return c; }
+            switch (c) { case '(': return ')'; case ')': return '('; case '[': return ']'; case ']': return '['; case '<': return '>'; case '>': return '<'; case '→': return '←'; default: return c; }
         }
 
         private static List<Ch> Shape(List<Ch> line, int from, int to)

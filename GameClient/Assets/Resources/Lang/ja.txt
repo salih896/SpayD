@@ -1,4 +1,6 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~^en çok Sv (\d+)(?!\w)::レベル{1}まで
+~^(Odun|Taş|Altın|Demir) saklar::保管：{1}
 ~Bu işe uyan (\S+) parşömenin yok::この作業に合う巻物がありません
 ~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::あなたの戦いではLv {1}の強さで戦います。レベルとともに上がります。
 ~Lonca Askeri Sv (\d+) oldu::ギルド兵がLv {1}になりました
@@ -13,13 +15,35 @@
 ~(\d+) dk (\d+) sn::{1}分{2}秒
 ~Hasar (\d+)$::攻撃 {1}
 ~^Savaş( !)?$::戦争{1}
-~\(senin için Sv (\d+)'de açılır; testte serbest\)::(レベル{1}で解放、テストでは自由)
+~\(senin için Sv (\d+)'[dt][ea] açılır; testte serbest\)::(レベル{1}で解放、テストでは自由)
 ~Baskınlar Sv ?(\d+)'te başlar::レベル{1}から襲撃開始
+~^Sv (\d+) yükselt(?= \|)::Lv {1} 強化
+~Bağışlayacak (\S+) yok::寄付できる{1}がありません
+~Yetersiz [Oo]dun::木材が足りません
+~Yetersiz [Tt]aş::石が足りません
+~Yetersiz [Aa]ltın::金が足りません
+~Yetersiz [Dd]emir::鉄が足りません
+~Oyuncu seviyesi (\d+) gerekli::プレイヤーレベル{1}が必要
+~(Akademi|Kışla) Sv (\d+) gerekli::{1} Lv{2}が必要
+~\((\d+) gerekli\)::({1}必要)
+~Saldırı ([\d.,]+) sn::攻撃 {1} 秒
+~^Bu bölge Sv (\d+)'[dt][ea] açılır::この地域にはLv{1}が必要
+~^(Tahta|Taş|Altın\+Tahta|Demir|Kristal) yol Sv (\d+)'[dt][ea] açılır::{1}の道はLv{2}で解放
+~^Toplanacak kaynak yok$::回収できる資源がありません
+~^Savaş saldırın\: (\d+) yıldız::あなたの戦争攻撃: 星{1}個
+~^([^\d()]+[^\d\s()]) dolu$::{1}はいっぱいです
+~(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzağı Sv (\d+)'[dt][ea] açılır::{1}の罠はLv{2}で解放
 ~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::レベル{1}で解放
 ~'[dt][ea] (?:açılır|inşa edilir)::で解放
 ~(\d+) saat üretim \+%(\d+)::{1}時間 生産 +{2}%
 ~(\d+) (dk|saat) süre kısaltma::{1}{2}短縮
 ~(\d+) (dk|saat) eğitim parşömeni::{1}{2}訓練の巻物
+~\(depo doldu, (\d+) binada kaldı\)::(倉庫が満杯、{1}は建物に残っています)
+~Loncaya 1 yeni üye katıldı::新メンバー1人が加入
+~(\d+) (dk|saat) yapı parşömeni::{1}{2}建築の巻物
+~\+1 (\p{Lu}[\p{L} ]+?) hakkı(?!\w)::{1}の枠 +1
+~^(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzak$::{1}の罠
+~([^•\s][^•]*) loncası kuruldu::ギルド「{1}」を設立
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::保管庫不足:{2}が{1}必要ですが上限は{3}です。先に{4}を強化してください。
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::保管庫不足:{2}が{1}必要ですが上限は{3}です。{4}は最大です。保管の研究をするかレベルを上げてください。
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::研究が必要:アカデミー > 村の発展:道路強化 {1} ({2})
@@ -59,6 +83,8 @@
 ~Araştırma Sv (\d+)'e kadar::研究はレベル{1}まで
 ~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::研究:すべて (レベル{1}まで)
 ~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::1日1回無料、以降は{1}ダイヤ。
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) elmas(?!\w| /)::{1} ダイヤ
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) lonca parası(?!\w)::{1} ギルドコイン
 ~(\d+) adet =::{1}個 =
 ~(.+) kazandın$::{1}を獲得
 ~(.+) alındı \(Çantam\)::{1}を購入 (バッグ)
@@ -286,7 +312,7 @@ Zaten bir loncadasın::すでにギルドに所属
 Lonca::ギルド
 Sv::Lv
 Lonca adı 3-20 harf olmalı::ギルド名は3-20文字
-dolu::満員
+dolu::上限
 Kupa şartı::必要トロフィー
 sende::所持
 Önce bir loncaya katıl::先にギルドに加入
@@ -466,7 +492,7 @@ Bilim::科学
 Tamamlandı::完了
 Sürüyor::進行中
 Önce::先に
-Araştırma yuvası dolu::研究枠が満員
+Araştırma yuvası dolu::研究枠がいっぱいです
 Tahta::木製
 Grid dışı::範囲外
 Geçersiz tür::無効な種類
@@ -610,7 +636,7 @@ yol en üst basamakta::roads at top tier
 Elmas::ダイヤ
 Lonca en üst seviye::Guild max level
 Merkez Sv::HQ Lv
-Önce bir lonca kur ya da katıl::Found or join a guild first
+Önce bir lonca kur ya da katıl::先にギルドを作るか加入しましょう
 Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce "Sv 30 yap").::For testing only: levels cannot exceed the player level (use "Set Lv 30" first).
 EMİN MİSİN? Tekrar bas: tüm ilerleme silinir::ARE YOU SURE? Press again: all progress is deleted
 Yeni oyun (sil)::New game (delete)
@@ -748,6 +774,7 @@ hakkı::枠
 yol hakkı::道路数
 tuzak hakkı::罠の数
 araştırma yuvası::研究枠
+Köy alanı +1 kare::村の広さ +1マス
 Köy alanı +1 kare (11x11'den 17x17'ye)::村の広さ +1マス (11x11から17x17)
 Kuleler savunmadan sonra kendiliğinden onarılır::防衛後にタワーを自動修理
 Köylü başına +1 sıralı iş::村人ごとに待機作業 +1
@@ -996,8 +1023,8 @@ Yavaşım ama kapı tanımam.::遅いけど、門なんて関係ない。
 eğitim::訓練
 Askeri 3 sn yavaşlatır, az hasar verir::兵士を3秒減速、小ダメージ
 Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::ダメージ、1.5秒凍結、その後3秒減速
-yer eğitimde::訓練中の枠
-DOLU::満員
+yer eğitimde::枠 訓練中
+DOLU::満杯
 beklemeden hazır::すぐに完成
 Eğitim 1 dk kısaldı::訓練が1分短縮
 1 dakikalık eğitim parşömenin yok: mağazadan ya da çarktan alabilirsin::1分訓練の巻物がありません:ショップかルーレットで入手
@@ -1162,6 +1189,7 @@ Yapıştır::貼り付け
 Önerilen Sv::推奨Lv
 Önce önceki bossu yen::先に前のボスを倒しましょう
 Gücü::力
+3 elmas / yıldız::3 ダイヤ/星1つ
 elmas / yıldız::ダイヤ/星1つ
 Boss köyüne yürür, kulelerin ateş eder. Sen güçleri haritaya dokunarak kullan. Köyün zarar görmez::ボスが村へ進み、タワーが攻撃します。地図をタップして力を使いましょう。村に本当の被害は出ません
 SAVUN::防衛
@@ -1480,6 +1508,7 @@ Gerisiniz::劣勢
 KAYNAK AL (lonca deposundan)::資源を買う(ギルド倉庫から)
 Depoda::在庫
 Lonca deposunda yok::ギルド倉庫にありません
+Depo dolu::倉庫は満杯です
 Senin depon dolu::あなたの倉庫は満杯です
 PARŞÖMEN AL::巻物を買う
 Çantanda::バッグ内
@@ -1569,3 +1598,22 @@ SV::Lv
 Element::属性
 Test::テスト
 Meteor::隕石
+~^1 asker eğitildi$::1 人の兵士を訓練
+~^1 asker, toplam$::1 兵士, 合計
+~(?<![\d/])1 yer(?!\w| eğitimde)::1 枠
+~^(\d+) asker eğitildi$::{1} 人の兵士を訓練
+~^(\d+) asker, toplam$::{1} 兵士, 合計
+~^(\d+) asker hazır \((\d+) yer\)$::{1} 人の兵士が待機 ({2} 枠)
+~(?<![\d/])(\d+) yer(?!\w| eğitimde)::{1} 枠
+1 savaş kazan::1回勝利する
+1 araştırma tamamla::研究を1件完了
+Yapı parşömeni::建築の巻物
+Araştırma parşömeni::研究の巻物
+Yapı parşömenleri::建築の巻物
+Eğitim parşömenleri::訓練の巻物
+Araştırma parşömenleri::研究の巻物
+Değeri: 1 lonca parası::価値: 1 ギルドコイン
+Köylü::村人
+Toplandı::回収
+Köy Savunması davet kodum::「村の防衛」の招待コード
+Bu iş yok::その作業はありません

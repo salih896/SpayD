@@ -339,7 +339,8 @@ namespace GameClient
                 GUI.Label(new Rect(c.x + 6, c.y + 54, c.width - 12, 30), "<size=19><b>" + DiamondShop.PackDiamonds[i] + " elmas</b></size>", UiTheme.Center);
                 var b = new Rect(c.x + 10, c.yMax - 50, c.width - 20, 42);
                 uiRects.Add(b);
-                if (GUI.Button(b, "<size=14>Yakında</size>")) Notice("Elmas satışı henüz açılmadı");
+                int usd = DiamondShop.PackUsdCents[i];
+                if (GUI.Button(b, "<size=16><b>$" + usd / 100 + "." + usd % 100 + "</b></size>")) Notice("Elmas satışı henüz açılmadı");
             }
         }
 
@@ -366,10 +367,10 @@ namespace GameClient
             GUI.Label(new Rect(area.x + 3 * (kw + 6f) + 4f, area.y, area.width - 3 * (kw + 6f) - 4f, 32f), "<size=12><color=#c8d4e8>" + (shopSpeedKind == SpeedKind.Train ? "Kışladaki eğitim sırasını kısaltır." : shopSpeedKind == SpeedKind.Research ? "Akademideki araştırmayı kısaltır." : "Yapı, kule, yol ve asker yükseltmesini kısaltır.") + "</color></size>");
             var bag = g.Shop.Bag(shopSpeedKind);
             // toplu alım: adet seç, kartlardaki fiyat ve toplam süre ona göre (approved #129)
-            GUI.Label(new Rect(area.x, area.y + 40f, 70f, 34f), "<size=14><b>Adet:</b></size>");
+            GUI.Label(new Rect(area.x, area.y + 40f, 80f, 34f), "<size=14><b>Adet:</b></size>");
             for (int q = 0; q < BulkCounts.Length; q++)
             {
-                var qr = new Rect(area.x + 66f + q * 84f, area.y + 38f, 78f, 34f);
+                var qr = new Rect(area.x + 80f + q * 84f, area.y + 38f, 78f, 34f);
                 uiRects.Add(qr);
                 if (SelBtn(qr, "<size=14>x" + BulkCounts[q] + "</size>", shopQty == BulkCounts[q])) shopQty = BulkCounts[q];
             }
@@ -448,6 +449,7 @@ namespace GameClient
             var kind = DiamondShop.KindOf(g, shopWork); // seçili işe uyan tür; iş seçilmemişse yapı
             var bag = s.Bag(kind);
             GUILayout.Label("<size=13><color=#ffd560>" + DiamondShop.KindName(kind) + " parşömenleri</color>" + (shopWork == null ? "  <color=#c8d4e8>(işi seçince ona uyan parşömenler görünür)</color>" : "") + "</size>");
+            GUILayout.Space(8); // adet rozetleri yazının üstüne binmesin
             for (int row = 0; row < bag.Length; row += 4)
             {
                 GUILayout.BeginHorizontal();

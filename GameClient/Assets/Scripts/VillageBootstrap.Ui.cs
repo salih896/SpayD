@@ -168,9 +168,15 @@ namespace GameClient
                     GUI.color = new Color(1f, 1f, 1f, old.a);
                     GUI.DrawTextureWithTexCoords(fr, tex, uv, true);
                 }
-                float ps = Mathf.Min(r.height * 0.82f, r.width * 0.46f);
-                GUI.color = new Color(1f, 1f, 1f, old.a * 0.4f); // pencere içinde soluk: yazılar okunur kalsın
-                if (inside) GUI.DrawTextureWithTexCoords(new Rect(k == 0 ? r.x + 8f : r.xMax - ps - 8f, r.yMax - ps - 6f, ps, ps), tex, uv, true);
+                if (!inside) continue;
+                float ps = Mathf.Min(r.height * 0.82f, r.width * 0.46f), from = 0f;
+                for (int i = 0; i < 8; i++) // içe bakan kenar dilim dilim söner: resim bıçakla kesilmiş gibi bitmesin
+                {
+                    float to = 0.72f + i * 0.04f;
+                    GUI.color = new Color(1f, 1f, 1f, old.a * 0.4f * (1f - i / 8f)); // pencere içinde soluk: yazılar okunur kalsın
+                    GUI.DrawTextureWithTexCoords(new Rect(k == 0 ? r.x + 8f + from * ps : r.xMax - 8f - to * ps, r.yMax - ps - 6f, (to - from) * ps, ps), tex, k == 0 ? new Rect(from, 0f, to - from, 1f) : new Rect(to, 0f, from - to, 1f), true);
+                    from = to;
+                }
             }
             GUI.color = old;
         }
@@ -326,7 +332,7 @@ namespace GameClient
             var br = new Rect(8, 64, 104, 28);
             GUI.Label(br, "<size=13>İşçi " + g.FreeBuilders + "/" + g.Builders + "</size>", UiTheme.Chip);
             UiTheme.Dot(new Rect(br.x + 5, br.y + 5, 18, 18), new Color(0.45f, 0.78f, 0.4f));
-            var ar = new Rect(116, 64, 106, 28);
+            var ar = new Rect(116, 64, 138, 28);
             GUI.Label(ar, Fit("Ordu " + g.ArmySize + "/" + g.ArmyCapacity, 13, ar.width, UiTheme.Chip), UiTheme.Chip);
             UiTheme.Dot(new Rect(ar.x + 5, ar.y + 5, 18, 18), new Color(0.88f, 0.3f, 0.25f));
             uiRects.Add(br); uiRects.Add(ar);
@@ -412,9 +418,9 @@ namespace GameClient
             var r = new Rect((w - bw) * 0.5f, h - th - 64f, bw, th + 52f);
             uiRects.Add(r);
             GUI.Box(r, "", UiTheme.Parchment);
-            GUI.Label(new Rect(r.x + 16, r.y + 8, bw - 32, 18), "<size=12><b>REHBER " + (g.TutorialStep + 1) + "/" + Tutorial.Done + "</b></size>", body);
-            GUI.Label(new Rect(r.x + 16, r.y + 26, bw - 32, th), text, body);
-            if (GUI.Button(new Rect(r.xMax - 110, r.y + 4, 100, 22), "<size=11>Rehberi geç</size>")) { Tutorial.Skip(g); LastSave(); }
+            GUI.Label(new Rect(r.x + 16, r.y + 12, bw - 190, 18), "<size=12><b>REHBER " + (g.TutorialStep + 1) + "/" + Tutorial.Done + "</b></size>", body);
+            GUI.Label(new Rect(r.x + 16, r.y + 38, bw - 32, th), text, body);
+            if (GUI.Button(new Rect(r.xMax - 166, r.y + 6, 156, 30), "<size=12>Rehberi geç</size>")) { Tutorial.Skip(g); LastSave(); }
         }
 
         // ---------- Köy (ana ekran) ----------
@@ -556,11 +562,11 @@ namespace GameClient
             var d = ContentCatalog.Building(b.Type);
             var s = new List<Stat> { new Stat("Can", CombatMods.Apply(ContentCatalog.ScaledDefense(d.Hp, lv), g.Research.Mods().BuildingHp).ToString()) };
             var prod = GameRules.ProducedBy(b.Type);
-            if (prod.HasValue) s.Add(new Stat("Üretim", (int)((long)GameRules.BasePerHour(prod.Value) * ContentCatalog.ScalePct(lv) / 100) + " " + ResName(prod.Value) + "/sa"));
-            if (d.IsDepot) s.Add(new Stat("Depo", "+" + GameRules.DepotCapacity(d.Stores, lv) + " " + ResName(d.Stores)));
+            if (prod.HasValue) s.Add(new Stat("Üretim", (int)((long)GameRules.BasePerHour(prod.Value) * ContentCatalog.ScalePct(lv) / 100) + " " + GameState.ResLow(prod.Value) + "/sa"));
+            if (d.IsDepot) s.Add(new Stat("Depo", "+" + GameRules.DepotCapacity(d.Stores, lv) + " " + GameState.ResLow(d.Stores)));
             int others = g.BarracksLevelSum() - b.Level;
             if (b.Type == BuildingType.Barracks) s.Add(new Stat("Ordu yeri", "+" + (GameRules.ArmyCapacity(others + lv, g.Level) - GameRules.ArmyCapacity(others, g.Level))));
-            if (b.Type == BuildingType.University) s.Add(new Stat("Araştırma", "Sv " + lv + "'e kadar"));
+            if (b.Type == BuildingType.University) s.Add(new Stat("Araştırma", "en çok Sv " + lv));
             if (b.Type == BuildingType.VillagerHouse)
             {
                 s.Add(new Stat("Köylü", "+1"));
@@ -619,7 +625,7 @@ namespace GameClient
                 bool up = next != null && i < next.Count && next[i].Val != cur[i].Val;
                 RD(c, new Color(0.05f, 0.08f, 0.15f, 0.80f), 0f, 8f);
                 RD(new Rect(c.x + 3f, c.y + 6f, 3f, c.height - 12f), up ? new Color(0.45f, 0.95f, 0.45f) : new Color(0.95f, 0.75f, 0.30f), 0f, 1.5f);
-                GUI.Label(new Rect(c.x + 11f, c.y + 2f, c.width - 14f, 16f), cur[i].Name, stName);
+                GUI.Label(new Rect(c.x + 11f, c.y + 2f, c.width - 14f, 16f), Fit(cur[i].Name, 11, c.width - 14f, stName), stName);
                 string v = cur[i].Val + (up ? "  <color=#9aa6bb>→</color>  <color=#7dff8a>" + next[i].Val + "</color>" : "");
                 stVal.fontSize = 15; // sığmazsa küçült (taşma/kesilme olmasın)
                 while (stVal.fontSize > 10 && stVal.CalcSize(new GUIContent(v)).x > c.width - 14f) stVal.fontSize--;
@@ -642,10 +648,10 @@ namespace GameClient
             GUI.Label(new Rect(br.x, br.y + 2f, br.width, 14f), "<size=9><b>SV</b></size>", UiTheme.Center);
             GUI.Label(new Rect(br.x, br.y + 12f, br.width, 28f), "<size=19><b>" + level + "</b></size>", UiTheme.Center);
             float tx = br.xMax + 10f, tw = hr.xMax - tx - rightPad;
-            GUI.Label(new Rect(tx, hr.y, tw, 24f), name, UiTheme.Header);
+            GUI.Label(new Rect(tx, hr.y, tw, 24f), Fit(name, 18, tw, UiTheme.Header), UiTheme.Header);
             string s = sub ?? "";
             if (nextLv > level) s += (s.Length > 0 ? "   " : "") + "<color=#7dff8a>yeşil = Sv " + nextLv + "</color>";
-            if (s.Length > 0) GUI.Label(new Rect(tx, hr.y + 22f, tw, 18f), "<size=12><color=#c8d4e8>" + s + "</color></size>", stName ?? UiTheme.Small);
+            if (s.Length > 0) GUI.Label(new Rect(tx, hr.y + 22f, tw, 18f), Fit("<color=#c8d4e8>" + s + "</color>", 12, tw, stName ?? UiTheme.Small), stName ?? UiTheme.Small);
         }
 
         /// <summary>Yükseltme süresi: büyük ve okunaklı; engel varsa altında turuncu.</summary>
@@ -730,7 +736,7 @@ namespace GameClient
                 string slot = wall ? "Savunma: " + ContentCatalog.ElementName(t.DefElement)
                     : "Geliştirme: " + (t.Element != TowerElement.None ? "Element " + ContentCatalog.ElementName(t.Element) : t.Science != TowerElement.None ? "Bilim " + ContentCatalog.ElementName(t.Science) : "yok");
                 string[] tabs = wall ? new[] { "Savunma" } : new[] { "Element", "Bilim" };
-                float tbw = 78f, tx = r.xMax - 46f - tabs.Length * (tbw + 4f);
+                float tbw = wall ? 110f : 88f, tx = r.xMax - 46f - tabs.Length * (tbw + 4f);
                 DrawCardHeader(r, ContentCatalog.Tower(t.Type).Name, t.Level, slot, nextLv, r.xMax - tx + 4f);
                 // sekmeler: Element | Bilim (Duvar: Savunma); seçili sekmeye tekrar dokununca yükseltme görünümüne döner (kullanıcı isteği 30.11.2026)
                 if (towerTab > tabs.Length) towerTab = 0;
@@ -769,7 +775,7 @@ namespace GameClient
                 bool hasTrap = g.Traps.TryGetValue(p, out var tr);
                 GUI.Label(new Rect(x, y, iw, 24), (layout.IsEntrance(p) ? "GİRİŞ   " : "") + (hasTrap ? "<color=#ffd560>" + TrapName(tr) + " tuzak</color>: <size=12>" + TrapCatalog.Get(tr).Desc + "</size>" : ""));
                 y += 24;
-                if (hasTrap) DrawTrapSwap(x, r.yMax - 40, iw, p, tr);
+                if (hasTrap) DrawTrapSwap(x, r.yMax - 50, iw, p, tr);
                 string info;
                 if (RoadRules.IsMax(rt)) info = "En üst basamak (Kristal)";
                 else if (!g.RoadTierResearched(RoadRules.Next(rt))) info = "Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme " + RoadRules.Rank(RoadRules.Next(rt)) + " (" + RoadRules.Name(RoadRules.Next(rt)) + ") araştırması gerekli";
@@ -793,21 +799,24 @@ namespace GameClient
         {
             var list = new List<TrapType>();
             for (int k = 1; k <= TrapCatalog.Count; k++) if ((TrapType)k != cur) list.Add((TrapType)k);
-            GUI.Label(new Rect(x, y - 18, iw, 18), "<size=11><color=#c8d4e8>Tuzağı değiştir:</color></size>");
+            GUI.Label(new Rect(x, y - 20, iw, 20), "<size=11><color=#c8d4e8>Tuzağı değiştir:</color></size>");
             float bw = (iw - (list.Count - 1) * 4f) / list.Count;
+            var pad = new RectOffset(2, 2, 3, 6);
+            trapBtn ??= new GUIStyle(GUI.skin.button) { padding = pad };
+            trapBtnOn ??= new GUIStyle(UiTheme.BtnGreen) { padding = pad }; // dar düğme: yazıya yer kalsın
             for (int i = 0; i < list.Count; i++)
             {
                 var t = list[i]; var d = TrapCatalog.Get(t);
                 bool open = g.Level >= d.UnlockLevel;
-                var b = new Rect(x + i * (bw + 4f), y, bw, 32);
+                var b = new Rect(x + i * (bw + 4f), y, bw, 42);
                 uiRects.Add(b);
-                if (!GUI.Button(b, "<size=11>" + (open ? d.Name : d.Name + "\nSv" + d.UnlockLevel) + "</size>", open ? UiTheme.BtnGreen : GUI.skin.button)) continue;
-                if (!open) { Notice(d.Name + " tuzağı Sv " + d.UnlockLevel + "'te açılır: " + d.Desc); continue; }
+                if (!GUI.Button(b, "<size=11>" + (open ? d.Name : d.Name + "\nSv " + d.UnlockLevel) + "</size>", open ? trapBtnOn : trapBtn)) continue;
+                if (!open) { Notice(d.Name + " tuzağı Sv " + ProgressionRules.At(d.UnlockLevel) + " açılır: " + d.Desc); continue; }
                 if (g.TryToggleTrap(p, t, out var err)) { Sync("trap " + Pos(p) + " " + (int)t); Toast(d.Name + " tuzağı kondu: " + d.Desc); dirty = true; } else Notice(err);
             }
         }
 
-        private static GUIStyle costTitle, costNum;
+        private static GUIStyle costTitle, costNum, trapBtn, trapBtnOn;
 
         /// <summary>
         /// Yükseltme düğmesi + üstünde gereken malzeme (simge + miktar; yetmeyen kırmızı). Malzeme satırı düğmeye sığmazsa
@@ -900,8 +909,8 @@ namespace GameClient
             ResourceCost cost;
             if (wall) g.DefElementBlock(p, list[0], out cost); else g.ElementBlock(p, list[0], out cost);
             string what = wall ? "Duvara saldıran o elementteki askerler %35 az hasar verir" : "Kule ya Element ya Bilim taşır: uygulanan öncekinin yerine geçer";
-            GUI.Label(new Rect(x, y, iw, 20), "<size=12>Uygulama: " + cost + "  " + Dur(GameRules.ElementApplySeconds) + "   " + what + "</size>");
-            y += 24;
+            GUI.Label(new Rect(x, y - 2, iw, 40), "<size=12>Uygulama: " + cost + "  " + Dur(GameRules.ElementApplySeconds) + "   " + what + "</size>");
+            y += 40;
             float bw = (iw - (list.Length - 1) * 5f) / list.Length;
             for (int i = 0; i < list.Length; i++)
             {
@@ -909,7 +918,7 @@ namespace GameClient
                 string block = wall ? g.DefElementBlock(p, e, out _) : g.ElementBlock(p, e, out _);
                 bool locked = !g.Unlocked(stat, e);
                 var rd = ResearchCatalog.FindSpecial(stat, (int)e);
-                var rb = new Rect(x + i * (bw + 5), y, bw, 50);
+                var rb = new Rect(x + i * (bw + 5), y, bw, 66);
                 uiRects.Add(rb);
                 string sub = locked ? "<color=#ffb070>Araştır: " + (rd != null ? ResearchCatalog.TreeName(rd.Tree) + " Sv" + rd.Level : "Akademi") + "</color>" : (wall ? "Savunma" : ElementShort(e));
                 string label = "<size=13><b>" + ContentCatalog.ElementName(e) + (wall ? " Kalkanı" : "") + "</b></size>\n<size=11>" + sub + "</size>";
@@ -1049,7 +1058,7 @@ namespace GameClient
             float y = pa.yMax + 50;
             if (locked)
             {
-                string why = ResearchCatalog.FindSpecial(ResearchStat.SoldierUnlock, i) != null ? "Akademi araştırmasıyla açılır" : "Sv " + d.UnlockLevel + "'de açılır";
+                string why = ResearchCatalog.FindSpecial(ResearchStat.SoldierUnlock, i) != null ? "Akademi araştırmasıyla açılır" : "Sv " + ProgressionRules.At(d.UnlockLevel) + " açılır";
                 GUI.Label(new Rect(cr.x + 8, y, cr.width - 16, 40), "<size=13><color=#ffb070><b>" + why + "</b></color></size>", UiTheme.Center);
                 y += 40;
             }
@@ -1131,7 +1140,7 @@ namespace GameClient
             if (Event.current.type == EventType.Repaint) armyFillShown = Mathf.MoveTowards(armyFillShown, fq, Time.unscaledDeltaTime * 1.2f);
             bool full = g.ArmySize >= cap;
             RD(ab, new Color(0.06f, 0.08f, 0.13f, 0.9f), 0f, 11f);
-            var col = full ? new Color(1f, 0.62f, 0.2f) : new Color(0.40f, 0.82f, 0.36f);
+            var col = full ? new Color(0.72f, 0.36f, 0.08f) : new Color(0.15f, 0.42f, 0.17f); // beyaz yazı okunsun
             if (armyFillShown > 0.001f) RD(new Rect(ab.x + 2f, ab.y + 2f, (ab.width - 4f) * armyFillShown, ab.height - 4f), new Color(col.r, col.g, col.b, 0.38f), 0f, 9f);
             float fs = Mathf.Min(fr, armyFillShown);
             if (fs > 0.001f) RD(new Rect(ab.x + 2f, ab.y + 2f, (ab.width - 4f) * fs, ab.height - 4f), col, 0f, 9f);
@@ -1321,7 +1330,7 @@ namespace GameClient
             var upos = selCell;
             if (!g.Buildings.TryGetValue(upos, out var usel) || usel.Type != BuildingType.University)
                 foreach (var kv in g.Buildings) if (kv.Value.Type == BuildingType.University) { upos = kv.Key; usel = kv.Value; break; }
-            GUI.Label(new Rect(r.x + 16, hy, 200, 22), "Akademi Sv " + g.UniversityLevel, UiTheme.Section);
+            GUI.Label(new Rect(r.x + 16, hy - 6, 200, 28), "Akademi Sv " + g.UniversityLevel, UiTheme.Section);
             if (usel != null && usel.Type == BuildingType.University)
             {
                 var info = g.PreviewUpgrade(JobKind.Building, upos, SoldierType.Swordsman);
@@ -1424,9 +1433,14 @@ namespace GameClient
             RD(rc, edge, sel ? 3f : (reason == null && !done && !active ? 2f : 1.2f), 10f);
             if (sel) RD(new Rect(rc.x - 3, rc.y - 3, rc.width + 6, rc.height + 6), new Color(1f, 1f, 1f, 0.6f), 1.5f, 12f);
             RD(new Rect(rc.x + 6, rc.y + 8, 4, rc.height - 16), accent, 0f, 2f); // ağaç renginde şerit
-            GUI.Label(new Rect(rc.x + 16, rc.y + 2, rc.width - 90, 26), Fit(d.Name, 15, rc.width - 90f, rsName), rsName);
-            GUI.Label(new Rect(rc.x + 16, rc.y + 25, rc.width - 24, 18), StatText(d), rsStat);
             string tag = done ? "<color=#9fe88a>TAMAM</color>" : active ? "<color=#9fd0ff>SÜRÜYOR</color>" : reason == null ? "<color=#ffd560>AÇIK</color>" : (d.Level > g.Level ? "<color=#c4d0e4>Sv " + d.Level + "</color>" : "<color=#c4d0e4>KİLİTLİ</color>");
+            bool narrow = rc.width < 250f;
+            if (narrow) tag = ""; // dar kartta durum renkten ve çerçeveden belli (altta yazısı var); ad sığsın
+            float tagW = tag.Length > 0 ? Mathf.Min(72f, rsTag.CalcSize(new GUIContent(tag)).x + 2f) : 0f, nameW = rc.width - 26f - tagW;
+            string stat = StatText(d); int par = narrow ? stat.IndexOf(" (") : -1; // ayrıntı (parantez içi) seçilince altta okunur
+            if (par > 0) stat = stat.Substring(0, par);
+            GUI.Label(new Rect(rc.x + 16, rc.y + 2, nameW, 26), Fit(d.Name, 15, nameW, rsName), rsName);
+            GUI.Label(new Rect(rc.x + 16, rc.y + 25, rc.width - 24, 18), Fit(stat, 13, rc.width - 24f, rsStat), rsStat);
             GUI.Label(new Rect(rc.xMax - 80, rc.y + 5, 72, 18), tag, rsTag);
             if (active)
             {
@@ -1662,7 +1676,7 @@ namespace GameClient
                 GUI.Label(new Rect(cr.x + 42, cr.y + 8, cr.width - 48, 40), "<size=14><b>" + lv.Name + "</b></size>", campWrap);
                 for (int s = 0; s < 3; s++) // yıldızlar (altın = kazanılmış)
                     UiTheme.Dot(new Rect(cr.x + 12 + s * 26, cr.yMax - 30, 20, 20), s < stars ? new Color(1f, 0.82f, 0.25f) : new Color(0.3f, 0.33f, 0.4f));
-                if (!open) GUI.Label(new Rect(cr.xMax - 70, cr.yMax - 30, 64, 22), "<size=12><color=#c4d0e4>KİLİTLİ</color></size>");
+                if (!open) GUI.Label(new Rect(cr.xMax - 84, cr.yMax - 30, 80, 22), "<size=12><color=#c4d0e4>KİLİTLİ</color></size>");
                 if (GUI.Button(cr, GUIContent.none, GUIStyle.none)) campSel = i;
             }
             // seçili bölüm ayrıntısı
@@ -1751,8 +1765,8 @@ namespace GameClient
             {
                 var t = (SoldierType)i; var d = ContentCatalog.Soldier(t);
                 int n = testArmy.TryGetValue(t, out var v) ? v : 0;
-                GUI.Label(new Rect(10, y + 6, 336, 26), "<b>" + d.Name + "</b>  <size=13>Sv " + g.SoldierLevel(t) + "  " + GameRules.Housing(t) + " yer  " + AtkSpeed(d.IntervalTicks) + (g.Level < d.UnlockLevel ? "  <color=#ffb070>(senin için Sv " + d.UnlockLevel + "'de açılır; testte serbest)</color>" : "") + "</size>", rowSt);
-                float bx = 350;
+                GUI.Label(new Rect(10, y + 6, 466, 26), Fit("<b>" + d.Name + "</b>  Sv " + g.SoldierLevel(t) + "  " + GameRules.Housing(t) + " yer  " + AtkSpeed(d.IntervalTicks) + (g.Level < d.UnlockLevel ? "  <color=#ffb070>(senin için Sv " + ProgressionRules.At(d.UnlockLevel) + " açılır; testte serbest)</color>" : ""), 14, 462f, rowSt), rowSt);
+                float bx = 480;
                 if (Btn(new Rect(bx, y, 48, 32), "-10")) n = Mathf.Max(0, n - 10);
                 if (Btn(new Rect(bx + 52, y, 40, 32), "-")) n = Mathf.Max(0, n - 1);
                 GUI.Label(new Rect(bx + 96, y + 4, 50, 26), n.ToString(), UiTheme.Center);

@@ -1,25 +1,49 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~^en çok Sv (\d+)(?!\w)::до ур. {1}
+~^(Odun|Taş|Altın|Demir) saklar::Хранит: {1}
 ~Bu işe uyan (\S+) parşömenin yok::Нет подходящего свитка для этой работы
-~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::В твоих боях сражается с силой ур. {1}. Растёт вместе с твоим уровнем.
+~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::В ваших боях сражается с силой ур. {1}. Растёт вместе с вашим уровнем.
 ~Lonca Askeri Sv (\d+) oldu::Солдат гильдии достиг ур. {1}
 ~(\S+) (\d+) (\S+) bağışladı$::{1} пожертвовал {2} {3}
-~Sen (\d+) (\S+) bağışladın::Ты пожертвовал {1} {2}
-~Lonca deposunda bu kadar (.+) yok::На складе гильдии нет столько: {1}
+~Sen (\d+) (\S+) bağışladın::Вы пожертвовали {1} {2}
+~Lonca deposunda bu kadar (.+) yok::На складе гильдии нет столько {1}
 ~Keşfe en az (\d+) asker gerekli::Для разведки нужно минимум {1} солдат
 ~Keşiften dönen asker: (\d+), ölen: (\d+)::Вернулось из разведки: {1}, погибло: {2}
-~deponun %(\d+) kadarı::{1}% твоего склада
-~(\d+) (dk|saat) araştırma parşömeni::свиток исследования {1} {2}
+~deponun %(\d+) kadarı::{1}% вашего склада
+~(\d+) (dk|saat) araştırma parşömeni::Свиток исследования {1} {2}
 ~(\d+) sa (\d+) dk::{1}ч {2}м
 ~(\d+) dk (\d+) sn::{1}м {2}с
 ~Hasar (\d+)$::Урон {1}
 ~^Savaş( !)?$::Война{1}
-~\(senin için Sv (\d+)'de açılır; testte serbest\)::(для вас с ур. {1}; в тесте свободно)
+~\(senin için Sv (\d+)'[dt][ea] açılır; testte serbest\)::(для вас с ур. {1}; в тесте свободно)
 ~Baskınlar Sv ?(\d+)'te başlar::Набеги начинаются с ур. {1}
+~^Sv (\d+) yükselt(?= \|)::Улучшить: ур. {1}
+~Bağışlayacak (\S+) yok::Нет {1} для вклада
+~Yetersiz [Oo]dun::Не хватает дерева
+~Yetersiz [Tt]aş::Не хватает камня
+~Yetersiz [Aa]ltın::Не хватает золота
+~Yetersiz [Dd]emir::Не хватает железа
+~Oyuncu seviyesi (\d+) gerekli::Нужен уровень игрока {1}
+~(Akademi|Kışla) Sv (\d+) gerekli::Нужна {1} ур. {2}
+~\((\d+) gerekli\)::(нужно {1})
+~Saldırı ([\d.,]+) sn::Атака {1} с
+~^Bu bölge Sv (\d+)'[dt][ea] açılır::Для этого края нужен ур. {1}
+~^(Tahta|Taş|Altın\+Tahta|Demir|Kristal) yol Sv (\d+)'[dt][ea] açılır::Дорога «{1}» открывается на ур. {2}
+~^Toplanacak kaynak yok$::Собирать нечего
+~^Savaş saldırın\: (\d+) yıldız::Звёзд за вашу атаку: {1}
+~^([^\d()]+[^\d\s()]) dolu$::{1}: мест нет
+~(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzağı Sv (\d+)'[dt][ea] açılır::Ловушка «{1}» открывается на ур. {2}
 ~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::открывается на ур. {1}
 ~'[dt][ea] (?:açılır|inşa edilir)::открывается
 ~(\d+) saat üretim \+%(\d+)::{1} ч производство +{2}%
 ~(\d+) (dk|saat) süre kısaltma::Ускорение {1} {2}
-~(\d+) (dk|saat) eğitim parşömeni::Свиток тренировки {1} {2}
+~(\d+) (dk|saat) eğitim parşömeni::Свиток обучения {1} {2}
+~\(depo doldu, (\d+) binada kaldı\)::(склад полон, в зданиях осталось: {1})
+~Loncaya 1 yeni üye katıldı::Новый участник: 1
+~(\d+) (dk|saat) yapı parşömeni::Свиток стройки {1} {2}
+~\+1 (\p{Lu}[\p{L} ]+?) hakkı(?!\w)::+1 слот: {1}
+~^(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzak$::Ловушка «{1}»
+~([^•\s][^•]*) loncası kuruldu::Гильдия {1} основана
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Мало места: нужно {1} {2}, вместимость {3}. Сначала улучшите {4}.
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::Мало места: нужно {1} {2}, вместимость {3}. {4} на максимуме: изучите хранение или повысьте уровень.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Нужно: Академия > Деревня: Улучшение дорог {1} ({2})
@@ -47,7 +71,7 @@
 ~(\d+) kule yık(?!\w)::Разрушьте {1} башен
 ~Ad (\d+)-(\d+) karakter olmalı::Имя: {1}-{2} символов
 ~Hoş geldin! (.+) yoktun\.::С возвращением! Вас не было {1}
-~Yollar birbirine bağlı değil\: (\d+) yol parçası girişe ulaşmıyor::Дороги не связаны: {1} частей не доходят до входа
+~Yollar birbirine bağlı değil\: (\d+) yol parçası girişe ulaşmıyor::Дороги не связаны: не доходит до входа частей — {1}
 ~(.+) yola bağlı değil::{1} не у дороги
 ~Giriş (.+) kaynak binasına ulaşamıyor::Вход {1} не ведёт к ресурсам
 ~Tüm yol haklarını kullanmalısın \((\S+)\)::Используйте все дороги ({1})
@@ -59,11 +83,13 @@
 ~Araştırma Sv (\d+)'e kadar::Исследования до ур. {1}
 ~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::Research: all (up to Lv {1})
 ~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::Первое вращение дня бесплатно, затем {1} алмазов.
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) elmas(?!\w| /)::{1} алмаза
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) lonca parası(?!\w)::{1} монеты гильдии
 ~(\d+) adet =::{1} шт. =
 ~(.+) kazandın$::Вы выиграли: {1}
 ~(.+) alındı \(Çantam\)::Куплено: {1} (Сумка)
 ~(.+) kısaltıldı::Сокращено на {1}
-~(.+) tuzağı kondu::Ловушка {1} установлена
+~(.+) tuzağı kondu::Ловушка «{1}» установлена
 ~(.+) eğitimi sıraya alındı::{1} в очереди обучения
 ~(.+) loncasına katıldın!::Вы вступили в {1}!
 ~(.+) loncasına savaş açıldı(?:!| \(24 saat\))::Объявлена война: {1}
@@ -748,6 +774,7 @@ hakkı::слот
 yol hakkı::дорог
 tuzak hakkı::мест ловушек
 araştırma yuvası::слот исследования
+Köy alanı +1 kare::Деревня +1 клетка
 Köy alanı +1 kare (11x11'den 17x17'ye)::Деревня +1 клетка (11x11 до 17x17)
 Kuleler savunmadan sonra kendiliğinden onarılır::Башни чинятся сами после обороны
 Köylü başına +1 sıralı iş::+1 задание в очереди на рабочего
@@ -760,7 +787,7 @@ Asker hasarı::Урон солдат
 Asker canı::ОЗ солдат
 Bina canı::ОЗ зданий
 Yükseltme maliyeti::Цена улучшений
-Yükseltme süresi::Время улучшений
+Yükseltme süresi::Время улучшения
 Eğitim süresi::Время обучения
 Araştırma süresi::Время исследований
 Araştırma maliyeti::Цена исследований
@@ -980,7 +1007,7 @@ Saldırmayı öğren: SALDIR'a bas, SEFER sekmesinde ilk bölümü kazan. Ordu b
 Yapılarını geliştir, görevleri tamamla ve Sefer bölümlerini kazan: hepsi XP verir.::Улучшайте здания, выполняйте задания и проходите уровни Похода: всё это даёт опыт.
 Kışla kur: KÖY DÜZENİ'nde Bina sekmesinden Kışlayı yerleştir ve ONAYLA.::Постройте Казарму: в ПЛАН поставьте Казарму со вкладки Здание и нажмите ОК.
 Asker eğit: köyde kışlaya dokun ve Uzun Kılıç eğit.::Обучите солдат: нажмите на казарму в деревне и обучите Мечника.
-İlk gerçek saldırın: SALDIR'a bas, OYUNCULAR sekmesinden bir rakip seç. Kazanınca yağma ve kupa alırsın.::Ваша первая настоящая атака: нажмите АТАКА и выберите соперника на вкладке ИГРОКИ. Победа приносит добычу и кубки.
+İlk gerçek saldırın: SALDIR'a bas, OYUNCULAR sekmesinden bir rakip seç. Kazanınca yağma ve kupa alırsın.::Ваша первая настоящая атака: нажмите АТАКА и выберите соперника на вкладке ИГРОКИ. Победа приносит добычу и трофеи.
 Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin.::ПОДСКАЗКИ внизу ведут вас шаг за шагом: нажимайте светящуюся кнопку. Подсказки можно пропустить.
 REHBER::ПОДСКАЗКИ
 Rehberi geç::Пропустить подсказки
@@ -993,14 +1020,14 @@ Yavaşlatılamaz, tuzakta durmaz::Не замедляется, ловушки н
 Tak tak! Kim o? KOÇBAŞI!::Тук-тук! Кто там? ТАРАН!
 Duvar mı? Biraz bekle.::Стена? Минутку.
 Yavaşım ama kapı tanımam.::Я медленный, но ворота мне не помеха.
-eğitim::тренировка
+eğitim::обучение
 Askeri 3 sn yavaşlatır, az hasar verir::Замедляет солдата на 3 с, слабый урон
 Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::Наносит урон, замораживает на 1,5 с, затем замедляет на 3 с
-yer eğitimde::места в обучении
+yer eğitimde::в обучении
 DOLU::ПОЛНО
 beklemeden hazır::готовы сразу
 Eğitim 1 dk kısaldı::Обучение короче на 1 мин
-1 dakikalık eğitim parşömenin yok: mağazadan ya da çarktan alabilirsin::Нет свитка обучения на 1 мин: купи в магазине или выиграй в колесе
+1 dakikalık eğitim parşömenin yok: mağazadan ya da çarktan alabilirsin::Нет свитка обучения на 1 мин: купите в магазине или выиграйте в колесе
 kısaltıldı::сокращено
 sıraya alındı::в очереди
 Bugün::Сегодня
@@ -1018,14 +1045,14 @@ Ansiklopedi tamamlandı::Книга заполнена
 Ücretsiz çark hazır::Бесплатное вращение готово
 Toplanacak kaynak::Ресурсы к сбору
 Baskıncıdan intikam alabilirsin::Можно отомстить налётчику
-Merdiven seni bekliyor::Лестница ждёт тебя
+Merdiven seni bekliyor::Лестница ждёт вас
 Kara Kale bu hafta ayakta::Тёмная крепость на этой неделе ещё стоит
 Gezgin tüccar köyde::Торговец в деревне
 Keşif ekibi gönderebilirsin::Можно отправить разведчиков
-Depoların çok dolu: baskına daha çok goblin gelir. Harcayarak korun::Склады переполнены: гоблинов придёт больше. Трать, чтобы защититься
-İşçin boş: bir yapı yükselt::Строитель свободен: улучши что-нибудь
+Depoların çok dolu: baskına daha çok goblin gelir. Harcayarak korun::Склады переполнены: гоблинов придёт больше. Тратьте, чтобы защититься
+İşçin boş: bir yapı yükselt::Строитель свободен: улучшите что-нибудь
 Araştırma başlatabilirsin::Можно начать исследование
-Ordunda yer var: asker eğit::В армии есть место: обучи солдат
+Ordunda yer var: asker eğit::В армии есть место: обучите солдат
 MACERA::ПРИКЛЮЧЕНИЕ
 Macera::Приключение
 Açık hava::Ясно
@@ -1038,17 +1065,17 @@ Bugün kulelere hava etkisi yok::Сегодня погода не влияет �
 Buz kuleleri %20 güçlü::Ледяные башни сильнее на 20%
 Ateş kuleleri %20 güçlü::Огненные башни сильнее на 20%
 Kulelerin menzili %10 kısa::Дальность башен меньше на 10%
-Komşu köyün lideri sana meydan okudu. Kabul edersen kupan iki katına oynar::Вождь соседей бросил тебе вызов. Прими его и играй на двойные трофеи
+Komşu köyün lideri sana meydan okudu. Kabul edersen kupan iki katına oynar::Вождь соседей бросил вам вызов. Примите его и играйте на двойные трофеи
 Lonca üyen yazdı: "Dün gece iki kulem yandı, sen olmasan köy düşerdi."::Член гильдии пишет: "Ночью сгорели две мои башни. Без тебя деревня бы пала."
 Haberci: "Kuzeyde sis inceliyor. Keşif ekibi için iyi bir gün."::Гонец: "Туман на севере редеет. Хороший день для разведки."
 Köy demircisi: "Koçbaşının ucunu yeniledim. Kapılar düşünsün."::Кузнец: "Я обновил голову тарана. Пусть ворота боятся."
 İmzasız mektup: "Kül Beyi'nin kalesinde geceleri iki gölge yürüyor."::Письмо без подписи: "По ночам в замке Пепельного лорда бродят две тени."
-Çocuklar meydanda senin son zaferini oynuyor. Rolün için kura çekmişler::Дети на площади играют в твою последнюю победу. Твою роль разыграли по жребию
+Çocuklar meydanda senin son zaferini oynuyor. Rolün için kura çekmişler::Дети на площади играют в вашу последнюю победу. Вашу роль разыграли по жребию
 Çiftçiler: "Depolar doldukça goblinler yaklaşıyor. Harca ya da yükselt."::Крестьяне: "Чем полнее склады, тем ближе гоблины. Трать или улучшай."
 Eski bir savaşçı: "Donmuş düşmana şimşek düşerse taş gibi kırılır."::Старый воин: "Ударь молнией по замёрзшему врагу, и он расколется как камень."
 Tüccar haber saldı: "Bugün yolum köyünden geçiyor."::Торговец передал: "Сегодня мой путь лежит через твою деревню."
 Etkinlik::Событие
-SENİN İÇİN HAZIR::ГОТОВО ДЛЯ ТЕБЯ
+SENİN İÇİN HAZIR::ГОТОВО ДЛЯ ВАС
 Her şey yolunda. Birazdan yeni işler biter::Всё в порядке. Скоро закончатся новые дела
 MEKTUPLAR::ПИСЬМА
 KABUL ET::ПРИНЯТЬ
@@ -1069,13 +1096,13 @@ KEŞFET::РАЗВЕДАТЬ
 Keşif ekibi yola çıktı::Разведчики вышли
 Sisli bölge::Туманный край
 Önce önceki bölgeyi keşfet::Сначала разведай предыдущий край
-En üst ligdesin::Ты в высшей лиге
+En üst ligdesin::Вы в высшей лиге
 Sonraki lig::Следующая лига
 Sezon sonu ödülü::Награда в конце сезона
 Sezonun bitmesine kalan gün::Дней до конца сезона
 Sezon bitince 500 üstü kupanın yarısı silinir, ödül yolu yenilenir ve köyün mevsimi değişir::В конце сезона снимается половина трофеев сверх 500, путь начинается заново, а в деревне меняется время года
 ÜCRETSİZ SEZON YOLU::БЕСПЛАТНЫЙ СЕЗОННЫЙ ПУТЬ
-Puanın::Твои очки
+Puanın::Ваши очки
 puan::очков
 Puan: günlük görev::Очки: ежедневное задание
 haftalık görev::еженедельное задание
@@ -1084,31 +1111,31 @@ Unvanı çıkar::Снять титул
 Unvanı tak::Надеть титул
 GİZLİ BONUSLAR::СКРЫТЫЕ БОНУСЫ
 Unvan çıkarıldı::Титул снят
-Yeni unvanın::Твой новый титул
+Yeni unvanın::Ваш новый титул
 Ansiklopedi::Книга
 Karşılaştıkların açılır, görmediklerin siluet kalır::Встреченное открывается, остальное остаётся силуэтом
 Tamamlama ödülü::Награда за заполнение
-Bunu henüz görmedin. Saldırılarda karşına çıkabilir::Ты ещё этого не видел. Может встретиться в атаках
+Bunu henüz görmedin. Saldırılarda karşına çıkabilir::Вы ещё этого не видели. Может встретиться в атаках
 Yer::Место
 Kırılgan::Хрупкость
-Buz ve Şimşek birlikte: donmuş askere şimşek 2 kat vurur. Kendi savunmanda iki kuleyi yan yana kur::Лёд и молния: молния бьёт замёрзших вдвое сильнее. Строй обе башни рядом
+Buz ve Şimşek birlikte: donmuş askere şimşek 2 kat vurur. Kendi savunmanda iki kuleyi yan yana kur::Лёд и молния: молния бьёт замёрзших вдвое сильнее. Стройте обе башни рядом
 Bayrak::Флаг
 Arma::Герб
 Zemin::Земля
 Çatı::Крыша
 Köyünün adı::Название деревни
 Görünüm savaş gücünü değiştirmez::Облик не меняет силу в бою
-Unvanın::Твой титул
+Unvanın::Ваш титул
 Takılı::Надето
 Sahipsin::Есть
 Satın al::Купить
 takıldı::надето
 Köy süsleri::Украшения деревни
-Seç, sonra köyde boş bir kareye dokun::Выбери украшение и нажми на пустую клетку
+Seç, sonra köyde boş bir kareye dokun::Выберите украшение и нажмите на пустую клетку
 Kaldır::Убрать
 Burada süs yok::Здесь нет украшения
-Kaldırmak için bir süse dokun::Нажми на украшение, чтобы убрать его
-boş bir kareye dokun::нажми на пустую клетку
+Kaldırmak için bir süse dokun::Нажмите на украшение, чтобы убрать его
+boş bir kareye dokun::нажмите на пустую клетку
 Bitti::Готово
 2 kat yağma::Двойная добыча
 Element Festivali::Праздник стихий
@@ -1135,7 +1162,7 @@ nadir::редкий
 epik::эпический
 efsane::легендарный
 Uçar: duvarları ve tuzakları aşar::Летит над стенами и ловушками
-Uzaktan vurur: önünde dayanıklı asker olsun::Бьёт издалека: ставь вперёд крепких солдат
+Uzaktan vurur: önünde dayanıklı asker olsun::Бьёт издалека: ставьте вперёд крепких солдат
 Atlı: hızlı yürür::Всадник: движется быстро
 Yakın dövüşür: kule ateşini üstüne çeker::Ближний бой: принимает огонь башен
 KARA KALE::ТЁМНАЯ КРЕПОСТЬ
@@ -1149,21 +1176,22 @@ MEYDAN OKUMA::ВЫЗОВ
 BOSSLAR::БОССЫ
 Ordun harcanmaz::Армия не тратится
 Haftanın kalesi. Yarısı yıkılınca uyuyan kuleler uyanır::Крепость недели. Когда падёт половина, проснутся спящие башни
-Köyüne son baskını yapana karşı saldır::Ударь в ответ по последнему налётчику
-5 basamak. İstediğin an çıkıp ödülü al; yenilirsen kaybolur::5 ступеней. Забери награду когда угодно; проиграешь, и она пропадёт
+Köyüne son baskını yapana karşı saldır::Ударьте в ответ по последнему налётчику
+5 basamak. İstediğin an çıkıp ödülü al; yenilirsen kaybolur::5 ступеней. Заберите награду когда угодно; проиграете, и она пропадёт
 Elindeki ödül::Текущая награда
-Son ödül::Главная награда
-Ortaya kaynak koy: kazanırsan yağma ve kupa 2 kat::Поставь ресурсы: победа удвоит добычу и трофеи
+Son ödül::Приз
+Ortaya kaynak koy: kazanırsan yağma ve kupa 2 kat::Поставьте ресурсы: победа удвоит добычу и трофеи
 Bahis::Ставка
 Savaş kodu ile izle::Смотреть по коду боя
-Arkadaşının gönderdiği kodu yapıştır::Вставь код, который прислал друг
+Arkadaşının gönderdiği kodu yapıştır::Вставьте код, который прислал друг
 Yapıştır::Вставить
 İZLE::СМОТРЕТЬ
 Önerilen Sv::Советуем Ур.
-Önce önceki bossu yen::Сначала победи предыдущего босса
+Önce önceki bossu yen::Сначала победите предыдущего босса
 Gücü::Сила
+3 elmas / yıldız::3 алмаза за звезду
 elmas / yıldız::алмазов за звезду
-Boss köyüne yürür, kulelerin ateş eder. Sen güçleri haritaya dokunarak kullan. Köyün zarar görmez::Босс идёт к деревне, твои башни стреляют. Нажимай на карту, чтобы применять силы. Деревня не получит настоящего урона
+Boss köyüne yürür, kulelerin ateş eder. Sen güçleri haritaya dokunarak kullan. Köyün zarar görmez::Босс идёт к деревне, ваши башни стреляют. Нажимайте на карту, чтобы применять силы. Деревня не получит настоящего урона
 SAVUN::ЗАЩИЩАТЬ
 GÖKTAŞI::МЕТЕОР
 AYAZ::МОРОЗ
@@ -1173,7 +1201,7 @@ Boss geliyor::Босс придёт через
 Kalan süre::Осталось времени
 Köy hasarı::Урон деревне
 Güç::Сила
-haritaya dokun::нажми на карту
+haritaya dokun::нажмите на карту
 doluyor::копится
 Güç doluyor::Сила ещё копится
 BOSS ÖFKELENDİ::БОСС В ЯРОСТИ
@@ -1191,25 +1219,25 @@ Aynı köye tekrar::Та же деревня ещё раз
 bonus::бонус
 NADİR::РЕДКАЯ
 Davet ödülü::Награда за приглашение
-1 saatlik yapı ve eğitim parşömeni çantanda::Свитки стройки и обучения на 1 час у тебя в сумке
+1 saatlik yapı ve eğitim parşömeni çantanda::Свитки стройки и обучения на 1 час у вас в сумке
 Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır::Настоящие игроки, рейтинг и приглашения доступны в онлайн-режиме
 Ayarlar > Test araçları > Çevrim içi mod::Настройки > Инструменты проверки > Онлайн-режим
 SIRALAMA::РЕЙТИНГ
-Senin sıran::Твоё место
+Senin sıran::Ваше место
 GERÇEK RAKİBE SALDIR::АТАКОВАТЬ ЖИВОГО СОПЕРНИКА
-KÖYÜNE SALDIRANLAR::КТО НАПАДАЛ НА ТЕБЯ
+KÖYÜNE SALDIRANLAR::КТО НАПАДАЛ НА ВАС
 Köyün düştü::Деревня пала
 Savundun::Защищена
 Son günlerde saldırı yok::Нападений не было
-Davet kodun::Твой код приглашения
+Davet kodun::Ваш код приглашения
 Arkadaşın Sv 3'te kodu girince ikiniz de parşömen alırsınız. Davet ettiklerin::Когда друг введёт код на Ур. 3, вы оба получите свитки. Приглашено
 Kodu kullan::Применить код
 Paylaş::Поделиться
 Panoya kopyalandı::Скопировано
 ALTIN DİLİM!::ЗОЛОТОЙ СЕКТОР!
 HAFTALIK GÖREVLER::ЗАДАНИЯ НЕДЕЛИ
-Ordun eğitimde. Çıkmak için bir daha bas::Армия обучается. Нажми ещё раз, чтобы выйти
-Çıkmak için bir daha bas::Нажми ещё раз, чтобы выйти
+Ordun eğitimde. Çıkmak için bir daha bas::Армия обучается. Нажмите ещё раз, чтобы выйти
+Çıkmak için bir daha bas::Нажмите ещё раз, чтобы выйти
 KÖY PLANI::ПЛАН ДЕРЕВНИ
 Rakip köy okunamadı::Не удалось прочитать деревню соперника
 Yıkılan kule::Разрушено башен
@@ -1232,11 +1260,11 @@ Bilge Kâtip::Мудрый писарь
 Ansiklopedi kaydı::Записей в книге
 Köy Beyi::Хозяин деревни
 Başarım henüz tamamlanmadı::Этот подвиг ещё не завершён
-Bu unvan için başarımın 3. basamağını al::Получи третью ступень подвига, чтобы носить этот титул
+Bu unvan için başarımın 3. basamağını al::Получите третью ступень подвига, чтобы носить этот титул
 Buz Kırıcı::Ледокол
-Soğuğun kulelerini 50 kez devir::Свали башни холода 50 раз
+Soğuğun kulelerini 50 kez devir::Свалите башни холода 50 раз
 Ejder Yemini::Клятва дракона
-Haritada kanatların uyuduğu yeri fethet::Захвати место, где спят крылья
+Haritada kanatların uyuduğu yeri fethet::Захватите место, где спят крылья
 Eski Temeller::Старые основы
 Köyün 40 baskına dayansın::Пусть деревня выдержит 40 налётов
 Sezon puanı yetersiz::Не хватает очков сезона
@@ -1251,7 +1279,7 @@ Kural yok: en güçlü ordunla gel::Правил нет: приходи с си�
 Sisli Çayır::Туманный луг
 Sisin içinde eski bir araba bulundu. İçinde köyüne yetecek erzak vardı::В тумане стояла старая телега с припасами для всей деревни
 Fısıltı Korusu::Роща шёпота
-Ağaçlar isimleri fısıldıyor. Biri senin adını söyledi::Деревья шепчут имена. Одно из них твоё
+Ağaçlar isimleri fısıldıyor. Biri senin adını söyledi::Деревья шепчут имена. Одно из них ваше
 Taş kapının ardında nöbet tutan birileri var::За каменной дверью кто-то стоит на страже
 Tuz Gölü::Солёное озеро
 Gölün dibinde batık bir kasa parlıyordu::На дне озера блестел затонувший сундук
@@ -1299,8 +1327,8 @@ Heykel::Статуя
 Kuyu::Колодец
 Dekor sınırı::Предел украшений
 Hoş geldin geri! Hediyen: 10 dk yapı ve eğitim parşömeni::С возвращением! Подарок: свитки стройки и обучения на 10 мин
-Sezon bitti! Ligin::Сезон окончен! Твоя лига
-ödülün::твоя награда
+Sezon bitti! Ligin::Сезон окончен! Ваша лига
+ödülün::ваша награда
 Bir köylü tarlada hazine sandığı buldu::Крестьянин нашёл в поле сундук с сокровищем
 Köy kuyusu taştı: 8 saat üretim +%10::Колодец переполнился: +10% к добыче на 8 часов
 Emekli bir komutan köye uğradı: 1 dk eğitim parşömeni bıraktı::Старый командир зашёл в деревню и оставил свиток обучения на 1 мин
@@ -1310,10 +1338,10 @@ Altın Lig::Золотая лига
 Platin::Платина
 Elmas Lig::Алмазная лига
 Goblin Kral Vızık::Король гоблинов Визик
-Tepelerden teneke sesleri geliyor. Kendine taç yapmış bir goblin, köyünü ilan ettiği krallığa katmak istiyor::На холмах гремят жестянки. Гоблин в самодельной короне хочет твою деревню в своё королевство
+Tepelerden teneke sesleri geliyor. Kendine taç yapmış bir goblin, köyünü ilan ettiği krallığa katmak istiyor::На холмах гремят жестянки. Гоблин в самодельной короне хочет вашу деревню в своё королевство
 Adam çağırır::Зовёт подмогу
 Dev Grumm::Великан Грумм
-Yer üç kez sarsıldı. Grumm kahvaltısını arıyor ve değirmenin kokusunu aldı::Земля вздрогнула трижды. Грумм ищет завтрак и почуял твою мельницу
+Yer üç kez sarsıldı. Grumm kahvaltısını arıyor ve değirmenin kokusunu aldı::Земля вздрогнула трижды. Грумм ищет завтрак и почуял вашу мельницу
 Çok dayanıklı::Очень живучий
 Demir Boynuz::Железный рог
 Eski kalenin kapılarını kıran koçbaşı yeniden yürüyor. Bu kez içinde kimse yok::Таран, сломавший старую крепость, снова идёт. На этот раз внутри никого
@@ -1340,13 +1368,13 @@ Fırtına Şahı::Шах бурь
 Dağın tepesindeki fırtına üç yüz yıldır dinmedi. Şimdi yön değiştirdi::Буря на вершине бушует триста лет. Теперь она повернула
 Uçar, şimşeğiyle kuleleri susturur::Летит, глушит башни молнией
 Gölge Kraliçe::Королева теней
-Seni buraya getiren haberci, son mektubu kendi elleriyle getiriyor: "Köyün artık benim."::Гонец, приведший тебя сюда, сам несёт последнее письмо: "Теперь твоя деревня моя."
+Seni buraya getiren haberci, son mektubu kendi elleriyle getiriyor: "Köyün artık benim."::Гонец, приведший вас сюда, сам несёт последнее письмо: "Теперь твоя деревня моя."
 Çağırır, susturur, zehirler::Зовёт, глушит, травит
 İlk Ejderha::Первый дракон
-Haritanın altındaki harita doğruydu. Dağ sandığın şey uyuyordu, artık uyumuyor::Карта под картой не лгала. То, что ты считал горой, спало. Больше не спит
+Haritanın altındaki harita doğruydu. Dağ sandığın şey uyuyordu, artık uyumuyor::Карта под картой не лгала. То, что вы считали горой, спало. Больше не спит
 Uçar, çağırır, kükrer::Летит, зовёт, ревёт
 Bu bölüm yok::Такой главы нет
-Önce bir kule kur::Сначала построй башню
+Önce bir kule kur::Сначала постройте башню
 Kara Kale Sv 5'te açılır::Тёмная крепость открывается на Ур. 5
 Bu haftanın Kara Kale'si yıkıldı::Тёмная крепость этой недели пала
 İntikam alınacak baskın yok::Мстить некому
@@ -1367,56 +1395,56 @@ Buz kuleleri üst üste vurdukça hasarı artar. Askerleri dağınık ve dalga d
 Koçbaşı Günü::День тарана
 Koçbaşı önce duvarlara ve kulelere yürür. Onu koruyacak askerleri önden gönder::Таран сначала идёт на стены и башни. Пошли солдат вперёд, чтобы прикрыть его
 Ejderha Göğü::Небо драконов
-Ejderhalar yoldan gitmez. Onları tek bir köşeye topla, kuleleri sırayla düşür::Драконам не нужны дороги. Собери их в одном углу и роняй башни одну за другой
-Kül Beyi'nin ipini tutan el burada. Elindeki her askeri doğru anda kullan::Здесь рука, что держит нити Пепельного лорда. Используй каждого солдата вовремя
+Ejderhalar yoldan gitmez. Onları tek bir köşeye topla, kuleleri sırayla düşür::Драконам не нужны дороги. Соберите их в одном углу и роняйте башни одну за другой
+Kül Beyi'nin ipini tutan el burada. Elindeki her askeri doğru anda kullan::Здесь рука, что держит нити Пепельного лорда. Используйте каждого солдата вовремя
 Bir gece ufuk kızıl yandı. Haberci nefes nefese geldi: "Kül Beyi köyleri tek tek yakıyor. Sıra bizde."::Однажды ночью горизонт загорелся красным. Прибежал гонец: "Пепельный лорд жжёт деревни одну за другой. Мы следующие."
 Esir bir asker fısıldadı: "Bey hiç uyumaz. Geceleri birinden emir alır."::Пленный солдат прошептал: "Лорд никогда не спит. По ночам кто-то отдаёт ему приказы."
-Kül Beyi'nin kalesi karşında. Kapının üstünde senin köyünün adı yazılı::Перед тобой замок Пепельного лорда. Над воротами вырезано имя твоей деревни
+Kül Beyi'nin kalesi karşında. Kapının üstünde senin köyünün adı yazılı::Перед вами замок Пепельного лорда. Над воротами вырезано имя вашей деревни
 Kale düştü, ama taht boştu. Yerde kesilmiş ipler vardı: Kül Beyi bir kuklaydı::Замок пал, но трон был пуст. На полу лежали обрезанные нити: Пепельный лорд был марионеткой
-İplerin ucu eski bir dosta çıkıyor. Sana ilk haritayı veren habercinin mührü bu::Нити ведут к старому другу. Это печать гонца, который дал тебе первую карту
+İplerin ucu eski bir dosta çıkıyor. Sana ilk haritayı veren habercinin mührü bu::Нити ведут к старому другу. Это печать гонца, который дал вам первую карту
 Haberci pelerinini çıkardı. Gölge Kraliçe gülümsedi: "Seni buraya ben getirdim."::Гонец сбросил плащ. Королева теней улыбнулась: "Это я привела тебя сюда."
-Bu hafta 12 savaş kazan::Выиграй 12 боёв за неделю
-Bu hafta 25 yıldız topla::Собери 25 звёзд за неделю
-Bu hafta 30 kule yık::Разрушь 30 башен за неделю
-Bu hafta 12 yapı yükselt::Улучши 12 построек за неделю
-Bu hafta 80 asker eğit::Обучи 80 солдат за неделю
-Bu hafta 4 araştırma tamamla::Заверши 4 исследования за неделю
+Bu hafta 12 savaş kazan::Выиграйте 12 боёв за неделю
+Bu hafta 25 yıldız topla::Соберите 25 звёзд за неделю
+Bu hafta 30 kule yık::Разрушьте 30 башен за неделю
+Bu hafta 12 yapı yükselt::Улучшите 12 построек за неделю
+Bu hafta 80 asker eğit::Обучите 80 солдат за неделю
+Bu hafta 4 araştırma tamamla::Завершите 4 исследования за неделю
 Bu bir savaş kodu değil::Это не код боя
 Bu kod oyunun başka bir sürümünden::Этот код из другой версии игры
 Savaş kodu bozuk::Код боя повреждён
 Hazine Köyü::Деревня сокровищ
 Element Tapınağı::Храм стихий
 Tuzaklı Köy::Деревня ловушек
-Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız::Нажимай (и удерживай) красную зону, чтобы посылать солдат. 75% построек разрушено: победа, 100%: 3 звезды
+Kırmızı alana dokunarak (basılı tutarak) asker gönder. Yapıların %75'ini yıkarsan zafer; %100 yıkarsan 3 yıldız::Нажимайте (и удерживайте) красную зону, чтобы посылать солдат. 75% построек разрушено: победа, 100%: 3 звезды
 Okçular uzaktan vurur ama canları azdır. Önce kılıçlıları gönder, kuleler onlara ateş ederken okçuları arkadan sal::Лучники бьют издалека, но слабы. Сначала пошли мечников, а лучников выпусти следом, пока башни заняты
 Duvarlar yer askerlerini üstüne çeker. Mızraklılar dayanıklıdır; duvarı onlar oyalasın, okçular arkadan kuleleri vursun::Стены притягивают пеших солдат. Копейщики крепкие: пусть держат стену, а лучники бьют по башням
 Dev çok canlıdır ve kuleler ona odaklanır. Devi öne at, okçuları onun arkasından gönder::У великана много здоровья, и башни бьют по нему. Пусти его вперёд, а лучников за ним
-Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç::Конница быстрая и сначала бьёт по башням. Быстро свали башни и открой путь остальным
-Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder::Феи летают и не замечают стен и ловушек. Маги бьют по площади: шли их на скопления построек
+Atlı Kılıçlılar hızlıdır ve önce kulelere saldırır. Kuleleri hızla düşürüp kalan askerlere yol aç::Конница быстрая и сначала бьёт по башням. Быстро свалите башни и откройте путь остальным
+Periler uçar: duvarları ve tuzakları umursamaz. Büyücüler alan hasarı verir; toplu yapılara gönder::Феи летают и не замечают стен и ловушек. Маги бьют по площади: шлите их на скопления построек
 Keşifte tuzaklar görünmez! Suikastçılar tuzağa basınca onu bozar. Önce suikastçıları gönder, sonra kalkanlıları ve okçuları::При разведке ловушки не видны! Ассасины ломают их, наступив. Сначала пошли их, потом щитоносцев и лучников
 Mancınık uzaktan yapıları döver. Kalkanlılar önde hasarı alsın, şifacılar onları iyileştirsin::Катапульты бьют по постройкам издалека. Пусть щитоносцы примут урон, а целители их лечат
-Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin::Инвентарь пуст. Перетащи сюда постройку из деревни или возьми новую во вкладках
-envanterde: yolun ÜSTÜNE sürükle, sonra ONAYLA::в инвентаре: перетащи НА дорогу и ПОДТВЕРДИ
-envanterde: yolun YANINA sürükle, sonra ONAYLA::в инвентаре: перетащи К дороге и ПОДТВЕРДИ
+Envanter boş. Köydeki bir yapıyı sürükleyip buraya bırakabilir, Bina/Kule/Tuzak sekmelerinden yeni yapı alabilirsin::Инвентарь пуст. Перетащите сюда постройку из деревни или возьмите новую во вкладках
+envanterde: yolun ÜSTÜNE sürükle, sonra ONAYLA::в инвентаре: перетащите НА дорогу и ПОДТВЕРДИТЕ
+envanterde: yolun YANINA sürükle, sonra ONAYLA::в инвентаре: перетащите К дороге и ПОДТВЕРДИТЕ
 İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur::Прогресс хранится только на этом устройстве. При удалении игры или смене устройства он пропадёт
 Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz::Имя, ID, деревня, алмазы и все настройки будут навсегда удалены с этого устройства. Отменить нельзя
-Verilerin silindi::Твои данные удалены
-Bu cihazda yeni bir köyle baştan başlıyorsun::На этом устройстве ты начинаешь с новой деревни
+Verilerin silindi::Ваши данные удалены
+Bu cihazda yeni bir köyle baştan başlıyorsun::На этом устройстве вы начинаете с новой деревни
 Hoş geldin!::Добро пожаловать!
-Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin::ПОМОЩНИК внизу ведёт тебя шаг за шагом: жми на светящуюся кнопку. Его можно пропустить
+Alttaki REHBER seni adım adım yönlendirir: parlayan düğmeye bas. İstersen rehberi geçebilirsin::ПОМОЩНИК внизу ведёт вас шаг за шагом: жмите на светящуюся кнопку. Его можно пропустить
 BAĞLANTI YOK::НЕТ СВЯЗИ
 Oyun yalnızca internete bağlıyken oynanır::Для игры нужен интернет
 İnternet bağlantısı yok::Нет интернета
 Sunucuya ulaşılamadı::Сервер недоступен
 Yeniden bağlan::Подключиться снова
 Bağlanıyor::Подключение
-Bir araştırma kartına dokun::Нажми на карту исследования
-Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::Проверь оборону: выбери солдат, без наград и потерь. Деревнями соперников и членами гильдии управляет компьютер
+Bir araştırma kartına dokun::Нажмите на карту исследования
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir::Проверьте оборону: выберите солдат, без наград и потерь. Деревнями соперников и членами гильдии управляет компьютер
 Ordun hazır::Армия готова
 Kışladaki eğitim bitti. Saldırı zamanı!::Обучение закончено. Пора в атаку!
 Yükseltme bitti::Улучшение готово
-İşçin boşta: sıradaki yapıyı seç::Строитель свободен: выбери следующую постройку
-Giriş ödülün ve günün çevirmesi seni bekliyor::Награда за вход и вращение дня ждут тебя
+İşçin boşta: sıradaki yapıyı seç::Строитель свободен: выберите следующую постройку
+Giriş ödülün ve günün çevirmesi seni bekliyor::Награда за вход и вращение дня ждут вас
 Köy haberleri::Новости деревни
 Eğitim, yükseltme ve günlük ödül::Обучение, улучшения и награда дня
 Bildirimler::Уведомления
@@ -1425,42 +1453,42 @@ Element adı::Названия стихий
 GİZLİ KULE!::СКРЫТАЯ БАШНЯ!
 İLK ZAFERİN!::ПЕРВАЯ ПОБЕДА!
 GOBLİNLER GELİYOR!::ГОБЛИНЫ ИДУТ!
-Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Нажми на карту: урони метеор на гоблинов!
+Haritaya dokun: göktaşını goblinlerin üstüne düşür!::Нажмите на карту: уроните метеор на гоблинов!
 Komşu köyü kurtardın!::Соседняя деревня спасена!
-Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Теперь черёд твоей деревни. Гоблины знают и о тебе: строй башни и обучай армию
+Şimdi sıra kendi köyünde. Goblinler seni de öğrendi: kulelerini kur, ordunu eğit::Теперь черёд вашей деревни. Гоблины знают и о вас: стройте башни и обучайте армию
 Topla::Собрать
-Lonca Askeri hazır: soldaki ilk karttan seçip gönder::Солдат гильдии готов: выбери первую карту слева и отправь
+Lonca Askeri hazır: soldaki ilk karttan seçip gönder::Солдат гильдии готов: выберите первую карту слева и отправьте
 Lonca Askeri::Солдат гильдии
 LONCA ASKERİ::СОЛДАТ ГИЛЬДИИ
 LONCA BİLGİLERİ::О ГИЛЬДИИ
 Geri alma oranı::Доля возврата
 Geri alma::Возврат
-Senin katkın::Твой вклад
+Senin katkın::Ваш вклад
 galibiyet::побед
 yenilgi::поражений
 Henüz bir olay yok::Событий пока нет
 Loncadan çık::Покинуть гильдию
 Çevrimiçi sunucu gelene kadar diğer üyeler yapay oyunculardır.::Пока нет онлайн-сервера, остальные участники - компьютерные игроки.
-Lider sensin: çıkarsan lonca başka bir üyeye kalır.::Ты лидер: если уйдёшь, гильдия перейдёт другому участнику.
-Lonca paran sende kalır, savaş puanın loncada kalır. Emin misin?::Монеты гильдии останутся у тебя, очки войны - у гильдии. Точно?
+Lider sensin: çıkarsan lonca başka bir üyeye kalır.::Вы лидер: если уйдёте, гильдия перейдёт другому участнику.
+Lonca paran sende kalır, savaş puanın loncada kalır. Emin misin?::Монеты гильдии останутся у вас, очки войны - у гильдии. Точно?
 Evet, çık::Да, выйти
-Loncadan çıktın::Ты покинул гильдию
+Loncadan çıktın::Вы покинули гильдию
 ÜYELER::УЧАСТНИКИ
 boş yer: 2 saatte bir yeni üye katılır::свободных мест: новый участник приходит каждые 2 часа
 Miktar (deponun yüzdesi)::Количество (% склада)
 BAĞIŞ::ПОЖЕРТВОВАТЬ
-Bağışladığın kaynak lonca deposuna girer, diğer üyeler alabilir. Sen de lonca parası kazanırsın.::Пожертвованное идёт на склад гильдии, его могут купить другие. Ты получаешь монеты гильдии.
-100 bağışla, aynı kaynaktan geri alacağın miktar::Отдай 100 и сможешь выкупить столько того же ресурса
+Bağışladığın kaynak lonca deposuna girer, diğer üyeler alabilir. Sen de lonca parası kazanırsın.::Пожертвованное идёт на склад гильдии, его могут купить другие. Вы получаете монеты гильдии.
+100 bağışla, aynı kaynaktan geri alacağın miktar::Отдайте 100 и сможете выкупить столько того же ресурса
 Bağışın onda biri Lonca Askeri'ni geliştiren hazineye de yazılır.::Десятая часть идёт и в казну, на улучшение Солдата гильдии.
 Değeri::Цена
-Sende::У тебя
+Sende::У вас
 Lonca deposu::Склад гильдии
 Bağışla::Отдать
 Bağışlayacak::Нечего отдать:
 Her üye her savaşta bir kez gönderir. Ölse de sonraki savaşta hazırdır.::Каждый участник отправляет его раз за бой. Даже если падёт, к следующему бою готов.
 Geliştir::Улучшить
-Sınıfını sen belirlersin. Değiştirme bedeli::Класс выбираешь ты. Цена смены
-Lider sensin: sınıfını seç (ilk seçim ücretsiz).::Ты лидер: выбери класс (первый выбор бесплатно).
+Sınıfını sen belirlersin. Değiştirme bedeli::Класс выбираете вы. Цена смены
+Lider sensin: sınıfını seç (ilk seçim ücretsiz).::Вы лидер: выберите класс (первый выбор бесплатно).
 Sınıfı lonca lideri belirler::Класс выбирает лидер гильдии
 SEÇİLİ::ВЫБРАНО
 Seç::Выбрать
@@ -1480,25 +1508,26 @@ Gerisiniz::Вы отстаёте
 KAYNAK AL (lonca deposundan)::КУПИТЬ РЕСУРСЫ (со склада гильдии)
 Depoda::На складе
 Lonca deposunda yok::Нет на складе гильдии
-Senin depon dolu::Твой склад полон
+Depo dolu::Склад полон
+Senin depon dolu::Ваш склад полон
 PARŞÖMEN AL::КУПИТЬ СВИТКИ
 Çantanda::В сумке
 parşömeni::свиток
-KENDİ LONCANI KUR::СОЗДАЙ СВОЮ ГИЛЬДИЮ
-Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.::Ты станешь лидером и выберешь класс Солдата гильдии. Сначала 12 мест, максимум 24.
-YA DA BİR LONCAYA KATIL::ИЛИ ВСТУПИ В ГИЛЬДИЮ
+KENDİ LONCANI KUR::СОЗДАЙТЕ СВОЮ ГИЛЬДИЮ
+Lider sen olursun, Lonca Askeri'nin sınıfını sen seçersin. 12 kişiyle başlar, en çok 24 kişi.::Вы станете лидером и выберете класс Солдата гильдии. Сначала 12 мест, максимум 24.
+YA DA BİR LONCAYA KATIL::ИЛИ ВСТУПИТЕ В ГИЛЬДИЮ
 Koruyucu::Защитник
 Nişancı::Стрелок
 Dengeli: canı ve hasarı yüksek, önde dövüşür::Сбалансирован: много здоровья и урона, бьётся впереди
 Kalkan: kuleler önce onu vurur, ordun korunur::Щит: башни бьют по нему первым, армия защищена
 Yay: uzaktan hızlı atış yapar::Лук: быстро стреляет издалека
 Asa: alan hasarı verir, yan yana yapıları birlikte vurur::Посох: урон по области, бьёт соседние постройки вместе
-Bir loncada değilsin::Ты не в гильдии
+Bir loncada değilsin::Вы не в гильдии
 Geçersiz miktar::Неверное количество
 Depon bu kadarını almaz::Столько не поместится на складе
 Sınıfı yalnızca lonca lideri belirler::Класс выбирает только лидер гильдии
 Zaten bu sınıfta::Уже этот класс
-Bugün zaten bir lonca savaşı başlattın::Сегодня ты уже начинал войну гильдий
+Bugün zaten bir lonca savaşı başlattın::Сегодня вы уже начинали войну гильдий
 Keşiften dönen bir asker: "Yol uzundu, iki arkadaşımı sisin içinde bıraktım."::Солдат вернулся из разведки: "Путь был долгим. Двух друзей я оставил в тумане."
 Sisin ardında ne var? Askerlerin gider, dönenler anlatır.::Что за туманом? Солдаты уйдут, а вернувшиеся расскажут.
 Yoldaki asker::Солдат в пути
@@ -1507,12 +1536,12 @@ Yolda ölecek asker::Погибнет в пути
 Keşfe kimler gitsin?::Кто пойдёт в разведку?
 En az sayı::Минимум
 Hepsi::Все
-Hazır askerin yok. Önce kışlada asker eğit.::Нет готовых солдат. Сначала обучи их в казарме.
+Hazır askerin yok. Önce kışlada asker eğit.::Нет готовых солдат. Сначала обучите их в казарме.
 Giden asker::Уходит солдат
 Geri dönecek asker::Вернётся солдат
 Yol bedeli::Цена похода
 GÖNDER::ОТПРАВИТЬ
-Bu kadar askerin yok::У тебя нет столько солдат
+Bu kadar askerin yok::У вас нет столько солдат
 Eğitim parşömeni kullan::Свиток обучения
 Eğitim parşömeni::Свиток обучения
 Süre önce sıradaki askerleri anında bitirir, artanı birikir. Sonra eğittiğin askerler birikmiş süreyi kendiliğinden kullanır.::Время сначала завершает очередь, остаток копится. Следующие солдаты используют его сами.
@@ -1521,8 +1550,8 @@ Birikmiş süre::Накоплено
 birikmiş süre::накоплено
 asker anında hazır::солдат готовы сразу
 Süre birikti::Время накоплено
-Birikmiş eğitim süresi dolu: önce asker eğit::Запас времени полон: сначала обучи солдат
-Kullanacağın yapı parşömenini seç (fazla süre yanar)::Выбери свиток стройки (лишнее время сгорит)
+Birikmiş eğitim süresi dolu: önce asker eğit::Запас времени полон: сначала обучите солдат
+Kullanacağın yapı parşömenini seç (fazla süre yanar)::Выберите свиток стройки (лишнее время сгорит)
 Çantanda yapı parşömeni yok.::В сумке нет свитков стройки.
 En yüksek seviye::Высший уровень
 Sonraki seviyeye kalan çevirme::Вращений до следующего уровня
@@ -1534,7 +1563,7 @@ Kışladaki eğitim sırasını kısaltır.::Сокращает очередь �
 Akademideki araştırmayı kısaltır.::Сокращает исследование в Академии.
 Yapı, kule, yol ve asker yükseltmesini kısaltır.::Сокращает улучшение зданий, башен, дорог и солдат.
 parşömenleri::свитки
-(işi seçince ona uyan parşömenler görünür)::(выбери работу, и появятся подходящие свитки)
+(işi seçince ona uyan parşömenler görünür)::(выберите работу, и появятся подходящие свитки)
 İptal edildi, bedeli geri geldi::Отменено, цена возвращена
 Ordu yeri::Место в армии
 İnşaat hızı::Скорость стройки
@@ -1542,7 +1571,7 @@ Saldırı arası::Интервал атаки
 Geniş alan hasarı + yanma; 3 saniyede 1 atış::Широкий урон по области + горение; 1 выстрел в 3 с
 Vurduğu her birimi tek atışta öldürür; %30 uzun menzil, 3,5 saniyede 1 atış::Убивает любого с одного выстрела; дальность +30%, 1 выстрел в 3,5 с
 Baskıncının bıraktığı ganimet::Добыча налётчика
-üretir, toplayınca depoya geçer::производится здесь; собери, чтобы отправить на склад
+üretir, toplayınca depoya geçer::производится здесь; соберите, чтобы отправить на склад
 Asker eğitir, ordu yeri verir::Обучает солдат, даёт место в армии
 Akademi: araştırma yapılır::Академия: здесь ведут исследования
 Köylü (işçi) verir, inşaatı hızlandırır::Даёт жителей (рабочих), ускоряет стройку
@@ -1569,3 +1598,22 @@ SV::УР
 Element::Элемент
 Test::Тест
 Meteor::Метеор
+~^1 asker eğitildi$::Обучено солдат: 1
+~^1 asker, toplam$::Солдат: 1, всего
+~(?<![\d/])1 yer(?!\w| eğitimde)::мест: 1
+~^(\d+) asker eğitildi$::Обучено солдат: {1}
+~^(\d+) asker, toplam$::Солдат: {1}, всего
+~^(\d+) asker hazır \((\d+) yer\)$::Готово солдат: {1} (мест: {2})
+~(?<![\d/])(\d+) yer(?!\w| eğitimde)::мест: {1}
+1 savaş kazan::Победите в 1 бою
+1 araştırma tamamla::Завершите 1 исследование
+Yapı parşömeni::Свиток стройки
+Araştırma parşömeni::Свиток исследования
+Yapı parşömenleri::Свитки стройки
+Eğitim parşömenleri::Свитки обучения
+Araştırma parşömenleri::Свитки исследования
+Değeri: 1 lonca parası::Цена: 1 монета гильдии
+Köylü::Жители
+Toplandı::Собрано
+Köy Savunması davet kodum::Мой код приглашения в «Защиту деревни»
+Bu iş yok::Такой работы нет

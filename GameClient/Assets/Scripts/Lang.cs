@@ -62,7 +62,8 @@ namespace GameClient
             if (save) { PlayerPrefs.SetString(Key, code); PlayerPrefs.Save(); }
         }
 
-        private static string T(string s) { var c = Code; return tr == null ? s : tr.T(s); }
+        /// <summary>Yalnız çeviri (harf birleştirme yok): oyun dışına giden metin için.</summary>
+        public static string T(string s) { var c = Code; return tr == null ? s : tr.T(s); }
 
         private static readonly Dictionary<(string, int, GUIStyle), string> shown = new Dictionary<(string, int, GUIStyle), string>();
 
@@ -91,32 +92,49 @@ namespace GameClient
         public static Matrix4x4 matrix { get => UnityEngine.GUI.matrix; set => UnityEngine.GUI.matrix = value; }
         public static bool enabled { get => UnityEngine.GUI.enabled; set => UnityEngine.GUI.enabled = value; }
         public static GUISkin skin { get => UnityEngine.GUI.skin; set => UnityEngine.GUI.skin = value; }
-        public static void Label(Rect r, string s) => UnityEngine.GUI.Label(r, Lang.Show(s, r.width, skin.label));
-        public static void Label(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Label(r, Lang.Show(s, r.width, st), st);
-        public static void Box(Rect r, string s) => UnityEngine.GUI.Box(r, Lang.Show(s, r.width, skin.box));
-        public static void Box(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Box(r, Lang.Show(s, r.width, st), st);
-        public static bool Button(Rect r, string s) => Button(r, s, skin.button);
-        public static bool Button(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Button(r, Fitted(Lang.Show(s, r.width, st), r, st), st);
+        public static void Label(Rect r, string s) => Label(r, s, skin.label);
+        public static void Label(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Label(r, Fitted(s, r, st, 4f), Still(st));
 
-        private static readonly Dictionary<(string, int, int, GUIStyle), string> fitted = new Dictionary<(string, int, int, GUIStyle), string>();
-
-        /// <summary>Düğme yazısı (uzun çeviri) düğmeye sığmıyorsa sığana kadar küçülür.</summary>
-        private static string Fitted(string s, Rect r, GUIStyle st)
+        /// <summary>Yazı, işaretçi altında (telefonda son dokunulan yerde) renk değiştirmez: Unity'nin varsayılan "üzerinde" rengi siyahtır.</summary>
+        public static GUIStyle Still(GUIStyle st)
         {
-            if (string.IsNullOrEmpty(s)) return s;
-            var key = (s, (int)r.width, (int)r.height, st);
-            if (fitted.TryGetValue(key, out var v)) return v;
-            if (fitted.Count > 1500) fitted.Clear();
+            if (st.hover.textColor != st.normal.textColor) st.hover.textColor = st.normal.textColor;
+            return st;
+        }
+        public static void Box(Rect r, string s) => UnityEngine.GUI.Box(r, Lang.Show(s, r.width, skin.box));
+        public static void Box(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Box(r, Lang.Show(s, r.width, st), Still(st));
+        public static bool Button(Rect r, string s) => Button(r, s, skin.button);
+        public static bool Button(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Button(r, Fitted(s, r, st, 0f), st);
+
+        private static readonly Dictionary<(string, int, int, int), string> fitted = new Dictionary<(string, int, int, int), string>();
+
+        /// <summary>Çevrilmiş yazı; kutusuna sığmıyorsa (uzun dil) sığana kadar küçülür. Tek satırı sığan yazıya dokunulmaz. slack = kutudan taşmasına göz yumulan yükseklik.</summary>
+        private static string Fitted(string raw, Rect r, GUIStyle st, float slack)
+        {
+            string s = Lang.Show(raw, r.width, st);
+            if (string.IsNullOrEmpty(s) || r.width < 20f || Event.current.type != EventType.Repaint) return s;
             int size = st.fontSize > 0 ? st.fontSize : 14;
+            var key = (s, (int)r.width, (int)r.height, size * 8 + (st.wordWrap ? 4 : 0) + (int)st.fontStyle);
+            if (fitted.TryGetValue(key, out var v)) return v;
+            if (fitted.Count > 3000) fitted.Clear();
             v = s;
-            for (int pct = 92; pct >= 60; pct -= 8)
+            for (int pct = 92; pct >= 60 && !Fits(v, r, st, slack); pct -= 8)
             {
-                var c = new UnityEngine.GUIContent(v);
-                if (st.CalcSize(c).x <= r.width || st.CalcHeight(c, r.width) <= r.height) break;
                 int p = pct;
-                v = "<size=" + size * p / 100 + ">" + Regex.Replace(s, "<size=(\\d+)>", m => "<size=" + int.Parse(m.Groups[1].Value) * p / 100 + ">") + "</size>";
+                v = "<size=" + Small(size, p) + ">" + Regex.Replace(Lang.Show(raw, r.width * 100f / p, st), "<size=(\\d+)>", m => "<size=" + Small(int.Parse(m.Groups[1].Value), p) + ">") + "</size>";
             }
             return fitted[key] = v;
+        }
+
+        private static int Small(int size, int pct) => Mathf.Max(Mathf.Min(size, 8), size * pct / 100);
+
+        private static bool Fits(string s, Rect r, GUIStyle st, float slack)
+        {
+            var c = new UnityEngine.GUIContent(s);
+            if (st.CalcSize(c).x <= r.width + (st.wordWrap ? 0f : 1f)) return s.IndexOf('\n') < 0 || !RtlText.HasArabic(s) || st.CalcHeight(c, r.width) <= r.height + slack;
+            if (!st.wordWrap || st.CalcHeight(c, r.width) > r.height + slack) return false;
+            foreach (char ch in s) if (ch >= '\u2E80' && ch < '\uFB00') return true; // Çince/Japoncada kelime arası boşluk yok, satır her yerden bölünür
+            return st.CalcSize(new UnityEngine.GUIContent(s.Replace(' ', '\n'))).x <= r.width; // en uzun kelime ortadan bölünmesin
         }
         public static bool Button(Rect r, UnityEngine.GUIContent c, GUIStyle st) => UnityEngine.GUI.Button(r, c, st);
         public static bool Button(Rect r, UnityEngine.GUIContent c) => UnityEngine.GUI.Button(r, c);
@@ -134,8 +152,8 @@ namespace GameClient
 
     internal static class GUILayout
     {
-        public static void Label(string s, params GUILayoutOption[] o) => UnityEngine.GUILayout.Label(Lang.Show(s, Take(o), GUI.skin.label), o);
-        public static void Label(string s, GUIStyle st, params GUILayoutOption[] o) => UnityEngine.GUILayout.Label(Lang.Show(s, Take(o), st), st, o);
+        public static void Label(string s, params GUILayoutOption[] o) => Label(s, GUI.skin.label, o);
+        public static void Label(string s, GUIStyle st, params GUILayoutOption[] o) => UnityEngine.GUILayout.Label(Lang.Show(s, Take(o), st), GUI.Still(st), o);
         public static bool Button(string s, params GUILayoutOption[] o) => UnityEngine.GUILayout.Button(Lang.Show(s, Take(o), GUI.skin.button), o);
         public static bool Button(string s, GUIStyle st, params GUILayoutOption[] o) => UnityEngine.GUILayout.Button(Lang.Show(s, Take(o), st), st, o);
         public static string TextField(string s, int max, params GUILayoutOption[] o) => UnityEngine.GUILayout.TextField(s, max, o);

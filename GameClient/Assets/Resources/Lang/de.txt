@@ -1,4 +1,6 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~^en çok Sv (\d+)(?!\w)::bis St. {1}
+~^(Odun|Taş|Altın|Demir) saklar::Lagert: {1}
 ~Bu işe uyan (\S+) parşömenin yok::Du hast keine passende Rolle für diese Arbeit
 ~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::Kämpft in deinen Schlachten mit Stufe-{1}-Stärke. Wächst mit deiner Stufe.
 ~Lonca Askeri Sv (\d+) oldu::Gildensoldat hat Stufe {1} erreicht
@@ -13,13 +15,35 @@
 ~(\d+) dk (\d+) sn::{1}m {2}s
 ~Hasar (\d+)$::Schad. {1}
 ~^Savaş( !)?$::Krieg{1}
-~\(senin için Sv (\d+)'de açılır; testte serbest\)::(für dich ab St. {1}; im Test frei)
+~\(senin için Sv (\d+)'[dt][ea] açılır; testte serbest\)::(für dich ab St. {1}; im Test frei)
 ~Baskınlar Sv ?(\d+)'te başlar::Überfälle beginnen ab St. {1}
+~^Sv (\d+) yükselt(?= \|)::Aufwerten: St. {1}
+~Bağışlayacak (\S+) yok::Kein {1} zum Spenden
+~Yetersiz [Oo]dun::Zu wenig Holz
+~Yetersiz [Tt]aş::Zu wenig Stein
+~Yetersiz [Aa]ltın::Zu wenig Gold
+~Yetersiz [Dd]emir::Zu wenig Eisen
+~Oyuncu seviyesi (\d+) gerekli::Spielerstufe {1} nötig
+~(Akademi|Kışla) Sv (\d+) gerekli::{1} St. {2} nötig
+~\((\d+) gerekli\)::({1} nötig)
+~Saldırı ([\d.,]+) sn::Angriff {1} s
+~^Bu bölge Sv (\d+)'[dt][ea] açılır::Diese Region braucht St. {1}
+~^(Tahta|Taş|Altın\+Tahta|Demir|Kristal) yol Sv (\d+)'[dt][ea] açılır::Straße „{1}“ ab St. {2} verfügbar
+~^Toplanacak kaynak yok$::Nichts zu sammeln
+~^Savaş saldırın\: (\d+) yıldız::Dein Kriegsangriff: {1} Stern(e)
+~^([^\d()]+[^\d\s()]) dolu$::{1} ist voll
+~(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzağı Sv (\d+)'[dt][ea] açılır::{1}falle ab St. {2} verfügbar
 ~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::ab St. {1} verfügbar
 ~'[dt][ea] (?:açılır|inşa edilir)::verfügbar
 ~(\d+) saat üretim \+%(\d+)::{1} Std. Produktion +{2}%
 ~(\d+) (dk|saat) süre kısaltma::{1} {2} Beschleunigung
 ~(\d+) (dk|saat) eğitim parşömeni::{1} {2} Trainingsrolle
+~\(depo doldu, (\d+) binada kaldı\)::(Lager voll, {1} bleiben in den Gebäuden)
+~Loncaya 1 yeni üye katıldı::1 neues Mitglied
+~(\d+) (dk|saat) yapı parşömeni::{1} {2} Baurolle
+~\+1 (\p{Lu}[\p{L} ]+?) hakkı(?!\w)::+1 Platz: {1}
+~^(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzak$::{1}falle
+~([^•\s][^•]*) loncası kuruldu::Gilde {1} gegründet
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Lager zu klein: {1} {2} nötig, aber nur Platz für {3}. Werte zuerst {4} auf.
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::Lager zu klein: {1} {2} nötig, aber nur Platz für {3}. {4} ist maximal: erforsche Lagerplatz oder steige im Level auf.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Benötigt Akademie > Dorfausbau: Straßenausbau {1} ({2})
@@ -59,11 +83,13 @@
 ~Araştırma Sv (\d+)'e kadar::Forschung bis St. {1}
 ~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::Forschung: alle (bis St. {1})
 ~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::Erste Drehung am Tag gratis, dann {1} Diamanten.
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) elmas(?!\w| /)::{1} Diamanten
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) lonca parası(?!\w)::{1} Gildenmünzen
 ~(\d+) adet =::{1} Stück =
 ~(.+) kazandın$::Gewonnen: {1}
 ~(.+) alındı \(Çantam\)::Gekauft: {1} (Tasche)
 ~(.+) kısaltıldı::Um {1} verkürzt
-~(.+) tuzağı kondu::{1}-Falle gelegt
+~(.+) tuzağı kondu::{1}falle gelegt
 ~(.+) eğitimi sıraya alındı::{1} zur Ausbildung hinzugefügt
 ~(.+) loncasına katıldın!::Du bist {1} beigetreten!
 ~(.+) loncasına savaş açıldı(?:!| \(24 saat\))::Krieg gegen {1} erklärt
@@ -748,6 +774,7 @@ hakkı::Platz
 yol hakkı::Straßenteile
 tuzak hakkı::Fallenplätze
 araştırma yuvası::Forschungsplatz
+Köy alanı +1 kare::Dorffläche +1 Feld
 Köy alanı +1 kare (11x11'den 17x17'ye)::Dorffläche +1 Feld (11x11 bis 17x17)
 Kuleler savunmadan sonra kendiliğinden onarılır::Türme reparieren sich nach der Verteidigung selbst
 Köylü başına +1 sıralı iş::+1 Aufgabe je Arbeiter
@@ -996,7 +1023,7 @@ Yavaşım ama kapı tanımam.::Ich bin langsam, aber kein Tor hält mich auf.
 eğitim::Training
 Askeri 3 sn yavaşlatır, az hasar verir::Verlangsamt den Soldaten 3 s, leichter Schaden
 Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::Schaden, friert 1,5 s ein, verlangsamt dann 3 s
-yer eğitimde::Platz im Training
+yer eğitimde::im Training
 DOLU::VOLL
 beklemeden hazır::sofort bereit
 Eğitim 1 dk kısaldı::Training 1 Min. kürzer
@@ -1162,6 +1189,7 @@ Yapıştır::Einfügen
 Önerilen Sv::Empfohlen St.
 Önce önceki bossu yen::Besiege zuerst den vorigen Boss
 Gücü::Kraft
+3 elmas / yıldız::3 Diamanten pro Stern
 elmas / yıldız::Diamanten pro Stern
 Boss köyüne yürür, kulelerin ateş eder. Sen güçleri haritaya dokunarak kullan. Köyün zarar görmez::Der Boss marschiert in dein Dorf und deine Türme feuern. Tippe auf die Karte, um Kräfte einzusetzen. Dein Dorf nimmt keinen dauerhaften Schaden
 SAVUN::VERTEIDIGEN
@@ -1480,6 +1508,7 @@ Gerisiniz::Ihr liegt zurück
 KAYNAK AL (lonca deposundan)::ROHSTOFFE KAUFEN (aus dem Gildenlager)
 Depoda::Auf Lager
 Lonca deposunda yok::Nicht im Gildenlager
+Depo dolu::Lager voll
 Senin depon dolu::Dein Lager ist voll
 PARŞÖMEN AL::SCHRIFTROLLEN KAUFEN
 Çantanda::In deiner Tasche
@@ -1569,3 +1598,22 @@ SV::ST
 Element::Element
 Test::Test
 Meteor::Meteor
+~^1 asker eğitildi$::1 Soldat ausgebildet
+~^1 asker, toplam$::1 Soldat, gesamt
+~(?<![\d/])1 yer(?!\w| eğitimde)::1 Platz
+~^(\d+) asker eğitildi$::{1} Soldaten ausgebildet
+~^(\d+) asker, toplam$::{1} Soldaten, gesamt
+~^(\d+) asker hazır \((\d+) yer\)$::{1} Soldaten bereit ({2} Plätze)
+~(?<![\d/])(\d+) yer(?!\w| eğitimde)::{1} Plätze
+1 savaş kazan::Gewinne 1 Kampf
+1 araştırma tamamla::Schließe 1 Forschung ab
+Yapı parşömeni::Baurolle
+Araştırma parşömeni::Forschungsrolle
+Yapı parşömenleri::Baurollen
+Eğitim parşömenleri::Trainingsrollen
+Araştırma parşömenleri::Forschungsrollen
+Değeri: 1 lonca parası::Wert: 1 Gildenmünze
+Köylü::Dorfbewohner
+Toplandı::Gesammelt
+Köy Savunması davet kodum::Mein Einladungscode für Dorfverteidigung
+Bu iş yok::Diesen Auftrag gibt es nicht

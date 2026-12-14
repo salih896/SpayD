@@ -173,7 +173,7 @@ namespace GameCore.Game
             Stock[(int)t] = (int)Math.Min(int.MaxValue / 2, (long)Stock[(int)t] + amount);
             Treasury = (int)Math.Min(int.MaxValue / 2, (long)Treasury + amount / 10);
             if (amount >= 100) AddPlayerXp(Math.Max(2, amount / 100)); // küçük parçalara bölünmüş bağışla lonca seviyesi kasılmasın
-            Note("Sen " + amount + " " + GameState.ResName(t) + " bağışladın");
+            Note("Sen " + amount + " " + GameState.ResLow(t) + " bağışladın");
         }
 
         // ---------- Savaş ----------
@@ -263,7 +263,7 @@ namespace GameCore.Game
             }
             if (last < 0) return;
             var bot = Members.FindAll(m => !m.IsPlayer)[(int)((Xp + hours) % bots)];
-            Note(bot.Name + " " + Math.Max(1, gave / bots) + " " + GameState.ResName((ResourceType)last) + " bağışladı");
+            Note(bot.Name + " " + Math.Max(1, gave / bots) + " " + GameState.ResLow((ResourceType)last) + " bağışladı");
         }
 
         /// <summary>Saatlik hızın bu süreye düşen payı; savaşın geçen süresinden hesaplanır (saniyelik çağrılarda kesir kaybolmaz; approved #135).</summary>

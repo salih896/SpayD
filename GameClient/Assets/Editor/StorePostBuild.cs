@@ -18,7 +18,8 @@ namespace GameClient.EditorTools
             plist.ReadFromFile(file);
             plist.root.SetBoolean("ITSAppUsesNonExemptEncryption", false);
             plist.root.SetString("CFBundleDevelopmentRegion", "tr");
-            plist.root.CreateArray("CFBundleLocalizations").AddString("tr");
+            var langs = plist.root.CreateArray("CFBundleLocalizations"); // App Store sayfasındaki dil listesi; oyundaki Lang dosyalarıyla aynı
+            foreach (var l in new[] { "tr", "en", "de", "fr", "es", "ru", "uk", "ar", "ja", "zh-Hans" }) langs.AddString(l);
             plist.WriteToFile(file);
         }
     }

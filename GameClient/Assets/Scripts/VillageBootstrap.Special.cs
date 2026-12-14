@@ -115,7 +115,7 @@ namespace GameClient
                 "Haftanın kalesi. Yarısı yıkılınca uyuyan kuleler uyanır.\n<color=#ffd560>Ödül: " + PrizeText(SpecialBattles.BossPrizes) + "</color>",
                 "Köyüne son baskını yapana karşı saldır.\n<color=#ffd560>Yağma +%" + SpecialBattles.RevengeLootPct + "</color>",
                 "5 basamak. İstediğin an çıkıp ödülü al; yenilirsen kaybolur.\n<color=#ffd560>" + (step > 0 ? "Elindeki ödül: " + PrizeText(SpecialBattles.LadderPrizes[step - 1]) : "Son ödül: " + PrizeText(SpecialBattles.LadderPrizes[4])) + "</color>",
-                "Ortaya kaynak koy: kazanırsan yağma ve kupa 2 kat.\n<color=#ffd560>Bahis: " + Short(SpecialBattles.BetCost(g)) + " " + GameState.ResName(SpecialBattles.BetResource(g)) + "</color>",
+                "Ortaya kaynak koy: kazanırsan yağma ve kupa 2 kat.\n<color=#ffd560>Bahis: " + Short(SpecialBattles.BetCost(g)) + " " + GameState.ResLow(SpecialBattles.BetResource(g)) + "</color>",
             };
             var cols = new[] { new Color(0.75f, 0.4f, 1f), new Color(1f, 0.4f, 0.3f), new Color(0.4f, 0.8f, 1f), GoldLine };
             for (int i = 0; i < 4; i++)
@@ -300,7 +300,7 @@ namespace GameClient
             GUI.Label(new Rect(x + 12f, iy + 6f, cw - 24f, 44f), "<size=14><b>Davet kodun: " + (inviteData?.code ?? "...") + "</b></size>\n<size=12><color=#c8d4e8>Arkadaşın Sv 3'te kodu girince ikiniz de parşömen alırsınız. Davet ettiklerin: " + (inviteData?.count ?? 0) + "</color></size>", LiveWrap);
             inviteInput = GUI.TextField(new Rect(x + 12f, iy + 62f, cw - 270f, 36f), inviteInput, 8);
             if (Btn(new Rect(x + cw - 250f, iy + 62f, 116f, 36f), "Kodu kullan")) StartCoroutine(UseInvite(inviteInput));
-            if (inviteData != null && Btn(new Rect(x + cw - 128f, iy + 62f, 116f, 36f), "Paylaş")) ShareText("Köy Savunması davet kodum: " + inviteData.code);
+            if (inviteData != null && Btn(new Rect(x + cw - 128f, iy + 62f, 116f, 36f), "Paylaş")) ShareText(Lang.T("Köy Savunması davet kodum: " + inviteData.code));
         }
 
         /// <summary>Oyuncu adı çevrilmeden yazılır.</summary>

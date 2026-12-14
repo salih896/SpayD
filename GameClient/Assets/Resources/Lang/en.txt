@@ -1,4 +1,6 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~^en çok Sv (\d+)(?!\w)::up to Lv {1}
+~^(Odun|Taş|Altın|Demir) saklar::Stores: {1}
 ~Bu işe uyan (\S+) parşömenin yok::You have no matching scroll for this job
 ~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::Fights at Lv {1} strength in your battles. Grows with your level.
 ~Lonca Askeri Sv (\d+) oldu::Guild Soldier reached Lv {1}
@@ -13,13 +15,35 @@
 ~(\d+) dk (\d+) sn::{1}m {2}s
 ~Hasar (\d+)$::Dmg {1}
 ~^Savaş( !)?$::War{1}
-~\(senin için Sv (\d+)'de açılır; testte serbest\)::(unlocks at Lv {1} for you; free in the test)
+~\(senin için Sv (\d+)'[dt][ea] açılır; testte serbest\)::(unlocks at Lv {1} for you; free in the test)
 ~Baskınlar Sv ?(\d+)'te başlar::Raids start at Lv {1}
+~^Sv (\d+) yükselt(?= \|)::Upgrade: Lv {1}
+~Bağışlayacak (\S+) yok::No {1} to donate
+~Yetersiz [Oo]dun::Not enough wood
+~Yetersiz [Tt]aş::Not enough stone
+~Yetersiz [Aa]ltın::Not enough gold
+~Yetersiz [Dd]emir::Not enough iron
+~Oyuncu seviyesi (\d+) gerekli::Player level {1} required
+~(Akademi|Kışla) Sv (\d+) gerekli::{1} Lv {2} required
+~\((\d+) gerekli\)::({1} required)
+~Saldırı ([\d.,]+) sn::Attack {1} s
+~^Bu bölge Sv (\d+)'[dt][ea] açılır::This region needs Lv {1}
+~^(Tahta|Taş|Altın\+Tahta|Demir|Kristal) yol Sv (\d+)'[dt][ea] açılır::{1} road unlocks at Lv {2}
+~^Toplanacak kaynak yok$::Nothing to collect
+~^Savaş saldırın\: (\d+) yıldız::Your war attack: {1} star(s)
+~^([^\d()]+[^\d\s()]) dolu$::{1} is full
+~(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzağı Sv (\d+)'[dt][ea] açılır::{1} trap unlocks at Lv {2}
 ~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::unlocks at Lv {1}
 ~'[dt][ea] (?:açılır|inşa edilir)::unlocks
 ~(\d+) saat üretim \+%(\d+)::{1} h production +{2}%
 ~(\d+) (dk|saat) süre kısaltma::{1} {2} speed-up
 ~(\d+) (dk|saat) eğitim parşömeni::{1} {2} training scroll
+~\(depo doldu, (\d+) binada kaldı\)::(depot full, {1} left in the buildings)
+~Loncaya 1 yeni üye katıldı::1 new member joined
+~(\d+) (dk|saat) yapı parşömeni::{1} {2} building scroll
+~\+1 (\p{Lu}[\p{L} ]+?) hakkı(?!\w)::+1 {1} slot
+~^(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzak$::{1} trap
+~([^•\s][^•]*) loncası kuruldu::{1} guild founded
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::Not enough storage: {1} {2} needed but you can hold only {3}. Upgrade {4} first.
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::Not enough storage: {1} {2} needed but you can hold only {3}. {4} is maxed: research storage or level up.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::Requires Academy > Village Growth: Road Upgrade {1} ({2})
@@ -55,10 +79,12 @@
 ~Envanterde yerleştirilmemiş (\d+) yapı \((.+)\) var::{1} unplaced structures in the inventory ({2})
 ~Envanterde yerleştirilmemiş (.+) var::Unplaced in the inventory: {1}
 ~Envanterde (\d+) yol var\: tüm yol haklarını kullanmalısın::{1} roads in the inventory: use all your road pieces
-~Ordu kapasitesi dolu \((\S+); (.+) (\d+) yer kaplar\)::Army is full ({1}; {2} takes {3} space)
+~Ordu kapasitesi dolu \((\S+); (.+) (\d+) yer kaplar\)::Army is full ({1}; {2} takes up {3})
 ~Araştırma Sv (\d+)'e kadar::Research up to Lv {1}
 ~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::Research: all (up to Lv {1})
 ~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::First spin of the day is free, then {1} diamonds.
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) elmas(?!\w| /)::{1} diamonds
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) lonca parası(?!\w)::{1} guild coins
 ~(\d+) adet =::{1} pcs =
 ~(.+) kazandın$::You won {1}
 ~(.+) alındı \(Çantam\)::Bought {1} (My bag)
@@ -217,7 +243,7 @@ Askeri 3 sn yakar: zamanla ateş hasarı::Burns the soldier for 3 s: fire damage
 Zehirli::Poison
 Askeri 6 sn zehirler: zamanla hasar::Poisons the soldier for 6 s: damage over time
 1,5 sn yerinde dondurur, sonra 3 sn yavaşlatır::Freezes for 1.5 s, then slows for 3 s
-Patlayıcı::Explosive
+Patlayıcı::Blast
 Bir kez patlar: çevresindeki askerlere büyük hasar::Explodes once: heavy damage around
 Kapan::Snare
 Askeri 3 sn yerinde tutar ve hasar verir::Holds the soldier for 3 s and deals damage
@@ -382,7 +408,7 @@ Fırtına Birliği::Storm Union
 Ejder Yuvası::Dragon Nest
 Gümüş Mızrak::Silver Spear
 Kuzey Rüzgarı::North Wind
-Ulu Çınar::Great Plane
+Ulu Çınar::Great Sycamore
 Hazine yetmiyor::Treasury too low
 bağışla doldur::fill it with donations
 Lonca Kulesi::Guild Tower
@@ -748,6 +774,7 @@ hakkı::slot
 yol hakkı::road pieces
 tuzak hakkı::trap slots
 araştırma yuvası::research slot
+Köy alanı +1 kare::Village area +1 cell
 Köy alanı +1 kare (11x11'den 17x17'ye)::Village area +1 cell (11x11 to 17x17)
 Kuleler savunmadan sonra kendiliğinden onarılır::Towers repair themselves after a defense
 Köylü başına +1 sıralı iş::+1 queued job per villager
@@ -996,7 +1023,7 @@ Yavaşım ama kapı tanımam.::I'm slow, but no gate stops me.
 eğitim::training
 Askeri 3 sn yavaşlatır, az hasar verir::Slows the soldier for 3 s, light damage
 Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::Deals damage, freezes 1.5 s, then slows 3 s
-yer eğitimde::space in training
+yer eğitimde::in training
 DOLU::FULL
 beklemeden hazır::ready instantly
 Eğitim 1 dk kısaldı::Training cut by 1 min
@@ -1162,6 +1189,7 @@ Yapıştır::Paste
 Önerilen Sv::Suggested Lv
 Önce önceki bossu yen::Beat the previous boss first
 Gücü::Power
+3 elmas / yıldız::3 diamonds per star
 elmas / yıldız::diamonds per star
 Boss köyüne yürür, kulelerin ateş eder. Sen güçleri haritaya dokunarak kullan. Köyün zarar görmez::The boss walks to your village and your towers fire. Tap the map to use powers. Your village takes no lasting damage
 SAVUN::DEFEND
@@ -1480,6 +1508,7 @@ Gerisiniz::You are behind
 KAYNAK AL (lonca deposundan)::BUY RESOURCES (from the guild depot)
 Depoda::In stock
 Lonca deposunda yok::Not in the guild depot
+Depo dolu::Storage full
 Senin depon dolu::Your depot is full
 PARŞÖMEN AL::BUY SCROLLS
 Çantanda::In your bag
@@ -1569,3 +1598,22 @@ SV::LV
 Element::Element
 Test::Test
 Meteor::Meteor
+~^1 asker eğitildi$::1 soldier trained
+~^1 asker, toplam$::1 soldier, total
+~(?<![\d/])1 yer(?!\w| eğitimde)::1 space
+~^(\d+) asker eğitildi$::{1} soldiers trained
+~^(\d+) asker, toplam$::{1} soldiers, total
+~^(\d+) asker hazır \((\d+) yer\)$::{1} soldiers ready ({2} spaces)
+~(?<![\d/])(\d+) yer(?!\w| eğitimde)::{1} spaces
+1 savaş kazan::Win 1 battle
+1 araştırma tamamla::Complete 1 research
+Yapı parşömeni::Building scroll
+Araştırma parşömeni::Research scroll
+Yapı parşömenleri::Building scrolls
+Eğitim parşömenleri::Training scrolls
+Araştırma parşömenleri::Research scrolls
+Değeri: 1 lonca parası::Value: 1 guild coin
+Köylü::Villagers
+Toplandı::Collected
+Köy Savunması davet kodum::My Village Defense invite code
+Bu iş yok::No such job

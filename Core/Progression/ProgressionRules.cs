@@ -5,6 +5,13 @@ namespace GameCore.Progression
     {
         public const int MaxLevel = 30;
 
+        /// <summary>Sayı + Türkçe bulunma eki: 5'te, 6'da, 7'de, 19'da, 20'de (okunuşa göre).</summary>
+        public static string At(int n)
+        {
+            string[] ones = { "", "de", "de", "te", "te", "te", "da", "de", "de", "da" }, tens = { "de", "da", "de", "da", "ta", "de", "ta", "te", "de", "da" };
+            return n + "'" + (n % 10 != 0 ? ones[n % 10] : tens[n / 10 % 10]);
+        }
+
         /// <summary>Seviye L'den L+1'e geçmek için gereken XP (100 + 140(L-1) + 30(L-1)²; kullanıcı hedefi Sv30 ≈ 100 gün, simülasyonla ayarlandı,
         /// bkz. docs/balance-report.txt). Sv1→2 = 100 (Sv1'de yalnızca kurma XP'si var). Sv1→30 toplam ≈ 290.000 XP (25.11.2026: araştırma kataloğu yenilendikten sonra yeniden ayarlandı).</summary>
         public static int XpToNextLevel(int level)

@@ -1,4 +1,6 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~^en çok Sv (\d+)(?!\w)::最高 {1} 级
+~^(Odun|Taş|Altın|Demir) saklar::储存：{1}
 ~Bu işe uyan (\S+) parşömenin yok::你没有适用于此工作的卷轴
 ~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::在你的战斗中以{1}级实力参战,随你的等级提升。
 ~Lonca Askeri Sv (\d+) oldu::公会士兵升至{1}级
@@ -13,13 +15,35 @@
 ~(\d+) dk (\d+) sn::{1}分{2}秒
 ~Hasar (\d+)$::伤害 {1}
 ~^Savaş( !)?$::战争{1}
-~\(senin için Sv (\d+)'de açılır; testte serbest\)::(你在 {1} 级解锁;测试中可用)
+~\(senin için Sv (\d+)'[dt][ea] açılır; testte serbest\)::(你在 {1} 级解锁;测试中可用)
 ~Baskınlar Sv ?(\d+)'te başlar::{1} 级开始遭遇突袭
+~^Sv (\d+) yükselt(?= \|)::升级: 等级 {1}
+~Bağışlayacak (\S+) yok::没有可捐献的{1}
+~Yetersiz [Oo]dun::木材不足
+~Yetersiz [Tt]aş::石头不足
+~Yetersiz [Aa]ltın::黄金不足
+~Yetersiz [Dd]emir::铁不足
+~Oyuncu seviyesi (\d+) gerekli::需要玩家等级 {1}
+~(Akademi|Kışla) Sv (\d+) gerekli::需要{1}等级 {2}
+~\((\d+) gerekli\)::(需要 {1})
+~Saldırı ([\d.,]+) sn::攻击 {1} 秒
+~^Bu bölge Sv (\d+)'[dt][ea] açılır::此区域需要等级 {1}
+~^(Tahta|Taş|Altın\+Tahta|Demir|Kristal) yol Sv (\d+)'[dt][ea] açılır::{1}道路在 {2} 级解锁
+~^Toplanacak kaynak yok$::没有可收集的资源
+~^Savaş saldırın\: (\d+) yıldız::你的战争攻击: {1} 颗星
+~^([^\d()]+[^\d\s()]) dolu$::{1}已满
+~(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzağı Sv (\d+)'[dt][ea] açılır::{1}陷阱在 {2} 级解锁
 ~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::{1} 级解锁
 ~'[dt][ea] (?:açılır|inşa edilir)::解锁
 ~(\d+) saat üretim \+%(\d+)::{1}小时产量 +{2}%
 ~(\d+) (dk|saat) süre kısaltma::{1}{2}加速
 ~(\d+) (dk|saat) eğitim parşömeni::{1}{2}训练卷轴
+~\(depo doldu, (\d+) binada kaldı\)::(仓库已满，{1} 留在建筑中)
+~Loncaya 1 yeni üye katıldı::1 名新成员加入公会
+~(\d+) (dk|saat) yapı parşömeni::{1}{2}建造卷轴
+~\+1 (\p{Lu}[\p{L} ]+?) hakkı(?!\w)::{1}数量 +1
+~^(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzak$::{1}陷阱
+~([^•\s][^•]*) loncası kuruldu::公会“{1}”已创建
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::仓库不足:需要 {1} {2},但上限只有 {3}。请先升级{4}。
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::仓库不足:需要 {1} {2},但上限只有 {3}。{4}已满级:请研究仓储或提升等级。
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::需要研究:学院 > 村庄发展:道路升级 {1} ({2})
@@ -59,6 +83,8 @@
 ~Araştırma Sv (\d+)'e kadar::研究最高 {1} 级
 ~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::研究:全部 (最高 {1} 级)
 ~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::每天首次免费,之后每次 {1} 钻石。
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) elmas(?!\w| /)::{1} 钻石
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) lonca parası(?!\w)::{1} 公会币
 ~(\d+) adet =::{1} 个 =
 ~(.+) kazandın$::获得 {1}
 ~(.+) alındı \(Çantam\)::已购买 {1} (我的背包)
@@ -610,7 +636,7 @@ yol en üst basamakta::roads at top tier
 Elmas::钻石
 Lonca en üst seviye::Guild max level
 Merkez Sv::HQ Lv
-Önce bir lonca kur ya da katıl::Found or join a guild first
+Önce bir lonca kur ya da katıl::请先创建或加入公会
 Yalnızca deneme için: seviyeler oyuncu seviyesini geçemez (önce "Sv 30 yap").::For testing only: levels cannot exceed the player level (use "Set Lv 30" first).
 EMİN MİSİN? Tekrar bas: tüm ilerleme silinir::ARE YOU SURE? Press again: all progress is deleted
 Yeni oyun (sil)::New game (delete)
@@ -748,6 +774,7 @@ hakkı::数量
 yol hakkı::道路数
 tuzak hakkı::陷阱数
 araştırma yuvası::研究位
+Köy alanı +1 kare::村庄面积 +1 格
 Köy alanı +1 kare (11x11'den 17x17'ye)::村庄面积 +1 格 (11x11 至 17x17)
 Kuleler savunmadan sonra kendiliğinden onarılır::防守后塔自动修理
 Köylü başına +1 sıralı iş::每名村民 +1 排队任务
@@ -859,10 +886,10 @@ Asker saldırı elementi: Ateş/Buz/Zehir Silahları — asker savunma elementi:
 KURALLAR::规则
 Döngü::循环
 Zayıf elementle saldıran::以劣势元素进攻时
-%40 az::%40 更少的
+%40 az::减少 40%
 hasar verir (ör. zehirli asker Ateş savunmalı kuleye). Üstün olana ek hasar yok.::伤害 (如毒士兵打火防御塔)。优势方无额外伤害。
 Direnç: hedefin savunma elementi saldırı elementiyle aynıysa::抗性:若目标防御元素与攻击元素相同,
-%35 az::%35 更少的
+%35 az::减少 35%
 hasar (ör. Ateş Zırhlı asker Ateş kulesinden).::伤害 (如火护甲士兵受火塔攻击)。
 Ok, Büyü ve Şimşek nötrdür (döngüye girmez).::箭、魔法和闪电为中性 (不参与循环)。
 Ayrıca: Ateş yakar, Buz yavaşlatır ve üst üste donma hasarı verir, Zehir zamanla hasar verir ve askerin hasarını %30 düşürür.::此外:火会燃烧,冰减速并叠加冻伤,毒持续伤害并使士兵伤害降低 %30。
@@ -996,7 +1023,7 @@ Yavaşım ama kapı tanımam.::我很慢，但没有门能挡住我。
 eğitim::训练
 Askeri 3 sn yavaşlatır, az hasar verir::使士兵减速 3 秒,造成少量伤害
 Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::造成伤害,冻结 1.5 秒,然后减速 3 秒
-yer eğitimde::训练中占位
+yer eğitimde::格训练中
 DOLU::已满
 beklemeden hazır::立即就绪
 Eğitim 1 dk kısaldı::训练缩短 1 分钟
@@ -1162,6 +1189,7 @@ Yapıştır::粘贴
 Önerilen Sv::推荐等级
 Önce önceki bossu yen::先击败前一个首领
 Gücü::能力
+3 elmas / yıldız::3 钻石/每颗星
 elmas / yıldız::钻石/每颗星
 Boss köyüne yürür, kulelerin ateş eder. Sen güçleri haritaya dokunarak kullan. Köyün zarar görmez::首领走向你的村庄,你的塔会开火。点击地图使用能力。村庄不会真的受损
 SAVUN::防守
@@ -1480,6 +1508,7 @@ Gerisiniz::落后
 KAYNAK AL (lonca deposundan)::购买资源(来自公会仓库)
 Depoda::库存
 Lonca deposunda yok::公会仓库无货
+Depo dolu::仓库已满
 Senin depon dolu::你的仓库已满
 PARŞÖMEN AL::购买卷轴
 Çantanda::背包中
@@ -1569,3 +1598,22 @@ SV::级
 Element::元素
 Test::测试
 Meteor::陨石
+~^1 asker eğitildi$::1 名士兵已训练
+~^1 asker, toplam$::1 士兵, 合计
+~(?<![\d/])1 yer(?!\w| eğitimde)::1 格
+~^(\d+) asker eğitildi$::{1} 名士兵已训练
+~^(\d+) asker, toplam$::{1} 士兵, 合计
+~^(\d+) asker hazır \((\d+) yer\)$::{1} 名士兵待命 ({2} 格)
+~(?<![\d/])(\d+) yer(?!\w| eğitimde)::{1} 格
+1 savaş kazan::赢得 1 场战斗
+1 araştırma tamamla::完成 1 项研究
+Yapı parşömeni::建造卷轴
+Araştırma parşömeni::研究卷轴
+Yapı parşömenleri::建造卷轴
+Eğitim parşömenleri::训练卷轴
+Araştırma parşömenleri::研究卷轴
+Değeri: 1 lonca parası::价值: 1 公会币
+Köylü::村民
+Toplandı::已收集
+Köy Savunması davet kodum::我的《村庄防御》邀请码
+Bu iş yok::没有这项工作

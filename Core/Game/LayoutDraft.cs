@@ -252,7 +252,7 @@ namespace GameCore.Game
                 case DraftKind.Building:
                     {
                         var t = (BuildingType)type; var d = ContentCatalog.Building(t);
-                        if (lvl < d.UnlockLevel) { error = d.Name + " Sv " + d.UnlockLevel + "'de açılır"; return null; }
+                        if (lvl < d.UnlockLevel) { error = d.Name + " Sv " + ProgressionRules.At(d.UnlockLevel) + " açılır"; return null; }
                         int max = g.MaxCountOf(t);
                         if (CountBuildings(t) >= max) { error = d.Name + " sınırı " + max + LimitHint(t); return null; }
                         it.Building = t; break;
@@ -260,7 +260,7 @@ namespace GameCore.Game
                 case DraftKind.Tower:
                     {
                         var t = (TowerType)type; var d = ContentCatalog.Tower(t);
-                        if (lvl < d.UnlockLevel) { error = d.Name + " Sv " + d.UnlockLevel + "'de açılır"; return null; }
+                        if (lvl < d.UnlockLevel) { error = d.Name + " Sv " + ProgressionRules.At(d.UnlockLevel) + " açılır"; return null; }
                         if (TowerCount >= g.MaxTowers) { error = "Kule sınırı " + g.MaxTowers + (g.MaxTowers < GameRules.MaxTowerSlots ? " — " + g.SlotResearchHint(ResearchStat.TowerSlot) : ""); return null; }
                         it.Tower = t; break;
                     }
@@ -268,7 +268,7 @@ namespace GameCore.Game
                     {
                         var t = (TrapType)type; var d = TrapCatalog.Get(t);
                         if (d == null) { error = "Geçersiz tuzak"; return null; }
-                        if (lvl < d.UnlockLevel) { error = d.Name + " tuzağı Sv " + d.UnlockLevel + "'te açılır"; return null; }
+                        if (lvl < d.UnlockLevel) { error = d.Name + " tuzağı Sv " + ProgressionRules.At(d.UnlockLevel) + " açılır"; return null; }
                         if (TrapCount >= g.MaxTraps) { error = "Tuzak hakkı " + g.MaxTraps + (g.MaxTraps < GameRules.ResearchTrapSlots ? " — " + g.SlotResearchHint(ResearchStat.TrapSlot) : ""); return null; }
                         it.Trap = t; break;
                     }
@@ -318,7 +318,7 @@ namespace GameCore.Game
             if (it.Kind != DraftKind.Tower) { error = "Yalnızca kule ve duvar çevrilebilir"; return false; }
             var to = it.Tower == TowerType.Wall ? TowerType.Archer : TowerType.Wall;
             var d = ContentCatalog.Tower(to);
-            if (g.Level < d.UnlockLevel) { error = d.Name + " Sv " + d.UnlockLevel + "'te açılır"; return false; }
+            if (g.Level < d.UnlockLevel) { error = d.Name + " Sv " + ProgressionRules.At(d.UnlockLevel) + " açılır"; return false; }
             if (it.HasOrigin && (g.IsUpgrading(JobKind.Tower, it.Origin, SoldierType.Swordsman) || g.IsUpgrading(JobKind.TowerElement, it.Origin, SoldierType.Swordsman)))
             { error = "Bu yapıda iş sürüyor: bitince çevirebilirsin"; return false; }
             it.Tower = to; it.Converted = !it.Converted;

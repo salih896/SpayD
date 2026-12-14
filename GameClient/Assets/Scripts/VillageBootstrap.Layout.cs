@@ -330,7 +330,7 @@ namespace GameClient
             var chips = new[] { ("Yol", draft.PlacedRoads, draft.RoadLimit), ("Kule", draft.TowerCount, g.MaxTowers), ("Tuzak", draft.TrapCount, g.MaxTraps), ("Kışla", draft.CountBuildings(BuildingType.Barracks), g.MaxCountOf(BuildingType.Barracks)) };
             bool pay = cost.Wood + cost.Stone + cost.Gold + cost.Iron > 0;
             float cwid = Mathf.Min(150f, (sr.width - (pay ? 250f : 16f)) / chips.Length), x = sr.x + 10f;
-            GUI.Label(new Rect(x, sr.y, 120f, sr.height), "<size=13><b><color=#8fe4ff>KÖY PLANI</color></b></size>"); x += 104f;
+            GUI.Label(new Rect(x, sr.y, 120f, sr.height), Fit("<b><color=#8fe4ff>KÖY PLANI</color></b>", 13, 98f, GUI.skin.label)); x += 104f;
             cwid = Mathf.Min(cwid, (sr.xMax - x - (pay ? 230f : 8f)) / chips.Length);
             foreach (var (name, have, max) in chips)
             {
@@ -434,7 +434,7 @@ namespace GameClient
                     int have = draft.CountBuildings(bt), lim = g.MaxCountOf(bt);
                     bool locked = g.Level < d.UnlockLevel;
                     title = d.Name;
-                    sub = locked ? "Sv " + d.UnlockLevel + "'de inşa edilir" : have >= lim ? have + "/" + lim + " dolu" + g.LimitHint(bt) : have + "/" + lim + "\n" + g.BuildDiscount(GameRules.BuildCost(GameRules.BuildCostOf(bt), g.Config, g.Level));
+                    sub = locked ? "Sv " + ProgressionRules.At(d.UnlockLevel) + " inşa edilir" : have >= lim ? have + "/" + lim + " dolu" + g.LimitHint(bt) : have + "/" + lim + "\n" + g.BuildDiscount(GameRules.BuildCost(GameRules.BuildCostOf(bt), g.Config, g.Level));
                     enabled = !locked && have < lim;
                     col = BuildingColor(bt);
                 }
@@ -444,7 +444,7 @@ namespace GameClient
                     kind = DraftKind.Tower; type = (int)tt;
                     bool locked = g.Level < d.UnlockLevel;
                     title = d.Name;
-                    sub = locked ? "Sv " + d.UnlockLevel + "'de inşa edilir" : draft.TowerCount >= g.MaxTowers ? "Kule " + draft.TowerCount + "/" + g.MaxTowers + " dolu — " + g.SlotResearchHint(GameCore.Progression.ResearchStat.TowerSlot)
+                    sub = locked ? "Sv " + ProgressionRules.At(d.UnlockLevel) + " inşa edilir" : draft.TowerCount >= g.MaxTowers ? "Kule " + draft.TowerCount + "/" + g.MaxTowers + " dolu — " + g.SlotResearchHint(GameCore.Progression.ResearchStat.TowerSlot)
                         : "Kule " + draft.TowerCount + "/" + g.MaxTowers + "\n" + g.BuildDiscount(GameRules.BuildCost(d.BuildCost, g.Config, g.Level)) + (tt == TowerType.Wall ? "\nyolun üstüne" : "");
                     enabled = !locked && draft.TowerCount < g.MaxTowers;
                     col = TowerColor(tt);
@@ -455,7 +455,7 @@ namespace GameClient
                     kind = DraftKind.Trap; type = (int)tp;
                     bool locked = g.Level < d.UnlockLevel;
                     title = d.Name;
-                    sub = d.Desc + "\n" + (locked ? "Sv " + d.UnlockLevel + "'de açılır" : draft.TrapCount >= g.MaxTraps ? "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + " dolu — " + g.SlotResearchHint(GameCore.Progression.ResearchStat.TrapSlot)
+                    sub = d.Desc + "\n" + (locked ? "Sv " + ProgressionRules.At(d.UnlockLevel) + " açılır" : draft.TrapCount >= g.MaxTraps ? "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + " dolu — " + g.SlotResearchHint(GameCore.Progression.ResearchStat.TrapSlot)
                         : "Tuzak " + draft.TrapCount + "/" + g.MaxTraps + "  " + GameRules.BuildCost(d.Cost, g.Config, g.Level));
                     enabled = !locked && draft.TrapCount < g.MaxTraps;
                     col = TrapColor(tp);

@@ -18,15 +18,17 @@ namespace GameCore.Game
     public sealed class DiamondShop
     {
         public static readonly int[] SpeedSeconds = { 60, 180, 300, 600, 3600, 7200, 21600, 43200 };
-        public static readonly int[] SpeedCosts = { 1, 3, 5, 9, 45, 85, 240, 450 };
+        public static readonly int[] SpeedCosts = { 1, 2, 3, 5, 20, 36, 96, 180 }; // approved #186: uzun parşömenin dakikası daha ucuz
         public static readonly int[] BoostHours = { 1, 2, 3, 6, 12, 24 };
         public static readonly int[] BoostPct = { 10, 25, 50, 100 };
         /// <summary>Mağazada yalnızca en yüksek derece (+%100) satılır; düşükler görevlerden kazanılır (approved #125).</summary>
         public const int TopBoost = 3;
-        private const int BoostCostPerHour = 30;
+        private const int BoostCostPerHour = 10;
         private static readonly int[] BoostHourDiscountPct = { 100, 95, 92, 88, 82, 75 };
         /// <summary>Gerçek parayla satılacak elmas paketleri (approved #124). Miktarlar GEÇİCİ, fiyat yok; ödeme ve sunucu doğrulaması kurulana kadar satılmaz.</summary>
-        public static readonly int[] PackDiamonds = { 100, 500, 1200, 2500, 6500, 14000 };
+        public static readonly int[] PackDiamonds = { 100, 550, 1200, 2500, 6500, 14000 };
+        /// <summary>Planlanan fiyat (ABD senti, approved #186). Satış açılınca ekranda mağazanın verdiği yerel fiyat yazmalı.</summary>
+        public static readonly int[] PackUsdCents = { 99, 499, 999, 1999, 4999, 9999 };
         public const int MaxCount = 9999, MaxBoostSeconds = 30 * 86400;
 
         public int Diamonds;
@@ -115,7 +117,7 @@ namespace GameCore.Game
         }
 
         // ---------- Çark (approved #126, #128, #181; ödül, ağırlık ve bedel GEÇİCİ) ----------
-        public const int SpinCost = 20;
+        public const int SpinCost = 15;
         public static readonly string[] TierNames = { "Sıradan", "Nadir", "Destansı", "Efsane" };
         /// <summary>Dilimlerin ödül seviyesi (renk).</summary>
         public static readonly int[] WheelTiers = { 0, 1, 0, 2, 0, 1, 0, 3 };

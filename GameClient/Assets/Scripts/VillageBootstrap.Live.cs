@@ -12,7 +12,11 @@ namespace GameClient
     /// <summary>MACERA penceresi (approved #172): bugün, sisli harita, sezon, başarımlar, ansiklopedi. Kurallar Core'daki Live sınıfında.</summary>
     public sealed partial class VillageBootstrap
     {
+#if STORE_BUILD
+        private static readonly string[] LivePages = { "Bugün", "Harita", "Sezon", "Başarım", "Kitap" }; // sunucu açılana kadar çevrim içi sekme yok (Apple 2.1 yarım özellik kabul etmez)
+#else
         private static readonly string[] LivePages = { "Bugün", "Harita", "Sezon", "Başarım", "Kitap", "Oyuncular" };
+#endif
         public const int PageMap = 1, PageSeason = 2, PageAch = 3, PageBook = 4, PagePlayers = 5;
         private int livePage, mapSel = -1, bookSel;
         private Vector2 liveScroll;
@@ -58,7 +62,7 @@ namespace GameClient
             Add(g.Live.PathReady, "Sezon yolu ödülün hazır", () => OpenLive(PageSeason), true);
             Add(ach, "Başarım ödülün hazır", () => OpenLive(PageAch), true);
             Add(g.Live["book"] == 0 && g.Live.BookCount(g) >= Live.BookTotal, "Ansiklopedi tamamlandı", () => OpenLive(PageBook), true);
-            Add(g.Shop.FreeSpin(DayIndex), "Ücretsiz çark hazır", () => { OpenShop(); shopTab = 2; }, true);
+            Add(g.Shop.FreeSpin(DayIndex), "Ücretsiz çark hazır", () => { OpenShop(); shopTab = 4; }, true);
             Add(UncollectedTotal > 0, "Toplanacak kaynak: " + UncollectedTotal, CollectAll);
             Add(SpecialBattles.Block(g, SpecialKind.Revenge, 0) == null, "Baskıncıdan intikam alabilirsin", () => OpenSpecial());
             Add(g.Live["ladder"] > 0, "Merdiven seni bekliyor", () => OpenSpecial());
@@ -127,8 +131,8 @@ namespace GameClient
             {
                 var row = new Rect(0f, i * 48f, half - 24f, 43f);
                 CardBox(row, ready[i].Claim ? DoneBg : CardBg, ready[i].Claim ? GoldLine : CardLine);
-                GUI.Label(new Rect(row.x + 10f, row.y + 2f, row.width - 92f, 39f), "<size=13>" + ready[i].Text + "</size>", new GUIStyle(LiveWrap) { alignment = TextAnchor.MiddleLeft });
-                if (GUI.Button(new Rect(row.xMax - 76f, row.y + 6f, 70f, 31f), "<size=13>" + (ready[i].Claim ? "AL" : "GİT") + "</size>", ready[i].Claim ? UiTheme.BtnGreen : GUI.skin.button)) go = ready[i].Go;
+                GUI.Label(new Rect(row.x + 10f, row.y + 2f, row.width - 112f, 39f), "<size=13>" + ready[i].Text + "</size>", new GUIStyle(LiveWrap) { alignment = TextAnchor.MiddleLeft });
+                if (GUI.Button(new Rect(row.xMax - 96f, row.y + 6f, 90f, 31f), "<size=13>" + (ready[i].Claim ? "AL" : "GİT") + "</size>", ready[i].Claim ? UiTheme.BtnGreen : GUI.skin.button)) go = ready[i].Go;
             }
             GUI.EndScrollView();
             if (ready.Count == 0) GUI.Label(view0, "<size=13>Her şey yolunda. Birazdan yeni işler biter.</size>", LiveWrap);
@@ -214,7 +218,7 @@ namespace GameClient
                     GUI.Label(new Rect(btn.x, btn.y - 6f, btn.width, 24f), "<size=13>Ekip yolda: " + Dur(L.ExploreLeft) + "</size>", UiTheme.Center);
                     UiTheme.Bar(new Rect(btn.x, btn.y + 22f, btn.width, 16f), 1f - (float)L.ExploreLeft / reg.Seconds, new Color(0.95f, 0.75f, 0.25f));
                 }
-                else if (g.Level < lv) GUI.Label(btn, "<size=14>Sv " + lv + "'te açılır</size>", UiTheme.Center);
+                else if (g.Level < lv) GUI.Label(btn, "<size=14>Sv " + ProgressionRules.At(lv) + " açılır</size>", UiTheme.Center);
                 else if (GUI.Button(btn, "<size=17>KEŞFET</size>", UiTheme.BtnGreen)) { team = Live.SuggestTeam(g, Live.ExploreMin(sel)); }
             }
             else { head = "Sisli bölge"; body = "Önce önceki bölgeyi keşfet."; }
@@ -300,7 +304,7 @@ namespace GameClient
                 bool done = i < got, ready = i == got && g.Live.PathReady;
                 CardBox(r, done ? DoneBg : ready ? new Color(0.55f, 0.36f, 0.1f, 0.97f) : CardBg, ready ? GoldLine : CardLine, ready ? 3f : 1.5f);
                 GUI.Label(new Rect(r.x + 8f, r.y + 4f, 80f, 20f), "<size=12>" + (i + 1) * Live.PathStep + " puan</size>");
-                PrizeIcon(new Rect(r.center.x - 18f, r.y + 10f, 36f, 36f), Live.PathPrizes[i]);
+                PrizeIcon(new Rect(r.xMax - 48f, r.y + 8f, 36f, 36f), Live.PathPrizes[i]);
                 GUI.Label(new Rect(r.x + 4f, r.y + 46f, cw - 8f, 22f), "<size=12>" + DiamondShop.PrizeName(Live.PathPrizes[i]) + "</size>", UiTheme.Center);
                 if (done) GUI.Label(new Rect(r.x, r.yMax - 30f, cw, 24f), "<size=12><color=#8fe07a><b>ALINDI</b></color></size>", UiTheme.Center);
                 else if (ready && GUI.Button(new Rect(r.x + 20f, r.yMax - 36f, cw - 40f, 30f), "<b>AL</b>", UiTheme.BtnGreen)) { if (g.Live.TryClaimPath(g, out var p, out var err)) Did("path", DiamondShop.PrizeName(p) + " kazandın"); else Notice(err); }

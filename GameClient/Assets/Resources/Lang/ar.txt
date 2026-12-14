@@ -1,4 +1,6 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~^en çok Sv (\d+)(?!\w)::حتى المستوى {1}
+~^(Odun|Taş|Altın|Demir) saklar::يخزن: {1}
 ~Bu işe uyan (\S+) parşömenin yok::ليس لديك مخطوطة مناسبة لهذا العمل
 ~Senin savaşlarında Sv (\d+) gücüyle gelir\. Seviyen yükseldikçe artar\.::يقاتل في معاركك بقوة المستوى {1} وتزداد مع مستواك.
 ~Lonca Askeri Sv (\d+) oldu::وصل جندي النقابة إلى المستوى {1}
@@ -13,13 +15,35 @@
 ~(\d+) dk (\d+) sn::{1}د {2}ث
 ~Hasar (\d+)$::الضرر {1}
 ~^Savaş( !)?$::الحرب{1}
-~\(senin için Sv (\d+)'de açılır; testte serbest\)::(لك في المستوى {1}؛ متاح في الاختبار)
+~\(senin için Sv (\d+)'[dt][ea] açılır; testte serbest\)::(لك في المستوى {1}؛ متاح في الاختبار)
 ~Baskınlar Sv ?(\d+)'te başlar::تبدأ الغارات في المستوى {1}
+~^Sv (\d+) yükselt(?= \|)::طوّر: مستوى {1}
+~Bağışlayacak (\S+) yok::لا يوجد {1} للتبرع
+~Yetersiz [Oo]dun::لا يكفي الخشب
+~Yetersiz [Tt]aş::لا يكفي الحجر
+~Yetersiz [Aa]ltın::لا يكفي الذهب
+~Yetersiz [Dd]emir::لا يكفي الحديد
+~Oyuncu seviyesi (\d+) gerekli::مطلوب مستوى اللاعب {1}
+~(Akademi|Kışla) Sv (\d+) gerekli::مطلوب {1} مستوى {2}
+~\((\d+) gerekli\)::(مطلوب {1})
+~Saldırı ([\d.,]+) sn::هجوم {1} ث
+~^Bu bölge Sv (\d+)'[dt][ea] açılır::تحتاج هذه المنطقة إلى مستوى {1}
+~^(Tahta|Taş|Altın\+Tahta|Demir|Kristal) yol Sv (\d+)'[dt][ea] açılır::يُفتح طريق {1} في المستوى {2}
+~^Toplanacak kaynak yok$::لا يوجد ما يُجمع
+~^Savaş saldırın\: (\d+) yıldız::هجومك في الحرب: {1} نجوم
+~^([^\d()]+[^\d\s()]) dolu$::{1} ممتلئ
+~(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzağı Sv (\d+)'[dt][ea] açılır::يُفتح فخ {1} في المستوى {2}
 ~Sv ?(\d+)'[dt][ea] (?:açılır|inşa edilir)::يفتح في المستوى {1}
 ~'[dt][ea] (?:açılır|inşa edilir)::يفتح
 ~(\d+) saat üretim \+%(\d+)::إنتاج {1} ساعة +{2}%
 ~(\d+) (dk|saat) süre kısaltma::تسريع {1} {2}
-~(\d+) (dk|saat) eğitim parşömeni::لفافة تدريب {1} {2}
+~(\d+) (dk|saat) eğitim parşömeni::مخطوطة تدريب {1} {2}
+~\(depo doldu, (\d+) binada kaldı\)::(المخزن ممتلئ، بقي {1} في المباني)
+~Loncaya 1 yeni üye katıldı::عضو جديد واحد
+~(\d+) (dk|saat) yapı parşömeni::مخطوطة بناء {1} {2}
+~\+1 (\p{Lu}[\p{L} ]+?) hakkı(?!\w)::+1 خانة: {1}
+~^(Çivili|Kaygan|Ateşli|Zehirli|Buz|Patlayıcı|Kapan|Şimşek) tuzak$::فخ {1}
+~([^•\s][^•]*) loncası kuruldu::تأسست نقابة {1}
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. Önce (.+) yükselt\.::المخزن غير كاف: تحتاج {1} {2} والسعة {3}. طوّر {4} أولا.
 ~Depo yetersiz\: (\d+) (\S+) gerekli ama depon en çok (\d+) alır\. (.+) en üst seviyede\: depo araştırması yap ya da seviye atla\.::المخزن غير كاف: تحتاج {1} {2} والسعة {3}. {4} في أقصى مستوى: ابحث في التخزين أو ارفع مستواك.
 ~Geliştirmek için Akademi > Köy Gelişimi'nde Yol Geliştirme (\w+) \((.+)\) araştırması gerekli::يتطلب الأكاديمية > القرية: تطوير الطرق {1} ({2})
@@ -59,6 +83,8 @@
 ~Araştırma Sv (\d+)'e kadar::البحث حتى المستوى {1}
 ~Araştırmalar\: hepsi \(Sv(\d+)'e kadar\)::Research: all (up to Lv {1})
 ~Günün ilk çevirmesi ücretsiz, sonrakiler (\d+) elmas\.::أول دورة يوميا مجانية ثم {1} ماسة.
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) elmas(?!\w| /)::{1} ماس
+~(?<![\d.,/])((?:\d*[02-9])?[2-4]) lonca parası(?!\w)::{1} عملات النقابة
 ~(\d+) adet =::{1} قطعة =
 ~(.+) kazandın$::ربحت {1}
 ~(.+) alındı \(Çantam\)::اشتريت {1} (حقيبتي)
@@ -624,7 +650,7 @@ Elmas al::شراء الماس
 sırada::بالانتظار
 Hızlandır::سرّع
 Kullanacağın parşömeni seç (fazla süre yanar)::اختر لفافة (الوقت الزائد يضيع)
-Çantanda süre kısaltma parşömeni yok.::لا لفائف تسريع في حقيبتك.
+Çantanda süre kısaltma parşömeni yok.::لا مخطوطات تسريع في حقيبتك.
 Mağazaya git::إلى المتجر
 süre::تسريع
 Çarktaki ödüller ve şansları (her çevirmede yenilenir)::الجوائز والاحتمالات (تتجدد كل دورة)
@@ -637,7 +663,7 @@ Yakında::قريبا
 Elmas satışı henüz açılmadı::بيع الماس لم يفتح بعد
 Yükseltme, araştırma ve eğitim süresini kısaltır. Alınan parşömen Çantam sekmesine gelir.::يختصر الترقيات والبحث والتدريب. المشتريات في حقيبتي.
 Adet::الكمية
-Süre kısaltma parşömeni::لفافة تسريع
+Süre kısaltma parşömeni::مخطوطة تسريع
 Çantada::في الحقيبة
 Tüm kaynak üretimi iki katına çıkar. Daha düşük artışlar (+%10, +%25, +%50) görevlerden ve çarktan kazanılır.::يضاعف إنتاج الموارد. الزيادات الأقل (+%10, +%25, +%50) من المهام والعجلة.
 Üretim hızlandırma parşömeni::لفافة إنتاج
@@ -748,6 +774,7 @@ hakkı::خانة
 yol hakkı::طرق
 tuzak hakkı::خانات الفخاخ
 araştırma yuvası::خانة بحث
+Köy alanı +1 kare::القرية +1 خانة
 Köy alanı +1 kare (11x11'den 17x17'ye)::القرية +1 خانة (11x11 إلى 17x17)
 Kuleler savunmadan sonra kendiliğinden onarılır::الأبراج تصلح نفسها بعد الدفاع
 Köylü başına +1 sıralı iş::+1 مهمة انتظار لكل عامل
@@ -996,7 +1023,7 @@ Yavaşım ama kapı tanımam.::أنا بطيء لكن لا باب يوقفني.
 eğitim::تدريب
 Askeri 3 sn yavaşlatır, az hasar verir::يبطئ الجندي 3 ث ويسبب ضررًا خفيفًا
 Hasar verir, 1,5 sn dondurur, sonra 3 sn yavaşlatır::يسبب ضررًا، يجمّد 1,5 ث ثم يبطئ 3 ث
-yer eğitimde::مكان قيد التدريب
+yer eğitimde::قيد التدريب
 DOLU::ممتلئ
 beklemeden hazır::جاهزون فورًا
 Eğitim 1 dk kısaldı::قصر التدريب دقيقة
@@ -1162,6 +1189,7 @@ Yapıştır::لصق
 Önerilen Sv::المقترح مستوى
 Önce önceki bossu yen::اهزم الزعيم السابق أولا
 Gücü::القوة
+3 elmas / yıldız::3 ماس لكل نجمة
 elmas / yıldız::ماس لكل نجمة
 Boss köyüne yürür, kulelerin ateş eder. Sen güçleri haritaya dokunarak kullan. Köyün zarar görmez::يسير الزعيم إلى قريتك وتطلق أبراجك النار. المس الخريطة لاستخدام القوى. لا ضرر دائم على قريتك
 SAVUN::دافع
@@ -1480,6 +1508,7 @@ Gerisiniz::أنتم متأخرون
 KAYNAK AL (lonca deposundan)::شراء الموارد (من مخزن النقابة)
 Depoda::في المخزن
 Lonca deposunda yok::غير متوفر في المخزن
+Depo dolu::المخزن ممتلئ
 Senin depon dolu::مخزنك ممتلئ
 PARŞÖMEN AL::شراء المخطوطات
 Çantanda::في حقيبتك
@@ -1569,3 +1598,22 @@ SV::مستوى
 Element::العنصر
 Test::اختبار
 Meteor::نيزك
+~^1 asker eğitildi$::تدريب جندي واحد
+~^1 asker, toplam$::جندي واحد، المجموع
+~(?<![\d/])1 yer(?!\w| eğitimde)::خانة واحدة
+~^(\d+) asker eğitildi$::{1} جنود مدربون
+~^(\d+) asker, toplam$::{1} جنود، المجموع
+~^(\d+) asker hazır \((\d+) yer\)$::{1} جنود جاهزون ({2} خانة)
+~(?<![\d/])(\d+) yer(?!\w| eğitimde)::{1} خانة
+1 savaş kazan::اربح معركة واحدة
+1 araştırma tamamla::أكمل بحثا واحدا
+Yapı parşömeni::مخطوطة بناء
+Araştırma parşömeni::مخطوطة بحث
+Yapı parşömenleri::مخطوطات البناء
+Eğitim parşömenleri::مخطوطات التدريب
+Araştırma parşömenleri::مخطوطات البحث
+Değeri: 1 lonca parası::القيمة: عملة نقابة واحدة
+Köylü::القرويون
+Toplandı::تم الجمع
+Köy Savunması davet kodum::رمز دعوتي في لعبة دفاع القرية
+Bu iş yok::لا توجد مهمة كهذه

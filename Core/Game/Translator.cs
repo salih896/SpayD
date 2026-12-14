@@ -16,7 +16,7 @@ namespace GameCore.Game
         private readonly List<KeyValuePair<Regex, string>> rules = new List<KeyValuePair<Regex, string>>();
         private readonly Dictionary<char, List<string>> byFirst = new Dictionary<char, List<string>>();
         private readonly Dictionary<string, string> cache = new Dictionary<string, string>();
-        private static readonly Regex Tag = new Regex("</?(?:size|b|i|color)(?:=[^>]*)?>|\n");
+        private static readonly Regex Tag = new Regex("</?(?:size|b|i|color)(?:=[^>]*)?>|\n|• ");
         private static readonly Regex Percent = new Regex(@"%(\d+(?:[.,]\d+)?)");
 
         public Translator(string dictionary)
@@ -44,7 +44,7 @@ namespace GameCore.Game
             if (cache.TryGetValue(s, out var r)) return r;
             var sb = new StringBuilder();
             int at = 0;
-            foreach (Match m in Tag.Matches(s)) // biçim etiketleri ve satır sonu olduğu gibi kalır
+            foreach (Match m in Tag.Matches(s)) // biçim etiketleri, satır sonu ve madde işareti olduğu gibi kalır
             {
                 Segment(sb, s.Substring(at, m.Index - at));
                 sb.Append(m.Value);

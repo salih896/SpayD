@@ -168,7 +168,7 @@ namespace GameCore.Game
             error = null;
             if (ExploreLeft > 0) { error = "Keşif ekibi yolda"; return false; }
             if (MapDone >= Regions.Length) { error = "Tüm harita keşfedildi"; return false; }
-            if (g.Level < RegionLevel(MapDone)) { error = "Bu bölge Sv " + RegionLevel(MapDone) + "'te açılır"; return false; }
+            if (g.Level < RegionLevel(MapDone)) { error = "Bu bölge Sv " + ProgressionRules.At(RegionLevel(MapDone)) + " açılır"; return false; }
             long total = 0;
             foreach (var kv in team)
             {
