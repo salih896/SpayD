@@ -21,9 +21,10 @@ Plan: `docs/asama7-sunucu-plani.md`. Oyun kuralları `Core/` klasöründen derle
 | `PUT /v1/save {version, data}` | yalnızca geliştirme/test: kaydı doğrudan yazar (canlıda kapalı) |
 | `POST /v1/save/new` | yeni oyunu sunucu kurar (kayıt yoksa) |
 | `POST /v1/actions {version, actions:[{t, a}]}` | işlemler (`Core/Game/GameActions.cs` satırları) sunucu saatinde sırayla doğrulanır; biri tutmazsa hiçbiri yazılmaz (422 + sunucu kaydı) |
-| `POST /v1/battle/start {difficulty}` | hedef ve tohumları sunucu seçer, saldıranın kaydını dondurur |
+| `POST /v1/scout {next}` | saldırılacak tek köyü sunucu seçer ve saklar (karar #188): ilk köy ücretsiz, `next` deponun %1'ini öder; gerçek oyuncu yoksa alıştırma köyü |
+| `POST /v1/battle/start {difficulty, mode}` | `mode: "scout"` gösterilen köye saldırır (canlıda tek yol; ayrıca `revenge`, `again`); tohumları sunucu seçer, saldıranın kaydını dondurur |
 | `POST /v1/battle/{id}/finish {commands}` | komutlar sunucuda tekrar oynatılır; sonuç ve yeni kayıt döner |
 
 ## Henüz yok (sıradaki adımlar)
-- Gerçek oyunculara saldırı ve eşleştirme, lonca savaşı saldırısı, Redis.
+- Lonca savaşı saldırısı.
 - İstemci bağlantısı (7b), canlı barındırma ve HTTPS (7d, ücretli, onay gerekir).
