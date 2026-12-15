@@ -27,7 +27,7 @@ Oyunda **henüz olmayanlar**: rozetli başarım ekranı, haftalık görev, sezon
 12. **Tuzakların etkisi hâlâ küçük:** tuzaklı ve tuzaksız köy arasında zafer farkı yalnızca 1-5 puan. Öneri: tuzak hakkını artırmak ya da tetik alanını 1 hücreden 3x3'e çıkarmak.
 13. **Günlük baskınlarda oyuncu köyü çok zayıf** (open-questions'ta açık karar).
 14. **Kule element değerleri geçici:** gerçek oyun testinden sonra ayarlanmalı.
-15. **Koçbaşı modelinin yürüme yönü** Unity'de gözle kontrol edilmedi.
+15. **Koçbaşı modelinin yürüme yönü:** 16.12.2026'da savaş görüntüsünde kontrol edildi: uzun ekseni yürüdüğü yönle aynı hizada (yan yan yürümüyor). Önü ile arkası bu çözünürlükte ayırt edilemedi; telefonda yakından bakılmalı.
 16. **Sv5-7 hedefleri hâlâ biraz zor:** Sv3-4 bu turda düzeltildi (Hatalar bölümü). Sv5-7'de tipik oyuncunun Kışla seviyesi hızlı, asker seviyesi yavaş artıyor; tek "tipik seviye" sayısı ikisini birden temsil edemiyor. Gerçek Sv5 oyuncusu Normal hedefe karşı yaklaşık %29 kazanıyor (hedef %45). Çözüm: asker ve Kışla için ayrı "tipik seviye" eğrisi.
 17. **Erişilebilirlik:** renk körü modu (elementler yalnız renkle değil simgeyle de ayrılsın), yazı boyutu ayarı, tek elle oynanış.
 18. **Telefon bildirimleri** (yerel, sunucu gerektirmez): kışla doldu, yükseltme bitti, baskın sonucu, çark hazır. Ayarlardan kapatılabilir; gece sessiz kalır.
