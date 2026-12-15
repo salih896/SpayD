@@ -284,7 +284,7 @@ namespace GameClient
             }
             GUI.EndScrollView();
             float x = a.x + cw + 12f;
-            if (PressBtn(new Rect(x, a.y, cw, 52f), "<size=17>GERÇEK RAKİBE SALDIR</size>", UiTheme.BtnRed)) { StartCoroutine(OnlineAttack(1, "pvp")); return; }
+            if (PressBtn(new Rect(x, a.y, cw, 52f), "<size=17>GERÇEK RAKİBE SALDIR</size>", UiTheme.BtnRed)) { tab = Tab.Attack; attackMode = 0; return; } // köyü ve geçme ücretini saldırı ekranı yönetir (karar #188)
             GUI.Label(new Rect(x, a.y + 60f, cw, 24f), "<size=15><b><color=#ffd560>KÖYÜNE SALDIRANLAR</color></b></size>");
             int m = raidData?.raids?.Length ?? 0;
             for (int i = 0; i < Mathf.Min(m, 5); i++)

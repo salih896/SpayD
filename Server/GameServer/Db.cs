@@ -33,6 +33,7 @@ CREATE TABLE IF NOT EXISTS battles (
   id uuid PRIMARY KEY, attacker uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE,
   target_level int NOT NULL, difficulty int NOT NULL, target_seed int NOT NULL, seed int NOT NULL,
   snapshot text NOT NULL, started timestamptz NOT NULL DEFAULT now(), finished timestamptz, commands text, result text);
+CREATE TABLE IF NOT EXISTS scouts (player_id uuid PRIMARY KEY REFERENCES players(id) ON DELETE CASCADE, rival uuid, target_level int NOT NULL, target_seed int NOT NULL, made timestamptz NOT NULL);
 CREATE INDEX IF NOT EXISTS battles_open ON battles(attacker) WHERE finished IS NULL;
 ALTER TABLE saves ADD COLUMN IF NOT EXISTS last_batch text;
 ALTER TABLE saves ADD COLUMN IF NOT EXISTS level int NOT NULL DEFAULT 1;

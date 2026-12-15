@@ -17,7 +17,6 @@ namespace GameClient
         private Vector2 scrollPos;
         private int researchTree;
         private string selResearch;
-        private TargetInfo[] targets;
         private int targetSeed = 1, targetsLevel = -1;
         private bool confirmNew;
         private int detailSoldier = -1;
@@ -1633,21 +1632,34 @@ namespace GameClient
         }
 
         // ---------- Saldırı hedefleri ----------
-        private void EnsureTargets()
+        private TargetInfo scoutT; private bool scoutReal, scoutBusy; private string scoutError; private float scoutRetryAt;
+        /// <summary>Gösterilen tek köy. Çevrim içinde köyü ve ücreti sunucu seçer; çevrim dışında gerçek oyuncu yoktur, alıştırma köyü gösterilir.</summary>
+        private void EnsureScout()
         {
-            if (targets != null && targetsLevel == g.Level) return;
+            if (online) { if (scoutT == null && !scoutBusy && Time.unscaledTime >= scoutRetryAt) StartCoroutine(OnlineScout(false)); return; }
+            if (scoutT != null && targetsLevel == g.Level) return;
             targetsLevel = g.Level;
-            targets = new TargetInfo[3];
             var rng = new System.Random(targetSeed * 7 + g.Level);
-            for (int d = 0; d < 3; d++)
-            {
-                targets[d] = TargetGenerator.Listed(g.Level, d, targetSeed * 3 + d);
-                targets[d].PlayerName = OpponentNames[rng.Next(OpponentNames.Length)] + (rng.Next(2) == 0 ? "" : "_" + rng.Next(10, 99));
-                targets[d].Trophies = Mathf.Max(0, g.Trophies + (d - 1) * 30 + rng.Next(-12, 13)); // kupaya yakın rakipler
-            }
+            scoutT = TargetGenerator.Listed(g.Level, 1, targetSeed * 3 + 1);
+            scoutT.PlayerName = OpponentNames[rng.Next(OpponentNames.Length)] + (rng.Next(2) == 0 ? "" : "_" + rng.Next(10, 99));
+            scoutT.Trophies = Mathf.Max(0, g.Trophies + rng.Next(-12, 13));
+            scoutReal = false; scoutError = null;
+        }
+        private void ScoutAttack()
+        {
+            if (online) { StartCoroutine(OnlineAttack(1, "scout")); return; }
+            if (g.ReadySoldiers <= 0) { Notice("Saldırmak için asker eğit"); return; }
+            var t = scoutT; StartBattle(t);
+            if (sim != null) { targetSeed++; scoutT = null; } // saldırılan köy biter; sonraki ücretsiz
+        }
+        private void ScoutNext()
+        {
+            if (online) { StartCoroutine(OnlineScout(true)); return; }
+            if (!g.PayScout(out var err)) { Notice(err); return; }
+            dirty = true; targetSeed++; scoutT = null;
         }
 
-        // shortcut: sunucu yokken rakipler yapay (bot); gerçek çok oyunculu sunucu (Aşama 7) onaylanınca gerçek oyunculardan eşleşir
+        // çevrim dışı alıştırma köyü adları (karar #188: gerçek oyuncu yoksa); gerçek çok oyunculu sunucu (Aşama 7) onaylanınca gerçek oyunculardan eşleşir
         private static readonly string[] OpponentNames =
         {
             "KaraŞövalye", "DemirYumruk", "AltınOk", "SessizHançer", "KızılEjder", "BoraBey", "AyYıldız", "KuleKıran", "GeceKartalı", "TaşKalp",
@@ -1701,7 +1713,6 @@ namespace GameClient
 
         private void DrawAttack(float w, float h)
         {
-            EnsureTargets();
             var r = ModalRect(w, h);
             Modal(r, "SALDIR  —  Kupan: " + g.Trophies);
             int cleared = 0; foreach (var cs in g.CampaignStars) if (cs > 0) cleared++;
@@ -1711,36 +1722,35 @@ namespace GameClient
             if (attackMode == 1) { DrawCampaign(r); return; }
             if (attackMode == 2) { DrawSpecial(r); return; }
             if (attackMode == 3) { DrawSieges(r); return; }
-            string[] dn = { "KOLAY", "NORMAL", "ZOR" };
-            var diffCol = new[] { new Color(0.2f, 0.5f, 0.15f), new Color(0.6f, 0.38f, 0.05f), new Color(0.7f, 0.15f, 0.1f) };
-            float cw = (r.width - 40f) / 3f;
+            // tek köy (karar #188): gerçek oyuncu; yalnız bulunamazsa alıştırma köyü. Sonraki köy ücretli.
+            EnsureScout();
             float ch = Mathf.Min(r.height - 140f, 430f);
-            var dark = new GUIStyle(UiTheme.Skin.label) { normal = { textColor = new Color(0.25f, 0.15f, 0.07f) }, fontSize = 13 };
-            for (int d = 0; d < 3; d++)
+            var cr = new Rect(r.x + 10, r.y + 82, r.width - 20, ch);
+            GUI.Box(cr, "", UiTheme.Parchment);
+            var t = scoutT;
+            if (t == null) GUI.Label(cr, "<color=#8a5a10>" + (scoutError ?? "Köy aranıyor...") + "</color>", UiTheme.Center);
+            else
             {
-                var t = targets[d];
-                var cr = new Rect(r.x + 10 + d * (cw + 10), r.y + 82, cw, ch);
-                GUI.Box(cr, "", UiTheme.Parchment);
-                var head = new GUIStyle(UiTheme.Title) { fontSize = 19, normal = { textColor = diffCol[d] } };
-                GUI.Label(new Rect(cr.x + 8, cr.y + 6, cr.width - 16, 26), dn[d] + "  <size=13>Sv " + t.Level + "</size>", head);
-                // hedef köyün 3B önizlemesi (keşif: tuzaklar görünmez)
-                float pw = cr.width - 16f, ph = Mathf.Min(pw * 0.66f, ch * 0.52f);
-                var pr = new Rect(cr.x + 8f, cr.y + 34f, pw, ph);
+                var dark = new GUIStyle(UiTheme.Skin.label) { normal = { textColor = new Color(0.25f, 0.15f, 0.07f) }, fontSize = 13 };
+                var head = new GUIStyle(UiTheme.Title) { fontSize = 19, normal = { textColor = scoutReal ? new Color(0.7f, 0.15f, 0.1f) : new Color(0.2f, 0.5f, 0.15f) } };
+                GUI.Label(new Rect(cr.x + 10, cr.y + 6, cr.width - 20, 26), (scoutReal ? "GERÇEK OYUNCU" : "ALIŞTIRMA KÖYÜ") + "  <size=13>Sv " + t.Level + "</size>", head);
+                // köyün 3B önizlemesi (keşif: tuzaklar görünmez)
+                var pr = new Rect(cr.x + 8f, cr.y + 36f, cr.width * 0.56f, ch - 44f);
                 GUI.Box(pr, "", UiTheme.Chip);
                 var pv = PreviewIcons.Village(t.Seed + "_" + t.Level, t.Defense);
                 if (pv != null) GUI.DrawTexture(new Rect(pr.x + 2f, pr.y + 2f, pr.width - 4f, pr.height - 4f), pv, ScaleMode.ScaleToFit, true);
                 else GUI.Label(pr, "<color=#c8d4e8>Keşif yapılıyor...</color>", UiTheme.Center);
-                float iy = pr.yMax + 6f;
-                GUI.Label(new Rect(cr.x + 12, iy, cr.width - 24, ch - (iy - cr.y) - 52f),
-                    (t.Rare != null ? "<color=#a0208a><b>NADİR: " + t.Rare + "</b></color>  " : "") + "<b>" + t.PlayerName + "</b>   <color=#8a5a10>Kupa " + t.Trophies + "</color>\n" + t.Name + "\nKule " + t.Defense.Towers.Count + "   Bina " + t.Defense.Buildings.Count + "   Giriş " + t.Defense.Layout.EntranceCount + "   Tuzak ?   Element ?" +
+                float ix = pr.xMax + 12f, iw = cr.xMax - ix - 10f;
+                GUI.Label(new Rect(ix, cr.y + 36f, iw, ch - 150f),
+                    (scoutReal ? "" : "<color=#7a4a10>Gerçek oyuncu bulunamadı</color>\n") + (t.Rare != null ? "<color=#a0208a><b>NADİR: " + t.Rare + "</b></color>  " : "") + "<b>" + t.PlayerName + "</b>   <color=#8a5a10>Kupa " + t.Trophies + "</color>\n" + t.Name + "\nKule " + t.Defense.Towers.Count + "   Bina " + t.Defense.Buildings.Count + "   Giriş " + t.Defense.Layout.EntranceCount + "   Tuzak ?   Element ?" +
                     "\nYağma: " + t.Pool + "\nXP x" + ((100 + GameState.BattleXpPctPerTargetLevel * (t.Level - 1)) / 100f).ToString("0.00"), dark);
-                var bb = new Rect(cr.x + 12, cr.yMax - 48, cr.width - 24, 40);
+                var bb = new Rect(ix, cr.yMax - 104f, iw, 46f);
                 uiRects.Add(bb);
-                if (GUI.Button(Pressed(bb), "SALDIR", UiTheme.BtnRed)) { if (online) StartCoroutine(OnlineAttack(d)); else StartBattle(t); }
+                if (GUI.Button(Pressed(bb), "SALDIR", UiTheme.BtnRed) && !scoutBusy) ScoutAttack();
+                if (Btn(new Rect(ix, cr.yMax - 52f, iw, 44f), "SONRAKİ KÖY  <size=13>" + g.ScoutFee + " " + (g.ScoutFeeType == ResourceType.Gold ? "altın" : "odun") + "</size>") && !scoutBusy) ScoutNext();
             }
-            float by = r.y + 82 + ch + 10;
-            if (Btn(new Rect(r.x + 10, by, 180, 34), "Hedefleri yenile")) { targetSeed++; targets = null; }
-            GUI.Label(new Rect(r.x + 200, by - 2, r.width - 210, r.yMax - by), "<size=12><color=#c8d4e8>İpucu: askerleri kırmızı alana dokunarak (basılı tutarak) gönder. Tuzaklar keşifte görünmez. Duvarlar yer askerlerini üstüne çeker (uçanlar geçer); Ateş alan hasarı, Buz yavaşlatma, Zehir zayıflatma, Şimşek zincir vurur. Zafer için %75 (%90: 2 yıldız, %100: 3 yıldız).</color></size>");
+            float by = cr.yMax + 10;
+            GUI.Label(new Rect(r.x + 10, by - 2, r.width - 20, r.yMax - by), "<size=12><color=#c8d4e8>İpucu: askerleri kırmızı alana dokunarak (basılı tutarak) gönder. Tuzaklar keşifte görünmez. Duvarlar yer askerlerini üstüne çeker (uçanlar geçer); Ateş alan hasarı, Buz yavaşlatma, Zehir zayıflatma, Şimşek zincir vurur. Zafer için %75 (%90: 2 yıldız, %100: 3 yıldız).</color></size>");
         }
 
         // ---------- Test ordusu ----------
@@ -1936,7 +1946,7 @@ namespace GameClient
             if (again)
             {
                 var agR = new Rect(okR.xMax + 8f, box.yMax - 56f, bw, 42f);
-                if (GUI.Button(Pressed(agR), close ? "<size=13>Aynı köye tekrar</size>" : "Yeni Saldırı", UiTheme.BtnRed)) { if (close) { GUI.matrix = baseM; GUI.color = Color.white; SameVillage(); return; } bool sp = specialKind.HasValue; GUI.matrix = baseM; GUI.color = Color.white; CloseBattle(); if (sp) { OpenSpecial(); return; } targetSeed++; targets = null; tab = Tab.Attack; return; }
+                if (GUI.Button(Pressed(agR), close ? "<size=13>Aynı köye tekrar</size>" : "Yeni Saldırı", UiTheme.BtnRed)) { if (close) { GUI.matrix = baseM; GUI.color = Color.white; SameVillage(); return; } bool sp = specialKind.HasValue; GUI.matrix = baseM; GUI.color = Color.white; CloseBattle(); if (sp) { OpenSpecial(); return; } tab = Tab.Attack; return; }
             }
             if (siege && !introSiege)
             {

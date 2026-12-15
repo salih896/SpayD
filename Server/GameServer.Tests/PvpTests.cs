@@ -57,6 +57,31 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
     private static async Task<GameState> Saved(HttpClient c) => Load((await J(await c.GetAsync("/v1/save"))).GetProperty("data").GetString());
 
     [Fact]
+    public async Task Kesif_IlkKoyBedava_AyniKalir_SonrakiAltinOder_SaldiriYalnizGosterilene()
+    {
+        var v = Village("Kesif", 5, 1_000_000 + Random.Shared.Next(1_000_000) * 100, 60);
+        v.Wallet.SetAmount(v.ScoutFeeType, v.CapacityOf(v.ScoutFeeType)); Assert.Equal(ResourceType.Wood, v.ScoutFeeType); // Sv5: altın kilitli, ücret odun
+        var a = await Player(v, TimeSpan.Zero);
+        Assert.Equal(HttpStatusCode.BadRequest, (await a.PostAsJsonAsync("/v1/battle/start", new { difficulty = 1, mode = "scout" })).StatusCode); // köy gösterilmeden yok
+        var s1 = await J(await a.PostAsJsonAsync("/v1/scout", new { }));
+        Assert.Equal(JsonValueKind.Null, s1.GetProperty("save").ValueKind); // ilk köy ücretsiz
+        int fee = s1.GetProperty("fee").GetInt32(); Assert.True(fee >= 10);
+        var s1b = await J(await a.PostAsJsonAsync("/v1/scout", new { })); // pencereyi kapatıp açmak yeni köy vermez
+        Assert.Equal(s1.GetProperty("name").ToString(), s1b.GetProperty("name").ToString());
+        if (s1.GetProperty("name").ValueKind == JsonValueKind.Null) Assert.Equal(s1.GetProperty("targetSeed").GetInt32(), s1b.GetProperty("targetSeed").GetInt32());
+        int gold = (await Saved(a)).Wallet.Get(ResourceType.Wood);
+        var s2 = await J(await a.PostAsJsonAsync("/v1/scout", new { next = true }));
+        Assert.True(s2.TryGetProperty("save", out _), s2.ToString());
+        Assert.Equal(gold - fee, Load(s2.GetProperty("save").GetString()).Wallet.Get(ResourceType.Wood));
+        Assert.Equal(gold - fee, (await Saved(a)).Wallet.Get(ResourceType.Wood));
+        var st = await J(await a.PostAsJsonAsync("/v1/battle/start", new { difficulty = 0, mode = "scout" }));
+        Assert.Equal(s2.GetProperty("name").ToString(), st.GetProperty("name").ToString());
+        if (s2.GetProperty("name").ValueKind == JsonValueKind.Null) { Assert.Equal(s2.GetProperty("targetSeed").GetInt32(), st.GetProperty("targetSeed").GetInt32()); Assert.Equal(1, st.GetProperty("difficulty").GetInt32()); }
+        await a.PostAsJsonAsync($"/v1/battle/{st.GetProperty("battleId").GetString()}/finish", new { commands = "" });
+        Assert.Equal(HttpStatusCode.BadRequest, (await a.PostAsJsonAsync("/v1/battle/start", new { difficulty = 1, mode = "scout" })).StatusCode); // teklif bir kez kullanılır
+    }
+
+    [Fact]
     public async Task GercekRakip_SonucIkiKaydaYazilir_KorumaVeIntikam()
     {
         // benzersiz kupa: başka testlerin oyuncuları daha yakın olmasın

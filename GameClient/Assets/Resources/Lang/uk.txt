@@ -1617,3 +1617,11 @@ Köylü::Жителі
 Toplandı::Зібрано
 Köy Savunması davet kodum::Мій код запрошення до «Захисту села»
 Bu iş yok::Такої роботи немає
+GERÇEK OYUNCU::СПРАВЖНІЙ ГРАВЕЦЬ
+ALIŞTIRMA KÖYÜ::ТРЕНУВАЛЬНЕ СЕЛО
+Gerçek oyuncu bulunamadı::Справжнього гравця не знайдено
+Köy aranıyor...::Шукаємо село...
+SONRAKİ KÖY::НАСТУПНЕ СЕЛО
+İşlemler gönderilemedi::Не вдалося надіслати дії
+Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::На це село більше не можна напасти, показано нове
+Önce köy seç::Спершу обери село

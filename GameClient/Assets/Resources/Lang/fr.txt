@@ -1617,3 +1617,11 @@ Köylü::Villageois
 Toplandı::Récolté
 Köy Savunması davet kodum::Mon code d'invitation Défense du village
 Bu iş yok::Tâche introuvable
+GERÇEK OYUNCU::VRAI JOUEUR
+ALIŞTIRMA KÖYÜ::VILLAGE D'ENTRAÎNEMENT
+Gerçek oyuncu bulunamadı::Aucun vrai joueur trouvé
+Köy aranıyor...::Recherche d'un village...
+SONRAKİ KÖY::VILLAGE SUIVANT
+İşlemler gönderilemedi::Les actions n'ont pas pu être envoyées
+Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::Ce village n'est plus attaquable, un nouveau est affiché
+Önce köy seç::Choisis d'abord un village

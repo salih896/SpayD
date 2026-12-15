@@ -1617,3 +1617,11 @@ Köylü::Dorfbewohner
 Toplandı::Gesammelt
 Köy Savunması davet kodum::Mein Einladungscode für Dorfverteidigung
 Bu iş yok::Diesen Auftrag gibt es nicht
+GERÇEK OYUNCU::ECHTER SPIELER
+ALIŞTIRMA KÖYÜ::ÜBUNGSDORF
+Gerçek oyuncu bulunamadı::Kein echter Spieler gefunden
+Köy aranıyor...::Suche Dorf...
+SONRAKİ KÖY::NÄCHSTES DORF
+İşlemler gönderilemedi::Aktionen konnten nicht gesendet werden
+Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::Dieses Dorf ist nicht mehr angreifbar, ein neues wird gezeigt
+Önce köy seç::Wähle zuerst ein Dorf

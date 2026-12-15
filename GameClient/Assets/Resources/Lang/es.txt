@@ -1617,3 +1617,11 @@ Köylü::Aldeanos
 Toplandı::Recogido
 Köy Savunması davet kodum::Mi código de invitación de Defensa de la aldea
 Bu iş yok::Esa tarea no existe
+GERÇEK OYUNCU::JUGADOR REAL
+ALIŞTIRMA KÖYÜ::ALDEA DE PRÁCTICA
+Gerçek oyuncu bulunamadı::No se encontró ningún jugador real
+Köy aranıyor...::Buscando aldea...
+SONRAKİ KÖY::SIGUIENTE ALDEA
+İşlemler gönderilemedi::No se pudieron enviar las acciones
+Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::Esta aldea ya no se puede atacar, se muestra una nueva
+Önce köy seç::Elige primero una aldea

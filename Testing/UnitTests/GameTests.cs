@@ -435,6 +435,23 @@ namespace GameCore.Tests
         }
 
         [Test]
+        public void ScoutFee_WoodBeforeGold_GrowsWithStorage_PaysOnce()
+        {
+            var g = GameState.NewGame();
+            Assert.AreEqual(ResourceType.Wood, g.ScoutFeeType, "altın Sv15'te açılır: önce odun");
+            Assert.AreEqual(System.Math.Max(10, g.CapacityOf(ResourceType.Wood) / 100), g.ScoutFee);
+            g.Wallet.SetAmount(ResourceType.Wood, g.ScoutFee - 1);
+            Assert.IsFalse(g.PayScout(out _), "yetmeyen odunla geçilmez");
+            int w = g.ScoutFee * 3; g.Wallet.SetAmount(ResourceType.Wood, w);
+            Assert.IsTrue(g.PayScout(out _)); Assert.AreEqual(w - g.ScoutFee, g.Wallet.Get(ResourceType.Wood));
+            while (g.Level < 15) g.AddXp(ProgressionRules.XpToNextLevel(g.Level));
+            Assert.AreEqual(ResourceType.Gold, g.ScoutFeeType);
+            Assert.AreEqual(System.Math.Max(10, g.CapacityOf(ResourceType.Gold) / 100), g.ScoutFee);
+            g.Wallet.SetAmount(ResourceType.Gold, g.ScoutFee);
+            Assert.IsTrue(g.PayScout(out var err), err); Assert.AreEqual(0, g.Wallet.Get(ResourceType.Gold));
+        }
+
+        [Test]
         public void DiamondPrices_BiggerIsAlwaysBetterValue()
         {
             var gs = GameState.NewGame(); Assert.AreEqual(45 * gs.GuildScrollPrice(0), gs.GuildScrollPrice(4), "lonca fiyatı elmas fiyatına bağlı değil");

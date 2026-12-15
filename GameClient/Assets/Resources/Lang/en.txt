@@ -1617,3 +1617,11 @@ Köylü::Villagers
 Toplandı::Collected
 Köy Savunması davet kodum::My Village Defense invite code
 Bu iş yok::No such job
+GERÇEK OYUNCU::REAL PLAYER
+ALIŞTIRMA KÖYÜ::PRACTICE VILLAGE
+Gerçek oyuncu bulunamadı::No real player found
+Köy aranıyor...::Searching for a village...
+SONRAKİ KÖY::NEXT VILLAGE
+İşlemler gönderilemedi::Actions could not be sent
+Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::This village can no longer be attacked, showing a new one
+Önce köy seç::Choose a village first

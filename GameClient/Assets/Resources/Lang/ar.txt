@@ -1617,3 +1617,11 @@ Köylü::القرويون
 Toplandı::تم الجمع
 Köy Savunması davet kodum::رمز دعوتي في لعبة دفاع القرية
 Bu iş yok::لا توجد مهمة كهذه
+GERÇEK OYUNCU::لاعب حقيقي
+ALIŞTIRMA KÖYÜ::قرية تدريب
+Gerçek oyuncu bulunamadı::لم يُعثر على لاعب حقيقي
+Köy aranıyor...::جارٍ البحث عن قرية...
+SONRAKİ KÖY::القرية التالية
+İşlemler gönderilemedi::تعذّر إرسال الإجراءات
+Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::لم يعد بالإمكان مهاجمة هذه القرية، تُعرض قرية جديدة
+Önce köy seç::اختر قرية أولًا

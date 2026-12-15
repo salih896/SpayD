@@ -263,12 +263,38 @@ namespace GameClient
             long code = 0; SrvResp r = null;
             yield return Send("POST", "/v1/battle/start", "{\"difficulty\":" + difficulty + ",\"mode\":" + J(mode) + (battleId != null ? ",\"battleId\":" + J(battleId) : "") + "}", (c, x) => { code = c; r = x; });
             srvBusy = false;
+            if (mode == "scout") scoutT = null; // köy kullanıldı ya da artık açık değil: sunucu yenisini (veya aynısını) gösterir
             if (code != 200) { Notice("Saldırı başlamadı: " + (r.error ?? (code == 0 ? "sunucuya ulaşılamadı" : "hata " + code))); yield break; }
             var t = string.IsNullOrEmpty(r.target) ? TargetGenerator.Listed(r.targetLevel, r.difficulty, r.targetSeed) : BattleCode.ReadTarget(r.target, r.name);
             if (t == null) { Notice("Rakip köy okunamadı"); yield break; }
             StartBattle(t, r.seed);
             if (sim != null) onlineExtraLoot = r.extraLoot;
             if (sim != null) onlineBattleId = r.battleId;
+        }
+
+        /// <summary>Saldırı köyünü sunucudan ister (karar #188). next: ücret sunucuda düşer, güncel kayıt gelir.</summary>
+        private IEnumerator OnlineScout(bool next)
+        {
+            if (!srvReady) { scoutError = "Çevrim içi: " + srvStatus; scoutRetryAt = Time.unscaledTime + 5f; yield break; }
+            scoutBusy = true;
+            while (srvBusy) yield return null;
+            if (pending.Count > 0) { yield return Flush(); if (pending.Count > 0) { scoutBusy = false; scoutRetryAt = Time.unscaledTime + 5f; Notice("İşlemler gönderilemedi"); yield break; } }
+            srvBusy = true;
+            long code = 0; SrvResp r = null;
+            yield return Send("POST", "/v1/scout", "{\"next\":" + (next ? "true" : "false") + "}", (c, x) => { code = c; r = x; });
+            srvBusy = false; scoutBusy = false;
+            if (code != 200)
+            {
+                string err = r?.error ?? (code == 0 ? "sunucuya ulaşılamadı" : "hata " + code);
+                if (next) Notice(err); else { scoutError = err; scoutRetryAt = Time.unscaledTime + 5f; }
+                yield break;
+            }
+            if (!string.IsNullOrEmpty(r.save)) Adopt(r.save, r.version);
+            bool real = !string.IsNullOrEmpty(r.target);
+            var t = real ? BattleCode.ReadTarget(r.target, r.name) : TargetGenerator.Listed(r.targetLevel, r.difficulty, r.targetSeed);
+            if (t == null) { scoutError = "Rakip köy okunamadı"; scoutRetryAt = Time.unscaledTime + 5f; yield break; }
+            if (!real) t.PlayerName = OpponentNames[(r.targetSeed & 0x7fffffff) % OpponentNames.Length];
+            scoutT = t; scoutReal = real; scoutError = null;
         }
 
         /// <summary>Savaş bitti: komutlar sunucuya gider, sunucu savaşı baştan oynatıp sonucu yazar; köy sunucudakiyle eşitlenir.</summary>

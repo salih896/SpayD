@@ -874,6 +874,11 @@ namespace GameCore.Game
         public const int ShieldHours = 3; // approved #14
 
         /// <summary>Savunmacının gerçek oyuncuya kaptırabileceği havuz: yağma tavanı %70 olduğu için deponun %43'ü, yani en çok %30'u gider.</summary>
+        /// <summary>Saldırıda sonraki köye geçme ücreti (karar #188): deposunun %1'i, en az 10. Altın açılana (Sv15) kadar odun, sonra altın. İlk gösterilen köy ücretsiz.</summary>
+        public ResourceType ScoutFeeType => ResourceRules.IsUnlocked(Config, ResourceType.Gold, Level) ? ResourceType.Gold : ResourceType.Wood;
+        public int ScoutFee => Math.Max(10, CapacityOf(ScoutFeeType) / 100);
+        public bool PayScout(out string error) => Wallet.TrySpend(ScoutFeeType == ResourceType.Gold ? new ResourceCost(0, 0, ScoutFee) : new ResourceCost(ScoutFee), Level, SpendArea.Training, out error);
+
         public ResourceCost PvpPool() => new ResourceCost(Wallet.Get(ResourceType.Wood) * 43 / 100, Wallet.Get(ResourceType.Stone) * 43 / 100, Wallet.Get(ResourceType.Gold) * 43 / 100, Wallet.Get(ResourceType.Iron) * 43 / 100);
 
         /// <summary>Gerçek oyuncu saldırısı (sunucu): o günün yapay baskını yerine geçer.</summary>

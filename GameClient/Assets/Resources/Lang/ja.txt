@@ -1617,3 +1617,11 @@ Köylü::村人
 Toplandı::回収
 Köy Savunması davet kodum::「村の防衛」の招待コード
 Bu iş yok::その作業はありません
+GERÇEK OYUNCU::本物のプレイヤー
+ALIŞTIRMA KÖYÜ::練習用の村
+Gerçek oyuncu bulunamadı::本物のプレイヤーが見つかりません
+Köy aranıyor...::村を探しています...
+SONRAKİ KÖY::次の村
+İşlemler gönderilemedi::操作を送信できませんでした
+Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::この村はもう攻撃できません。新しい村を表示します
+Önce köy seç::まず村を選んでください

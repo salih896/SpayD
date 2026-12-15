@@ -1617,3 +1617,11 @@ Köylü::村民
 Toplandı::已收集
 Köy Savunması davet kodum::我的《村庄防御》邀请码
 Bu iş yok::没有这项工作
+GERÇEK OYUNCU::真实玩家
+ALIŞTIRMA KÖYÜ::练习村庄
+Gerçek oyuncu bulunamadı::未找到真实玩家
+Köy aranıyor...::正在寻找村庄...
+SONRAKİ KÖY::下一个村庄
+İşlemler gönderilemedi::无法发送操作
+Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::该村庄已无法攻击，正在显示新村庄
+Önce köy seç::请先选择村庄

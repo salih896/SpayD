@@ -1617,3 +1617,11 @@ Köylü::Жители
 Toplandı::Собрано
 Köy Savunması davet kodum::Мой код приглашения в «Защиту деревни»
 Bu iş yok::Такой работы нет
+GERÇEK OYUNCU::НАСТОЯЩИЙ ИГРОК
+ALIŞTIRMA KÖYÜ::ТРЕНИРОВОЧНАЯ ДЕРЕВНЯ
+Gerçek oyuncu bulunamadı::Настоящий игрок не найден
+Köy aranıyor...::Ищем деревню...
+SONRAKİ KÖY::СЛЕДУЮЩАЯ ДЕРЕВНЯ
+İşlemler gönderilemedi::Не удалось отправить действия
+Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::На эту деревню больше нельзя напасть, показана новая
+Önce köy seç::Сначала выбери деревню
