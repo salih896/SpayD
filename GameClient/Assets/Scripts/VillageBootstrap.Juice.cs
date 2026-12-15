@@ -258,6 +258,16 @@ namespace GameClient
             }
         }
 
+        // yeni yerleşen bina ya da kule yere basılıp esneyerek oturur (kullanıcı isteği 16.12.2026 "görsel ve animasyonlar ekle")
+        private GameCore.Grid.GridPos popCell = new GameCore.Grid.GridPos(-1, -1);
+        private float popAt = -9f;
+        private void PopPlaced(GameCore.Grid.GridPos p, Transform t)
+        {
+            if (t == null || !p.Equals(popCell) || Time.unscaledTime - popAt > 0.6f) return;
+            popAt = -9f;
+            t.gameObject.AddComponent<KickAnim>().Kick(0.35f); // KickAnim taşıyan parça birleştirilmez, serbestçe esner
+        }
+
         private void DropPuff(Vector3 p)
         {
             Sfx.Play(Sfx.Id.Build, 0.7f);

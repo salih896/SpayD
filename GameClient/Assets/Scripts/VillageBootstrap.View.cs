@@ -117,6 +117,7 @@ namespace GameClient
                                 var bt = view.Buildings.TryGetValue(p, out var bs) ? bs.Type : BuildingType.VillagerHouse;
                                 int bl = bs != null ? bs.Level : 1;
                                 var bT = VillageArt.BuildBuilding(viewRoot, bt, bl, seed, c);
+                                PopPlaced(p, bT);
                                 if (bT != null) FxKit.BuildingIdle(bT, bt, c, ModelLibrary.WorldHeight(bT), bl); // baca dumanı, pırıltı, kıvılcım...
                                 if (bT != null && DayCycle.Night > 0.5f) FxKit.NightGlow(bT, c + new Vector3(0f, ModelLibrary.WorldHeight(bT) * 0.45f, -0.3f)); // gece pencere ışığı
                                 if (sim == null && g.IsUpgrading(JobKind.Building, p, SoldierType.Swordsman)) FxKit.Construction(viewRoot, c); // inşaat sürüyor
@@ -146,6 +147,7 @@ namespace GameClient
                                     if (el != TowerElement.None) VillageArt.ElementAura(viewRoot, c, el, ModelLibrary.WorldHeight(towerT) + 0.18f); // model yoksa eski aura
                                 }
                                 towerViews[p] = towerT;
+                                PopPlaced(p, towerT);
                                 // köyde baskın hasarı kalan kule tüter, %50 ve üstünde yanar (onarılınca söner)
                                 if (sim == null && dmg && towerT != null) FxKit.DamageSmoke(viewRoot, c, ts.PermanentDamagePct >= 50, Mathf.Max(0.6f, ModelLibrary.WorldHeight(towerT) * 0.8f));
                                 if (ts != null && (sim != null || p.Equals(selCell)) && draft == null)
