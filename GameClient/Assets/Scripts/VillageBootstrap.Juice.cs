@@ -263,7 +263,7 @@ namespace GameClient
         private float popAt = -9f;
         private void PopPlaced(GameCore.Grid.GridPos p, Transform t)
         {
-            if (t == null || !p.Equals(popCell) || Time.unscaledTime - popAt > 0.6f) return;
+            if (t == null || sim != null || !p.Equals(popCell) || Time.unscaledTime - popAt > 0.6f) return; // savaşta rakip köyün aynı hücresi esnemesin
             popAt = -9f;
             t.gameObject.AddComponent<KickAnim>().Kick(0.35f); // KickAnim taşıyan parça birleştirilmez, serbestçe esner
         }

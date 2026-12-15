@@ -259,6 +259,7 @@ namespace GameClient
                     FxKit.LevelUpBurst(null, new Vector3(p.X, 0f, p.Y));
                     PopText(new Vector3(p.X, 1.3f, p.Y), "TAMAMLANDI!", new Color(1f, 0.88f, 0.4f), 20f, 1.6f);
                     Sfx.Play(Sfx.Id.Reward, 0.7f);
+                    popCell = p; popAt = Time.unscaledTime; dirty = true; // yeni seviyedeki model esneyerek oturur
                 }
             }
             FlushLevelUps();
