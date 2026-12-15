@@ -1,0 +1,7 @@
+# Docker yalnız sunucuyu ve Core'u görsün; gizli geliştirme ayarı pakete girmesin
+*
+!Core/
+!Server/GameServer/
+Server/GameServer/bin/
+Server/GameServer/obj/
+Server/GameServer/appsettings.Development.json

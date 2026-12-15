@@ -279,3 +279,4 @@
     - **Gerçek para:** 100 / 550 / 1200 / 2500 / 6500 / 14000 elmas = 0,99 / 4,99 / 9,99 / 19,99 / 49,99 / 99,99 $. Büyük pakette elmas hep daha ucuz (500'lük paket bu yüzden 550 oldu). Ödeme hâlâ kurulu değil, satış yok.
     - **Süre kısaltma:** 1/3/5/10 dk, 1/2/6/12 saat = 1/2/3/5/20/36/96/180 elmas. **Üretim +%100:** 1/2/3/6/12/24 saat = 10/19/27/52/98/180. **Çark:** 15. Lonca Askeri sınıf değişimi 100 kalır. Lonca mağazasındaki parşömenlerin lonca parası fiyatı değişmez.
     - Satış adımları: docs/store/ELMAS-SATIS-REHBERI.md.
+187. **Barındırma: DigitalOcean (kullanıcı kararı 15.12.2026: "DigitalOcean"):** Frankfurt bölgesi, 2 GB sunucu + yönetilen PostgreSQL, aylık yaklaşık 30 $. Ödeme ve hesap kullanıcıda. Canlı paket ve adımlar: `Server/deploy/KURULUM.md`. Sunucu Caddy (HTTPS) arkasında çalışır; gerçek oyuncu IP'si yalnız Caddy'nin ağından gelen başlıktan okunur.

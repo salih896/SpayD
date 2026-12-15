@@ -32,6 +32,14 @@ string PlayerKey(HttpContext ctx)
     return id is Guid g ? "p:" + g : "ip:" + (ctx.Connection.RemoteIpAddress?.ToString() ?? "?");
 }
 var app = builder.Build();
+// canlıda Caddy (HTTPS) önde durur: gerçek oyuncu IP'si yalnız bu ağdan gelen başlıktan okunur (IP sınırları herkesi tek IP sanmasın)
+if (app.Configuration["Proxy:Network"] is string pn)
+{
+    var fo = new Microsoft.AspNetCore.Builder.ForwardedHeadersOptions { ForwardedHeaders = Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedFor | Microsoft.AspNetCore.HttpOverrides.ForwardedHeaders.XForwardedProto };
+    var parts = pn.Split('/');
+    fo.KnownNetworks.Add(new Microsoft.AspNetCore.HttpOverrides.IPNetwork(System.Net.IPAddress.Parse(parts[0]), int.Parse(parts[1])));
+    app.UseForwardedHeaders(fo);
+}
 app.UseRateLimiter();
 // istemci işlem zamanını telefon saatiyle değil sunucu saatiyle damgalar (saati ileri/geri telefonda işlemler reddedilmesin)
 app.Use((ctx, next) => { ctx.Response.Headers["X-Server-Time"] = Now(ctx).ToUnixTimeSeconds().ToString(); return next(); });

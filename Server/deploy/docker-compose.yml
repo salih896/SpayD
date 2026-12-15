@@ -1,0 +1,21 @@
+# Canlı sunucu: oyun + Caddy (HTTPS sertifikasını kendisi alır ve yeniler). Gizli değerler bu klasördeki .env dosyasında.
+services:
+  game:
+    build: { context: ../.., dockerfile: Server/Dockerfile }
+    restart: unless-stopped
+    environment:
+      ConnectionStrings__Game: "${GAME_DB:?.env yok}"
+      Auth__Key: "${AUTH_KEY:?.env yok}"
+      Proxy__Network: 172.30.0.0/24
+    networks: [web]
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    environment: { DOMAIN: "${DOMAIN:?.env yok}" }
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "caddy_data:/data"]
+    networks: [web]
+networks:
+  web: { ipam: { config: [{ subnet: 172.30.0.0/24 }] } }
+volumes:
+  caddy_data:
