@@ -29,7 +29,7 @@ Bu belge yalnızca öneridir; onay gelmeden sunucu kodu yazılmaz, ücretli hizm
 | 7a ✔ (#143-144) | Sunucu bu bilgisayarda (Docker: PostgreSQL + Redis). Hesap, kayıt, işlem doğrulama, savaş tekrarı. Unity ile aynı sonucu veren determinizm testi. | Ücretsiz (.NET SDK kurulumu gerekir) |
 | 7b ◐ (#145, editörde) | İstemci bağlantısı: giriş, bulut kayıt, işlemler, gerçek PvP. İnternet yokken çevrimdışı mod. | Ücretsiz |
 | 7c ✔ (#146) | Hile ve kopma testleri: sahte sonuç, tekrarlanan istek, saat oynatma, savaş ortasında kopma. | Ücretsiz |
-| 7d | İnternete açma: sunucu kiralama + alan adı + HTTPS. | **Ücretli, ayrı onay.** Seçenek ve fiyatlar o adımda güncel olarak sunulur. |
+| 7d | İnternete açma: sunucu kiralama + alan adı + HTTPS. | **Ücretli, ayrı onay.** Seçenekler ve fiyatlar: `docs/sunucu-barindirma-secenekleri.md` (15.12.2026). |
 
 ## Senden gerekenler
 - **Şimdi:** 7a-7c'ye başlama onayı (ücretsiz, yalnızca bu bilgisayarda).
