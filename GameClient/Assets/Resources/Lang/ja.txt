@@ -1625,3 +1625,67 @@ SONRAKİ KÖY::次の村
 İşlemler gönderilemedi::操作を送信できませんでした
 Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::この村はもう攻撃できません。新しい村を表示します
 Önce köy seç::まず村を選んでください
+Bugün ne kesiyoruz? Ekmek de olur.::今日は何を斬る？パンでもいいぞ。
+Kılıcımı her sabah bilerim, sözlerimi de.::毎朝、剣を研ぐ。言葉もな。
+Elmayı vurdum. Kafadakini değil, neyse ki.::リンゴに命中。頭の上のじゃなくてよかった。
+Sessiz olun, rüzgârı dinliyorum.::静かに、風の声を聞いている。
+Kitabımı kaybettim, büyüyü ezberden yapacağım.::本をなくした。呪文は暗記でいく。
+Kaşlarım yandı ama büyü tuttu!::眉毛は焦げたが、呪文は成功だ！
+Paylaşmak mı? O ne demek?::分ける？それってどういう意味？
+Cebimde ne var? Hiçbir şey. Hihi.::ポケットの中身？何もないよ。ひひ。
+Atım yemini yedi, ben de cesaretimi.::馬は燕麦を、オレは勇気を食べた。
+Önce at gider, sonra ben, sonra toz.::まず馬、次にオレ、最後に土ぼこり。
+Uzaktan selam, yakından mızrak.::遠くからはあいさつ、近くでは槍。
+Mızrağımla fotoğraf mı? Biraz geri çekil.::槍と記念写真？少し下がって。
+Işıltım tükenmez, sabrım tükenir.::キラキラは尽きないけど、我慢は尽きるの。
+Çiçekleri ezmeyin, savaşta bile!::花を踏まないで、戦いの最中でも！
+Ayakkabı numaram mı? Kule boyu.::靴のサイズ？塔サイズ。
+Sessiz yürürüm. Deprem değil, benim.::静かに歩いてる。地震じゃない、オレだ。
+Hedefi gör, taşı at, sonra özür dile.::狙って、投げて、それから謝る。
+Tamir edin beni, yine fırlatacağım!::直してくれ、また投げるぞ！
+Ejderim tatlıdır, yalnız biraz alevli.::うちのドラゴンは優しい。ちょっと熱いだけ。
+Kanat aç, köy seç, ateş!::翼を広げ、村を選び、炎を放て！
+Kalkanım evim, ben de kapısıyım.::盾はオレの家、オレはその扉。
+Vur bakalım, kalkanım güler.::さあ打ってこい、盾が笑ってるぞ。
+Gölgeler arkadaşımdır. Bazen borç da veririm.::影は友達。たまにお金も貸す。
+Ayak sesi mi? Benim değil.::足音？オレのじゃない。
+Bir sargı, bir gülümseme, bir daha!::包帯と笑顔、もう一回！
+Yarana iyi gelir, kibrine gelmez.::傷には効くけど、プライドには効かない。
+Uzaktan vururum, yakından da.::遠くからも近くからも当てる。
+Tetik hafif, ok ağır.::引き金は軽く、矢は重く。
+Kibrit isteyen var mı? Yok mu? Peki.::マッチいる人？いない？そっか。
+Kulaklarınızı tıkayın, sevgiler!::耳をふさいで、愛をこめて！
+Kapıları severim. Kırarak.::門が大好き。壊れた門がね。
+Bir, iki, üç... BUM!::いち、にの、さん…ドーン！
+Hücum!::突撃！
+Kılıçlar havaya!::剣を掲げよ！
+Oklar yağsın!::矢の雨を降らせろ！
+Nişan al... bırak!::狙って…放て！
+Büyü zamanı!::魔法の時間だ！
+Alevler, benimle gelin!::炎よ、ついてこい！
+Depolar benim!::倉庫はいただき！
+Altına koşun!::金に向かって走れ！
+Dörtnala ileri!::全速前進！
+Yol verin, atlılar geliyor!::道をあけろ、騎兵が通る！
+Mızraklar öne!::槍、前へ！
+Saf tutun!::隊列を崩すな！
+Işıl ışıl hücum!::キラキラ突撃！
+Kanatlar, açılın!::羽よ、開け！
+EZMEYE GELDİM!::オレ、つぶしに来た！
+KULE NEREDE?::塔、どこだ？
+Taşlar hazır!::石、準備よし！
+Atış serbest!::自由に撃て！
+Gökten ateş!::空から炎を！
+Kükre, ejderim!::吠えろ、ドラゴン！
+Kalkanlar kenetlensin!::盾を固めろ！
+Arkamda kalın!::オレの後ろにいろ！
+Gölgelerden...::影の中から…
+Sessizce, hızla.::静かに、素早く。
+Bugün kimse düşmeyecek!::今日は誰も倒れさせない！
+Şifa yolda!::回復が向かってるよ！
+Kurulu, hazır, ateş!::装填、構え、撃て！
+Uzaktan selamlar!::遠くからごあいさつ！
+Fitil yandı!::導火線に火がついた！
+Herkes geri çekilsin!::みんな下がって！
+Kapıyı kıralım!::門を破るぞ！
+Tak tak, kim var?::トントン、だれかいる？

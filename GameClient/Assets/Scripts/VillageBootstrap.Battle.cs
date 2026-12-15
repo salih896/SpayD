@@ -858,8 +858,20 @@ namespace GameClient
             deployTimer -= Time.deltaTime;
             if (!down && deployTimer > 0f) return;
             if (!TryGetZoneCell(pos, out int x, out int row)) return;
-            if (!sim.Deploy(selSoldier, x, row, out string err)) Toast(err); else Sfx.Play(Sfx.Id.Deploy, 0.5f, 0.15f);
+            if (!sim.Deploy(selSoldier, x, row, out string err)) Toast(err); else { Sfx.Play(Sfx.Id.Deploy, 0.5f, 0.15f); BattleCry(selSoldier, pos); }
             deployTimer = 0.12f;
+        }
+
+        // her asker türü savaşta ilk inişinde bir nara atar (SoldierLines.Cries); yeni savaşta yeniden
+        private object crySim; private int cryMask;
+        private void BattleCry(SoldierType t, Vector2 screen)
+        {
+            if (crySim != sim) { crySim = sim; cryMask = 0; }
+            int bit = 1 << ((int)t & 31);
+            string line = SoldierLines.Cry((int)t);
+            if ((cryMask & bit) != 0 || line == null || !RayToPlane(screen, out var w)) return;
+            cryMask |= bit;
+            PopText(w + Vector3.up * 1.4f, line, new Color(1f, 0.93f, 0.7f), 17f, 2.2f);
         }
 
         /// <summary>Kalan tüm askerleri girişlerin önüne sırayla gönderir (kolaylık; kural aynı: Deploy).</summary>

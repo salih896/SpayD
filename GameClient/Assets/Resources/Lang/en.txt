@@ -1625,3 +1625,67 @@ SONRAKİ KÖY::NEXT VILLAGE
 İşlemler gönderilemedi::Actions could not be sent
 Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::This village can no longer be attacked, showing a new one
 Önce köy seç::Choose a village first
+Bugün ne kesiyoruz? Ekmek de olur.::What are we cutting today? Bread works too.
+Kılıcımı her sabah bilerim, sözlerimi de.::I sharpen my sword every morning, my words too.
+Elmayı vurdum. Kafadakini değil, neyse ki.::Hit the apple. Not the one on the head, luckily.
+Sessiz olun, rüzgârı dinliyorum.::Quiet, I'm listening to the wind.
+Kitabımı kaybettim, büyüyü ezberden yapacağım.::Lost my book, doing this spell from memory.
+Kaşlarım yandı ama büyü tuttu!::My eyebrows burned, but the spell worked!
+Paylaşmak mı? O ne demek?::Share? What does that mean?
+Cebimde ne var? Hiçbir şey. Hihi.::What's in my pocket? Nothing. Hehe.
+Atım yemini yedi, ben de cesaretimi.::My horse ate its oats, I ate my courage.
+Önce at gider, sonra ben, sonra toz.::First the horse, then me, then the dust.
+Uzaktan selam, yakından mızrak.::Hello from afar, spear up close.
+Mızrağımla fotoğraf mı? Biraz geri çekil.::A photo with my spear? Step back a bit.
+Işıltım tükenmez, sabrım tükenir.::My sparkle never runs out, my patience does.
+Çiçekleri ezmeyin, savaşta bile!::Don't step on the flowers, not even in battle!
+Ayakkabı numaram mı? Kule boyu.::My shoe size? Tower size.
+Sessiz yürürüm. Deprem değil, benim.::I walk quietly. That's not an earthquake, it's me.
+Hedefi gör, taşı at, sonra özür dile.::See the target, throw the rock, then apologize.
+Tamir edin beni, yine fırlatacağım!::Fix me up, I'll throw again!
+Ejderim tatlıdır, yalnız biraz alevli.::My dragon is sweet, just a bit fiery.
+Kanat aç, köy seç, ateş!::Spread wings, pick a village, fire!
+Kalkanım evim, ben de kapısıyım.::My shield is my home, and I'm its door.
+Vur bakalım, kalkanım güler.::Go on, hit it, my shield is laughing.
+Gölgeler arkadaşımdır. Bazen borç da veririm.::Shadows are my friends. Sometimes I lend them money.
+Ayak sesi mi? Benim değil.::Footsteps? Not mine.
+Bir sargı, bir gülümseme, bir daha!::A bandage, a smile, once more!
+Yarana iyi gelir, kibrine gelmez.::Good for your wounds, not for your pride.
+Uzaktan vururum, yakından da.::I hit from afar, and up close too.
+Tetik hafif, ok ağır.::Light trigger, heavy bolt.
+Kibrit isteyen var mı? Yok mu? Peki.::Anyone need a match? No? Okay.
+Kulaklarınızı tıkayın, sevgiler!::Cover your ears, with love!
+Kapıları severim. Kırarak.::I love doors. Breaking them.
+Bir, iki, üç... BUM!::One, two, three... BOOM!
+Hücum!::Charge!
+Kılıçlar havaya!::Swords up!
+Oklar yağsın!::Let the arrows rain!
+Nişan al... bırak!::Aim... loose!
+Büyü zamanı!::Magic time!
+Alevler, benimle gelin!::Flames, follow me!
+Depolar benim!::The storages are mine!
+Altına koşun!::Run for the gold!
+Dörtnala ileri!::Gallop!
+Yol verin, atlılar geliyor!::Make way, riders coming!
+Mızraklar öne!::Spears forward!
+Saf tutun!::Hold the line!
+Işıl ışıl hücum!::Sparkly charge!
+Kanatlar, açılın!::Wings, open!
+EZMEYE GELDİM!::I CAME TO SMASH!
+KULE NEREDE?::WHERE IS TOWER?
+Taşlar hazır!::Rocks ready!
+Atış serbest!::Fire at will!
+Gökten ateş!::Fire from the sky!
+Kükre, ejderim!::Roar, my dragon!
+Kalkanlar kenetlensin!::Lock shields!
+Arkamda kalın!::Stay behind me!
+Gölgelerden...::From the shadows...
+Sessizce, hızla.::Quietly, quickly.
+Bugün kimse düşmeyecek!::No one falls today!
+Şifa yolda!::Healing is on the way!
+Kurulu, hazır, ateş!::Loaded, ready, fire!
+Uzaktan selamlar!::Greetings from afar!
+Fitil yandı!::The fuse is lit!
+Herkes geri çekilsin!::Everyone, step back!
+Kapıyı kıralım!::Let's break the gate!
+Tak tak, kim var?::Knock knock, who's there?

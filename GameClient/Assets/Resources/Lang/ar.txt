@@ -1625,3 +1625,67 @@ SONRAKİ KÖY::القرية التالية
 İşlemler gönderilemedi::تعذّر إرسال الإجراءات
 Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::لم يعد بالإمكان مهاجمة هذه القرية، تُعرض قرية جديدة
 Önce köy seç::اختر قرية أولًا
+Bugün ne kesiyoruz? Ekmek de olur.::ماذا سنقطع اليوم؟ الخبز يفي بالغرض.
+Kılıcımı her sabah bilerim, sözlerimi de.::أشحذ سيفي كل صباح، وكلماتي أيضًا.
+Elmayı vurdum. Kafadakini değil, neyse ki.::أصبت التفاحة. ليست التي على الرأس، لحسن الحظ.
+Sessiz olun, rüzgârı dinliyorum.::هدوء، أنا أستمع إلى الريح.
+Kitabımı kaybettim, büyüyü ezberden yapacağım.::أضعت كتابي، سألقي التعويذة من الذاكرة.
+Kaşlarım yandı ama büyü tuttu!::احترق حاجباي، لكن التعويذة نجحت!
+Paylaşmak mı? O ne demek?::المشاركة؟ ماذا تعني؟
+Cebimde ne var? Hiçbir şey. Hihi.::ماذا في جيبي؟ لا شيء. هيهي.
+Atım yemini yedi, ben de cesaretimi.::حصاني أكل الشعير، وأنا أكلت شجاعتي.
+Önce at gider, sonra ben, sonra toz.::أولًا الحصان، ثم أنا، ثم الغبار.
+Uzaktan selam, yakından mızrak.::تحية من بعيد، ورمح من قريب.
+Mızrağımla fotoğraf mı? Biraz geri çekil.::صورة مع رمحي؟ ابتعد قليلًا.
+Işıltım tükenmez, sabrım tükenir.::بريقي لا ينفد، أما صبري فينفد.
+Çiçekleri ezmeyin, savaşta bile!::لا تدوسوا الأزهار، حتى في المعركة!
+Ayakkabı numaram mı? Kule boyu.::مقاس حذائي؟ بحجم برج.
+Sessiz yürürüm. Deprem değil, benim.::أمشي بهدوء. هذا ليس زلزالًا، إنه أنا.
+Hedefi gör, taşı at, sonra özür dile.::انظر إلى الهدف، ارمِ الحجر، ثم اعتذر.
+Tamir edin beni, yine fırlatacağım!::أصلحوني، وسأرمي مجددًا!
+Ejderim tatlıdır, yalnız biraz alevli.::تنيني لطيف، لكنه ناري قليلًا.
+Kanat aç, köy seç, ateş!::افرد الجناحين، اختر قرية، أطلق النار!
+Kalkanım evim, ben de kapısıyım.::درعي بيتي، وأنا بابه.
+Vur bakalım, kalkanım güler.::هيا، اضرب، درعي يضحك.
+Gölgeler arkadaşımdır. Bazen borç da veririm.::الظلال صديقاتي. أحيانًا أقرضها المال.
+Ayak sesi mi? Benim değil.::خطوات؟ ليست خطواتي.
+Bir sargı, bir gülümseme, bir daha!::ضمادة، ابتسامة، ومرة أخرى!
+Yarana iyi gelir, kibrine gelmez.::مفيد لجروحك، لا لغرورك.
+Uzaktan vururum, yakından da.::أصيب من بعيد، ومن قريب أيضًا.
+Tetik hafif, ok ağır.::زناد خفيف، سهم ثقيل.
+Kibrit isteyen var mı? Yok mu? Peki.::هل يريد أحد عود ثقاب؟ لا؟ حسنًا.
+Kulaklarınızı tıkayın, sevgiler!::سدّوا آذانكم، مع حبي!
+Kapıları severim. Kırarak.::أحب الأبواب. مكسورة.
+Bir, iki, üç... BUM!::واحد، اثنان، ثلاثة... بوم!
+Hücum!::هجوم!
+Kılıçlar havaya!::السيوف إلى الأعلى!
+Oklar yağsın!::لتمطر السهام!
+Nişan al... bırak!::صوّب... أطلق!
+Büyü zamanı!::حان وقت السحر!
+Alevler, benimle gelin!::أيتها النيران، اتبعيني!
+Depolar benim!::المخازن لي!
+Altına koşun!::اركضوا إلى الذهب!
+Dörtnala ileri!::عدوًا!
+Yol verin, atlılar geliyor!::افسحوا الطريق، الفرسان قادمون!
+Mızraklar öne!::الرماح إلى الأمام!
+Saf tutun!::حافظوا على الصف!
+Işıl ışıl hücum!::هجوم متلألئ!
+Kanatlar, açılın!::أيتها الأجنحة، انفتحي!
+EZMEYE GELDİM!::جئت لأسحق!
+KULE NEREDE?::أين البرج؟
+Taşlar hazır!::الحجارة جاهزة!
+Atış serbest!::أطلقوا بحرية!
+Gökten ateş!::نار من السماء!
+Kükre, ejderim!::زمجر يا تنيني!
+Kalkanlar kenetlensin!::أغلقوا الدروع!
+Arkamda kalın!::ابقوا خلفي!
+Gölgelerden...::من الظلال...
+Sessizce, hızla.::بهدوء وسرعة.
+Bugün kimse düşmeyecek!::لن يسقط أحد اليوم!
+Şifa yolda!::الشفاء في الطريق!
+Kurulu, hazır, ateş!::محشو، جاهز، أطلق!
+Uzaktan selamlar!::تحية من بعيد!
+Fitil yandı!::الفتيل مشتعل!
+Herkes geri çekilsin!::الجميع إلى الخلف!
+Kapıyı kıralım!::لنكسر البوابة!
+Tak tak, kim var?::طق طق، من هناك؟

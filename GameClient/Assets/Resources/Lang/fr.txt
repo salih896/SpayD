@@ -1625,3 +1625,67 @@ SONRAKİ KÖY::VILLAGE SUIVANT
 İşlemler gönderilemedi::Les actions n'ont pas pu être envoyées
 Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::Ce village n'est plus attaquable, un nouveau est affiché
 Önce köy seç::Choisis d'abord un village
+Bugün ne kesiyoruz? Ekmek de olur.::On coupe quoi aujourd'hui ? Du pain, ça marche aussi.
+Kılıcımı her sabah bilerim, sözlerimi de.::J'aiguise mon épée chaque matin, et mes mots aussi.
+Elmayı vurdum. Kafadakini değil, neyse ki.::Pomme touchée. Pas celle sur la tête, heureusement.
+Sessiz olun, rüzgârı dinliyorum.::Silence, j'écoute le vent.
+Kitabımı kaybettim, büyüyü ezberden yapacağım.::J'ai perdu mon livre, je lance le sort de mémoire.
+Kaşlarım yandı ama büyü tuttu!::Mes sourcils ont brûlé, mais le sort a marché !
+Paylaşmak mı? O ne demek?::Partager ? Ça veut dire quoi ?
+Cebimde ne var? Hiçbir şey. Hihi.::Ce qu'il y a dans ma poche ? Rien. Hihi.
+Atım yemini yedi, ben de cesaretimi.::Mon cheval a mangé son avoine, moi mon courage.
+Önce at gider, sonra ben, sonra toz.::D'abord le cheval, puis moi, puis la poussière.
+Uzaktan selam, yakından mızrak.::Salut de loin, lance de près.
+Mızrağımla fotoğraf mı? Biraz geri çekil.::Une photo avec ma lance ? Recule un peu.
+Işıltım tükenmez, sabrım tükenir.::Mes paillettes sont infinies, ma patience non.
+Çiçekleri ezmeyin, savaşta bile!::N'écrasez pas les fleurs, même en bataille !
+Ayakkabı numaram mı? Kule boyu.::Ma pointure ? Taille tour.
+Sessiz yürürüm. Deprem değil, benim.::Je marche doucement. Ce n'est pas un séisme, c'est moi.
+Hedefi gör, taşı at, sonra özür dile.::Voir la cible, lancer la pierre, puis s'excuser.
+Tamir edin beni, yine fırlatacağım!::Réparez-moi, je relance !
+Ejderim tatlıdır, yalnız biraz alevli.::Mon dragon est gentil, juste un peu ardent.
+Kanat aç, köy seç, ateş!::Ailes ouvertes, village choisi, feu !
+Kalkanım evim, ben de kapısıyım.::Mon bouclier est ma maison, et j'en suis la porte.
+Vur bakalım, kalkanım güler.::Vas-y, frappe, mon bouclier rigole.
+Gölgeler arkadaşımdır. Bazen borç da veririm.::Les ombres sont mes amies. Parfois je leur prête de l'argent.
+Ayak sesi mi? Benim değil.::Des pas ? Pas les miens.
+Bir sargı, bir gülümseme, bir daha!::Un bandage, un sourire, et on recommence !
+Yarana iyi gelir, kibrine gelmez.::Bon pour tes blessures, pas pour ton orgueil.
+Uzaktan vururum, yakından da.::Je touche de loin, et de près aussi.
+Tetik hafif, ok ağır.::Détente légère, carreau lourd.
+Kibrit isteyen var mı? Yok mu? Peki.::Quelqu'un veut une allumette ? Non ? D'accord.
+Kulaklarınızı tıkayın, sevgiler!::Bouchez-vous les oreilles, avec amour !
+Kapıları severim. Kırarak.::J'adore les portes. Cassées.
+Bir, iki, üç... BUM!::Un, deux, trois... BOUM !
+Hücum!::À l'assaut !
+Kılıçlar havaya!::Épées en l'air !
+Oklar yağsın!::Qu'il pleuve des flèches !
+Nişan al... bırak!::Visez... tirez !
+Büyü zamanı!::C'est l'heure de la magie !
+Alevler, benimle gelin!::Flammes, suivez-moi !
+Depolar benim!::Les réserves sont à moi !
+Altına koşun!::Courez vers l'or !
+Dörtnala ileri!::Au galop !
+Yol verin, atlılar geliyor!::Place, les cavaliers arrivent !
+Mızraklar öne!::Lances en avant !
+Saf tutun!::Tenez la ligne !
+Işıl ışıl hücum!::Charge scintillante !
+Kanatlar, açılın!::Ailes, ouvrez-vous !
+EZMEYE GELDİM!::MOI VENIR ÉCRASER !
+KULE NEREDE?::OÙ EST TOUR ?
+Taşlar hazır!::Pierres prêtes !
+Atış serbest!::Feu à volonté !
+Gökten ateş!::Le feu tombe du ciel !
+Kükre, ejderim!::Rugis, mon dragon !
+Kalkanlar kenetlensin!::Serrez les boucliers !
+Arkamda kalın!::Restez derrière moi !
+Gölgelerden...::Depuis les ombres...
+Sessizce, hızla.::En silence, vite.
+Bugün kimse düşmeyecek!::Personne ne tombe aujourd'hui !
+Şifa yolda!::Les soins arrivent !
+Kurulu, hazır, ateş!::Armé, prêt, feu !
+Uzaktan selamlar!::Salutations de loin !
+Fitil yandı!::La mèche est allumée !
+Herkes geri çekilsin!::Tout le monde recule !
+Kapıyı kıralım!::Enfonçons la porte !
+Tak tak, kim var?::Toc toc, qui est là ?

@@ -1625,3 +1625,67 @@ SONRAKİ KÖY::СЛЕДУЮЩАЯ ДЕРЕВНЯ
 İşlemler gönderilemedi::Не удалось отправить действия
 Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::На эту деревню больше нельзя напасть, показана новая
 Önce köy seç::Сначала выбери деревню
+Bugün ne kesiyoruz? Ekmek de olur.::Что режем сегодня? Хлеб тоже сойдёт.
+Kılıcımı her sabah bilerim, sözlerimi de.::Точу меч каждое утро, и слова тоже.
+Elmayı vurdum. Kafadakini değil, neyse ki.::Попал в яблоко. К счастью, не в то, что на голове.
+Sessiz olun, rüzgârı dinliyorum.::Тихо, я слушаю ветер.
+Kitabımı kaybettim, büyüyü ezberden yapacağım.::Потерял книгу, колдую по памяти.
+Kaşlarım yandı ama büyü tuttu!::Брови сгорели, зато заклинание сработало!
+Paylaşmak mı? O ne demek?::Делиться? А что это значит?
+Cebimde ne var? Hiçbir şey. Hihi.::Что у меня в кармане? Ничего. Хи-хи.
+Atım yemini yedi, ben de cesaretimi.::Конь съел овёс, а я — свою смелость.
+Önce at gider, sonra ben, sonra toz.::Сначала конь, потом я, потом пыль.
+Uzaktan selam, yakından mızrak.::Издалека привет, вблизи копьё.
+Mızrağımla fotoğraf mı? Biraz geri çekil.::Фото с моим копьём? Отойди чуть подальше.
+Işıltım tükenmez, sabrım tükenir.::Блеск у меня не кончается, а терпение — да.
+Çiçekleri ezmeyin, savaşta bile!::Не топчите цветы, даже в бою!
+Ayakkabı numaram mı? Kule boyu.::Размер обуви? Размер башни.
+Sessiz yürürüm. Deprem değil, benim.::Я хожу тихо. Это не землетрясение, это я.
+Hedefi gör, taşı at, sonra özür dile.::Увидеть цель, бросить камень, потом извиниться.
+Tamir edin beni, yine fırlatacağım!::Почините меня, я снова брошу!
+Ejderim tatlıdır, yalnız biraz alevli.::Мой дракон милый, просто немного огненный.
+Kanat aç, köy seç, ateş!::Крылья раскрыть, деревню выбрать, огонь!
+Kalkanım evim, ben de kapısıyım.::Мой щит — мой дом, а я — его дверь.
+Vur bakalım, kalkanım güler.::Давай, бей, мой щит смеётся.
+Gölgeler arkadaşımdır. Bazen borç da veririm.::Тени — мои друзья. Иногда я даю им в долг.
+Ayak sesi mi? Benim değil.::Шаги? Не мои.
+Bir sargı, bir gülümseme, bir daha!::Повязка, улыбка, и ещё раз!
+Yarana iyi gelir, kibrine gelmez.::Полезно для ран, но не для гордости.
+Uzaktan vururum, yakından da.::Попадаю издалека, и вблизи тоже.
+Tetik hafif, ok ağır.::Спуск лёгкий, болт тяжёлый.
+Kibrit isteyen var mı? Yok mu? Peki.::Кому-нибудь спичку? Нет? Ладно.
+Kulaklarınızı tıkayın, sevgiler!::Закройте уши, с любовью!
+Kapıları severim. Kırarak.::Обожаю ворота. Выбитые.
+Bir, iki, üç... BUM!::Раз, два, три... БУМ!
+Hücum!::В атаку!
+Kılıçlar havaya!::Мечи вверх!
+Oklar yağsın!::Пусть льются стрелы!
+Nişan al... bırak!::Целься... пли!
+Büyü zamanı!::Время магии!
+Alevler, benimle gelin!::Пламя, за мной!
+Depolar benim!::Хранилища мои!
+Altına koşun!::Бегом к золоту!
+Dörtnala ileri!::Галопом!
+Yol verin, atlılar geliyor!::Дорогу, всадники идут!
+Mızraklar öne!::Копья вперёд!
+Saf tutun!::Держать строй!
+Işıl ışıl hücum!::Сверкающая атака!
+Kanatlar, açılın!::Крылья, раскройтесь!
+EZMEYE GELDİM!::Я ПРИШЁЛ КРУШИТЬ!
+KULE NEREDE?::ГДЕ БАШНЯ?
+Taşlar hazır!::Камни готовы!
+Atış serbest!::Огонь по готовности!
+Gökten ateş!::Огонь с небес!
+Kükre, ejderim!::Рычи, мой дракон!
+Kalkanlar kenetlensin!::Сомкнуть щиты!
+Arkamda kalın!::Держитесь за мной!
+Gölgelerden...::Из теней...
+Sessizce, hızla.::Тихо и быстро.
+Bugün kimse düşmeyecek!::Сегодня никто не падёт!
+Şifa yolda!::Лечение уже в пути!
+Kurulu, hazır, ateş!::Взведён, готов, огонь!
+Uzaktan selamlar!::Привет издалека!
+Fitil yandı!::Фитиль горит!
+Herkes geri çekilsin!::Все назад!
+Kapıyı kıralım!::Выбьем ворота!
+Tak tak, kim var?::Тук-тук, кто там?

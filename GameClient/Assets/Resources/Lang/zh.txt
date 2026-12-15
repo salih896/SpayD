@@ -1625,3 +1625,67 @@ SONRAKİ KÖY::下一个村庄
 İşlemler gönderilemedi::无法发送操作
 Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::该村庄已无法攻击，正在显示新村庄
 Önce köy seç::请先选择村庄
+Bugün ne kesiyoruz? Ekmek de olur.::今天砍什么？面包也行。
+Kılıcımı her sabah bilerim, sözlerimi de.::我每天早上磨剑，也磨嘴皮子。
+Elmayı vurdum. Kafadakini değil, neyse ki.::射中苹果了。幸好不是头上那个。
+Sessiz olun, rüzgârı dinliyorum.::安静，我在听风。
+Kitabımı kaybettim, büyüyü ezberden yapacağım.::书丢了，我凭记忆施法。
+Kaşlarım yandı ama büyü tuttu!::眉毛烧焦了，但法术成功了！
+Paylaşmak mı? O ne demek?::分享？那是什么意思？
+Cebimde ne var? Hiçbir şey. Hihi.::我口袋里有什么？什么都没有。嘻嘻。
+Atım yemini yedi, ben de cesaretimi.::我的马吃了燕麦，我吃了勇气。
+Önce at gider, sonra ben, sonra toz.::先是马，然后是我，最后是尘土。
+Uzaktan selam, yakından mızrak.::远处问好，近处出枪。
+Mızrağımla fotoğraf mı? Biraz geri çekil.::和我的长矛合影？往后退一点。
+Işıltım tükenmez, sabrım tükenir.::我的闪光永不熄灭，耐心可不一定。
+Çiçekleri ezmeyin, savaşta bile!::别踩花，打仗时也不行！
+Ayakkabı numaram mı? Kule boyu.::鞋码？塔那么大。
+Sessiz yürürüm. Deprem değil, benim.::我走路很轻。那不是地震，是我。
+Hedefi gör, taşı at, sonra özür dile.::看准目标，扔出石头，然后道歉。
+Tamir edin beni, yine fırlatacağım!::修好我，我还要再扔！
+Ejderim tatlıdır, yalnız biraz alevli.::我的龙很温柔，只是有点火爆。
+Kanat aç, köy seç, ateş!::展翅，选村，开火！
+Kalkanım evim, ben de kapısıyım.::盾牌是我的家，我是它的门。
+Vur bakalım, kalkanım güler.::来吧，打吧，我的盾在笑。
+Gölgeler arkadaşımdır. Bazen borç da veririm.::影子是我的朋友。有时我还借钱给它们。
+Ayak sesi mi? Benim değil.::脚步声？不是我的。
+Bir sargı, bir gülümseme, bir daha!::一条绷带，一个微笑，再来一次！
+Yarana iyi gelir, kibrine gelmez.::对伤口有用，对傲慢没用。
+Uzaktan vururum, yakından da.::远处能中，近处也能中。
+Tetik hafif, ok ağır.::扳机轻，弩箭重。
+Kibrit isteyen var mı? Yok mu? Peki.::有人要火柴吗？没有？好吧。
+Kulaklarınızı tıkayın, sevgiler!::捂住耳朵，爱你们！
+Kapıları severim. Kırarak.::我爱城门。破掉的那种。
+Bir, iki, üç... BUM!::一、二、三……轰！
+Hücum!::冲锋！
+Kılıçlar havaya!::举起剑来！
+Oklar yağsın!::让箭如雨下！
+Nişan al... bırak!::瞄准……放！
+Büyü zamanı!::魔法时间！
+Alevler, benimle gelin!::火焰，跟我来！
+Depolar benim!::仓库是我的！
+Altına koşun!::冲向金子！
+Dörtnala ileri!::全速前进！
+Yol verin, atlılar geliyor!::让开，骑兵来了！
+Mızraklar öne!::长矛向前！
+Saf tutun!::保持阵型！
+Işıl ışıl hücum!::闪亮冲锋！
+Kanatlar, açılın!::翅膀，展开！
+EZMEYE GELDİM!::我来碾碎！
+KULE NEREDE?::塔在哪？
+Taşlar hazır!::石头就绪！
+Atış serbest!::自由开火！
+Gökten ateş!::天降烈火！
+Kükre, ejderim!::咆哮吧，我的龙！
+Kalkanlar kenetlensin!::盾牌合拢！
+Arkamda kalın!::躲在我身后！
+Gölgelerden...::从阴影中……
+Sessizce, hızla.::安静，迅速。
+Bugün kimse düşmeyecek!::今天谁也不会倒下！
+Şifa yolda!::治疗马上到！
+Kurulu, hazır, ateş!::上弦，就绪，发射！
+Uzaktan selamlar!::远方的问候！
+Fitil yandı!::引信点着了！
+Herkes geri çekilsin!::大家退后！
+Kapıyı kıralım!::撞开城门！
+Tak tak, kim var?::咚咚，有人吗？

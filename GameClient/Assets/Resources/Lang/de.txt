@@ -1625,3 +1625,67 @@ SONRAKİ KÖY::NÄCHSTES DORF
 İşlemler gönderilemedi::Aktionen konnten nicht gesendet werden
 Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::Dieses Dorf ist nicht mehr angreifbar, ein neues wird gezeigt
 Önce köy seç::Wähle zuerst ein Dorf
+Bugün ne kesiyoruz? Ekmek de olur.::Was schneiden wir heute? Brot geht auch.
+Kılıcımı her sabah bilerim, sözlerimi de.::Ich schärfe jeden Morgen mein Schwert, und meine Worte.
+Elmayı vurdum. Kafadakini değil, neyse ki.::Apfel getroffen. Zum Glück nicht den auf dem Kopf.
+Sessiz olun, rüzgârı dinliyorum.::Still, ich höre dem Wind zu.
+Kitabımı kaybettim, büyüyü ezberden yapacağım.::Buch verloren, ich zaubere aus dem Gedächtnis.
+Kaşlarım yandı ama büyü tuttu!::Augenbrauen verbrannt, aber der Zauber klappt!
+Paylaşmak mı? O ne demek?::Teilen? Was heißt das?
+Cebimde ne var? Hiçbir şey. Hihi.::Was in meiner Tasche ist? Nichts. Hihi.
+Atım yemini yedi, ben de cesaretimi.::Mein Pferd hat Hafer gegessen, ich meinen Mut.
+Önce at gider, sonra ben, sonra toz.::Erst das Pferd, dann ich, dann der Staub.
+Uzaktan selam, yakından mızrak.::Von weitem ein Gruß, von nah ein Speer.
+Mızrağımla fotoğraf mı? Biraz geri çekil.::Ein Foto mit meinem Speer? Tritt etwas zurück.
+Işıltım tükenmez, sabrım tükenir.::Mein Glitzer geht nie aus, meine Geduld schon.
+Çiçekleri ezmeyin, savaşta bile!::Tretet nicht auf die Blumen, nicht mal im Kampf!
+Ayakkabı numaram mı? Kule boyu.::Schuhgröße? Turmgröße.
+Sessiz yürürüm. Deprem değil, benim.::Ich gehe leise. Das ist kein Erdbeben, das bin ich.
+Hedefi gör, taşı at, sonra özür dile.::Ziel sehen, Stein werfen, dann entschuldigen.
+Tamir edin beni, yine fırlatacağım!::Repariert mich, ich werfe wieder!
+Ejderim tatlıdır, yalnız biraz alevli.::Mein Drache ist lieb, nur etwas feurig.
+Kanat aç, köy seç, ateş!::Flügel auf, Dorf wählen, Feuer!
+Kalkanım evim, ben de kapısıyım.::Mein Schild ist mein Haus, ich bin die Tür.
+Vur bakalım, kalkanım güler.::Schlag nur zu, mein Schild lacht.
+Gölgeler arkadaşımdır. Bazen borç da veririm.::Schatten sind meine Freunde. Manchmal leihe ich ihnen Geld.
+Ayak sesi mi? Benim değil.::Schritte? Nicht meine.
+Bir sargı, bir gülümseme, bir daha!::Ein Verband, ein Lächeln, noch einmal!
+Yarana iyi gelir, kibrine gelmez.::Gut für deine Wunden, nicht für deinen Stolz.
+Uzaktan vururum, yakından da.::Ich treffe von weitem, und von nah auch.
+Tetik hafif, ok ağır.::Leichter Abzug, schwerer Bolzen.
+Kibrit isteyen var mı? Yok mu? Peki.::Braucht jemand ein Streichholz? Nein? Gut.
+Kulaklarınızı tıkayın, sevgiler!::Ohren zu, mit Liebe!
+Kapıları severim. Kırarak.::Ich liebe Tore. Zerbrochen.
+Bir, iki, üç... BUM!::Eins, zwei, drei... BUMM!
+Hücum!::Angriff!
+Kılıçlar havaya!::Schwerter hoch!
+Oklar yağsın!::Lasst Pfeile regnen!
+Nişan al... bırak!::Zielen... los!
+Büyü zamanı!::Zauberzeit!
+Alevler, benimle gelin!::Flammen, folgt mir!
+Depolar benim!::Die Lager gehören mir!
+Altına koşun!::Lauft zum Gold!
+Dörtnala ileri!::Galopp!
+Yol verin, atlılar geliyor!::Platz da, Reiter kommen!
+Mızraklar öne!::Speere nach vorn!
+Saf tutun!::Haltet die Reihe!
+Işıl ışıl hücum!::Glitzerangriff!
+Kanatlar, açılın!::Flügel, auf!
+EZMEYE GELDİM!::ICH KOMME ZERMALMEN!
+KULE NEREDE?::WO IST TURM?
+Taşlar hazır!::Steine bereit!
+Atış serbest!::Feuer frei!
+Gökten ateş!::Feuer vom Himmel!
+Kükre, ejderim!::Brüll, mein Drache!
+Kalkanlar kenetlensin!::Schilde schließen!
+Arkamda kalın!::Bleibt hinter mir!
+Gölgelerden...::Aus den Schatten...
+Sessizce, hızla.::Leise und schnell.
+Bugün kimse düşmeyecek!::Heute fällt keiner!
+Şifa yolda!::Heilung ist unterwegs!
+Kurulu, hazır, ateş!::Gespannt, bereit, Feuer!
+Uzaktan selamlar!::Grüße aus der Ferne!
+Fitil yandı!::Die Lunte brennt!
+Herkes geri çekilsin!::Alle zurück!
+Kapıyı kıralım!::Brechen wir das Tor!
+Tak tak, kim var?::Klopf klopf, wer ist da?

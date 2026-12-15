@@ -1625,3 +1625,67 @@ SONRAKİ KÖY::SIGUIENTE ALDEA
 İşlemler gönderilemedi::No se pudieron enviar las acciones
 Bu köy artık saldırıya açık değil, yeni köy gösteriliyor::Esta aldea ya no se puede atacar, se muestra una nueva
 Önce köy seç::Elige primero una aldea
+Bugün ne kesiyoruz? Ekmek de olur.::¿Qué cortamos hoy? Pan también vale.
+Kılıcımı her sabah bilerim, sözlerimi de.::Afilo mi espada cada mañana, y mis palabras también.
+Elmayı vurdum. Kafadakini değil, neyse ki.::Le di a la manzana. No a la de la cabeza, por suerte.
+Sessiz olun, rüzgârı dinliyorum.::Silencio, escucho al viento.
+Kitabımı kaybettim, büyüyü ezberden yapacağım.::Perdí mi libro, haré el hechizo de memoria.
+Kaşlarım yandı ama büyü tuttu!::¡Se me quemaron las cejas, pero el hechizo funcionó!
+Paylaşmak mı? O ne demek?::¿Compartir? ¿Qué significa eso?
+Cebimde ne var? Hiçbir şey. Hihi.::¿Qué hay en mi bolsillo? Nada. Jiji.
+Atım yemini yedi, ben de cesaretimi.::Mi caballo comió avena, yo comí valor.
+Önce at gider, sonra ben, sonra toz.::Primero el caballo, luego yo, luego el polvo.
+Uzaktan selam, yakından mızrak.::Saludo de lejos, lanza de cerca.
+Mızrağımla fotoğraf mı? Biraz geri çekil.::¿Una foto con mi lanza? Retrocede un poco.
+Işıltım tükenmez, sabrım tükenir.::Mi brillo nunca se acaba, mi paciencia sí.
+Çiçekleri ezmeyin, savaşta bile!::¡No pisen las flores, ni siquiera en batalla!
+Ayakkabı numaram mı? Kule boyu.::¿Mi talla de zapato? Talla torre.
+Sessiz yürürüm. Deprem değil, benim.::Camino en silencio. No es un terremoto, soy yo.
+Hedefi gör, taşı at, sonra özür dile.::Ver el blanco, lanzar la piedra, luego disculparse.
+Tamir edin beni, yine fırlatacağım!::¡Arréglenme, volveré a lanzar!
+Ejderim tatlıdır, yalnız biraz alevli.::Mi dragón es dulce, solo un poco ardiente.
+Kanat aç, köy seç, ateş!::¡Alas abiertas, aldea elegida, fuego!
+Kalkanım evim, ben de kapısıyım.::Mi escudo es mi casa, y yo soy la puerta.
+Vur bakalım, kalkanım güler.::Dale, golpea, mi escudo se ríe.
+Gölgeler arkadaşımdır. Bazen borç da veririm.::Las sombras son mis amigas. A veces les presto dinero.
+Ayak sesi mi? Benim değil.::¿Pasos? No son míos.
+Bir sargı, bir gülümseme, bir daha!::¡Una venda, una sonrisa, otra vez!
+Yarana iyi gelir, kibrine gelmez.::Bueno para tus heridas, no para tu orgullo.
+Uzaktan vururum, yakından da.::Acierto de lejos, y de cerca también.
+Tetik hafif, ok ağır.::Gatillo ligero, virote pesado.
+Kibrit isteyen var mı? Yok mu? Peki.::¿Alguien quiere una cerilla? ¿No? Vale.
+Kulaklarınızı tıkayın, sevgiler!::¡Tápense los oídos, con cariño!
+Kapıları severim. Kırarak.::Me encantan las puertas. Rotas.
+Bir, iki, üç... BUM!::Uno, dos, tres... ¡BUM!
+Hücum!::¡A la carga!
+Kılıçlar havaya!::¡Espadas en alto!
+Oklar yağsın!::¡Que lluevan flechas!
+Nişan al... bırak!::Apunten... ¡suelten!
+Büyü zamanı!::¡Hora de la magia!
+Alevler, benimle gelin!::¡Llamas, síganme!
+Depolar benim!::¡Los almacenes son míos!
+Altına koşun!::¡Corran al oro!
+Dörtnala ileri!::¡Al galope!
+Yol verin, atlılar geliyor!::¡Abran paso, llegan los jinetes!
+Mızraklar öne!::¡Lanzas al frente!
+Saf tutun!::¡Mantengan la línea!
+Işıl ışıl hücum!::¡Carga brillante!
+Kanatlar, açılın!::¡Alas, ábranse!
+EZMEYE GELDİM!::¡YO VENIR A APLASTAR!
+KULE NEREDE?::¿DÓNDE TORRE?
+Taşlar hazır!::¡Piedras listas!
+Atış serbest!::¡Fuego a discreción!
+Gökten ateş!::¡Fuego del cielo!
+Kükre, ejderim!::¡Ruge, mi dragón!
+Kalkanlar kenetlensin!::¡Cierren escudos!
+Arkamda kalın!::¡Quédense detrás de mí!
+Gölgelerden...::Desde las sombras...
+Sessizce, hızla.::En silencio, rápido.
+Bugün kimse düşmeyecek!::¡Hoy no cae nadie!
+Şifa yolda!::¡La curación está en camino!
+Kurulu, hazır, ateş!::¡Cargado, listo, fuego!
+Uzaktan selamlar!::¡Saludos desde lejos!
+Fitil yandı!::¡La mecha está encendida!
+Herkes geri çekilsin!::¡Todos atrás!
+Kapıyı kıralım!::¡Rompamos la puerta!
+Tak tak, kim var?::Toc, toc, ¿quién es?
