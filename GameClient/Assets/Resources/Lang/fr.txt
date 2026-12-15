@@ -1689,3 +1689,12 @@ Fitil yandı!::La mèche est allumée !
 Herkes geri çekilsin!::Tout le monde recule !
 Kapıyı kıralım!::Enfonçons la porte !
 Tak tak, kim var?::Toc toc, qui est là ?
+Ses: Kapalı::Son : Coupé
+Ses: Kısık::Son : Faible
+Ses: Orta::Son : Moyen
+Ses: Tam::Son : Fort
+Müzik: Kapalı::Musique : Coupé
+Müzik: Kısık::Musique : Faible
+Müzik: Orta::Musique : Moyen
+Müzik: Tam::Musique : Fort
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::Teste ta défense : choisis les soldats, aucune récompense, ton armée n'est pas dépensée. Les membres de la guilde sont contrôlés par l'ordinateur.

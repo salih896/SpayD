@@ -1689,3 +1689,12 @@ Fitil yandı!::Фитиль горит!
 Herkes geri çekilsin!::Все назад!
 Kapıyı kıralım!::Выбьем ворота!
 Tak tak, kim var?::Тук-тук, кто там?
+Ses: Kapalı::Звук: выкл
+Ses: Kısık::Звук: тихо
+Ses: Orta::Звук: средне
+Ses: Tam::Звук: полностью
+Müzik: Kapalı::Музыка: выкл
+Müzik: Kısık::Музыка: тихо
+Müzik: Orta::Музыка: средне
+Müzik: Tam::Музыка: полностью
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::Проверь оборону: выбери солдат, наград нет, армия не тратится. Участниками гильдии управляет компьютер.

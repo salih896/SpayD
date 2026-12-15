@@ -1689,3 +1689,12 @@ Fitil yandı!::الفتيل مشتعل!
 Herkes geri çekilsin!::الجميع إلى الخلف!
 Kapıyı kıralım!::لنكسر البوابة!
 Tak tak, kim var?::طق طق، من هناك؟
+Ses: Kapalı::الصوت: مغلق
+Ses: Kısık::الصوت: منخفض
+Ses: Orta::الصوت: متوسط
+Ses: Tam::الصوت: كامل
+Müzik: Kapalı::الموسيقى: مغلق
+Müzik: Kısık::الموسيقى: منخفض
+Müzik: Orta::الموسيقى: متوسط
+Müzik: Tam::الموسيقى: كامل
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::اختبر دفاعك: اختر الجنود، لا مكافأة، ولا يُستهلك جيشك. أعضاء النقابة يديرهم الحاسوب.

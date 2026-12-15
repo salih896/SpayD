@@ -1689,3 +1689,12 @@ Fitil yandı!::導火線に火がついた！
 Herkes geri çekilsin!::みんな下がって！
 Kapıyı kıralım!::門を破るぞ！
 Tak tak, kim var?::トントン、だれかいる？
+Ses: Kapalı::効果音：オフ
+Ses: Kısık::効果音：小
+Ses: Orta::効果音：中
+Ses: Tam::効果音：大
+Müzik: Kapalı::音楽：オフ
+Müzik: Kısık::音楽：小
+Müzik: Orta::音楽：中
+Müzik: Tam::音楽：大
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::防衛をテスト：兵士を自分で選ぶ。報酬なし、軍は消費されない。ギルドメンバーはコンピューターが操作します。

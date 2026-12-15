@@ -1689,3 +1689,12 @@ Fitil yandı!::The fuse is lit!
 Herkes geri çekilsin!::Everyone, step back!
 Kapıyı kıralım!::Let's break the gate!
 Tak tak, kim var?::Knock knock, who's there?
+Ses: Kapalı::Sound: Off
+Ses: Kısık::Sound: Low
+Ses: Orta::Sound: Medium
+Ses: Tam::Sound: Full
+Müzik: Kapalı::Music: Off
+Müzik: Kısık::Music: Low
+Müzik: Orta::Music: Medium
+Müzik: Tam::Music: Full
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::Test your defense: pick the soldiers, no rewards, your army is not spent. Guild members are controlled by the computer.

@@ -1689,3 +1689,12 @@ Fitil yandı!::Die Lunte brennt!
 Herkes geri çekilsin!::Alle zurück!
 Kapıyı kıralım!::Brechen wir das Tor!
 Tak tak, kim var?::Klopf klopf, wer ist da?
+Ses: Kapalı::Ton: Aus
+Ses: Kısık::Ton: Leise
+Ses: Orta::Ton: Mittel
+Ses: Tam::Ton: Voll
+Müzik: Kapalı::Musik: Aus
+Müzik: Kısık::Musik: Leise
+Müzik: Orta::Musik: Mittel
+Müzik: Tam::Musik: Voll
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::Teste deine Verteidigung: Wähle die Soldaten, keine Belohnung, deine Armee wird nicht verbraucht. Gildenmitglieder werden vom Computer gesteuert.

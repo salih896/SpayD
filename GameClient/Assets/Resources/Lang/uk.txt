@@ -1689,3 +1689,12 @@ Fitil yandı!::Ґніт горить!
 Herkes geri çekilsin!::Усі назад!
 Kapıyı kıralım!::Виб'ємо ворота!
 Tak tak, kim var?::Тук-тук, хто там?
+Ses: Kapalı::Звук: вимк
+Ses: Kısık::Звук: тихо
+Ses: Orta::Звук: середньо
+Ses: Tam::Звук: повністю
+Müzik: Kapalı::Музика: вимк
+Müzik: Kısık::Музика: тихо
+Müzik: Orta::Музика: середньо
+Müzik: Tam::Музика: повністю
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::Перевір оборону: обери солдатів, нагород немає, армія не витрачається. Учасниками гільдії керує комп'ютер.

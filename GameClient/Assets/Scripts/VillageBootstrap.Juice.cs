@@ -45,6 +45,7 @@ namespace GameClient
 
         private void DrawFloatTexts(float w, float h)
         {
+            DrawFlyers();
             var st = new GUIStyle(UiTheme.Title) { alignment = TextAnchor.MiddleCenter, richText = true };
             for (int i = floatTexts.Count - 1; i >= 0; i--)
             {
@@ -231,6 +232,30 @@ namespace GameClient
             int amount = Mathf.Max(1, Mathf.RoundToInt(perHour * 6f / 3600f));
             PopText(new Vector3(b.Key.X, 1.1f, b.Key.Y), "+" + amount + " " + GameCore.Game.GameState.ResLow(res), ResColor(res), 16f, 1.6f);
             Sfx.Play(Sfx.Id.Coin, 0.25f);
+            for (int i = 0; i < 3; i++) flyers.Add(new Flyer { World = new Vector3(b.Key.X, 1f, b.Key.Y), Res = (int)res, T0 = Time.unscaledTime + i * 0.09f, Side = i - 1 });
+        }
+
+        // üretilen kaynak simgeleri binadan sağ üstteki kaynak çubuğuna yay çizerek uçar (kullanıcı isteği 16.12.2026 "görsel ve animasyonlar ekle")
+        private struct Flyer { public Vector3 World; public int Res; public float T0, Side; }
+        private readonly List<Flyer> flyers = new List<Flyer>();
+        private readonly Vector2[] hudResAt = new Vector2[4];
+        private readonly float[] hudResBump = { -9f, -9f, -9f, -9f };
+        private void DrawFlyers()
+        {
+            for (int i = flyers.Count - 1; i >= 0; i--)
+            {
+                var f = flyers[i];
+                float k = (Time.unscaledTime - f.T0) / 0.75f;
+                if (k < 0f) continue;
+                if (k >= 1f || tab != Tab.Village || sim != null) { if (k >= 1f) { hudResBump[f.Res] = Time.unscaledTime; Sfx.Play(Sfx.Id.Click, 0.12f, 0.3f); } flyers.RemoveAt(i); continue; }
+                var sp = cam.WorldToScreenPoint(f.World);
+                if (sp.z < 0f) { flyers.RemoveAt(i); continue; }
+                Vector2 a = ScreenToGui(sp), e = hudResAt[f.Res], c = (a + e) * 0.5f + new Vector2(f.Side * 70f, -120f);
+                float u = k * k; // yavaş kalkar, hızlanarak varır
+                Vector2 p = (1 - u) * (1 - u) * a + 2 * (1 - u) * u * c + u * u * e;
+                float s = Mathf.Lerp(30f, 20f, u) * (k < 0.12f ? k / 0.12f : 1f);
+                GUI.DrawTexture(new Rect(p.x - s * 0.5f, p.y - s * 0.5f, s, s), UiTheme.ResIcon(f.Res), ScaleMode.ScaleToFit, true);
+            }
         }
 
         private void DropPuff(Vector3 p)

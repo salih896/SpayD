@@ -289,7 +289,7 @@ namespace GameClient
                 if (next) Notice(err); else { scoutError = err; scoutRetryAt = Time.unscaledTime + 5f; }
                 yield break;
             }
-            if (!string.IsNullOrEmpty(r.save)) Adopt(r.save, r.version);
+            if (!string.IsNullOrEmpty(r.save)) { Adopt(r.save, r.version); Sfx.Play(Sfx.Id.Coin, 0.8f); }
             bool real = !string.IsNullOrEmpty(r.target);
             var t = real ? BattleCode.ReadTarget(r.target, r.name) : TargetGenerator.Listed(r.targetLevel, r.difficulty, r.targetSeed);
             if (t == null) { scoutError = "Rakip köy okunamadı"; scoutRetryAt = Time.unscaledTime + 5f; yield break; }

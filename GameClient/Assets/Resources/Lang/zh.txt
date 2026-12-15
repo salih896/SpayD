@@ -1689,3 +1689,12 @@ Fitil yandı!::引信点着了！
 Herkes geri çekilsin!::大家退后！
 Kapıyı kıralım!::撞开城门！
 Tak tak, kim var?::咚咚，有人吗？
+Ses: Kapalı::音效：关
+Ses: Kısık::音效：低
+Ses: Orta::音效：中
+Ses: Tam::音效：高
+Müzik: Kapalı::音乐：关
+Müzik: Kısık::音乐：低
+Müzik: Orta::音乐：中
+Müzik: Tam::音乐：高
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::测试你的防御：自己挑选士兵，没有奖励，军队不会消耗。公会成员由电脑控制。

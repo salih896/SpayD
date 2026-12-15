@@ -40,4 +40,7 @@ Ayrıntı: `Server/deploy/KURULUM.md`.
 - Bu gece eklenen "sonraki köy" ücreti: Sv15'e kadar odun deposunun %1'i, sonra altın deposunun %1'i. Sayılar geçici; az ya da çok gelirse söyle.
 
 ## Gece yapılanlar
-- **Saldırıda tek köy (karar #188):** Kolay/Normal/Zor üç yapay köy kalktı. Artık bir gerçek oyuncunun köyü gösteriliyor: SALDIR ya da "SONRAKİ KÖY" (ücretli). Gerçek oyuncu yoksa "alıştırma köyü" çıkıyor. Köyü sunucu seçiyor, pencereyi kapatıp açmak bedava yeni köy vermiyor.
+- **Saldırıda tek köy (karar #188):** Kolay/Normal/Zor üç yapay köy kalktı. Artık bir gerçek oyuncunun köyü gösteriliyor: SALDIR ya da "SONRAKİ KÖY" (ücretli). Gerçek oyuncu yoksa "alıştırma köyü" çıkıyor. Köyü sunucu seçiyor, pencereyi kapatıp açmak bedava yeni köy vermiyor. Köy değişirken bulutlar açılıyor, yeni köy kayarak geliyor.
+- **Askerlere yeni diyaloglar (karar #189):** kışlada her askere 2 yeni söz; savaşta her asker türü sahaya ilk inişinde başının üstünde nara atıyor (ör. Dev: "KULE NEREDE?"). 9 dile çevrildi.
+- **Görsel ve animasyon:** üretilen kaynak simgeleri binadan kaynak çubuğuna uçuyor, çubuk simgesi zıplıyor.
+- **Sesler:** her sesin gürlüğü ölçülüp dengelendi (kılıç savurma duyulmuyordu, patlama çok gürdü). Ayarlarda ses ve müzik için 4 düzey: Kapalı, Kısık, Orta, Tam. Satın almada para sesi.

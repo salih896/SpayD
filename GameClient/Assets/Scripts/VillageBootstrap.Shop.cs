@@ -416,7 +416,7 @@ namespace GameClient
             return hit;
         }
 
-        private void Bought(string what) { Toast(what + " alındı (Çantam)"); Sfx.Play(Sfx.Id.Reward, 0.7f, 0.1f); LastSave(); }
+        private void Bought(string what) { Toast(what + " alındı (Çantam)"); Sfx.Play(Sfx.Id.Coin, 0.8f, 0.1f); LastSave(); }
 
         private void DrawBag(Rect area)
         {

@@ -106,8 +106,9 @@ namespace GameClient
             UiTheme.SectionHeaderLayout("GÖRÜNTÜ VE SES", cw);
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Grafik: " + (GraphicsFx.High ? "Yüksek" : "Düşük"), W, H)) { GraphicsFx.High = !GraphicsFx.High; dirty = true; if (envRoot != null) { Destroy(envRoot.gameObject); envRoot = null; } }
-            if (GUILayout.Button("Ses: " + (Sfx.On ? "Açık" : "Kapalı"), Sfx.On ? UiTheme.BtnOn : GUI.skin.button, W, H)) Sfx.On = !Sfx.On;
-            if (GUILayout.Button("Müzik: " + (Sfx.MusicOn ? "Açık" : "Kapalı"), Sfx.MusicOn ? UiTheme.BtnOn : GUI.skin.button, W, H)) Sfx.MusicOn = !Sfx.MusicOn;
+            // dokundukça Tam → Orta → Kısık → Kapalı → Tam; yeni düzey kısa bir sesle duyulur
+            if (GUILayout.Button("Ses: " + Sfx.LevelNames[Sfx.SfxLevel], Sfx.On ? UiTheme.BtnOn : GUI.skin.button, W, H)) { Sfx.SfxLevel = (Sfx.SfxLevel + 3) % 4; Sfx.Play(Sfx.Id.Click); }
+            if (GUILayout.Button("Müzik: " + Sfx.LevelNames[Sfx.MusicLevel], Sfx.MusicOn ? UiTheme.BtnOn : GUI.skin.button, W, H)) Sfx.MusicLevel = (Sfx.MusicLevel + 3) % 4;
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Gün/Gece: " + (DayCycle.RealTime ? "Gerçek saat" : "Hep gündüz"), W, H)) DayCycle.RealTime = !DayCycle.RealTime;
@@ -129,7 +130,7 @@ namespace GameClient
             if (GUILayout.Button("Kendi köyüne saldır", UiTheme.BtnRed, W, H)) { if (TestArmyCount() == 0) FillTestArmy(); tab = Tab.TestArmy; scrollPos = Vector2.zero; }
             if (GUILayout.Button("Element bilgisi", W, H)) showElementInfo = true;
             GUILayout.EndHorizontal();
-            GUILayout.Label("<size=12><color=#c8d4e8>Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Rakip köyler ve lonca üyeleri bilgisayar tarafından yönetilir.</color></size>", GUILayout.Width(cw));
+            GUILayout.Label("<size=12><color=#c8d4e8>Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.</color></size>", GUILayout.Width(cw));
             GUILayout.Space(8);
             UiTheme.SectionHeaderLayout("SON OLAYLAR", cw);
             var sb = new StringBuilder();

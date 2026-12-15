@@ -23,24 +23,38 @@ namespace GameClient
             if (music == null) return;
             var want = battle ? battleMusic : villageMusic;
             if (music.clip == want) return;
-            music.clip = want;
-            music.volume = battle ? 0.26f : 0.22f;
-            if (MusicOn) music.Play();
+            music.clip = want; inBattle = battle;
+            music.Stop(); ApplyMusic();
         }
         private static float[] lastPlay;
         private static int next;
         private static System.Random rng = new System.Random(5);
 
-        public static bool On
+        // ses düzeyleri (kullanıcı isteği 16.12.2026 "sesleri düzenle"): 0 Kapalı, 1 Kısık, 2 Orta, 3 Tam. Eski açık/kapalı ayarı Tam/Kapalı sayılır.
+        public static readonly string[] LevelNames = { "Kapalı", "Kısık", "Orta", "Tam" };
+        private static readonly float[] LevelVol = { 0f, 0.35f, 0.65f, 1f };
+        private static int sfxLv = -1, musicLv = -1;
+        private static bool inBattle;
+        public static int SfxLevel
         {
-            get => PlayerPrefs.GetInt("sfx_on", 1) == 1;
-            set => PlayerPrefs.SetInt("sfx_on", value ? 1 : 0);
+            get { if (sfxLv < 0) sfxLv = Mathf.Clamp(PlayerPrefs.GetInt("sfx_lv", PlayerPrefs.GetInt("sfx_on", 1) == 1 ? 3 : 0), 0, 3); return sfxLv; }
+            set { sfxLv = Mathf.Clamp(value, 0, 3); PlayerPrefs.SetInt("sfx_lv", sfxLv); }
         }
-
-        public static bool MusicOn
+        public static int MusicLevel
         {
-            get => PlayerPrefs.GetInt("music_on", 1) == 1;
-            set { PlayerPrefs.SetInt("music_on", value ? 1 : 0); if (music != null) { if (value) music.Play(); else music.Stop(); } }
+            get { if (musicLv < 0) musicLv = Mathf.Clamp(PlayerPrefs.GetInt("music_lv", PlayerPrefs.GetInt("music_on", 1) == 1 ? 3 : 0), 0, 3); return musicLv; }
+            set { musicLv = Mathf.Clamp(value, 0, 3); PlayerPrefs.SetInt("music_lv", musicLv); ApplyMusic(); }
+        }
+        public static bool On { get => SfxLevel > 0; set => SfxLevel = value ? 3 : 0; }
+        public static bool MusicOn { get => MusicLevel > 0; set => MusicLevel = value ? 3 : 0; }
+        private static float SfxVol => LevelVol[SfxLevel];
+
+        /// <summary>Müzik düzeyini uygular: savaş müziği köyünkünden biraz yüksek; Kapalı'da durur.</summary>
+        private static void ApplyMusic()
+        {
+            if (music == null) return;
+            music.volume = (inBattle ? 0.26f : 0.22f) * LevelVol[MusicLevel];
+            if (MusicLevel == 0) music.Stop(); else if (!music.isPlaying) music.Play();
         }
 
         /// <summary>Sesleri üretir, kaynak havuzunu kurar, müziği başlatır (bir kez).</summary>
@@ -54,8 +68,8 @@ namespace GameClient
             for (int i = 0; i < pool.Length; i++) { pool[i] = host.gameObject.AddComponent<AudioSource>(); pool[i].playOnAwake = false; pool[i].spatialBlend = 0f; }
             music = host.gameObject.AddComponent<AudioSource>();
             villageMusic = MakeVillageMusic(); battleMusic = MakeBattleMusic();
-            music.clip = villageMusic; music.loop = true; music.volume = 0.22f; music.playOnAwake = false;
-            if (MusicOn) music.Play();
+            music.clip = villageMusic; music.loop = true; music.playOnAwake = false;
+            ApplyMusic();
         }
 
         /// <summary>Efekt çal: hafif rastgele perde; aynı ses 50 ms içinde tekrar çalmaz (savaşta yüzlerce vuruş).</summary>
@@ -67,7 +81,7 @@ namespace GameClient
             lastPlay[k] = Time.unscaledTime;
             var src = pool[next++ % pool.Length];
             src.pitch = 1f + ((float)rng.NextDouble() * 2f - 1f) * pitchVar;
-            src.PlayOneShot(clips[k], Mathf.Clamp01(vol) * 0.8f);
+            src.PlayOneShot(clips[k], Mathf.Clamp01(vol) * 0.8f * SfxVol);
         }
 
         // ---- asker sesleri (kullanıcı isteği 29.11.2026 "her karakterin sesi olsun"): tür başına kısa "konuşma" mırıltısı ----
@@ -88,7 +102,7 @@ namespace GameClient
             if (type < 0 || type >= voices.Length) return;
             var src = pool[next++ % pool.Length];
             src.pitch = 1f + ((float)rng.NextDouble() * 2f - 1f) * 0.05f;
-            src.PlayOneShot(voices[type], 0.75f);
+            src.PlayOneShot(voices[type], 0.75f * SfxVol);
         }
 
         /// <summary>Heceli mırıltı: temel ton + 2 üst harmonik, hece başına inip çıkan perde, titreşim, hecenin başında nefes.</summary>
@@ -168,8 +182,15 @@ namespace GameClient
             }
         }
 
-        private static AudioClip Clip(string name, float[] b)
+        private static AudioClip Clip(string name, float[] b, float punch = 0f)
         {
+            if (punch > 0f) // en gür 50 ms penceresinin RMS'i hedefe
+            {
+                const int win = 1102; double best = 1e-8;
+                for (int i = 0; i + win <= b.Length; i += 256) { double w = 0; for (int j = i; j < i + win; j++) w += b[j] * b[j]; if (w / win > best) best = w / win; }
+                float g = punch / (float)System.Math.Sqrt(best);
+                for (int i = 0; i < b.Length; i++) b[i] *= g;
+            }
             float peak = 0.0001f;
             foreach (var v in b) peak = Mathf.Max(peak, Mathf.Abs(v));
             float k = peak > 0.95f ? 0.95f / peak : 1f; // taşma (cızırtı) olmasın
@@ -217,8 +238,18 @@ namespace GameClient
                 case Id.Defeat: b = Buf(1.4f); for (int i = 0; i < 3; i++) Tone(b, i * 0.3f, 0.5f, N(-2 - new[] { 0, 4, 9 }[i]), N(-2 - new[] { 0, 4, 9 }[i] - 1), 1, 0.4f, 0.01f, 3.5f); break;
                 default: b = Buf(0.14f); Noise(b, 0, 0.12f, 0.35f, 0.5f, 20f, 0.02f); break; // Swing: kılıç savurma
             }
-            return Clip(id.ToString(), b);
+            return Clip(id.ToString(), b, MixPunch[(int)id]);
         }
+
+        // ses dengesi (16.12.2026 "sesleri düzenle"): her sesin en gür 50 ms'si bu düzeye getirilir. Ölçümde kılıç savurma 0,07
+        // (duyulmuyordu), patlama 0,45 idi. Sıra Id ile aynı: arayüz sesleri yumuşak, sık çalan savaş sesleri orta, büyük olaylar gür.
+        private static readonly float[] MixPunch =
+        {
+            0.12f, 0.22f, 0.28f, 0.30f, 0.26f,   // Click, Coin, Build, LevelUp, Reward
+            0.18f, 0.22f, 0.18f, 0.18f, 0.18f,   // Arrow, Bolt, Fire, Ice, Zap
+            0.20f, 0.18f, 0.18f, 0.34f, 0.26f,   // Magic, Poison, Hit, Explosion, Crumble
+            0.18f, 0.20f, 0.30f, 0.24f, 0.14f,   // Deploy, Trap, Victory, Defeat, Swing
+        };
 
         /// <summary>
         /// Köy müziği (kullanıcı isteği 29.11.2026 "müziği değiştir"): G majör, 84 BPM, sakin pastoral; ud arpejleri

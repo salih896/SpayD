@@ -345,7 +345,9 @@ namespace GameClient
                 var rr = new Rect(x, 8f, cw - 6f, 34f);
                 uiRects.Add(rr);
                 GUI.Label(rr, "", UiTheme.Chip);
-                GUI.DrawTexture(new Rect(rr.x + 3f, rr.y + 3f, 28f, 28f), UiTheme.ResIcon((int)t));
+                hudResAt[(int)t] = new Vector2(rr.x + 17f, rr.y + 17f); // uçan kaynak simgelerinin hedefi
+                float bump = 1f + 0.35f * Mathf.Clamp01(1f - (Time.unscaledTime - hudResBump[(int)t]) / 0.25f), bs = 28f * bump;
+                GUI.DrawTexture(new Rect(rr.x + 17f - bs * 0.5f, rr.y + 17f - bs * 0.5f, bs, bs), UiTheme.ResIcon((int)t));
                 GUI.Label(new Rect(rr.x + 34f, rr.y + 1f, rr.width - 38f, 18f), "<size=13><b>" + Short(have) + "</b><color=#c8d4e8>/" + Short(cap) + "</color></size>", UiTheme.Small);
                 UiTheme.Bar(new Rect(rr.x + 34f, rr.y + 21f, rr.width - 42f, 8f), cap > 0 ? (float)have / cap : 0f, ResColor(t));
                 x += cw;
@@ -1632,7 +1634,7 @@ namespace GameClient
         }
 
         // ---------- Saldırı hedefleri ----------
-        private TargetInfo scoutT; private bool scoutReal, scoutBusy; private string scoutError; private float scoutRetryAt;
+        private TargetInfo scoutT, scoutShownFor; private float scoutShownAt; private bool scoutReal, scoutBusy; private string scoutError; private float scoutRetryAt;
         /// <summary>Gösterilen tek köy. Çevrim içinde köyü ve ücreti sunucu seçer; çevrim dışında gerçek oyuncu yoktur, alıştırma köyü gösterilir.</summary>
         private void EnsureScout()
         {
@@ -1645,6 +1647,41 @@ namespace GameClient
             scoutT.Trophies = Mathf.Max(0, g.Trophies + rng.Next(-12, 13));
             scoutReal = false; scoutError = null;
         }
+        /// <summary>Köy arama bulutları: open 0 = alanı kaplar, 1 = iki yana açılmış.</summary>
+        private static void ScoutClouds(Rect a, float open, float alpha)
+        {
+            var col = new Color(0.97f, 0.96f, 0.93f, Mathf.Clamp01(alpha));
+            UnityEngine.GUI.BeginGroup(a); a = new Rect(0f, 0f, a.width, a.height); // bulutlar önizlemenin dışına taşmasın
+            for (int i = 0; i < 10; i++)
+            {
+                float side = i % 2 == 0 ? -1f : 1f, row = (i / 2) / 4f;
+                float r = a.height * (0.28f + 0.08f * ((i * 7) % 3));
+                float cx = a.center.x + side * (a.width * (0.12f + 0.1f * ((i * 3) % 4)) * (0.3f + open * 2.2f));
+                float cy = a.y + a.height * (0.1f + row * 0.85f);
+                UnityEngine.GUI.color = col;
+                UnityEngine.GUI.DrawTexture(new Rect(cx - r * 1.2f, cy - r * 0.9f, r * 2.4f, r * 1.8f), SoftPuff());
+            }
+            UnityEngine.GUI.color = Color.white;
+            UnityEngine.GUI.EndGroup();
+        }
+
+        private static Texture2D softPuff;
+        /// <summary>Kenarı yumuşak beyaz daire (bulut parçası); bir kez üretilir.</summary>
+        private static Texture2D SoftPuff()
+        {
+            if (softPuff != null) return softPuff;
+            const int n = 64; softPuff = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[n * n];
+            for (int y = 0; y < n; y++) for (int x = 0; x < n; x++)
+            {
+                float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f, r = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Clamp01((1f - r) / 0.35f); // dış %35'te yumuşakça kaybolur
+                px[y * n + x] = new Color32(255, 255, 255, (byte)(a * a * (3f - 2f * a) * 255f));
+            }
+            softPuff.SetPixels32(px); softPuff.Apply();
+            return softPuff;
+        }
+
         private void ScoutAttack()
         {
             if (online) { StartCoroutine(OnlineAttack(1, "scout")); return; }
@@ -1656,7 +1693,7 @@ namespace GameClient
         {
             if (online) { StartCoroutine(OnlineScout(true)); return; }
             if (!g.PayScout(out var err)) { Notice(err); return; }
-            dirty = true; targetSeed++; scoutT = null;
+            Sfx.Play(Sfx.Id.Coin, 0.8f); dirty = true; targetSeed++; scoutT = null;
         }
 
         // çevrim dışı alıştırma köyü adları (karar #188: gerçek oyuncu yoksa); gerçek çok oyunculu sunucu (Aşama 7) onaylanınca gerçek oyunculardan eşleşir
@@ -1728,19 +1765,25 @@ namespace GameClient
             var cr = new Rect(r.x + 10, r.y + 82, r.width - 20, ch);
             GUI.Box(cr, "", UiTheme.Parchment);
             var t = scoutT;
-            if (t == null) GUI.Label(cr, "<color=#8a5a10>" + (scoutError ?? "Köy aranıyor...") + "</color>", UiTheme.Center);
+            if (t == null) { if (scoutError == null) ScoutClouds(cr, 0.15f + 0.1f * Mathf.Sin(Time.unscaledTime * 2f), 0.9f); GUI.color = new Color(1f, 1f, 1f, scoutError != null ? 1f : 0.55f + 0.45f * Mathf.Sin(Time.unscaledTime * 5f)); GUI.Label(cr, "<color=#8a5a10>" + (scoutError ?? "Köy aranıyor...") + "</color>", UiTheme.Center); GUI.color = Color.white; }
             else
             {
+                if (scoutShownFor != t) { scoutShownFor = t; scoutShownAt = Time.unscaledTime; }
+                float sk = EaseOutBack(Mathf.Clamp01((Time.unscaledTime - scoutShownAt) / 0.4f)), slide = (1f - sk) * 90f;
                 var dark = new GUIStyle(UiTheme.Skin.label) { normal = { textColor = new Color(0.25f, 0.15f, 0.07f) }, fontSize = 13 };
                 var head = new GUIStyle(UiTheme.Title) { fontSize = 19, normal = { textColor = scoutReal ? new Color(0.7f, 0.15f, 0.1f) : new Color(0.2f, 0.5f, 0.15f) } };
                 GUI.Label(new Rect(cr.x + 10, cr.y + 6, cr.width - 20, 26), (scoutReal ? "GERÇEK OYUNCU" : "ALIŞTIRMA KÖYÜ") + "  <size=13>Sv " + t.Level + "</size>", head);
                 // köyün 3B önizlemesi (keşif: tuzaklar görünmez)
-                var pr = new Rect(cr.x + 8f, cr.y + 36f, cr.width * 0.56f, ch - 44f);
+                var pr = new Rect(cr.x + 8f + slide, cr.y + 36f, cr.width * 0.56f, ch - 44f);
+                GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(sk * 1.6f));
                 GUI.Box(pr, "", UiTheme.Chip);
                 var pv = PreviewIcons.Village(t.Seed + "_" + t.Level, t.Defense);
                 if (pv != null) GUI.DrawTexture(new Rect(pr.x + 2f, pr.y + 2f, pr.width - 4f, pr.height - 4f), pv, ScaleMode.ScaleToFit, true);
                 else GUI.Label(pr, "<color=#c8d4e8>Keşif yapılıyor...</color>", UiTheme.Center);
-                float ix = pr.xMax + 12f, iw = cr.xMax - ix - 10f;
+                GUI.color = Color.white;
+                float ck = (Time.unscaledTime - scoutShownAt) / 0.6f;
+                if (ck < 1f) ScoutClouds(new Rect(cr.x + 8f, cr.y + 36f, cr.width * 0.56f, ch - 44f), ck, 1f - ck * ck); // bulutlar iki yana açılır
+                float ix = cr.x + 8f + cr.width * 0.56f + 12f, iw = cr.xMax - ix - 10f;
                 GUI.Label(new Rect(ix, cr.y + 36f, iw, ch - 150f),
                     (scoutReal ? "" : "<color=#7a4a10>Gerçek oyuncu bulunamadı</color>\n") + (t.Rare != null ? "<color=#a0208a><b>NADİR: " + t.Rare + "</b></color>  " : "") + "<b>" + t.PlayerName + "</b>   <color=#8a5a10>Kupa " + t.Trophies + "</color>\n" + t.Name + "\nKule " + t.Defense.Towers.Count + "   Bina " + t.Defense.Buildings.Count + "   Giriş " + t.Defense.Layout.EntranceCount + "   Tuzak ?   Element ?" +
                     "\nYağma: " + t.Pool + "\nXP x" + ((100 + GameState.BattleXpPctPerTargetLevel * (t.Level - 1)) / 100f).ToString("0.00"), dark);

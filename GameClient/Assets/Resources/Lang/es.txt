@@ -1689,3 +1689,12 @@ Fitil yandı!::¡La mecha está encendida!
 Herkes geri çekilsin!::¡Todos atrás!
 Kapıyı kıralım!::¡Rompamos la puerta!
 Tak tak, kim var?::Toc, toc, ¿quién es?
+Ses: Kapalı::Sonido: Apagado
+Ses: Kısık::Sonido: Bajo
+Ses: Orta::Sonido: Medio
+Ses: Tam::Sonido: Alto
+Müzik: Kapalı::Música: Apagado
+Müzik: Kısık::Música: Bajo
+Müzik: Orta::Música: Medio
+Müzik: Tam::Música: Alto
+Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::Prueba tu defensa: elige los soldados, sin recompensa, tu ejército no se gasta. Los miembros del gremio los controla el ordenador.
