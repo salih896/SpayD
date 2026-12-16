@@ -4,6 +4,7 @@ Proje: İzometrik 2.5D mobil strateji (köy + Tower Defense + asenkron PvP). Uni
 
 ## Okuma sırası (token tasarrufu)
 1. Bu dosya. 2. `docs/approved-mechanics.md` (bağlayıcı kararlar). 3. Yalnızca görevle ilgili `GameDesign/GDD.md` bölümü. Tüm GDD'yi her seferinde okuma.
+Derleme/test/APK komutları ve yeni bilgisayar kurulumu: `docs/YENI-PC.md`.
 
 ## Kurallar
 - Onaylı mekanikleri izinsiz değiştirme. Çelişki bulursan `docs/open-questions.md`'ye yaz ve sor.
