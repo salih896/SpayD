@@ -40,6 +40,7 @@ $hub = "$env:ProgramFiles\Unity Hub\Unity Hub.exe"
 if (Test-Path $unityExe) { Write-Host "VAR  Unity $unityVer" }
 elseif (Test-Path $hub) {
     Write-Host "KUR  Unity $unityVer + Android (birkac GB, uzun surer) ..."
+    & $hub -- --headless install-path -s "$env:ProgramFiles\Unity\Hub\Editor" | Out-Host   # hic acilmamis Hub'da kurulum yeri bos olabilir; betik editoru burada arar
     & $hub -- --headless install --version $unityVer --changeset $unityRev --module android android-sdk-ndk-tools android-open-jdk | Out-Host
     if (-not (Test-Path $unityExe)) { $notes.Add("Unity $unityVer kurulamadi: Unity Hub > Installs > Install Editor > Archive'dan $unityVer, Android Build Support (SDK/NDK ve OpenJDK ile)") }
 }
