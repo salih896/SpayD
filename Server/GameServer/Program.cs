@@ -464,7 +464,7 @@ static async Task<(Guid, TargetInfo)?> FindRivalIn(NpgsqlConnection conn, Npgsql
         AND (s.player_id = $3 OR ($3 IS NULL AND s.level BETWEEN $4 AND $5)) AND ($3 IS NOT NULL AND NOT $9 OR s.shield_until IS NULL OR s.shield_until < $6)
         AND s.player_id IS DISTINCT FROM $10
         AND NOT EXISTS (SELECT 1 FROM battles b WHERE b.finished IS NULL AND b.started >= $7 AND (b.attacker = s.player_id OR b.defender = s.player_id))
-        ORDER BY abs(s.trophies - $8) LIMIT 10", conn, tx))
+        ORDER BY abs(s.trophies - $8) LIMIT 10 FOR UPDATE OF s SKIP LOCKED", conn, tx)) // aynı köyü aynı anda seçen ikinci işlem onu atlar (çift saldırı/çift yağma olmaz)
     {
         c.Parameters.AddWithValue(me); c.Parameters.AddWithValue(now - TimeSpan.FromMinutes(10));
         c.Parameters.Add(new NpgsqlParameter { Value = (object)who ?? DBNull.Value, NpgsqlDbType = NpgsqlTypes.NpgsqlDbType.Uuid });
@@ -476,6 +476,11 @@ static async Task<(Guid, TargetInfo)?> FindRivalIn(NpgsqlConnection conn, Npgsql
     while (found.Count > 0)
     {
         int i = RandomNumberGenerator.GetInt32(found.Count); var f = found[i]; found.RemoveAt(i);
+        await using (var b = new NpgsqlCommand("SELECT 1 FROM battles WHERE finished IS NULL AND started >= $2 AND (attacker = $1 OR defender = $1)", conn, tx))
+        {   // kilit alınmadan hemen önce bitmiş bir işlemin başlattığı savaşı sorgunun anlık görüntüsü görmemiş olabilir
+            b.Parameters.AddWithValue(f.id); b.Parameters.AddWithValue(now - GameLogic.BattleWindow);
+            if (await b.ExecuteScalarAsync() != null) continue;
+        }
         var foe = GameLogic.LoadAt(f.data, now);
         if (foe == null || foe.Towers.Count == 0 || !foe.VillageValid(out _)) continue;
         return (f.id, new TargetInfo { Name = f.name, PlayerName = f.name, Level = foe.Level, Trophies = foe.Trophies, Difficulty = 1, Defense = foe.MakeDefense(), Pool = foe.PvpPool() });

@@ -15,6 +15,7 @@
 3. **Kayıt büyüme sınırı:** 512 KB'ı geçecek kayıt yazılmaz (yazılsaydı bir daha açılamazdı).
 4. **Lonca adı:** yalnızca harf, rakam ve tek boşluk (oyuncu adıyla aynı kural). Önceden denetim karakteri kabul ediliyordu; kayıt satır tabanlı olduğu için risk.
 5. **Kayıt yükleme ucu (PUT /v1/save):** yalnızca geliştirme ortamı VE `Dev:AllowSaveUpload=true` ayarıyla açılır. Canlıda yanlışlıkla Development ortamı seçilse bile istemci kendi kaydını yazamaz.
+6. **Aynı köye aynı anda iki saldırı (17.12.2026):** iki saldırgan aynı köye aynı anda başlarsa ikisi de "saldırı altında değil" denetiminden geçebiliyordu (tek köyden çift yağma). Eşleştirme artık seçtiği köyü işlem bitene kadar kilitler, kilitli köyü atlar ve kilitten sonra süren savaşı yeniden denetler. Test: `PvpKilitTests`.
 
 ## Bilinen sınırlar (karar/ileri aşama)
 - **Savaş öncesi hesaplama:** hedef köy ve tohum savaş başında istemciye gider (istemci savaşı canlı göstermek için gerekir). Hileli bir istemci 10 dk içinde en iyi asker dizilimini kendi bilgisayarında arayıp gönderebilir. Sonuç yine kurallara uygun bir savaştır (fazla asker, fazla güç yok); bu tür eşzamansız savaş oyunlarında kabul edilen bir sınır.

@@ -5,6 +5,9 @@ using System.Text.Json;
 using GameCore.Combat;
 using GameCore.Economy;
 using GameCore.Game;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Npgsql;
 using Xunit;
 
 namespace GameServer.Tests;
@@ -19,7 +22,7 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
     private static GameState Load(string data) => GameSave.Load(data, ResourceConfig.CreateDefault(), out _);
 
     /// <summary>Başlangıç köyü + iki Okçu Kulesi.</summary>
-    private GameState Village(string name, int level, int trophies, int swords)
+    internal static GameState Village(ApiTests.Factory f, string name, int level, int trophies, int swords)
     {
         var g = GameState.NewGame();
         g.Advance(0, (int)(f.Clock.Now.ToUnixTimeSeconds() / 86400));
@@ -32,7 +35,7 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
         return g;
     }
 
-    private async Task<HttpClient> Player(GameState g, TimeSpan ago)
+    internal static async Task<HttpClient> Player(ApiTests.Factory f, GameState g, TimeSpan ago)
     {
         var c = f.CreateClient();
         c.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", (await J(await c.PostAsJsonAsync("/v1/auth/guest", new { name = "Pvp1" }))).GetProperty("token").GetString());
@@ -45,7 +48,7 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
     [Fact]
     public async Task AyniKoyeTekrar_YalnizcaSonYenilgiden()
     {
-        var c = await Player(Village("Inatci", 4, 10, 30), TimeSpan.Zero);
+        var c = await Player(f, Village(f, "Inatci", 4, 10, 30), TimeSpan.Zero);
         Assert.Equal(HttpStatusCode.BadRequest, (await c.PostAsJsonAsync("/v1/battle/start", new { difficulty = 2, mode = "again" })).StatusCode);
         var first = await J(await c.PostAsJsonAsync("/v1/battle/start", new { difficulty = 2 }));
         await c.PostAsJsonAsync($"/v1/battle/{first.GetProperty("battleId").GetString()}/finish", new { commands = "" }); // asker gönderilmedi: yenilgi
@@ -59,9 +62,9 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
     [Fact]
     public async Task Kesif_IlkKoyBedava_AyniKalir_SonrakiAltinOder_SaldiriYalnizGosterilene()
     {
-        var v = Village("Kesif", 5, 1_000_000 + Random.Shared.Next(1_000_000) * 100, 60);
+        var v = Village(f, "Kesif", 5, 1_000_000 + Random.Shared.Next(1_000_000) * 100, 60);
         v.Wallet.SetAmount(v.ScoutFeeType, v.CapacityOf(v.ScoutFeeType)); Assert.Equal(ResourceType.Wood, v.ScoutFeeType); // Sv5: altın kilitli, ücret odun
-        var a = await Player(v, TimeSpan.Zero);
+        var a = await Player(f, v, TimeSpan.Zero);
         Assert.Equal(HttpStatusCode.BadRequest, (await a.PostAsJsonAsync("/v1/battle/start", new { difficulty = 1, mode = "scout" })).StatusCode); // köy gösterilmeden yok
         var s1 = await J(await a.PostAsJsonAsync("/v1/scout", new { }));
         Assert.Equal(JsonValueKind.Null, s1.GetProperty("save").ValueKind); // ilk köy ücretsiz
@@ -87,10 +90,10 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
         // benzersiz kupa: başka testlerin oyuncuları daha yakın olmasın
         int cups = 1_000_000 + Random.Shared.Next(1_000_000) * 100;
         string foe = "Savunan" + Random.Shared.Next(10_000, 99_999); // veritabanında önceki çalıştırmaların köyleri durur: ad benzersiz olmalı
-        var foeGame = Village(foe, 5, cups, 12);
-        var d = await Player(foeGame, TimeSpan.FromMinutes(20));
+        var foeGame = Village(f, foe, 5, cups, 12);
+        var d = await Player(f, foeGame, TimeSpan.FromMinutes(20));
 
-        var a = await Player(Village("Saldiran", 5, cups, 60), TimeSpan.Zero);
+        var a = await Player(f, Village(f, "Saldiran", 5, cups, 60), TimeSpan.Zero);
         // sunucu en yakın 10 aday arasından rastgele seçer: kendi savunanımıza denk gelene kadar açılan savaş askersiz bitirilir
         JsonElement st, tgt; int tries = 0;
         while (true)
@@ -143,8 +146,8 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
     public async Task Siralama_Yoklama_Davet()
     {
         int cups = 1_900_000_000 + Random.Shared.Next(90_000_000);
-        var host = await Player(Village("Davetci", 5, cups, 1), TimeSpan.Zero);
-        var guest = await Player(Village("Yeni", 5, 10, 1), TimeSpan.Zero);
+        var host = await Player(f, Village(f, "Davetci", 5, cups, 1), TimeSpan.Zero);
+        var guest = await Player(f, Village(f, "Yeni", 5, 10, 1), TimeSpan.Zero);
         var top = await J(await host.GetAsync("/v1/top"));
         Assert.Contains(top.GetProperty("top").EnumerateArray(), x => x.GetProperty("me").GetBoolean());
         Assert.Equal(1, (await J(await host.GetAsync("/v1/ping"))).GetProperty("version").GetInt32());
@@ -160,5 +163,35 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
         Assert.Equal(hostBefore + 1, (await Saved(host)).Shop.Speed[4]);
         Assert.Equal(HttpStatusCode.BadRequest, (await guest.PostAsJsonAsync("/v1/invite", new { code })).StatusCode); // bir kez
         Assert.Equal(1, (await J(await host.GetAsync("/v1/invite"))).GetProperty("count").GetInt64());
+    }
+}
+
+/// <summary>Aynı köye aynı anda iki saldırı başlamaz (ayrı sınıf: giriş hız sınırı sayacı PvpTests ile paylaşılmasın).</summary>
+public class PvpKilitTests : IClassFixture<ApiTests.Factory>
+{
+    private readonly ApiTests.Factory f;
+    public PvpKilitTests(ApiTests.Factory f) { this.f = f; }
+
+    [Fact]
+    public async Task AyniKoyAyniAnda_BaskaSaldiriBaslarkenIkincisiBaslamaz()
+    {
+        int cups = 1_000_000 + Random.Shared.Next(1_000_000) * 100, tag = Random.Shared.Next(10_000, 99_999);
+        string foe = "Hedef" + tag, me = "Akinci" + tag;
+        await PvpTests.Player(f, PvpTests.Village(f, foe, 5, cups, 12), TimeSpan.FromMinutes(20));
+        var a = await PvpTests.Player(f, PvpTests.Village(f, me, 5, cups, 60), TimeSpan.Zero);
+        Assert.Equal(HttpStatusCode.OK, (await a.PostAsJsonAsync("/v1/scout", new { })).StatusCode);
+        await using var conn = new NpgsqlConnection(f.Services.GetRequiredService<IConfiguration>().GetConnectionString("Game"));
+        await conn.OpenAsync();
+        await using (var c = new NpgsqlCommand("UPDATE scouts SET rival = (SELECT player_id FROM saves WHERE name = $1) WHERE player_id = (SELECT player_id FROM saves WHERE name = $2)", conn))
+        {   // eşleştirme 10 aday arasından rastgele seçer: bu köyü veritabanından göster
+            c.Parameters.AddWithValue(foe); c.Parameters.AddWithValue(me);
+            Assert.Equal(1, await c.ExecuteNonQueryAsync());
+        }
+        // başka bir oyuncunun bu köye saldırısı tam o anda başlıyor: işlemi köyün satırını kilitli tutuyor
+        await using var tx = await conn.BeginTransactionAsync();
+        await using (var c = new NpgsqlCommand("SELECT 1 FROM saves WHERE name = $1 FOR UPDATE", conn, tx)) { c.Parameters.AddWithValue(foe); await c.ExecuteScalarAsync(); }
+        var r = await a.PostAsJsonAsync("/v1/battle/start", new { difficulty = 0, mode = "scout" });
+        await tx.RollbackAsync();
+        Assert.Equal(HttpStatusCode.Conflict, r.StatusCode); // çift saldırı/çift yağma yok; sonraki köy bedava
     }
 }
