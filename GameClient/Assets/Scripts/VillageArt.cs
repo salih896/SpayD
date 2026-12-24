@@ -820,7 +820,7 @@ namespace GameClient
             void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color k) { int i = v.Count; v.Add(a); v.Add(b); v.Add(c); v.Add(d); for (int j = 0; j < 4; j++) cl.Add(k); tri.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 }); }
             Vector3 P(float x, float z) => new Vector3(x, 0.02f, z);
             float x0 = -0.5f, x1 = size - 0.5f, z0 = -rows - 0.5f, z1 = -0.5f; const float e = 0.12f;
-            var fill = new Color(1f, 0.12f, 0.08f, 0.26f); var edge = new Color(1f, 0.32f, 0.22f, 0.95f); var arrow = new Color(1f, 0.85f, 0.75f, 0.5f);
+            var fill = new Color(0.95f, 0.05f, 0.05f, 0.46f); var edge = new Color(1f, 0.10f, 0.08f, 1f); var arrow = new Color(1f, 0.90f, 0.82f, 0.65f);
             Quad(P(x0, z0), P(x0, z1), P(x1, z1), P(x1, z0), fill);
             Quad(P(x0, z0), P(x0, z0 + e), P(x1, z0 + e), P(x1, z0), edge); Quad(P(x0, z1 - e), P(x0, z1), P(x1, z1), P(x1, z1 - e), edge);
             Quad(P(x0, z0), P(x0, z1), P(x0 + e, z1), P(x0 + e, z0), edge); Quad(P(x1 - e, z0), P(x1 - e, z1), P(x1, z1), P(x1, z0), edge);
