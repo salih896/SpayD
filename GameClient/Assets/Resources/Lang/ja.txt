@@ -1,4 +1,5 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~O köyü açarsan bu telefondaki bağlanmamış köye \(Sv (\d+)\) geri dönemezsin\.::開くと、この端末の未登録の村(Lv {1})には戻れません。
 ~^en çok Sv (\d+)(?!\w)::レベル{1}まで
 ~^(Odun|Taş|Altın|Demir) saklar::保管：{1}
 ~Bu işe uyan (\S+) parşömenin yok::この作業に合う巻物がありません
@@ -1699,3 +1700,57 @@ Müzik: Kısık::音楽：小
 Müzik: Orta::音楽：中
 Müzik: Tam::音楽：大
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::防衛をテスト：兵士を自分で選ぶ。報酬なし、軍は消費されない。ギルドメンバーはコンピューターが操作します。
+E-POSTA İLE GİRİŞ::メールでログイン
+E-posta ile giriş::メールでログイン
+HESAP::アカウント
+Köyün sunucuda saklanır. Bu e-postayla başka telefonda da açabilirsin.::村はサーバーに保存されています。このメールで別の端末でも開けます。
+Emin misin? Çıkmak için tekrar bas::本当に?もう一度押すとログアウト
+Bu telefondan çıkış yap::この端末でログアウト
+Bu e-postada kayıtlı köy::このメールの村
+Yeni köy::新しい村
+O köyü aç::その村を開く
+E-postanı bağla: telefonun değişse de köyün kaybolmaz. Parola yok, e-postana 6 haneli kod gelir.::メールを登録すると、機種変更しても村を失いません。パスワード不要、6桁のコードが届きます。
+Yeniden gönder::再送信
+Kod gönder::コードを送信
+Onayla::確認
+Kodu e-postandan yaz. Gelmediyse istenmeyen (spam) klasörüne bak.::メールのコードを入力してください。届かない場合は迷惑メールを確認してください。
+E-posta adresi geçersiz::メールアドレスが無効です
+Kod gönderildi, e-postana bak::コードを送信しました。メールを確認してください
+E-postan bağlandı, köyün güvende::メールを登録しました。村は安全です
+Çok sık denendi, biraz sonra dene::試行が多すぎます。後でもう一度
+İşlemler gönderilemedi, bağlantını kontrol edip tekrar dene::操作を送信できませんでした。接続を確認してください
+Köyün, adın, savaş kayıtların ve e-postan sunucudan, tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::村、名前、戦闘記録、メールはサーバーから、設定はこの端末から完全に削除されます。元に戻せません。
+Bu telefondaki giriş geçersiz oldu.::この端末のログインは無効になりました。
+Köyün silinmediyse Ayarlar > Hesap bölümünden e-postanla yeniden girebilirsin.::村が削除されていなければ、設定 > アカウントからメールで再ログインできます。
+E-posta ile giriş henüz açık değil::メールログインはまだ利用できません
+E-posta gönderilemedi, biraz sonra dene::メールを送信できませんでした。後でもう一度
+Kod yanlış ya da süresi doldu::コードが違うか期限切れです
+Bu köy zaten başka bir e-postaya bağlı::この村は別のメールに登録済みです
+Sunucuya bağlanıyor...::サーバーに接続中...
+Bekleyen işlemler gönderiliyor::保留中の操作を送信中
+Yarım kalan saldırın yenilgi sayıldı (uygulama savaşta kapandı).::中断した攻撃は敗北扱いになりました(戦闘中にアプリが終了)。
+işlemler bekliyor::操作が保留中
+Giriş hatası::ログインエラー
+Kayıt hatası::保存エラー
+İnterneti aç::ネットをオンに
+Sunucu kaydı okunamadı::サーバーの保存を読めません
+Sunucu işlemi kabul etmedi::サーバーが操作を受け付けませんでした
+Sunucudaki köyün yüklendi.::サーバーの村を読み込みました。
+Sunucudaki köyün yükleniyor.::サーバーの村を読み込み中。
+Bağlantı yok, işlemler bekliyor::接続なし、操作は保留中
+Sunucu hatası::サーバーエラー
+Çevrim içi::オンライン
+İşlemler gönderilemedi, saldırı başlamadı::操作を送信できず、攻撃を開始できませんでした
+Saldırı başlamadı::攻撃を開始できませんでした
+sunucuya ulaşılamadı::サーバーに接続できません
+Savaş sonucu sunucuya yazılamadı::戦闘結果をサーバーに保存できませんでした
+bağlantı yok::接続なし
+Sunucu sonucu farklı::サーバーの結果が異なります
+Sunucunun sonucu geçerli.::サーバーの結果が有効です。
+Süren savaş var::戦闘中です
+Kayıt başka yerde değişti::別の端末で村が変更されました
+Davet kodu geçersiz::招待コードが無効です
+Davet kodunu zaten kullandın::招待コードは使用済みです
+Davet kodu Sv 3'te kullanılır::招待コードはLv 3から使えます
+Savaş süresi doldu::戦闘時間が終了しました
+Bu ad kullanılamaz, başka bir ad seç::この名前は使えません。別の名前を選んでください

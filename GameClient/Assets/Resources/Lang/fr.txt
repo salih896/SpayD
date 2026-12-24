@@ -1,4 +1,5 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~O köyü açarsan bu telefondaki bağlanmamış köye \(Sv (\d+)\) geri dönemezsin\.::Si tu l'ouvres, tu ne pourras pas revenir au village non lié de ce téléphone (Nv {1}).
 ~^en çok Sv (\d+)(?!\w)::jusqu'au niv. {1}
 ~^(Odun|Taş|Altın|Demir) saklar::Stocke : {1}
 ~Bu işe uyan (\S+) parşömenin yok::Tu n'as pas de parchemin adapté à ce travail
@@ -1699,3 +1700,57 @@ Müzik: Kısık::Musique : Faible
 Müzik: Orta::Musique : Moyen
 Müzik: Tam::Musique : Fort
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::Teste ta défense : choisis les soldats, aucune récompense, ton armée n'est pas dépensée. Les membres de la guilde sont contrôlés par l'ordinateur.
+E-POSTA İLE GİRİŞ::CONNEXION PAR E-MAIL
+E-posta ile giriş::Connexion par e-mail
+HESAP::COMPTE
+Köyün sunucuda saklanır. Bu e-postayla başka telefonda da açabilirsin.::Ton village est enregistré sur le serveur. Ouvre-le sur un autre téléphone avec cet e-mail.
+Emin misin? Çıkmak için tekrar bas::Sûr ? Touche encore pour te déconnecter
+Bu telefondan çıkış yap::Se déconnecter de ce téléphone
+Bu e-postada kayıtlı köy::Village lié à cet e-mail
+Yeni köy::Nouveau village
+O köyü aç::Ouvrir ce village
+E-postanı bağla: telefonun değişse de köyün kaybolmaz. Parola yok, e-postana 6 haneli kod gelir.::Lie ton e-mail pour garder ton village même si tu changes de téléphone. Pas de mot de passe : un code à 6 chiffres t'est envoyé.
+Yeniden gönder::Renvoyer
+Kod gönder::Envoyer le code
+Onayla::Confirmer
+Kodu e-postandan yaz. Gelmediyse istenmeyen (spam) klasörüne bak.::Saisis le code reçu par e-mail. Rien reçu ? Regarde dans les spams.
+E-posta adresi geçersiz::Adresse e-mail invalide
+Kod gönderildi, e-postana bak::Code envoyé, regarde tes e-mails
+E-postan bağlandı, köyün güvende::E-mail lié, ton village est en sécurité
+Çok sık denendi, biraz sonra dene::Trop d'essais, réessaie plus tard
+İşlemler gönderilemedi, bağlantını kontrol edip tekrar dene::Actions non envoyées. Vérifie ta connexion et réessaie
+Köyün, adın, savaş kayıtların ve e-postan sunucudan, tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::Village, nom, combats et e-mail sont supprimés définitivement du serveur, et tous les réglages de cet appareil. C'est irréversible.
+Bu telefondaki giriş geçersiz oldu.::La connexion de ce téléphone n'est plus valide.
+Köyün silinmediyse Ayarlar > Hesap bölümünden e-postanla yeniden girebilirsin.::Si ton village n'a pas été supprimé, reconnecte-toi avec ton e-mail dans Réglages > Compte.
+E-posta ile giriş henüz açık değil::La connexion par e-mail n'est pas encore disponible
+E-posta gönderilemedi, biraz sonra dene::E-mail non envoyé, réessaie plus tard
+Kod yanlış ya da süresi doldu::Code incorrect ou expiré
+Bu köy zaten başka bir e-postaya bağlı::Ce village est déjà lié à un autre e-mail
+Sunucuya bağlanıyor...::Connexion au serveur...
+Bekleyen işlemler gönderiliyor::Envoi des actions en attente
+Yarım kalan saldırın yenilgi sayıldı (uygulama savaşta kapandı).::Ton attaque interrompue compte comme une défaite (application fermée en plein combat).
+işlemler bekliyor::actions en attente
+Giriş hatası::Erreur de connexion
+Kayıt hatası::Erreur de sauvegarde
+İnterneti aç::Active Internet
+Sunucu kaydı okunamadı::Sauvegarde du serveur illisible
+Sunucu işlemi kabul etmedi::Le serveur a refusé l'action
+Sunucudaki köyün yüklendi.::Ton village a été chargé depuis le serveur.
+Sunucudaki köyün yükleniyor.::Chargement de ton village depuis le serveur.
+Bağlantı yok, işlemler bekliyor::Pas de connexion, actions en attente
+Sunucu hatası::Erreur du serveur
+Çevrim içi::En ligne
+İşlemler gönderilemedi, saldırı başlamadı::Actions non envoyées, attaque non lancée
+Saldırı başlamadı::Attaque non lancée
+sunucuya ulaşılamadı::serveur injoignable
+Savaş sonucu sunucuya yazılamadı::Résultat du combat non enregistré sur le serveur
+bağlantı yok::pas de connexion
+Sunucu sonucu farklı::Le résultat du serveur diffère
+Sunucunun sonucu geçerli.::Le résultat du serveur fait foi.
+Süren savaş var::Un combat est en cours
+Kayıt başka yerde değişti::Le village a changé sur un autre appareil
+Davet kodu geçersiz::Code d'invitation invalide
+Davet kodunu zaten kullandın::Tu as déjà utilisé un code d'invitation
+Davet kodu Sv 3'te kullanılır::Code d'invitation utilisable dès Nv 3
+Savaş süresi doldu::Temps de combat écoulé
+Bu ad kullanılamaz, başka bir ad seç::Ce nom n'est pas autorisé, choisis-en un autre

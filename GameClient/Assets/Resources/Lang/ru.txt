@@ -1,4 +1,5 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~O köyü açarsan bu telefondaki bağlanmamış köye \(Sv (\d+)\) geri dönemezsin\.::Если открыть её, вернуться к непривязанной деревне на этом телефоне (Ур {1}) нельзя.
 ~^en çok Sv (\d+)(?!\w)::до ур. {1}
 ~^(Odun|Taş|Altın|Demir) saklar::Хранит: {1}
 ~Bu işe uyan (\S+) parşömenin yok::Нет подходящего свитка для этой работы
@@ -1699,3 +1700,57 @@ Müzik: Kısık::Музыка: тихо
 Müzik: Orta::Музыка: средне
 Müzik: Tam::Музыка: полностью
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::Проверь оборону: выбери солдат, наград нет, армия не тратится. Участниками гильдии управляет компьютер.
+E-POSTA İLE GİRİŞ::ВХОД ПО ПОЧТЕ
+E-posta ile giriş::Войти по почте
+HESAP::АККАУНТ
+Köyün sunucuda saklanır. Bu e-postayla başka telefonda da açabilirsin.::Деревня хранится на сервере. С этой почтой её можно открыть на другом телефоне.
+Emin misin? Çıkmak için tekrar bas::Точно? Нажми ещё раз, чтобы выйти
+Bu telefondan çıkış yap::Выйти на этом телефоне
+Bu e-postada kayıtlı köy::Деревня с этой почтой
+Yeni köy::Новая деревня
+O köyü aç::Открыть деревню
+E-postanı bağla: telefonun değişse de köyün kaybolmaz. Parola yok, e-postana 6 haneli kod gelir.::Привяжи почту, и деревня не пропадёт при смене телефона. Без пароля: на почту придёт код из 6 цифр.
+Yeniden gönder::Отправить снова
+Kod gönder::Отправить код
+Onayla::Подтвердить
+Kodu e-postandan yaz. Gelmediyse istenmeyen (spam) klasörüne bak.::Введи код из письма. Если его нет, проверь папку «Спам».
+E-posta adresi geçersiz::Неверный адрес почты
+Kod gönderildi, e-postana bak::Код отправлен, проверь почту
+E-postan bağlandı, köyün güvende::Почта привязана, деревня в безопасности
+Çok sık denendi, biraz sonra dene::Слишком часто, попробуй позже
+İşlemler gönderilemedi, bağlantını kontrol edip tekrar dene::Действия не отправлены. Проверь соединение и попробуй снова
+Köyün, adın, savaş kayıtların ve e-postan sunucudan, tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::Деревня, имя, записи боёв и почта навсегда удаляются с сервера, а настройки с этого устройства. Отменить нельзя.
+Bu telefondaki giriş geçersiz oldu.::Вход на этом телефоне больше не действует.
+Köyün silinmediyse Ayarlar > Hesap bölümünden e-postanla yeniden girebilirsin.::Если деревня не удалена, войди снова по почте: Настройки > Аккаунт.
+E-posta ile giriş henüz açık değil::Вход по почте пока недоступен
+E-posta gönderilemedi, biraz sonra dene::Письмо не отправлено, попробуй позже
+Kod yanlış ya da süresi doldu::Код неверный или истёк
+Bu köy zaten başka bir e-postaya bağlı::Эта деревня уже привязана к другой почте
+Sunucuya bağlanıyor...::Подключение к серверу...
+Bekleyen işlemler gönderiliyor::Отправка ожидающих действий
+Yarım kalan saldırın yenilgi sayıldı (uygulama savaşta kapandı).::Незаконченная атака засчитана как поражение (приложение закрылось в бою).
+işlemler bekliyor::действия ждут
+Giriş hatası::Ошибка входа
+Kayıt hatası::Ошибка сохранения
+İnterneti aç::Включи интернет
+Sunucu kaydı okunamadı::Не удалось прочитать сохранение сервера
+Sunucu işlemi kabul etmedi::Сервер не принял действие
+Sunucudaki köyün yüklendi.::Деревня загружена с сервера.
+Sunucudaki köyün yükleniyor.::Деревня загружается с сервера.
+Bağlantı yok, işlemler bekliyor::Нет связи, действия ждут
+Sunucu hatası::Ошибка сервера
+Çevrim içi::В сети
+İşlemler gönderilemedi, saldırı başlamadı::Действия не отправлены, атака не началась
+Saldırı başlamadı::Атака не началась
+sunucuya ulaşılamadı::сервер недоступен
+Savaş sonucu sunucuya yazılamadı::Результат боя не записан на сервер
+bağlantı yok::нет связи
+Sunucu sonucu farklı::Результат сервера отличается
+Sunucunun sonucu geçerli.::Действует результат сервера.
+Süren savaş var::Идёт бой
+Kayıt başka yerde değişti::Деревня изменена на другом устройстве
+Davet kodu geçersiz::Неверный код приглашения
+Davet kodunu zaten kullandın::Ты уже использовал код приглашения
+Davet kodu Sv 3'te kullanılır::Код приглашения доступен с Ур 3
+Savaş süresi doldu::Время боя вышло
+Bu ad kullanılamaz, başka bir ad seç::Это имя недоступно, выбери другое

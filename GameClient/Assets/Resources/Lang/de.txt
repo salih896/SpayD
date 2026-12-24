@@ -1,4 +1,5 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~O köyü açarsan bu telefondaki bağlanmamış köye \(Sv (\d+)\) geri dönemezsin\.::Öffnest du es, kannst du nicht zum nicht verknüpften Dorf auf diesem Handy (Lv {1}) zurück.
 ~^en çok Sv (\d+)(?!\w)::bis St. {1}
 ~^(Odun|Taş|Altın|Demir) saklar::Lagert: {1}
 ~Bu işe uyan (\S+) parşömenin yok::Du hast keine passende Rolle für diese Arbeit
@@ -1699,3 +1700,57 @@ Müzik: Kısık::Musik: Leise
 Müzik: Orta::Musik: Mittel
 Müzik: Tam::Musik: Voll
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::Teste deine Verteidigung: Wähle die Soldaten, keine Belohnung, deine Armee wird nicht verbraucht. Gildenmitglieder werden vom Computer gesteuert.
+E-POSTA İLE GİRİŞ::E-MAIL-ANMELDUNG
+E-posta ile giriş::Mit E-Mail anmelden
+HESAP::KONTO
+Köyün sunucuda saklanır. Bu e-postayla başka telefonda da açabilirsin.::Dein Dorf ist auf dem Server gespeichert. Mit dieser E-Mail öffnest du es auch auf einem anderen Handy.
+Emin misin? Çıkmak için tekrar bas::Sicher? Zum Abmelden erneut tippen
+Bu telefondan çıkış yap::Auf diesem Handy abmelden
+Bu e-postada kayıtlı köy::Dorf zu dieser E-Mail
+Yeni köy::Neues Dorf
+O köyü aç::Dieses Dorf öffnen
+E-postanı bağla: telefonun değişse de köyün kaybolmaz. Parola yok, e-postana 6 haneli kod gelir.::Verknüpfe deine E-Mail, dann bleibt dein Dorf auch beim Handywechsel erhalten. Kein Passwort: Du bekommst einen 6-stelligen Code per E-Mail.
+Yeniden gönder::Erneut senden
+Kod gönder::Code senden
+Onayla::Bestätigen
+Kodu e-postandan yaz. Gelmediyse istenmeyen (spam) klasörüne bak.::Gib den Code aus der E-Mail ein. Nicht angekommen? Sieh im Spam-Ordner nach.
+E-posta adresi geçersiz::Ungültige E-Mail-Adresse
+Kod gönderildi, e-postana bak::Code gesendet, sieh in deine E-Mails
+E-postan bağlandı, köyün güvende::E-Mail verknüpft, dein Dorf ist sicher
+Çok sık denendi, biraz sonra dene::Zu viele Versuche, versuch es später
+İşlemler gönderilemedi, bağlantını kontrol edip tekrar dene::Aktionen nicht gesendet. Prüfe die Verbindung und versuch es erneut
+Köyün, adın, savaş kayıtların ve e-postan sunucudan, tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::Dorf, Name, Kampfberichte und E-Mail werden dauerhaft vom Server gelöscht, alle Einstellungen von diesem Gerät. Das ist endgültig.
+Bu telefondaki giriş geçersiz oldu.::Die Anmeldung auf diesem Handy ist nicht mehr gültig.
+Köyün silinmediyse Ayarlar > Hesap bölümünden e-postanla yeniden girebilirsin.::Wurde dein Dorf nicht gelöscht, melde dich unter Einstellungen > Konto erneut mit deiner E-Mail an.
+E-posta ile giriş henüz açık değil::E-Mail-Anmeldung ist noch nicht verfügbar
+E-posta gönderilemedi, biraz sonra dene::E-Mail nicht gesendet, versuch es später
+Kod yanlış ya da süresi doldu::Code falsch oder abgelaufen
+Bu köy zaten başka bir e-postaya bağlı::Dieses Dorf ist schon mit einer anderen E-Mail verknüpft
+Sunucuya bağlanıyor...::Verbindung zum Server...
+Bekleyen işlemler gönderiliyor::Ausstehende Aktionen werden gesendet
+Yarım kalan saldırın yenilgi sayıldı (uygulama savaşta kapandı).::Dein abgebrochener Angriff zählt als Niederlage (App im Kampf geschlossen).
+işlemler bekliyor::Aktionen warten
+Giriş hatası::Anmeldefehler
+Kayıt hatası::Speicherfehler
+İnterneti aç::Internet einschalten
+Sunucu kaydı okunamadı::Serverstand nicht lesbar
+Sunucu işlemi kabul etmedi::Der Server hat die Aktion abgelehnt
+Sunucudaki köyün yüklendi.::Dein Dorf wurde vom Server geladen.
+Sunucudaki köyün yükleniyor.::Dein Dorf wird vom Server geladen.
+Bağlantı yok, işlemler bekliyor::Keine Verbindung, Aktionen warten
+Sunucu hatası::Serverfehler
+Çevrim içi::Online
+İşlemler gönderilemedi, saldırı başlamadı::Aktionen nicht gesendet, Angriff nicht gestartet
+Saldırı başlamadı::Angriff nicht gestartet
+sunucuya ulaşılamadı::Server nicht erreichbar
+Savaş sonucu sunucuya yazılamadı::Kampfergebnis konnte nicht gespeichert werden
+bağlantı yok::keine Verbindung
+Sunucu sonucu farklı::Das Serverergebnis weicht ab
+Sunucunun sonucu geçerli.::Es gilt das Serverergebnis.
+Süren savaş var::Ein Kampf läuft noch
+Kayıt başka yerde değişti::Das Dorf wurde auf einem anderen Gerät geändert
+Davet kodu geçersiz::Einladungscode ungültig
+Davet kodunu zaten kullandın::Du hast schon einen Einladungscode benutzt
+Davet kodu Sv 3'te kullanılır::Einladungscodes ab Lv 3 nutzbar
+Savaş süresi doldu::Kampfzeit abgelaufen
+Bu ad kullanılamaz, başka bir ad seç::Dieser Name ist nicht erlaubt, wähle einen anderen

@@ -80,8 +80,8 @@ namespace GameClient.EditorTools
 
         private static void WarnStoreInfo()
         {
-            if (VillageBootstrap.PrivacyUrl.Length == 0 || VillageBootstrap.SupportEmail.Length == 0)
-                Debug.LogWarning("[Store] PrivacyUrl / SupportEmail boş (VillageBootstrap.Menu.cs): mağazaya göndermeden doldur.");
+            if (VillageBootstrap.StoreServerUrl.Length == 0 || VillageBootstrap.SupportEmail.Length == 0)
+                Debug.LogWarning("[Store] StoreServerUrl / SupportEmail boş (VillageBootstrap.Menu.cs): bu paket çevrim dışı, e-posta girişi yok. Mağazaya göndermeden doldur.");
         }
 
         /// <summary>

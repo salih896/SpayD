@@ -145,7 +145,7 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
     [Fact]
     public async Task Siralama_Yoklama_Davet()
     {
-        int cups = 1_900_000_000 + Random.Shared.Next(90_000_000);
+        int cups = 2_000_000_000 + Random.Shared.Next(90_000_000); // eski çalışmalardan kalan köylerin üstünde; test sonunda silinir
         var host = await Player(f, Village(f, "Davetci", 5, cups, 1), TimeSpan.Zero);
         var guest = await Player(f, Village(f, "Yeni", 5, 10, 1), TimeSpan.Zero);
         var top = await J(await host.GetAsync("/v1/top"));
@@ -163,10 +163,12 @@ public class PvpTests : IClassFixture<ApiTests.Factory>
         Assert.Equal(hostBefore + 1, (await Saved(host)).Shop.Speed[4]);
         Assert.Equal(HttpStatusCode.BadRequest, (await guest.PostAsJsonAsync("/v1/invite", new { code })).StatusCode); // bir kez
         Assert.Equal(1, (await J(await host.GetAsync("/v1/invite"))).GetProperty("count").GetInt64());
+        Assert.Equal(HttpStatusCode.NoContent, (await host.DeleteAsync("/v1/account")).StatusCode); // sıralama test köyleriyle dolmasın
     }
 }
 
 /// <summary>Aynı köye aynı anda iki saldırı başlamaz (ayrı sınıf: giriş hız sınırı sayacı PvpTests ile paylaşılmasın).</summary>
+[Collection("satir-kilidi")]
 public class PvpKilitTests : IClassFixture<ApiTests.Factory>
 {
     private readonly ApiTests.Factory f;
@@ -195,3 +197,7 @@ public class PvpKilitTests : IClassFixture<ApiTests.Factory>
         Assert.Equal(HttpStatusCode.Conflict, r.StatusCode); // çift saldırı/çift yağma yok; sonraki köy bedava
     }
 }
+
+/// <summary>Kilit testi satırı tutarken sunucuya istek atar; yanında başlayan bir sunucunun ALTER TABLE işlemi ikisini de bekletirdi. Bu yüzden yalnız çalışır.</summary>
+[CollectionDefinition("satir-kilidi", DisableParallelization = true)]
+public class SatirKilidi { }

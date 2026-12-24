@@ -1,4 +1,5 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~O köyü açarsan bu telefondaki bağlanmamış köye \(Sv (\d+)\) geri dönemezsin\.::打开后,将无法回到此手机上未绑定的村庄({1} 级)。
 ~^en çok Sv (\d+)(?!\w)::最高 {1} 级
 ~^(Odun|Taş|Altın|Demir) saklar::储存：{1}
 ~Bu işe uyan (\S+) parşömenin yok::你没有适用于此工作的卷轴
@@ -1699,3 +1700,57 @@ Müzik: Kısık::音乐：低
 Müzik: Orta::音乐：中
 Müzik: Tam::音乐：高
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::测试你的防御：自己挑选士兵，没有奖励，军队不会消耗。公会成员由电脑控制。
+E-POSTA İLE GİRİŞ::邮箱登录
+E-posta ile giriş::邮箱登录
+HESAP::账号
+Köyün sunucuda saklanır. Bu e-postayla başka telefonda da açabilirsin.::村庄保存在服务器上。用此邮箱可在其他手机上打开。
+Emin misin? Çıkmak için tekrar bas::确定吗?再点一次退出
+Bu telefondan çıkış yap::在此手机上退出
+Bu e-postada kayıtlı köy::此邮箱的村庄
+Yeni köy::新村庄
+O köyü aç::打开该村庄
+E-postanı bağla: telefonun değişse de köyün kaybolmaz. Parola yok, e-postana 6 haneli kod gelir.::绑定邮箱,换手机也不会丢失村庄。无需密码,邮箱会收到 6 位验证码。
+Yeniden gönder::重新发送
+Kod gönder::发送验证码
+Onayla::确认
+Kodu e-postandan yaz. Gelmediyse istenmeyen (spam) klasörüne bak.::请输入邮件中的验证码。如未收到,请查看垃圾邮件。
+E-posta adresi geçersiz::邮箱地址无效
+Kod gönderildi, e-postana bak::验证码已发送,请查看邮箱
+E-postan bağlandı, köyün güvende::邮箱已绑定,村庄安全了
+Çok sık denendi, biraz sonra dene::尝试过于频繁,请稍后再试
+İşlemler gönderilemedi, bağlantını kontrol edip tekrar dene::操作未能发送,请检查网络后重试
+Köyün, adın, savaş kayıtların ve e-postan sunucudan, tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::村庄、名字、战斗记录和邮箱将从服务器永久删除,所有设置将从此设备删除。无法撤销。
+Bu telefondaki giriş geçersiz oldu.::此手机上的登录已失效。
+Köyün silinmediyse Ayarlar > Hesap bölümünden e-postanla yeniden girebilirsin.::如果村庄未被删除,可在 设置 > 账号 中用邮箱重新登录。
+E-posta ile giriş henüz açık değil::邮箱登录尚未开放
+E-posta gönderilemedi, biraz sonra dene::邮件发送失败,请稍后再试
+Kod yanlış ya da süresi doldu::验证码错误或已过期
+Bu köy zaten başka bir e-postaya bağlı::该村庄已绑定其他邮箱
+Sunucuya bağlanıyor...::正在连接服务器...
+Bekleyen işlemler gönderiliyor::正在发送待处理操作
+Yarım kalan saldırın yenilgi sayıldı (uygulama savaşta kapandı).::未完成的进攻记为失败(战斗中应用被关闭)。
+işlemler bekliyor::操作等待中
+Giriş hatası::登录错误
+Kayıt hatası::存档错误
+İnterneti aç::请打开网络
+Sunucu kaydı okunamadı::无法读取服务器存档
+Sunucu işlemi kabul etmedi::服务器未接受该操作
+Sunucudaki köyün yüklendi.::已从服务器加载你的村庄。
+Sunucudaki köyün yükleniyor.::正在从服务器加载你的村庄。
+Bağlantı yok, işlemler bekliyor::无网络,操作等待中
+Sunucu hatası::服务器错误
+Çevrim içi::在线
+İşlemler gönderilemedi, saldırı başlamadı::操作未发送,进攻未开始
+Saldırı başlamadı::进攻未开始
+sunucuya ulaşılamadı::无法连接服务器
+Savaş sonucu sunucuya yazılamadı::战斗结果未能保存到服务器
+bağlantı yok::无网络
+Sunucu sonucu farklı::服务器结果不同
+Sunucunun sonucu geçerli.::以服务器结果为准。
+Süren savaş var::有正在进行的战斗
+Kayıt başka yerde değişti::村庄已在其他设备上更改
+Davet kodu geçersiz::邀请码无效
+Davet kodunu zaten kullandın::你已使用过邀请码
+Davet kodu Sv 3'te kullanılır::邀请码 3 级后可用
+Savaş süresi doldu::战斗时间已到
+Bu ad kullanılamaz, başka bir ad seç::该名字不可用,请换一个

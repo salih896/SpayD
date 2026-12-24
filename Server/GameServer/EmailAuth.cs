@@ -62,7 +62,7 @@ public static class EmailAuth
             {
                 c.Parameters.AddWithValue(email); c.Parameters.AddWithValue(tokens.CodeHash(email, code)); c.Parameters.AddWithValue(t + CodeLife);
                 c.Parameters.AddWithValue(t); c.Parameters.AddWithValue(t - TimeSpan.FromMinutes(1)); c.Parameters.AddWithValue(t - TimeSpan.FromHours(1));
-                if (await c.ExecuteScalarAsync() == null) return Results.Json(new { error = "Çok sık kod istendi, biraz sonra dene" }, statusCode: 429);
+                if (await c.ExecuteScalarAsync() == null) return Results.Json(new { error = "Çok sık denendi, biraz sonra dene" }, statusCode: 429);
             }
             var (subject, body) = MailTexts.For(req.Lang);
             if (!await mail.Send(email, subject, body.Replace("{0}", code))) return Results.Json(new { error = "E-posta gönderilemedi, biraz sonra dene" }, statusCode: 502);
@@ -104,7 +104,7 @@ public static class EmailAuth
                     await c.ExecuteNonQueryAsync();
                 }
             }
-            catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation) { return Results.Conflict(new { error = "Bu e-posta az önce bağlandı, yeniden dene" }); }
+            catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation) { return Results.Conflict(new { error = "Kod yanlış ya da süresi doldu" }); }
             string secret = Tokens.NewSecret(); // bu cihazın anahtarı; diğer cihazların girişi bozulmaz (en çok 10 cihaz)
             await using (var c = new NpgsqlCommand("INSERT INTO logins(secret_hash, player_id, made) VALUES ($1, $2, $3)", conn, tx))
             { c.Parameters.AddWithValue(Tokens.Hash(secret)); c.Parameters.AddWithValue(who.Value); c.Parameters.AddWithValue(t); await c.ExecuteNonQueryAsync(); }

@@ -29,6 +29,14 @@ if [ ! -f .env ]; then
   printf 'DOMAIN=%s\nGAME_DB=Host=%s;Port=25060;Database=defaultdb;Username=doadmin;Password=%s;SSL Mode=Require\nAUTH_KEY=%s\n' \
     "$DOMAIN" "$DBHOST" "$DBPASS" "$(openssl rand -hex 32)" > .env
 fi
+# e-posta ile giriş (Brevo) ve destek adresi; boş bırakılırsa e-posta girişi kapalı kalır, betik yeniden çalıştırılınca sorar
+if ! grep -q '^MAIL_KEY=.' .env; then
+  read -rp "Destek e-postası (web sayfasında görünür): " SUPPORT </dev/tty
+  read -rp "Giriş kodunu gönderen adres (ör. giris@alanadin.com): " MAILFROM </dev/tty
+  read -rsp "Brevo API anahtarı (ekranda görünmez, yoksa boş geç): " MAILKEY </dev/tty; echo
+  sed -i '/^SUPPORT_EMAIL=/d;/^MAIL_FROM=/d;/^MAIL_KEY=/d' .env
+  printf 'SUPPORT_EMAIL=%s\nMAIL_FROM=%s\nMAIL_KEY=%s\n' "$SUPPORT" "$MAILFROM" "$MAILKEY" >> .env
+fi
 DOMAIN=$(grep '^DOMAIN=' .env | cut -d= -f2)
 
 echo "== 5/5 Başlatma"

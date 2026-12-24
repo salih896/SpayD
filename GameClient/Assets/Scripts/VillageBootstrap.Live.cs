@@ -12,10 +12,11 @@ namespace GameClient
     /// <summary>MACERA penceresi (approved #172): bugün, sisli harita, sezon, başarımlar, ansiklopedi. Kurallar Core'daki Live sınıfında.</summary>
     public sealed partial class VillageBootstrap
     {
+        private static readonly string[] AllLivePages = { "Bugün", "Harita", "Sezon", "Başarım", "Kitap", "Oyuncular" }, OfflineLivePages = { "Bugün", "Harita", "Sezon", "Başarım", "Kitap" };
 #if STORE_BUILD
-        private static readonly string[] LivePages = { "Bugün", "Harita", "Sezon", "Başarım", "Kitap" }; // sunucu açılana kadar çevrim içi sekme yok (Apple 2.1 yarım özellik kabul etmez)
+        private static string[] LivePages => online ? AllLivePages : OfflineLivePages; // sunucusuz sürümde çevrim içi sekme yok (Apple 2.1 yarım özellik kabul etmez)
 #else
-        private static readonly string[] LivePages = { "Bugün", "Harita", "Sezon", "Başarım", "Kitap", "Oyuncular" };
+        private static string[] LivePages => AllLivePages;
 #endif
         public const int PageMap = 1, PageSeason = 2, PageAch = 3, PageBook = 4, PagePlayers = 5;
         private int livePage, mapSel = -1, bookSel;

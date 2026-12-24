@@ -66,6 +66,14 @@ Guid? Me(HttpContext ctx)
 }
 DateTimeOffset Now(HttpContext ctx) => ctx.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow();
 
+// mağazaların istediği destek ve gizlilik adresi; e-posta Support:Email ayarından
+app.MapGet("/", (IConfiguration cfg) =>
+{
+    string mail = System.Net.WebUtility.HtmlEncode(cfg["Support:Email"] ?? "");
+    return Results.Content("<!DOCTYPE html><html lang=\"tr\"><head><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Köy Savunması: Destek / Support</title><style>body{font:17px/1.7 system-ui,sans-serif;max-width:36rem;margin:0 auto;padding:1rem;color:#2b1d12;background:#fbf4e8}</style></head><body><h1>Köy Savunması</h1>"
+        + (mail.Length > 0 ? "<p>Destek / Support: <a href=\"mailto:" + mail + "\">" + mail + "</a></p>" : "")
+        + "<p><a href=\"/gizlilik.html\">Gizlilik / Privacy</a><br><a href=\"/kosullar.html\">Kullanım koşulları / Terms</a><br><a href=\"/hesap-sil.html\">Hesap silme / Delete account</a></p></body></html>", "text/html; charset=utf-8");
+});
 app.MapGet("/v1/health", () => Results.Ok(new { ok = true }));
 
 // Oyun açık olduğu sürece istemci yoklar: oyundaki oyuncuya saldırılmaz; sürüm değiştiyse (köy saldırıya uğradı) istemci kaydı yeniden ister.

@@ -318,7 +318,7 @@ namespace GameClient
             UiTheme.Outlined(new Rect(lv.x, lv.y - 1f, lv.width, lv.height), g.Level.ToString(), hudLevel, 2.4f);
             bool max = g.Level >= ProgressionRules.MaxLevel;
             float need = max ? 1 : ProgressionRules.XpToNextLevel(g.Level);
-            UiTheme.Outlined(new Rect(76, 10, 160, 26), g.PlayerName, hudName);
+            UiTheme.Outlined(new Rect(76, 10, 160, 26), Lang.Raw(g.PlayerName), hudName);
             var xr = new Rect(74, 40, 160, 24);
             UiTheme.Bar(xr, max ? 1f : g.XpIntoLevel / need, new Color(0.30f, 0.76f, 1f));
             hudNum.fontSize = 13;
@@ -1874,7 +1874,7 @@ namespace GameClient
                 if (ck < 1f) ScoutClouds(new Rect(cr.x + 8f, cr.y + 36f, cr.width * 0.56f, ch - 44f), ck, 1f - ck * ck); // bulutlar iki yana açılır
                 float ix = cr.x + 8f + cr.width * 0.56f + 12f, iw = cr.xMax - ix - 10f;
                 GUI.Label(new Rect(ix, cr.y + 36f, iw, ch - 150f),
-                    (scoutReal ? "" : "<color=#7a4a10>Gerçek oyuncu bulunamadı</color>\n") + (t.Rare != null ? "<color=#a0208a><b>NADİR: " + t.Rare + "</b></color>  " : "") + "<b>" + t.PlayerName + "</b>   <color=#8a5a10>Kupa " + t.Trophies + "</color>\n" + t.Name + "\nKule " + t.Defense.Towers.Count + "   Bina " + t.Defense.Buildings.Count + "   Giriş " + t.Defense.Layout.EntranceCount + "   Tuzak ?   Element ?" +
+                    (scoutReal ? "" : "<color=#7a4a10>Gerçek oyuncu bulunamadı</color>\n") + (t.Rare != null ? "<color=#a0208a><b>NADİR: " + t.Rare + "</b></color>  " : "") + "<b>" + Lang.Raw(t.PlayerName) + "</b>   <color=#8a5a10>Kupa " + t.Trophies + "</color>\n" + t.Name + "\nKule " + t.Defense.Towers.Count + "   Bina " + t.Defense.Buildings.Count + "   Giriş " + t.Defense.Layout.EntranceCount + "   Tuzak ?   Element ?" +
                     "\nYağma: " + t.Pool + "\nXP x" + ((100 + GameState.BattleXpPctPerTargetLevel * (t.Level - 1)) / 100f).ToString("0.00"), dark);
                 var bb = new Rect(ix, cr.yMax - 104f, iw, 46f);
                 uiRects.Add(bb);

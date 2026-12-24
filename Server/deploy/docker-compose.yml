@@ -7,6 +7,9 @@ services:
       ConnectionStrings__Game: "${GAME_DB:?.env yok}"
       Auth__Key: "${AUTH_KEY:?.env yok}"
       Proxy__Network: 172.30.0.0/24
+      Mail__Key: "${MAIL_KEY:-}"
+      Mail__From: "${MAIL_FROM:-}"
+      Support__Email: "${SUPPORT_EMAIL:-}"
     networks: [web]
   caddy:
     image: caddy:2

@@ -13,7 +13,9 @@ namespace GameClient
     public sealed partial class VillageBootstrap
     {
         // shortcut: yayıncı bilgileri kullanıcıdan gelecek; boşken ilgili düğme görünmez, mağaza derlemesi uyarır.
-        public const string PrivacyUrl = "", SupportEmail = "";
+        // StoreServerUrl: canlı sunucu (ör. "https://api.alanadin.com"). Boşken mağaza sürümü çevrim dışıdır ve hesap açılamaz.
+        public static readonly string StoreServerUrl = "", SupportEmail = "";
+        public static string PrivacyUrl => StoreServerUrl.Length > 0 ? StoreServerUrl + "/gizlilik.html" : "";
 
         // ---------- Başlangıç ekranı ----------
         private bool showTitle = true;
@@ -37,10 +39,11 @@ namespace GameClient
             for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6f; GUI.Label(new Rect(Mathf.Cos(a) * 4f, ty + Mathf.Sin(a) * 4f + 2f, w, 90f), "KÖY SAVUNMASI", st); } // kalın dış çizgi
             st.normal.textColor = new Color(1f, 0.82f, 0.28f);
             GUI.Label(new Rect(0f, ty, w, 90f), "KÖY SAVUNMASI", st);
-            GUI.Label(new Rect(0f, h * 0.13f + 92f, w, 30f), "<size=17>" + g.PlayerName + "   Sv " + g.Level + "</size>", UiTheme.Center);
+            GUI.Label(new Rect(0f, h * 0.13f + 92f, w, 30f), "<size=17>" + Lang.Raw(g.PlayerName) + "   Sv " + g.Level + "</size>", UiTheme.Center);
             float bw = 280f, x = (w - bw) * 0.5f, y = h * 0.46f;
             if (PressBtn(new Rect(x, y, bw, 72f), "<size=26><b>OYNA</b></size>", UiTheme.BtnUpgrade)) { showTitle = false; if (IntroDue) StartIntro(); }
             Shine(new Rect(x, y, bw, 72f));
+            if (online && SrvEmail.Length == 0) { if (PressBtn(new Rect(x, y + 84f, bw, 46f), "<size=17><b>E-posta ile giriş</b></size>", UiTheme.BtnGreen)) OpenMenu(1); y += 54f; }
             if (PressBtn(new Rect(x, y + 88f, bw, 50f), "<size=18>Ayarlar</size>", GUI.skin.button)) OpenMenu(0);
             if (PressBtn(new Rect(x, y + 148f, bw, 42f), "<size=15>Gizlilik ve koşullar</size>", GUI.skin.button)) OpenMenu(2);
             if (PressBtn(new Rect(w - 196f, 12f, 180f, 40f), "<size=15>" + Lang.Name + "  ></size>", GUI.skin.button)) showLang = true;
@@ -144,40 +147,41 @@ namespace GameClient
             GUILayout.Label("<size=13>" + (sb.Length > 0 ? sb.ToString().TrimEnd('\n') : "Henüz olay yok") + "</size>", UiTheme.Card, GUILayout.Width(cw));
         }
 
+        private string MyId => online ? PlayerPrefs.GetString("srv_id", "") : g.PlayerId; // destek için; giriş anahtarı değildir
+
         private void DrawAccount(float cw, GUILayoutOption W, GUILayoutOption H)
         {
-            UiTheme.SectionHeaderLayout("MİSAFİR HESAP", cw);
-            GUILayout.Label("<size=14><b>" + g.PlayerName + "</b>    Sv " + g.Level + "    Kupa " + g.Trophies + "\n<size=12>Oyuncu kimliği: " + g.PlayerId + "</size></size>", UiTheme.Card, GUILayout.Width(cw), GUILayout.Height(56));
+            UiTheme.SectionHeaderLayout(online && SrvEmail.Length > 0 ? "HESAP" : "MİSAFİR HESAP", cw);
+            GUILayout.Label("<size=14><b>" + Lang.Raw(g.PlayerName) + "</b>    Sv " + g.Level + "    Kupa " + g.Trophies + "\n<size=12>Oyuncu kimliği: " + MyId + "</size></size>", UiTheme.Card, GUILayout.Width(cw), GUILayout.Height(56));
             GUILayout.BeginHorizontal();
             nameInput = GUILayout.TextField(nameInput ?? g.PlayerName, GameState.MaxNameLength, W, H);
             if (GUILayout.Button("Adı değiştir", UiTheme.BtnGreen, W, H)) { if (g.TrySetPlayerName(nameInput, out var err)) { Sync("name " + nameInput); nameInput = g.PlayerName; LastSave(); Toast("Adın: " + g.PlayerName); } else Notice(err); }
-            if (GUILayout.Button("Kimliği kopyala", W, H)) { GUIUtility.systemCopyBuffer = g.PlayerId; Toast("Oyuncu kimliği kopyalandı"); }
+            if (GUILayout.Button("Kimliği kopyala", W, H)) { GUIUtility.systemCopyBuffer = MyId; Toast("Oyuncu kimliği kopyalandı"); }
             GUILayout.EndHorizontal();
-            GUILayout.Label("<size=12><color=#c8d4e8>İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur.</color></size>", GUILayout.Width(cw));
+            if (online) DrawEmail(cw, W, H);
+            else GUILayout.Label("<size=12><color=#c8d4e8>İlerlemen yalnızca bu cihazda saklanır. Oyunu silersen ya da cihaz değiştirirsen ilerleme kaybolur.</color></size>", GUILayout.Width(cw));
             GUILayout.Space(10);
             UiTheme.SectionHeaderLayout("HESAP SİLME", cw);
-            GUILayout.Label("<size=13>Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.</size>", GUILayout.Width(cw));
+            GUILayout.Label("<size=13>" + (online ? "Köyün, adın, savaş kayıtların ve e-postan sunucudan, tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz." : "Oyuncu adın, kimliğin, köyün, elmasların ve tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.") + "</size>", GUILayout.Width(cw));
             if (!confirmDelete) { if (GUILayout.Button("Hesabımı ve verilerimi sil", UiTheme.BtnRed, GUILayout.Width(Mathf.Min(cw, 420f)), H)) confirmDelete = true; return; }
             GUILayout.BeginHorizontal();
             if (GUILayout.Button("Vazgeç", UiTheme.BtnGreen, W, H)) confirmDelete = false;
-            if (GUILayout.Button("EVET, HER ŞEYİ SİL", UiTheme.BtnRed, W, H)) DeleteAccount();
+            if (GUILayout.Button("EVET, HER ŞEYİ SİL", UiTheme.BtnRed, W, H)) { confirmDelete = false; if (online) StartCoroutine(DeleteServerAccount()); else DeleteAccount(); }
             GUILayout.EndHorizontal();
         }
 
         /// <summary>Tüm kayıt dosyaları (yedek ve bozuk kopyalar dahil) ve ayarlar silinir, yeni kimlikle baştan başlanır.</summary>
         private void DeleteAccount()
         {
-            confirmDelete = false;
             try
             {
-                if (online) StartCoroutine(DeleteServerAccount());
                 foreach (var f in Directory.GetFiles(Application.persistentDataPath, "save*.txt*")) File.Delete(f);
                 string url = PlayerPrefs.GetString("srv_url", "");
                 PlayerPrefs.DeleteAll();
                 // çevrim içi mod ve sunucu adresi kalır: yeni misafir hesapla bağlanılır (kullanıcı testi 09.12.2026)
                 if (url != "") PlayerPrefs.SetString("srv_url", url);
                 if (online) PlayerPrefs.SetInt("online", 1);
-                srvReady = false; srvToken = null; pending.Clear(); inflightId = null; srvNextConnect = 0; // istek yukarıda anahtarla gönderildi
+                srvReady = false; srvToken = null; pending.Clear(); inflightId = null; srvNextConnect = 0; mailInput = codeInput = ""; codeSent = false; mailFound = null;
                 PlayerPrefs.Save();
                 Lang.Reset();
             }

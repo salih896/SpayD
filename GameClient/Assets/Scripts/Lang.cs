@@ -62,6 +62,9 @@ namespace GameClient
             if (save) { PlayerPrefs.SetString(Key, code); PlayerPrefs.Save(); }
         }
 
+        /// <summary>Oyuncunun seçtiği ad çevrilmez ("Kahraman" adı "Hero" olmasın); hazır ad çevrilir.</summary>
+        public static string Raw(string name) { var c = Code; return tr == null || string.IsNullOrEmpty(name) || name == "Köy Reisi" ? name : "\u0001" + name + "\u0002"; }
+
         /// <summary>Yalnız çeviri (harf birleştirme yok): oyun dışına giden metin için.</summary>
         public static string T(string s) { var c = Code; return tr == null ? s : tr.T(s); }
 

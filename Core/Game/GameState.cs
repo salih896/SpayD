@@ -85,6 +85,7 @@ namespace GameCore.Game
             if (name.Length < MinNameLength || name.Length > MaxNameLength) { error = "Ad " + MinNameLength + "-" + MaxNameLength + " karakter olmalı"; return false; }
             for (int i = 0; i < name.Length; i++)
                 if (!char.IsLetterOrDigit(name[i]) && !(name[i] == ' ' && name[i - 1] != ' ')) { error = "Adda yalnızca harf, rakam ve tek boşluk olabilir"; return false; }
+            if (NameFilter.Bad(name)) { error = "Bu ad kullanılamaz, başka bir ad seç"; return false; }
             PlayerName = name;
             return true;
         }

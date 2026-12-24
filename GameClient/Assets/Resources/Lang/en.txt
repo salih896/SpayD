@@ -1,4 +1,5 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~O köyü açarsan bu telefondaki bağlanmamış köye \(Sv (\d+)\) geri dönemezsin\.::If you open it, you cannot return to the unlinked village on this phone (Lv {1}).
 ~^en çok Sv (\d+)(?!\w)::up to Lv {1}
 ~^(Odun|Taş|Altın|Demir) saklar::Stores: {1}
 ~Bu işe uyan (\S+) parşömenin yok::You have no matching scroll for this job
@@ -1699,3 +1700,57 @@ Müzik: Kısık::Music: Low
 Müzik: Orta::Music: Medium
 Müzik: Tam::Music: Full
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::Test your defense: pick the soldiers, no rewards, your army is not spent. Guild members are controlled by the computer.
+E-POSTA İLE GİRİŞ::E-MAIL SIGN-IN
+E-posta ile giriş::Sign in with e-mail
+HESAP::ACCOUNT
+Köyün sunucuda saklanır. Bu e-postayla başka telefonda da açabilirsin.::Your village is saved on the server. You can open it on another phone with this e-mail.
+Emin misin? Çıkmak için tekrar bas::Are you sure? Tap again to sign out
+Bu telefondan çıkış yap::Sign out on this phone
+Bu e-postada kayıtlı köy::Village saved with this e-mail
+Yeni köy::New village
+O köyü aç::Open that village
+E-postanı bağla: telefonun değişse de köyün kaybolmaz. Parola yok, e-postana 6 haneli kod gelir.::Link your e-mail so you keep your village even if you change phones. No password: a 6-digit code is sent to your e-mail.
+Yeniden gönder::Resend
+Kod gönder::Send code
+Onayla::Confirm
+Kodu e-postandan yaz. Gelmediyse istenmeyen (spam) klasörüne bak.::Enter the code from your e-mail. If it did not arrive, check your spam folder.
+E-posta adresi geçersiz::Invalid e-mail address
+Kod gönderildi, e-postana bak::Code sent, check your e-mail
+E-postan bağlandı, köyün güvende::E-mail linked, your village is safe
+Çok sık denendi, biraz sonra dene::Too many tries, try again later
+İşlemler gönderilemedi, bağlantını kontrol edip tekrar dene::Your actions could not be sent. Check your connection and try again
+Köyün, adın, savaş kayıtların ve e-postan sunucudan, tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::Your village, name, battle records and e-mail are permanently deleted from the server, and all settings from this device. This cannot be undone.
+Bu telefondaki giriş geçersiz oldu.::The sign-in on this phone is no longer valid.
+Köyün silinmediyse Ayarlar > Hesap bölümünden e-postanla yeniden girebilirsin.::If your village was not deleted, sign in again with your e-mail in Settings > Account.
+E-posta ile giriş henüz açık değil::E-mail sign-in is not available yet
+E-posta gönderilemedi, biraz sonra dene::The e-mail could not be sent, try again later
+Kod yanlış ya da süresi doldu::The code is wrong or has expired
+Bu köy zaten başka bir e-postaya bağlı::This village is already linked to another e-mail
+Sunucuya bağlanıyor...::Connecting to the server...
+Bekleyen işlemler gönderiliyor::Sending pending actions
+Yarım kalan saldırın yenilgi sayıldı (uygulama savaşta kapandı).::Your unfinished attack counts as a defeat (the app closed during battle).
+işlemler bekliyor::actions waiting
+Giriş hatası::Sign-in error
+Kayıt hatası::Save error
+İnterneti aç::Turn on internet
+Sunucu kaydı okunamadı::The server save could not be read
+Sunucu işlemi kabul etmedi::The server did not accept the action
+Sunucudaki köyün yüklendi.::Your village was loaded from the server.
+Sunucudaki köyün yükleniyor.::Loading your village from the server.
+Bağlantı yok, işlemler bekliyor::No connection, actions waiting
+Sunucu hatası::Server error
+Çevrim içi::Online
+İşlemler gönderilemedi, saldırı başlamadı::Actions could not be sent, the attack did not start
+Saldırı başlamadı::The attack did not start
+sunucuya ulaşılamadı::server unreachable
+Savaş sonucu sunucuya yazılamadı::The battle result could not be saved on the server
+bağlantı yok::no connection
+Sunucu sonucu farklı::The server result differs
+Sunucunun sonucu geçerli.::The server result counts.
+Süren savaş var::A battle is in progress
+Kayıt başka yerde değişti::The village was changed on another device
+Davet kodu geçersiz::Invalid invite code
+Davet kodunu zaten kullandın::You have already used an invite code
+Davet kodu Sv 3'te kullanılır::Invite codes can be used from Lv 3
+Savaş süresi doldu::The battle time is over
+Bu ad kullanılamaz, başka bir ad seç::This name is not allowed, choose another

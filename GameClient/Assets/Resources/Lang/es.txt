@@ -1,4 +1,5 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~O köyü açarsan bu telefondaki bağlanmamış köye \(Sv (\d+)\) geri dönemezsin\.::Si la abres, no podrás volver a la aldea sin vincular de este teléfono (Nv {1}).
 ~^en çok Sv (\d+)(?!\w)::hasta nv. {1}
 ~^(Odun|Taş|Altın|Demir) saklar::Almacena: {1}
 ~Bu işe uyan (\S+) parşömenin yok::No tienes un pergamino para este trabajo
@@ -1699,3 +1700,57 @@ Müzik: Kısık::Música: Bajo
 Müzik: Orta::Música: Medio
 Müzik: Tam::Música: Alto
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::Prueba tu defensa: elige los soldados, sin recompensa, tu ejército no se gasta. Los miembros del gremio los controla el ordenador.
+E-POSTA İLE GİRİŞ::ENTRAR CON CORREO
+E-posta ile giriş::Entrar con correo
+HESAP::CUENTA
+Köyün sunucuda saklanır. Bu e-postayla başka telefonda da açabilirsin.::Tu aldea está guardada en el servidor. Con este correo puedes abrirla en otro teléfono.
+Emin misin? Çıkmak için tekrar bas::¿Seguro? Toca otra vez para salir
+Bu telefondan çıkış yap::Salir en este teléfono
+Bu e-postada kayıtlı köy::Aldea de este correo
+Yeni köy::Aldea nueva
+O köyü aç::Abrir esa aldea
+E-postanı bağla: telefonun değişse de köyün kaybolmaz. Parola yok, e-postana 6 haneli kod gelir.::Vincula tu correo y no perderás tu aldea al cambiar de teléfono. Sin contraseña: recibirás un código de 6 cifras.
+Yeniden gönder::Reenviar
+Kod gönder::Enviar código
+Onayla::Confirmar
+Kodu e-postandan yaz. Gelmediyse istenmeyen (spam) klasörüne bak.::Escribe el código del correo. Si no llegó, mira en la carpeta de spam.
+E-posta adresi geçersiz::Correo no válido
+Kod gönderildi, e-postana bak::Código enviado, mira tu correo
+E-postan bağlandı, köyün güvende::Correo vinculado, tu aldea está a salvo
+Çok sık denendi, biraz sonra dene::Demasiados intentos, prueba más tarde
+İşlemler gönderilemedi, bağlantını kontrol edip tekrar dene::No se enviaron las acciones. Revisa la conexión e inténtalo de nuevo
+Köyün, adın, savaş kayıtların ve e-postan sunucudan, tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::Tu aldea, nombre, batallas y correo se borran para siempre del servidor, y los ajustes de este dispositivo. No se puede deshacer.
+Bu telefondaki giriş geçersiz oldu.::La sesión de este teléfono ya no es válida.
+Köyün silinmediyse Ayarlar > Hesap bölümünden e-postanla yeniden girebilirsin.::Si tu aldea no se borró, entra de nuevo con tu correo en Ajustes > Cuenta.
+E-posta ile giriş henüz açık değil::La entrada con correo aún no está disponible
+E-posta gönderilemedi, biraz sonra dene::No se pudo enviar el correo, prueba más tarde
+Kod yanlış ya da süresi doldu::Código incorrecto o caducado
+Bu köy zaten başka bir e-postaya bağlı::Esta aldea ya está vinculada a otro correo
+Sunucuya bağlanıyor...::Conectando con el servidor...
+Bekleyen işlemler gönderiliyor::Enviando acciones pendientes
+Yarım kalan saldırın yenilgi sayıldı (uygulama savaşta kapandı).::Tu ataque sin terminar cuenta como derrota (la app se cerró en combate).
+işlemler bekliyor::acciones en espera
+Giriş hatası::Error al entrar
+Kayıt hatası::Error de guardado
+İnterneti aç::Activa internet
+Sunucu kaydı okunamadı::No se pudo leer el guardado del servidor
+Sunucu işlemi kabul etmedi::El servidor no aceptó la acción
+Sunucudaki köyün yüklendi.::Tu aldea se cargó desde el servidor.
+Sunucudaki köyün yükleniyor.::Cargando tu aldea desde el servidor.
+Bağlantı yok, işlemler bekliyor::Sin conexión, acciones en espera
+Sunucu hatası::Error del servidor
+Çevrim içi::En línea
+İşlemler gönderilemedi, saldırı başlamadı::No se enviaron las acciones, el ataque no empezó
+Saldırı başlamadı::El ataque no empezó
+sunucuya ulaşılamadı::servidor no disponible
+Savaş sonucu sunucuya yazılamadı::No se guardó el resultado en el servidor
+bağlantı yok::sin conexión
+Sunucu sonucu farklı::El resultado del servidor es distinto
+Sunucunun sonucu geçerli.::Vale el resultado del servidor.
+Süren savaş var::Hay una batalla en curso
+Kayıt başka yerde değişti::La aldea cambió en otro dispositivo
+Davet kodu geçersiz::Código de invitación no válido
+Davet kodunu zaten kullandın::Ya usaste un código de invitación
+Davet kodu Sv 3'te kullanılır::El código se usa desde Nv 3
+Savaş süresi doldu::Se acabó el tiempo de batalla
+Bu ad kullanılamaz, başka bir ad seç::Ese nombre no está permitido, elige otro

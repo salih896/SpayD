@@ -19,8 +19,12 @@ namespace GameClient
     public sealed partial class VillageBootstrap
     {
         private static bool online; // açılışta PlayerPrefs'ten okunur; değişince oyun yeniden yüklenir
-        private const string DefaultServerUrl = "http://127.0.0.1:5007"; // shortcut: yalnızca yerel sunucu; 7d'de gerçek adres + HTTPS
+        private const string DefaultServerUrl = "http://127.0.0.1:5007"; // test sürümü; mağaza sürümü StoreServerUrl kullanır
+#if STORE_BUILD
+        private static string ServerUrl => StoreServerUrl;
+#else
         private static string ServerUrl => PlayerPrefs.GetString("srv_url", DefaultServerUrl).TrimEnd('/');
+#endif
         private string srvUrlEdit; // test araçlarında sunucu adresi (telefon → bilgisayardaki deneme sunucusu)
 
         [Serializable] private class SrvAct { public long t; public string a; }
@@ -31,7 +35,7 @@ namespace GameClient
             public string error, playerId, secret, token, data, battleId, save;
             public int version, failedAt, targetLevel, difficulty, targetSeed, seed, stars, damagePct;
             public bool victory, already;
-            public string target, name, code; public int extraLoot, count, rank;
+            public string target, name, code, email; public int extraLoot, count, rank, level; public bool linked;
             public SrvTop[] top; public SrvRaid[] raids;
         }
         [Serializable] private class SrvTop { public string name; public int level, trophies; public bool me; }
@@ -68,7 +72,7 @@ namespace GameClient
         }
 
 #if STORE_BUILD
-        private static void ReadOnlineFlag() { online = false; } // sunucu açılana kadar: test sürümünden kalan ayar oyunu "BAĞLANTI YOK" ekranında kilitlemesin
+        private static void ReadOnlineFlag() { online = StoreServerUrl.Length > 0; } // adres yoksa çevrim dışı sürüm: oyun "BAĞLANTI YOK" ekranında kilitlenmesin
 #else
         private static void ReadOnlineFlag() { online = PlayerPrefs.GetInt("online", 0) == 1; }
 #endif
@@ -160,7 +164,13 @@ namespace GameClient
             if (id.Length > 0)
             {
                 yield return Send("POST", "/v1/auth/login", "{\"playerId\":" + J(id) + ",\"secret\":" + J(secret) + "}", (c, x) => { code = c; r = x; }, 5);
-                if (code == 401) id = ""; // sunucuda bu hesap yok (veritabanı sıfırlandı): yeni misafir hesap
+                if (code == 200) SrvEmail = r.email;
+                if (code == 401) // hesap silinmiş ya da bu cihazın girişi düşmüş: yeni misafir köy; e-postalı köye girişle dönülür
+                {
+                    id = ""; pending.Clear(); inflightId = null; SaveQueue();
+                    if (SrvEmail.Length > 0) popups.Add("Bu telefondaki giriş geçersiz oldu.\nKöyün silinmediyse Ayarlar > Hesap bölümünden e-postanla yeniden girebilirsin.");
+                    SrvEmail = "";
+                }
             }
             if (id.Length == 0)
             {
@@ -201,8 +211,9 @@ namespace GameClient
             bool noNet = Application.internetReachability == NetworkReachability.NotReachable;
             string btn = srvBusy ? "Bağlanıyor..." : noNet ? "İnterneti aç" : "Yeniden bağlan";
             if (PressBtn(new Rect(x + bw * 0.2f, y + 140f, bw * 0.6f, 60f), "<size=20><b>" + btn + "</b></size>", UiTheme.BtnUpgrade) && !srvBusy && !noNet) StartCoroutine(Connect());
-            // test sürümü: yanlış adreste kalmamak için çevrim içi mod kapatılabilir (7d'de kalkar)
+#if !STORE_BUILD // yanlış adreste kalmamak için
             if (PressBtn(new Rect(x + bw * 0.2f, y + 214f, bw * 0.6f, 44f), "Çevrim içi modu kapat (test)", GUI.skin.button)) SetOnline(false);
+#endif
         }
 
         /// <summary>Sunucunun kaydını yükler; kayıttan bu yana geçen süre her zamanki gibi ilerletilir.</summary>
@@ -319,11 +330,14 @@ namespace GameClient
             Adopt(r.save, r.version);
         }
 
-        /// <summary>Hesap silme: sunucudaki hesap ve köy de silinir (mağaza şartı).</summary>
+        /// <summary>Hesap silme (mağaza şartı): sunucu silmeyi onaylamadan cihazdaki kayıt silinmez, "silindi" denmez.</summary>
         private IEnumerator DeleteServerAccount()
         {
-            if (srvToken == null) yield break;
-            yield return Send("DELETE", "/v1/account", null, (c, x) => { });
+            while (srvBusy) yield return null;
+            srvBusy = true; long code = 0;
+            yield return Send("DELETE", "/v1/account", null, (c, x) => code = c);
+            srvBusy = false;
+            if (code == 204) DeleteAccount(); else Notice("Silme tamamlanamadı, tekrar dene");
         }
 
         private void SetOnline(bool on)

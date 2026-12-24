@@ -1,4 +1,5 @@
 # türkçe::çeviri   (~ ile başlayan satır: kalıp; {1} = yakalanan parça)
+~O köyü açarsan bu telefondaki bağlanmamış köye \(Sv (\d+)\) geri dönemezsin\.::إذا فتحتها فلن تتمكن من العودة إلى القرية غير المرتبطة على هذا الهاتف (مستوى {1}).
 ~^en çok Sv (\d+)(?!\w)::حتى المستوى {1}
 ~^(Odun|Taş|Altın|Demir) saklar::يخزن: {1}
 ~Bu işe uyan (\S+) parşömenin yok::ليس لديك مخطوطة مناسبة لهذا العمل
@@ -1699,3 +1700,57 @@ Müzik: Kısık::الموسيقى: منخفض
 Müzik: Orta::الموسيقى: متوسط
 Müzik: Tam::الموسيقى: كامل
 Savunmanı dene: askerleri sen seç, ödül yok, ordun harcanmaz. Lonca üyeleri bilgisayar tarafından yönetilir.::اختبر دفاعك: اختر الجنود، لا مكافأة، ولا يُستهلك جيشك. أعضاء النقابة يديرهم الحاسوب.
+E-POSTA İLE GİRİŞ::الدخول بالبريد
+E-posta ile giriş::الدخول بالبريد
+HESAP::الحساب
+Köyün sunucuda saklanır. Bu e-postayla başka telefonda da açabilirsin.::قريتك محفوظة على الخادم. يمكنك فتحها على هاتف آخر بهذا البريد.
+Emin misin? Çıkmak için tekrar bas::هل أنت متأكد؟ اضغط مجددا للخروج
+Bu telefondan çıkış yap::الخروج من هذا الهاتف
+Bu e-postada kayıtlı köy::القرية المسجلة بهذا البريد
+Yeni köy::قرية جديدة
+O köyü aç::افتح تلك القرية
+E-postanı bağla: telefonun değişse de köyün kaybolmaz. Parola yok, e-postana 6 haneli kod gelir.::اربط بريدك حتى لا تفقد قريتك عند تغيير الهاتف. لا كلمة مرور: يصلك رمز من 6 أرقام.
+Yeniden gönder::أعد الإرسال
+Kod gönder::أرسل الرمز
+Onayla::تأكيد
+Kodu e-postandan yaz. Gelmediyse istenmeyen (spam) klasörüne bak.::اكتب الرمز من بريدك. إذا لم يصل فراجع مجلد الرسائل المزعجة.
+E-posta adresi geçersiz::عنوان البريد غير صالح
+Kod gönderildi, e-postana bak::أرسل الرمز، راجع بريدك
+E-postan bağlandı, köyün güvende::تم ربط البريد، قريتك بأمان
+Çok sık denendi, biraz sonra dene::محاولات كثيرة، حاول لاحقا
+İşlemler gönderilemedi, bağlantını kontrol edip tekrar dene::تعذر إرسال العمليات. تحقق من الاتصال وحاول مجددا
+Köyün, adın, savaş kayıtların ve e-postan sunucudan, tüm ayarların bu cihazdan kalıcı olarak silinir. Geri alınamaz.::تحذف قريتك واسمك وسجل معاركك وبريدك من الخادم نهائيا، وكل الإعدادات من هذا الجهاز. لا يمكن التراجع.
+Bu telefondaki giriş geçersiz oldu.::لم يعد الدخول على هذا الهاتف صالحا.
+Köyün silinmediyse Ayarlar > Hesap bölümünden e-postanla yeniden girebilirsin.::إذا لم تحذف قريتك فادخل مجددا ببريدك من الإعدادات > الحساب.
+E-posta ile giriş henüz açık değil::الدخول بالبريد غير متاح بعد
+E-posta gönderilemedi, biraz sonra dene::تعذر إرسال البريد، حاول لاحقا
+Kod yanlış ya da süresi doldu::الرمز خاطئ أو انتهت صلاحيته
+Bu köy zaten başka bir e-postaya bağlı::هذه القرية مرتبطة ببريد آخر
+Sunucuya bağlanıyor...::جار الاتصال بالخادم...
+Bekleyen işlemler gönderiliyor::جار إرسال العمليات المعلقة
+Yarım kalan saldırın yenilgi sayıldı (uygulama savaşta kapandı).::احتسب هجومك غير المكتمل خسارة (أغلق التطبيق أثناء المعركة).
+işlemler bekliyor::عمليات قيد الانتظار
+Giriş hatası::خطأ في الدخول
+Kayıt hatası::خطأ في الحفظ
+İnterneti aç::شغل الإنترنت
+Sunucu kaydı okunamadı::تعذرت قراءة حفظ الخادم
+Sunucu işlemi kabul etmedi::لم يقبل الخادم العملية
+Sunucudaki köyün yüklendi.::تم تحميل قريتك من الخادم.
+Sunucudaki köyün yükleniyor.::جار تحميل قريتك من الخادم.
+Bağlantı yok, işlemler bekliyor::لا اتصال، عمليات قيد الانتظار
+Sunucu hatası::خطأ في الخادم
+Çevrim içi::متصل
+İşlemler gönderilemedi, saldırı başlamadı::تعذر إرسال العمليات، لم يبدأ الهجوم
+Saldırı başlamadı::لم يبدأ الهجوم
+sunucuya ulaşılamadı::تعذر الوصول إلى الخادم
+Savaş sonucu sunucuya yazılamadı::تعذر حفظ نتيجة المعركة على الخادم
+bağlantı yok::لا اتصال
+Sunucu sonucu farklı::نتيجة الخادم مختلفة
+Sunucunun sonucu geçerli.::نتيجة الخادم هي المعتمدة.
+Süren savaş var::هناك معركة جارية
+Kayıt başka yerde değişti::تغيرت القرية على جهاز آخر
+Davet kodu geçersiz::رمز الدعوة غير صالح
+Davet kodunu zaten kullandın::لقد استخدمت رمز دعوة من قبل
+Davet kodu Sv 3'te kullanılır::يستخدم رمز الدعوة من المستوى 3
+Savaş süresi doldu::انتهى وقت المعركة
+Bu ad kullanılamaz, başka bir ad seç::هذا الاسم غير مسموح، اختر اسما آخر

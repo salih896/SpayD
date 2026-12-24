@@ -587,6 +587,8 @@ namespace GameCore.Tests
             foreach (var bad in new[] { null, "", "ab", "   ab   ", "çok uzun bir oyuncu adı", "a  b c", "ad\nxp 999999", "ad;sil", "<b>ad</b>" })
                 Assert.IsFalse(g.TrySetPlayerName(bad, out _), bad);
             Assert.AreEqual("Köy Reisi", g.PlayerName);
+            foreach (var rude in new[] { "Orospu", "0r0spu 5", "S i k t i r", "Admin", "FUCK you", "Amk" }) Assert.IsFalse(g.TrySetPlayerName(rude, out _), rude);
+            foreach (var fine in new[] { "Klasik", "Nazım", "Badminton", "Pınar", "I am King", "Köy Reisi", "İbrahim", "Göktürk" }) Assert.IsTrue(g.TrySetPlayerName(fine, out var e2), fine + e2);
             Assert.IsTrue(g.TrySetPlayerName("  Şahin Göz 7 ", out var err), err);
             g.PlayerId = "0123456789abcdef";
             var h = GameSave.Load(GameSave.Save(g, 1), ResourceConfig.CreateDefault(), out _);
