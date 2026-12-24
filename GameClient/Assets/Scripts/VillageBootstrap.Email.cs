@@ -66,6 +66,7 @@ namespace GameClient
             mailBusy = true; long code = 0; SrvResp r = null;
             yield return Send("POST", "/v1/auth/email/verify", "{\"email\":" + J(mailInput.Trim()) + ",\"code\":" + J(codeInput.Trim()) + "}", (c, x) => { code = c; r = x; });
             mailBusy = false;
+            if (code == 401) { srvReady = false; srvNextConnect = 0f; yield break; } // oturum dolmuş: oyun yeniden bağlanır, aynı kod tekrar onaylanır
             if (code != 200) { Notice(MailError(code, r)); yield break; }
             codeSent = false; codeInput = "";
             if (r.playerId != PlayerPrefs.GetString("srv_id", "")) { mailFound = r; yield break; }

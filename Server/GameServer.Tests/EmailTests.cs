@@ -78,6 +78,18 @@ public class EmailTests
     }
 
     [Fact]
+    public async Task OturumuDolanMisafir_BosKoyeBaglanmaz_YenidenGirinceAyniKodlaBaglanir()
+    {
+        using var f = new App(); string email = NewMail(); var c = f.CreateClient();
+        var guest = await Json(await c.PostAsJsonAsync("/v1/auth/guest", new { name = "Uyuyan" })); Use(c, guest);
+        f.Clock.Now += TimeSpan.FromHours(25);
+        Assert.Equal(HttpStatusCode.Unauthorized, (await Verify(f, c, email)).StatusCode);
+        Use(c, await Json(await c.PostAsJsonAsync("/v1/auth/login", new { playerId = guest.GetProperty("playerId").GetString(), secret = guest.GetProperty("secret").GetString() })));
+        var j = await Json(await c.PostAsJsonAsync("/v1/auth/email/verify", new { email, code = f.Mail.Code }));
+        Assert.Equal(guest.GetProperty("playerId").GetString(), j.GetProperty("playerId").GetString());
+    }
+
+    [Fact]
     public async Task Kod_TekKullanimlik_SureliVe5Denemelik()
     {
         using var f = new App(); var c = f.CreateClient(); string email = NewMail();

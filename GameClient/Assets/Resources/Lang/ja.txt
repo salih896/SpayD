@@ -1754,3 +1754,4 @@ Davet kodunu zaten kullandın::招待コードは使用済みです
 Davet kodu Sv 3'te kullanılır::招待コードはLv 3から使えます
 Savaş süresi doldu::戦闘時間が終了しました
 Bu ad kullanılamaz, başka bir ad seç::この名前は使えません。別の名前を選んでください
+Uygunsuz ad bildir::不適切な名前を通報

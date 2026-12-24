@@ -74,6 +74,7 @@ public static class EmailAuth
         {
             if (Clean(req?.Email) is not string email) return Results.BadRequest(new { error = "E-posta adresi geçersiz" });
             var t = now(ctx);
+            if (ctx.Request.Headers.ContainsKey("Authorization") && me(ctx) == null) return Results.Unauthorized(); // oturumu dolan misafir tanınmayıp boş köye bağlanmasın; kod harcanmaz
             string code = (req.Code ?? "").Trim();
             byte[] want;
             await using (var c = db.Source.CreateCommand("UPDATE email_codes SET attempts = attempts + 1 WHERE email = $1 AND expires > $2 AND attempts < 5 RETURNING code_hash"))

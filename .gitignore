@@ -25,3 +25,5 @@ GameClient/.vscode/
 Server/.env
 Server/GameServer/appsettings.Development.json
 Server/deploy/.env
+*.keystore
+*.jks

@@ -1,35 +1,52 @@
-# Mağaza kontrol listesi (15.12.2026)
+# Mağaza kontrol listesi ve form cevapları (25.12.2026, çevrim içi sürüm)
 
-## Hazır
-- Google Play paketi: `Tools > Android > AAB Olustur (Play)`; hedef API 36 (31.08.2026'dan beri zorunlu), arm64, 16 KB sayfa uyumlu, oyun kategorisi, test araçları ve çevrim içi "Oyuncular" sekmesi yok.
-- iOS Xcode projesi: `Tools > iOS > Xcode Projesi Olustur`; iOS 15+, PrivacyInfo, ITSAppUsesNonExemptEncryption=false, 1024 simge, 10 dil bildirilir.
-- Uygulama içi: gizlilik, koşullar, lisanslar, hesap/veri silme, çark şansları.
-- Görseller: `play-icon-512.png`, `play-feature-1024x500.png`, `ekran/` klasöründe mağaza ölçülerinde ekran görüntüleri.
-- Gizlilik sayfası: `gizlilik.html` (10 dil, tek dosya). Yayınlanmadı; bir siteye koyup adresini yaz.
-- Elmas fiyatları ve satış adımları: `ELMAS-SATIS-REHBERI.md`.
+Mağazaya giden sürüm internetle oynanır: köy sunucuda saklanır, e-postayla giriş vardır, gerçek oyunculara saldırılır. `ALAN` yerine kendi sunucu adresin gelir, ör. `api.alanadin.com`.
 
-## Senden gerekenler (adım adım: `YAYIN-ADIMLARI.md`)
-1. Oyun adı ve paket kimliği (ilk yayından sonra değişmez).
-2. Destek e-postası ve herkese açık gizlilik sayfası adresi: `VillageBootstrap.Menu.cs` içindeki `SupportEmail`, `PrivacyUrl`.
-3. Google Play Console ve Apple Developer hesabı (ücretli, kimlik doğrulamalı).
-4. İmza anahtarı. Parolayı sen belirle, depoya koyma, yedekle (kaybolursa güncelleme zorlaşır):
-   `keytool -genkeypair -v -keystore koy.keystore -alias koy -keyalg RSA -keysize 4096 -validity 10000`
-   Sonra KOY_KEYSTORE, KOY_KEYSTORE_PASS, KOY_KEY_ALIAS, KOY_KEY_PASS ortam değişkenleriyle AAB üret.
-5. iOS derleme ve yükleme için Mac + Xcode 26 (ya da bulut Mac).
-6. Google Play: yeni kişisel hesapta 12 kişiyle 14 gün kapalı test şart (kaynak: support.google.com/googleplay/android-developer/answer/14151465). 12 Android kullanıcısını şimdiden bul.
+## Koşullar ve durumu
 
-## Konsol cevapları (bu sürüm için)
-- İzinler (pakette ölçüldü, 15.12.2026): INTERNET ve ACCESS_NETWORK_STATE de var (Unity ağ kodu ekliyor); mağaza sürümünde çevrim içi mod kapalı olduğu için hiçbir yere bağlanılmaz.
-- İzinler (12.12.2026): yerel bildirim için POST_NOTIFICATIONS (Android 13+) ve ilk zafer titreşimi için VIBRATE eklendi. Bildirimler cihazda kurulur, veri göndermez.
-- Play Veri güvenliği: veri toplanmıyor, paylaşılmıyor. Apple App Privacy: Data Not Collected.
-- Reklam: yok. Uygulama içi satın alma: yok. Hesap: yerel misafir, uygulama içinden silinir.
-- İçerik derecelendirme: çizgi film tarzı şiddet. Rastgele ödüllü çark var (gerçek para yok): soruda "evet, rastgele öğe" diye doğru cevapla.
-- Hedef kitle: 13+ önerilir. Çocuk seçilirse Aileler politikası da geçerli olur.
-- Şifreleme: yalnızca işletim sistemi, muaf.
-- Apple yaş soruları (Eylül 2026'dan beri zorunlu): sosyal medya hayır, sohbet hayır, kullanıcı içeriği hayır, konum hayır, reklam hayır, ganimet kutusu hayır (gerçek para yok; elmas satışı açılınca evet olur).
+| Mağaza koşulu | Durum |
+|---|---|
+| Google: hedef API 36, 64 bit, 16 KB sayfa | Hazır |
+| Google: imzalı yayın dosyası (AAB) | Senin imza anahtarın gerekiyor |
+| Google ve Apple: uygulama içinden hesap silme | Hazır (Ayarlar > Hesap) |
+| Google: uygulamayı silmiş kişi için web'den hesap silme | Hazır; sunucu açılınca yayında: `https://ALAN/hesap-sil.html` |
+| Gizlilik politikası (web + oyun içi, 10 dil) | Hazır: `https://ALAN/gizlilik.html` |
+| Kullanım koşulları (web + oyun içi, 10 dil) | Hazır: `https://ALAN/kosullar.html` |
+| Apple: destek sayfası | Hazır: `https://ALAN/` (destek e-postanı kurulum sorar) |
+| Apple: gizlilik bildirimi (PrivacyInfo) | Hazır: e-posta, oyuncu kimliği, oyun içeriği; izleme yok |
+| Apple 4.8: Apple ile giriş | Gerekmez: yalnız kendi e-posta girişimiz var, Google/Facebook girişi yok |
+| Apple 1.2: kullanıcı adları | Hazır: küfür süzgeci (istemci + sunucu), "Uygunsuz ad bildir" düğmesi, destek adresi |
+| Çarkın şanslarını gösterme | Hazır (oyun içinde yazıyor) |
+| Google: yeni kişisel hesapta 12 kişi, kesintisiz 14 gün kapalı test | **Senin işin, en uzun süren adım** ([kural](https://support.google.com/googleplay/android-developer/answer/14151465)) |
 
-## Yayından önce eksik kalanlar
-- Gerçek cihazda deneme (Android ve iOS).
-- Google/Apple girişi ve bulut kaydı: sunucu (Aşama 7). Google girişi eklenirse iOS'ta Apple ile giriş de gerekir.
-- Elmas satışı: Play Billing / StoreKit + sunucu doğrulaması. Açılınca veri güvenliği, gizlilik metni ve derecelendirme yeniden doldurulur.
-- Gizlilik ve koşul metinleri taslaktır; yayından önce bir hukukçuya okut.
+## Play Console: Veri güvenliği formu
+- Uygulama kullanıcı verisi topluyor mu? **Evet.** Paylaşıyor mu? **Hayır.** (Kodu gönderen Brevo ile sunucunun durduğu DigitalOcean hizmet sağlayıcıdır; Google bunu paylaşım saymaz.)
+- Aktarımda şifreli mi? **Evet** (HTTPS). Kullanıcı verisini sildirebilir mi? **Evet**: `https://ALAN/hesap-sil.html`.
+- Toplanan türler (hepsi "toplanıyor"; amaç: **uygulama işlevi** ve **hesap yönetimi**):
+  - Kişisel bilgiler > **E-posta adresi**: isteğe bağlı.
+  - Kişisel bilgiler > **Ad** (oyuncu takma adı): isteğe bağlı.
+  - Kişisel bilgiler > **Kullanıcı kimlikleri** (oyuncu kimliği): zorunlu.
+  - Uygulama etkinliği > **Uygulama etkileşimleri** (köy ve savaş kayıtları): zorunlu.
+- Konum, kişiler, fotoğraf, cihaz kimliği, reklam kimliği: **Hayır.**
+
+## Play Console: diğer formlar
+- Uygulama erişimi: **"Tüm işlevler özel erişim olmadan kullanılabilir"** (oyun misafir olarak açılır; e-posta isteğe bağlı).
+- Reklam: **Hayır.** Uygulama içi satın alma: **Hayır** (elmas satışı kapalı).
+- Hedef kitle: **13 yaş ve üstü.** Çocuk seçme; Aileler politikası devreye girer.
+- İçerik derecelendirme: çizgi film şiddeti **evet**, kan **hayır**, kullanıcılar etkileşir mi **evet** (birbirinin adını ve köyünü görür; sohbet yok), konum paylaşımı **hayır**, rastgele öğe **evet** (gerçek para yok), kumar **hayır**.
+- İzinler: internet, bildirim (Android 13+ sorar), titreşim.
+
+## App Store Connect
+- "Data Used to Track You": **hiçbiri.**
+- "Data Linked to You": **Email Address**, **User ID**, **Gameplay Content**. Amaç: yalnız **App Functionality**.
+- Şifreleme: yalnız işletim sisteminin HTTPS'i, muaf (pakette bildiriliyor).
+- Yaş soruları: çizgi film şiddeti evet (hafif); sohbet hayır; kullanıcı içeriği yalnız takma ad ve köy düzeni; ganimet kutusu hayır (gerçek para yok); reklam hayır.
+- İnceleme notu (yapıştır): `No login is required: the game opens as a guest. E-mail sign-in is optional (Settings > Account) and uses a 6-digit code. Account deletion: Settings > Account > Delete my account and data. An Internet connection is required.`
+
+## Senden gerekenler
+Sırayla ve tek listede: [YAPILACAKLAR.md](../YAPILACAKLAR.md).
+
+## Kontrol edilmemiş olanlar
+- Gerçek telefonda uzun deneme. iOS'ta hiç çalıştırılmadı (Mac gerekiyor).
+- Brevo ile gerçek posta gönderimi (anahtar yok; akış bu bilgisayarda denendi).
+- Gizlilik ve koşul metinlerini bir hukukçu okumadı.

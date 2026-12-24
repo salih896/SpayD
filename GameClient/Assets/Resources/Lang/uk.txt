@@ -1754,3 +1754,4 @@ Davet kodunu zaten kullandın::Ти вже використав код запр�
 Davet kodu Sv 3'te kullanılır::Код запрошення доступний з Рів 3
 Savaş süresi doldu::Час бою вийшов
 Bu ad kullanılamaz, başka bir ad seç::Це ім'я недоступне, обери інше
+Uygunsuz ad bildir::Поскаржитися на ім'я

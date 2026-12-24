@@ -1754,3 +1754,4 @@ Davet kodunu zaten kullandın::你已使用过邀请码
 Davet kodu Sv 3'te kullanılır::邀请码 3 级后可用
 Savaş süresi doldu::战斗时间已到
 Bu ad kullanılamaz, başka bir ad seç::该名字不可用,请换一个
+Uygunsuz ad bildir::举报不当名字

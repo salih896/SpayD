@@ -1754,3 +1754,4 @@ Davet kodunu zaten kullandın::Tu as déjà utilisé un code d'invitation
 Davet kodu Sv 3'te kullanılır::Code d'invitation utilisable dès Nv 3
 Savaş süresi doldu::Temps de combat écoulé
 Bu ad kullanılamaz, başka bir ad seç::Ce nom n'est pas autorisé, choisis-en un autre
+Uygunsuz ad bildir::Signaler un nom

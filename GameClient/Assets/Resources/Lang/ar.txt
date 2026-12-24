@@ -1754,3 +1754,4 @@ Davet kodunu zaten kullandın::لقد استخدمت رمز دعوة من قبل
 Davet kodu Sv 3'te kullanılır::يستخدم رمز الدعوة من المستوى 3
 Savaş süresi doldu::انتهى وقت المعركة
 Bu ad kullanılamaz, başka bir ad seç::هذا الاسم غير مسموح، اختر اسما آخر
+Uygunsuz ad bildir::الإبلاغ عن اسم

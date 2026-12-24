@@ -286,6 +286,8 @@ namespace GameClient
                 GUI.Label(new Rect(250f, row.y + 4f, cw - 280f, 24f), "<size=13>Sv " + p.level + "   Kupa " + p.trophies + "</size>");
             }
             GUI.EndScrollView();
+            if (SupportEmail.Length > 0 && GUI.Button(new Rect(a.x + cw - 172f, a.y - 2f, 150f, 27f), "<size=12>Uygunsuz ad bildir</size>")) // Apple 1.2: bildirme yolu
+                Application.OpenURL("mailto:" + SupportEmail + "?subject=" + Uri.EscapeDataString(Lang.T("Uygunsuz ad bildir")) + "&body=" + Uri.EscapeDataString("Oyuncu adı / Player name: \nID: " + MyId));
             float x = a.x + cw + 12f;
             if (PressBtn(new Rect(x, a.y, cw, 52f), "<size=17>GERÇEK RAKİBE SALDIR</size>", UiTheme.BtnRed)) { tab = Tab.Attack; attackMode = 0; return; } // köyü ve geçme ücretini saldırı ekranı yönetir (karar #188)
             GUI.Label(new Rect(x, a.y + 60f, cw, 24f), "<size=15><b><color=#ffd560>KÖYÜNE SALDIRANLAR</color></b></size>");

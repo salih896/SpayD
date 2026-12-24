@@ -1754,3 +1754,4 @@ Davet kodunu zaten kullandın::You have already used an invite code
 Davet kodu Sv 3'te kullanılır::Invite codes can be used from Lv 3
 Savaş süresi doldu::The battle time is over
 Bu ad kullanılamaz, başka bir ad seç::This name is not allowed, choose another
+Uygunsuz ad bildir::Report a bad name
