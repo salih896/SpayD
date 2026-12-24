@@ -1756,3 +1756,4 @@ Savaş süresi doldu::Temps de combat écoulé
 Bu ad kullanılamaz, başka bir ad seç::Ce nom n'est pas autorisé, choisis-en un autre
 Uygunsuz ad bildir::Signaler un nom
 E-postanı bağla: köyün kaybolmasın::Associe ton e-mail : garde ton village
+Oynayarak kullanım koşullarını kabul edersin.::En jouant, tu acceptes les conditions d'utilisation.

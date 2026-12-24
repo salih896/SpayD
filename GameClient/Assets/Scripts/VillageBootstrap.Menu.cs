@@ -47,7 +47,7 @@ namespace GameClient
             if (PressBtn(new Rect(x, y + 88f, bw, 50f), "<size=18>Ayarlar</size>", GUI.skin.button)) OpenMenu(0);
             if (PressBtn(new Rect(x, y + 148f, bw, 42f), "<size=15>Gizlilik ve koşullar</size>", GUI.skin.button)) OpenMenu(2);
             if (PressBtn(new Rect(w - 196f, 12f, 180f, 40f), "<size=15>" + Lang.Name + "  ></size>", GUI.skin.button)) showLang = true;
-            GUI.Label(new Rect(0f, h - 30f, w, 24f), "<size=12><color=#c8d4e8>Sürüm " + Application.version + "</color></size>", UiTheme.Center);
+            GUI.Label(new Rect(0f, h - 44f, w, 40f), "<size=12><color=#c8d4e8>Sürüm " + Application.version + "\nOynayarak kullanım koşullarını kabul edersin.</color></size>", UiTheme.Center);
         }
 
         // ---------- Dil seçimi (approved #134): ilk açılışta kendiliğinden; sonra başlangıç ekranından ya da Ayarlar'dan ----------

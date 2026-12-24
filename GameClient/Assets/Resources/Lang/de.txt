@@ -1756,3 +1756,4 @@ Savaş süresi doldu::Kampfzeit abgelaufen
 Bu ad kullanılamaz, başka bir ad seç::Dieser Name ist nicht erlaubt, wähle einen anderen
 Uygunsuz ad bildir::Namen melden
 E-postanı bağla: köyün kaybolmasın::E-Mail verknüpfen: Dorf sichern
+Oynayarak kullanım koşullarını kabul edersin.::Mit dem Spielen akzeptierst du die Nutzungsbedingungen.

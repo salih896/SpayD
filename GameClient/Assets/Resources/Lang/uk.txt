@@ -1756,3 +1756,4 @@ Savaş süresi doldu::Час бою вийшов
 Bu ad kullanılamaz, başka bir ad seç::Це ім'я недоступне, обери інше
 Uygunsuz ad bildir::Поскаржитися на ім'я
 E-postanı bağla: köyün kaybolmasın::Прив'яжи пошту: збережи село
+Oynayarak kullanım koşullarını kabul edersin.::Граючи, ти приймаєш умови використання.
