@@ -91,3 +91,4 @@ Aşağıdakiler KULLANICI OYNAYARAK İNCELEYECEK; tamamı yer tutucu/varsayımd�
 
 - ~~Asker yükseltme bedeli ve depo (12.12.2026)~~ **ÇÖZÜLDÜ (#173).**
 - **Bu notun üstündeki eski sayılar:** bot artık günlük baskınların %84'ünü savunuyor (önce 90'da 4); Normal hedeflere karşı bot zaferi %89. Baskın notu büyük ölçüde çözüldü.
+- ~~Depo kapasitesi, #167 ile çelişki (24.12.2026)~~ **ÇÖZÜLDÜ (#191).**

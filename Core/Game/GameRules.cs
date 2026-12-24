@@ -219,79 +219,68 @@ namespace GameCore.Game
             switch (t) { case ResourceType.Wood: return 1000; case ResourceType.Stone: return 600; case ResourceType.Gold: return 600; default: return 350; } // odun/taş 12.12.2026: depo asıl kapı
         }
 
+        /// <summary>Dolu depolar o seviyenin en pahalı yükseltmesinin yüzde kaçını alır (approved #191).</summary>
+        public const int DepotMarginPct = 120;
+
         /// <summary>
-        /// Depo kapasitesi. Altın/demir: Sv N, Sv N+1'in en pahalı yükseltmesini %10 payla alır (approved #155).
-        /// Odun/taş (kullanıcı isteği 12.12.2026 "oyun başlangıcında 2 tane yapı yükseltince odun az kalsın ... diğer köylü evleri açıldığında
-        /// 5-6 tane yapı geliştirebilsin full depo ile"): tipik oyuncunun dolu depoları o seviyede açık yapıların ortalama yükseltmesinden
-        /// başta ~2,3, 4. köylüyle (Sv25) ~5,5 tane alır. Tek depo + tipik Geniş Depolar araştırmasıyla da en pahalı yükseltme sığar: oyun tıkanmaz.
+        /// Tek deponun kapasitesi (approved #191, Clash of Clans düzeni): tipik oyuncunun dolu depoları (depo sayısı + Geniş Depolar araştırması dahil)
+        /// o seviyenin en pahalı yükseltmesini küçük payla alır; daha pahalısı için önce depo büyütülür. Sayılar üç anlamlı basamağa yukarı yuvarlanır.
         /// </summary>
         public static int DepotCapacity(ResourceType t, int depotLevel)
         {
             if (depotLevel <= 0) return 0;
-            if (t != ResourceType.Wood && t != ResourceType.Stone)
-                return Math.Max(0, (int)Math.Min(int.MaxValue / 4, (long)MaxUpgradeCost(t, depotLevel + 1) * 110 / 100) - BaseCapacity(t));
-            if (woodStoneDepot == null)
+            if (depotCache == null)
             {
-                // yükseltme kapasiteyi asla düşürmez: her seviye öncekinden en az %5 fazla (2. depo varsayımı Sv14/Sv20'de depo başına payı yarıya indiriyordu)
-                var c = new int[2, MaxLevel + 1];
-                for (int k = 0; k < 2; k++) for (int lv = 1; lv <= MaxLevel; lv++) c[k, lv] = (int)Math.Max(RawWoodStoneDepot((ResourceType)k, lv), (long)c[k, lv - 1] * 105 / 100);
-                woodStoneDepot = c;
+                var c = new int[4, MaxLevel + 1];
+                var cfg = ResourceConfig.CreateDefault();
+                foreach (ResourceType r in Enum.GetValues(typeof(ResourceType)))
+                    for (int lv = 1; lv <= MaxLevel; lv++)
+                    {
+                        int unlock = cfg.Get(r).UnlockLevel;
+                        long want = ((long)MaxUnlockedUpgradeCost(r, Math.Max(lv, unlock)) * DepotMarginPct / 100 * 1000 / (1000 + TypicalStoragePermille(lv)) - BaseCapacity(r)) / TypicalDepots(r, lv);
+                        // altın ve demir geç açılır, depoları Sv1'den başlar: ilk seviyeler kendi bina seviyesinin bedelini izler, oyuncu birkaç yükseltmede yetişir
+                        if (r == ResourceType.Gold || r == ResourceType.Iron) want = Math.Min(want, (long)MaxUpgradeCost(r, lv + 1) * 110 / 100 - BaseCapacity(r));
+                        else if (lv < unlock) want = 0;
+                        // depo yükseltmek kapasiteyi asla düşürmez (2. depo açılınca depo başına pay yarıya iner)
+                        c[(int)r, lv] = (int)Math.Max(Math.Max(300L * lv, want), (long)c[(int)r, lv - 1] * 105 / 100);
+                    }
+                depotCache = c;
             }
-            return woodStoneDepot[(int)t, Math.Min(depotLevel, MaxLevel)];
+            return RoundUp3(depotCache[(int)t, Math.Min(depotLevel, MaxLevel)]);
         }
 
-        private static int[,] woodStoneDepot;
+        private static int[,] depotCache;
 
-        private static int RawWoodStoneDepot(ResourceType t, int d)
-        {
-            int sp = 1000 + TypicalStoragePermille(d);
-            long typ = (long)TypicalUpgradeCost(t, d) * UpgradesPerDepotX10(d) / 10 * 1000 / sp; // araştırma bonusu öncesi tipik toplam
-            long perDepot = (typ - BaseCapacity(t)) / TypicalDepots(t, d);
-            long solo = (long)MaxUnlockedUpgradeCost(t, d) * 105 / 100 * 1000 / sp - BaseCapacity(t);
-            return (int)Math.Min(int.MaxValue / 4, Math.Max(300L * d, Math.Max(perDepot, solo)));
-        }
-
-        /// <summary>Dolu depoların alacağı ortalama yükseltme sayısı ×10: Sv4'e kadar 2,3, Sv25'te (4. köylü) 5,5.</summary>
-        public static int UpgradesPerDepotX10(int depotLevel) => 23 + 32 * Math.Min(21, Math.Max(0, depotLevel - 4)) / 21;
+        private static int RoundUp3(int v) { int p = 1; while (v / p >= 1000) p *= 10; return (v + p - 1) / p * p; }
 
         /// <summary>Tipik oyuncunun Geniş Depolar bonusu (‰): Akademi oyuncudan ~4 seviye geride, araştırma 2 seviyede bir +%4.</summary>
         public static int TypicalStoragePermille(int level) => 40 * Math.Min(15, Math.Max(0, (level - 4) / 2));
 
-        /// <summary>Tipik depo sayısı: 2. kereste deposu ~Sv14, 2. taş deposu ~Sv20 (Ekonomi araştırması).</summary>
-        public static int TypicalDepots(ResourceType t, int level) => (t == ResourceType.Wood && level >= 14) || (t == ResourceType.Stone && level >= 20) ? 2 : 1;
+        /// <summary>Tipik depo sayısı: 2. kereste deposu ~Sv14, 2. taş deposu ~Sv20, 2. banka ~Sv26 (Ekonomi araştırması); 2. demir deposu oyunun sonunda.</summary>
+        public static int TypicalDepots(ResourceType t, int level) => level >= (t == ResourceType.Wood ? 14 : t == ResourceType.Stone ? 20 : t == ResourceType.Gold ? 26 : int.MaxValue) ? 2 : 1;
 
-        private static int[,] typCostCache, maxUnlockedCache;
-
-        /// <summary>Oyuncu Sv L'de açık bina/kulelerin Sv L+1'e ortalama yükseltme maliyeti (bu kaynağı kullananlar).</summary>
-        public static int TypicalUpgradeCost(ResourceType t, int level) { FillUnlockedCosts(); return typCostCache[(int)t, Math.Max(1, Math.Min(MaxLevel, level))]; }
+        private static int[,] maxUnlockedCache;
 
         /// <summary>Oyuncu Sv L'de açık bina/kulelerin Sv L+1'e en pahalı yükseltmesi.</summary>
         public static int MaxUnlockedUpgradeCost(ResourceType t, int level) { FillUnlockedCosts(); return maxUnlockedCache[(int)t, Math.Max(1, Math.Min(MaxLevel, level))]; }
 
         private static void FillUnlockedCosts()
         {
-            if (typCostCache != null) return;
-            var avg = new int[4, MaxLevel + 1]; var mx = new int[4, MaxLevel + 1];
+            if (maxUnlockedCache != null) return;
+            var mx = new int[4, MaxLevel + 1];
             var cfg = ResourceConfig.CreateDefault();
             for (int L = 1; L <= MaxLevel; L++)
             {
-                var sum = new long[4]; var n = new int[4];
                 void Take(ResourceCost b, int unlock)
                 {
                     if (unlock > L) return;
                     var u = UpgradeCost(b, L + 1, cfg, MaxLevel, 0);
-                    for (int i = 0; i < 4; i++)
-                    {
-                        int v = u.Get((ResourceType)i);
-                        if (v <= 0) continue;
-                        sum[i] += v; n[i]++; mx[i, L] = Math.Max(mx[i, L], v);
-                    }
+                    for (int i = 0; i < 4; i++) mx[i, L] = Math.Max(mx[i, L], u.Get((ResourceType)i));
                 }
                 foreach (BuildingType b in Enum.GetValues(typeof(BuildingType))) Take(BuildCostOf(b), ContentCatalog.Building(b).UnlockLevel);
                 foreach (TowerType tw in Enum.GetValues(typeof(TowerType))) if (ContentCatalog.Tower(tw).UnlockLevel < ContentCatalog.Removed) Take(ContentCatalog.Tower(tw).BuildCost, ContentCatalog.Tower(tw).UnlockLevel);
-                for (int i = 0; i < 4; i++) avg[i, L] = n[i] > 0 ? (int)(sum[i] / n[i]) : 0;
             }
-            maxUnlockedCache = mx; typCostCache = avg;
+            maxUnlockedCache = mx;
         }
 
         /// <summary>Üretim binasının iç deposu kaç saatlik üretim alır (approved #155).</summary>

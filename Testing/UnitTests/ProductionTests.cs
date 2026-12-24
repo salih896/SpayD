@@ -4,6 +4,7 @@ using GameCore.Economy;
 using GameCore.Game;
 using GameCore.Grid;
 using GameCore.Military;
+using GameCore.Progression;
 
 namespace GameCore.Tests
 {
@@ -15,7 +16,7 @@ namespace GameCore.Tests
             // hata 12.12.2026: 2. depo varsayımı kereste Sv14 / taş Sv20'de depo başına payı yarıya indiriyordu (yükseltince kapasite düşüyordu)
             for (int i = 0; i < 4; i++)
                 for (int d = 1; d <= GameRules.MaxLevel; d++)
-                    Assert.GreaterOrEqual(GameRules.DepotCapacity((ResourceType)i, d), GameRules.DepotCapacity((ResourceType)i, d - 1), (ResourceType)i + " Sv" + d);
+                    Assert.Greater(GameRules.DepotCapacity((ResourceType)i, d), GameRules.DepotCapacity((ResourceType)i, d - 1), (ResourceType)i + " Sv" + d);
         }
 
         private static Wallet Funded(int level = 5)
@@ -70,24 +71,40 @@ namespace GameCore.Tests
         }
 
         [Test]
-        public void Depot_HoldsNextLevelsMostExpensiveUpgrade()
+        public void Depot_IsTheGateOfItsLevel()
         {
-            // altın/demir (approved #155): depo Sv N, Sv N+1'in en pahalı yükseltmesini alır
-            foreach (var t in new[] { ResourceType.Gold, ResourceType.Iron })
-                for (int n = 1; n < GameRules.MaxLevel; n++)
-                    Assert.GreaterOrEqual(GameRules.BaseCapacity(t) + GameRules.DepotCapacity(t, n), GameRules.MaxUpgradeCost(t, n + 1), t + " Sv" + n);
-            // odun/taş (12.12.2026): tipik dolu depo başta ~2, 4. köylüyle (Sv25+) 5-6 ortalama yükseltme alır; tek depoyla da en pahalısı sığar
-            foreach (var t in new[] { ResourceType.Wood, ResourceType.Stone })
-                for (int n = t == ResourceType.Wood ? 3 : 5; n <= GameRules.MaxLevel; n++)
+            // approved #191 (Clash of Clans düzeni): dolu depolar seviyenin en pahalı yükseltmesini alır ama birkaç katını almaz
+            var cfg = ResourceConfig.CreateDefault();
+            foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType)))
+                for (int n = System.Math.Max(3, cfg.Get(t).UnlockLevel); n <= GameRules.MaxLevel; n++)
                 {
-                    int sp = 1000 + GameRules.TypicalStoragePermille(n), dep = GameRules.DepotCapacity(t, n);
-                    long typical = (long)(GameRules.BaseCapacity(t) + GameRules.TypicalDepots(t, n) * dep) * sp / 1000;
-                    double ups = typical / (double)GameRules.TypicalUpgradeCost(t, n);
-                    if (n <= 5) Assert.That(ups, Is.InRange(2.0, 3.0), t + " Sv" + n + " başta");
-                    if (n >= 25) Assert.That(ups, Is.InRange(5.0, 6.8), t + " Sv" + n + " geç oyun");
-                    Assert.GreaterOrEqual((long)(GameRules.BaseCapacity(t) + dep) * sp / 1000, GameRules.MaxUnlockedUpgradeCost(t, n), "tek depo " + t + " Sv" + n);
+                    double ratio = Full(t, n, GameRules.TypicalDepots(t, n)) / (double)GameRules.MaxUnlockedUpgradeCost(t, n);
+                    Assert.That(ratio, Is.InRange(1.15, 2.6), t + " Sv" + n); // üst sınır: 2. depo yeni açıldığında toplam iki katına çıkar
                 }
         }
+
+        [Test]
+        public void Depot_NeverLocksThePlayer()
+        {
+            // yeni depo hakkı veren araştırma ve deponun kendi yükseltmesi, tek depo ve araştırma bonusu olmadan da ödenebilir
+            var cfg = ResourceConfig.CreateDefault();
+            foreach (var d in ResearchCatalog.All)
+            {
+                if (d.Stat != ResearchStat.WoodDepotSlot && d.Stat != ResearchStat.StoneDepotSlot && d.Stat != ResearchStat.GoldDepotSlot && d.Stat != ResearchStat.IronDepotSlot && d.Stat != ResearchStat.StoragePct) continue;
+                Fits(ResearchCatalog.BaseCost(d, cfg, d.Level), d.Level, d.Name);
+            }
+            foreach (var b in new[] { BuildingType.LumberDepot, BuildingType.StoneDepot })
+                for (int n = 1; n < GameRules.MaxLevel; n++)
+                    if (n >= ContentCatalog.Building(b).UnlockLevel) Fits(GameRules.UpgradeCost(GameRules.BuildCostOf(b), n + 1, cfg, n, 0), n, b + " Sv" + (n + 1));
+
+            void Fits(ResourceCost c, int level, string what)
+            {
+                foreach (ResourceType t in System.Enum.GetValues(typeof(ResourceType)))
+                    if (cfg.Get(t).UnlockLevel <= level) Assert.LessOrEqual(c.Get(t), GameRules.BaseCapacity(t) + GameRules.DepotCapacity(t, level), what + " " + t);
+            }
+        }
+
+        private static long Full(ResourceType t, int n, int depots) => (long)(GameRules.BaseCapacity(t) + depots * GameRules.DepotCapacity(t, n)) * (1000 + GameRules.TypicalStoragePermille(n)) / 1000;
 
         [Test]
         public void NewGame_TwoUpgradesLeaveLittleWood()
