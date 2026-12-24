@@ -527,6 +527,7 @@ Tuzak::陷阱
 Köy düzeni kaydedildi::村庄布局已保存
 DÜZEN KABUL EDİLMEDİ::布局未通过
 KÖY DÜZENİ::布局
+Köy Düzeni::布局
 Ödenecek::需支付
 Düzen geçerli — Onayla ile köye aktar::布局有效,点击确认应用
 Tümünü envantere al::全部收入背包
@@ -564,6 +565,7 @@ Müzik::音乐
 Gün/Gece::昼夜
 Gerçek saat::真实时间
 Hep gündüz::始终白天
+Büyülü gece::魔法之夜
 Kaydet::保存
 Kaydedildi::已保存
 Başlangıç ekranı::标题画面
@@ -716,7 +718,6 @@ En üst basamak (Kristal)::最高级 (水晶)
 Geliştiriliyor::升级中
 GELİŞTİR::升级
 Yol geliştirme başladı::道路升级已开始
-Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::空地 — 进入布局建造
 Tuzağı değiştir::更换陷阱
 Şu an yükseltilemez::现在无法升级
 YÜKSELT::升级

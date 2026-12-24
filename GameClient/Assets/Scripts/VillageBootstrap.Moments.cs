@@ -43,10 +43,10 @@ namespace GameClient
             if (l.Count == 0) return;
             int i = l.Count == 1 ? 0 : (int)(Time.unscaledTime / 6f) % Mathf.Min(3, l.Count); // ilk üç iş sırayla görünür
             float k = Mathf.Clamp01((Time.unscaledTime % 6f) / 0.35f);
-            var r = new Rect(w * 0.5f - 210f, h - 46f + (1f - k) * 14f, 420f, 36f);
+            var r = new Rect(16f, h - BarTop - 42f + (1f - k) * 14f, Mathf.Min(400f, w * 0.5f - 96f), 38f);
             uiRects.Add(r);
             var st = l[i].Claim ? UiTheme.BtnGreen : UiTheme.Skin.button; // hazır ödül yeşil düğme, iş önerisi mavi
-            if (GUI.Button(Pressed(r), Fit(l[i].Text + "   >", 15, 396f, st), st)) { l[i].Go(); dirty = true; }
+            if (GUI.Button(Pressed(r), Fit(l[i].Text + "   >", 15, r.width - 24f, st), st)) { l[i].Go(); dirty = true; }
             if (l[i].Claim) Shine(r);
         }
 

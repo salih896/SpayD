@@ -124,7 +124,8 @@ namespace GameClient
 
         private void BuildFireflies(int size, int attackRows)
         {
-            fireflies = Sheet("firefly", FxKit.Glow, true, new Vector3((size - 1) * 0.5f, 0.6f, (size - attackRows) * 0.5f), new Vector3(size + 8f, 0.8f, size + 8f), 40, 3.5f, 0.05f, 0.1f, new Color(0.85f, 1f, 0.4f, 0.9f), Vector3.zero);
+            fireflies = Sheet("firefly", FxKit.Glow, true, new Vector3((size - 1) * 0.5f, 0.6f, (size - attackRows) * 0.5f), new Vector3(size + 8f, 0.8f, size + 8f), 90, 3.5f, 0.05f, 0.12f, new Color(0.85f, 1f, 0.4f, 0.9f), Vector3.zero);
+            var fm = fireflies.main; fm.startColor = new ParticleSystem.MinMaxGradient(new Color(1f, 0.9f, 0.35f, 0.95f), new Color(0.45f, 0.9f, 1f, 0.95f)); // altın ile buz mavisi arası
             var fn = fireflies.noise; fn.enabled = true; fn.strength = 0.5f; fn.frequency = 0.4f; fn.quality = ParticleSystemNoiseQuality.Low;
         }
 
@@ -149,7 +150,7 @@ namespace GameClient
         {
             if (Time.unscaledTime < nextSky) return;
             nextSky = Time.unscaledTime + 1f;
-            Rate(fireflies, 8f * DayCycle.Night);
+            Rate(fireflies, 22f * DayCycle.Night);
         }
 
         private void Update()

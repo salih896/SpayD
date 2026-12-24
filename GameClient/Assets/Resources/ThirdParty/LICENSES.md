@@ -18,3 +18,9 @@ Not: KayKit yazarının isteği — değiştirilmemiş kopyalar yeniden satılma
 | Paket | Yazar | Kaynak | Kullanım |
 |---|---|---|---|
 | pixelfx | Patch, Hugo Duprez | patch-gg/pixelfx (MIT) | Resources/PixelFx: mermiler (ok, ateş topu, buz mızrağı, zehir, büyü küresi), isabet ve durum efektleri (yanma, donma, zehir, yavaşlama, lanet). Lisans metni: Resources/PixelFx/LICENSE-pixelfx.txt |
+
+## Yazı tipi (SIL Open Font License 1.1)
+
+| Paket | Yazar | Kaynak | Kullanım |
+|---|---|---|---|
+| Outfit (Bold) | The Outfit Project Authors | https://github.com/Outfitio/Outfit-Fonts (OFL 1.1) | Resources/Ui/Outfit-Bold.ttf: tr, en, de, fr, es arayüz yazısı. Lisans metni: Resources/Ui/Outfit-OFL.txt |

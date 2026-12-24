@@ -46,8 +46,19 @@ namespace GameClient
                 var vg = p.Add<Vignette>(true);
                 vg.intensity.Override(0.2f); vg.smoothness.Override(0.5f);
                 vol.profile = p;
+                SetNight(DayCycle.Night);
             }
             Apply();
+        }
+
+        /// <summary>Gece: ışıklar daha çok parlar, renkler doygun ve soğuk, kenarlar koyu (0 gündüz, 1 gece).</summary>
+        public static void SetNight(float k)
+        {
+            if (vol == null || vol.profile == null) return;
+            if (vol.profile.TryGet(out Bloom b)) b.intensity.Override(Mathf.Lerp(0.6f, 1.5f, k));
+            if (vol.profile.TryGet(out ColorAdjustments ca)) { ca.postExposure.Override(Mathf.Lerp(0.12f, 0.44f, k)); ca.contrast.Override(Mathf.Lerp(9f, 20f, k)); ca.saturation.Override(Mathf.Lerp(14f, 26f, k)); }
+            if (vol.profile.TryGet(out WhiteBalance wb)) wb.temperature.Override(Mathf.Lerp(2f, -8f, k));
+            if (vol.profile.TryGet(out Vignette v)) v.intensity.Override(Mathf.Lerp(0.2f, 0.27f, k));
         }
 
         public static void Apply()

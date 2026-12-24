@@ -20,7 +20,7 @@ namespace GameClient
         public const int PageMap = 1, PageSeason = 2, PageAch = 3, PageBook = 4, PagePlayers = 5;
         private int livePage, mapSel = -1, bookSel;
         private Vector2 liveScroll;
-        private static readonly Color CardBg = new Color(0.12f, 0.16f, 0.26f, 0.92f), CardLine = new Color(0.45f, 0.52f, 0.66f), GoldLine = new Color(1f, 0.85f, 0.35f), DoneBg = new Color(0.16f, 0.36f, 0.2f, 0.95f);
+        private static readonly Color CardBg = new Color(0.21f, 0.11f, 0.45f, 0.92f), CardLine = UiTheme.Ink, GoldLine = new Color(1f, 0.85f, 0.35f), DoneBg = new Color(0.16f, 0.36f, 0.2f, 0.95f);
 
         private void OpenLive(int page) { tab = Tab.Live; livePage = page; liveScroll = Vector2.zero; team = null; selCell = new GridPos(-1, -1); if (page == PagePlayers) LoadPlayers(); }
 
@@ -243,7 +243,7 @@ namespace GameClient
                 var t = (SoldierType)i; int have = g.Inventory.Get(t); if (have <= 0) continue;
                 team.TryGetValue(t, out int n);
                 var r = new Rect(m.x + 14f + k % 8 * (cw + 6f), m.y + 46f + k / 8 * (ch + 6f), cw, ch); k++;
-                CardBox(r, n > 0 ? DoneBg : new Color(0.1f, 0.12f, 0.17f, 0.95f), n > 0 ? GoldLine : CardLine);
+                CardBox(r, n > 0 ? DoneBg : new Color(0.15f, 0.08f, 0.32f, 0.95f), n > 0 ? GoldLine : CardLine);
                 float ps = Mathf.Min(cw - 16f, ch - 84f);
                 var pv = PreviewIcons.Soldier(t, g.SoldierLevel(t));
                 if (pv != null && ps > 10f) GUI.DrawTexture(new Rect(r.center.x - ps * 0.5f, r.y + 4f, ps, ps), pv, ScaleMode.ScaleToFit);
@@ -324,7 +324,7 @@ namespace GameClient
                 var d = Live.Achievements[i]; int t = g.Live.AchTier(d), val = d.Value(g), goal = d.Tiers[Mathf.Min(2, t)]; bool ready = Live.AchReady(g, d);
                 var r = new Rect(0f, y, rw - 4f, 58f);
                 CardBox(r, t >= 3 ? DoneBg : CardBg, ready ? GoldLine : CardLine, ready ? 3f : 1.5f);
-                for (int s = 0; s < 3; s++) { var old = GUI.color; GUI.color = s < t ? new Color(1f, 0.82f, 0.25f, old.a) : new Color(0.35f, 0.4f, 0.5f, old.a); GUI.DrawTexture(new Rect(r.x + 10f + s * 26f, r.y + 16f, 26f, 26f), FxKit.Star5, ScaleMode.ScaleToFit, true); GUI.color = old; }
+                for (int s = 0; s < 3; s++) { var old = GUI.color; GUI.color = s < t ? new Color(1f, 0.82f, 0.25f, old.a) : new Color(0.37f, 0.20f, 0.79f, old.a); GUI.DrawTexture(new Rect(r.x + 10f + s * 26f, r.y + 16f, 26f, 26f), FxKit.Star5, ScaleMode.ScaleToFit, true); GUI.color = old; }
                 GUI.Label(new Rect(r.x + 98f, r.y + 5f, rw - 290f, 24f), "<size=15><b>" + d.Name + "</b></size>   <size=12><color=#c8d4e8>" + d.Text + "</color></size>");
                 UiTheme.Bar(new Rect(r.x + 98f, r.y + 33f, 300f, 14f), Mathf.Clamp01(val / (float)goal), t >= 3 ? new Color(0.5f, 0.9f, 0.4f) : new Color(0.95f, 0.75f, 0.25f));
                 GUI.Label(new Rect(r.x + 406f, r.y + 28f, 130f, 24f), "<size=12>" + val + " / " + goal + "</size>");
@@ -361,7 +361,7 @@ namespace GameClient
             {
                 var r = new Rect(a.x + i % 8 * (cw + 6f), a.y + 34f + i / 8 * (ch + 6f), cw, ch);
                 BookEntry(i, out string name, out _, out bool seen);
-                CardBox(r, seen ? new Color(0.2f, 0.26f, 0.4f, 0.95f) : new Color(0.1f, 0.12f, 0.17f, 0.95f), bookSel == i ? GoldLine : CardLine, bookSel == i ? 3f : 1.2f);
+                CardBox(r, seen ? new Color(0.30f, 0.16f, 0.65f, 0.95f) : new Color(0.15f, 0.08f, 0.32f, 0.95f), bookSel == i ? GoldLine : CardLine, bookSel == i ? 3f : 1.2f);
                 var ir = new Rect(r.center.x - (ch - 26f) * 0.5f, r.y + 4f, ch - 26f, ch - 26f);
                 var tex = i < 16 ? PreviewIcons.Soldier((SoldierType)i, 1) : i >= 23 && i < 31 ? PreviewIcons.Trap((TrapType)(i - 22)) : null;
                 var old = GUI.color;

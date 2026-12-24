@@ -527,6 +527,7 @@ Tuzak::Trampa
 Köy düzeni kaydedildi::Plano guardado
 DÜZEN KABUL EDİLMEDİ::PLANO RECHAZADO
 KÖY DÜZENİ::PLANO
+Köy Düzeni::Plano
 Ödenecek::A pagar
 Düzen geçerli — Onayla ile köye aktar::Plano válido — Confirma para aplicar
 Tümünü envantere al::Todo al inventario
@@ -564,6 +565,7 @@ Müzik::Música
 Gün/Gece::Día/Noche
 Gerçek saat::Hora real
 Hep gündüz::Siempre de día
+Büyülü gece::Noche mágica
 Kaydet::Guardar
 Kaydedildi::Guardado
 Başlangıç ekranı::Pantalla de inicio
@@ -716,7 +718,6 @@ En üst basamak (Kristal)::Nivel máximo (Cristal)
 Geliştiriliyor::Mejorando
 GELİŞTİR::MEJORAR
 Yol geliştirme başladı::Mejora de camino iniciada
-Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::Vacío — abre PLANO para construir
 Tuzağı değiştir::Cambiar trampa
 Şu an yükseltilemez::No se puede mejorar ahora
 YÜKSELT::MEJORAR

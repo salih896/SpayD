@@ -527,6 +527,7 @@ Tuzak::罠
 Köy düzeni kaydedildi::村の配置を保存しました
 DÜZEN KABUL EDİLMEDİ::配置は無効です
 KÖY DÜZENİ::配置
+Köy Düzeni::配置
 Ödenecek::支払い
 Düzen geçerli — Onayla ile köye aktar::配置は有効、確定で反映
 Tümünü envantere al::すべて保管
@@ -564,6 +565,7 @@ Müzik::音楽
 Gün/Gece::昼夜
 Gerçek saat::実時間
 Hep gündüz::常に昼
+Büyülü gece::魔法の夜
 Kaydet::保存
 Kaydedildi::保存しました
 Başlangıç ekranı::タイトル画面
@@ -716,7 +718,6 @@ En üst basamak (Kristal)::最高段階 (クリスタル)
 Geliştiriliyor::強化中
 GELİŞTİR::強化
 Yol geliştirme başladı::道路強化を開始
-Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::空き地 — 配置で建設
 Tuzağı değiştir::罠を変更
 Şu an yükseltilemez::今は強化できません
 YÜKSELT::強化

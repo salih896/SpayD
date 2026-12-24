@@ -527,6 +527,7 @@ Tuzak::فخ
 Köy düzeni kaydedildi::حفظ المخطط
 DÜZEN KABUL EDİLMEDİ::رفض المخطط
 KÖY DÜZENİ::المخطط
+Köy Düzeni::المخطط
 Ödenecek::للدفع
 Düzen geçerli — Onayla ile köye aktar::المخطط صالح — أكّد للتطبيق
 Tümünü envantere al::الكل للمخزون
@@ -564,6 +565,7 @@ Müzik::الموسيقى
 Gün/Gece::نهار/ليل
 Gerçek saat::الوقت الحقيقي
 Hep gündüz::نهار دائم
+Büyülü gece::ليلة سحرية
 Kaydet::حفظ
 Kaydedildi::تم الحفظ
 Başlangıç ekranı::شاشة البداية
@@ -716,7 +718,6 @@ En üst basamak (Kristal)::أعلى درجة (كريستال)
 Geliştiriliyor::قيد التطوير
 GELİŞTİR::طوّر
 Yol geliştirme başladı::بدأ تطوير الطريق
-Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::فارغ — افتح المخطط للبناء
 Tuzağı değiştir::غيّر الفخ
 Şu an yükseltilemez::لا يمكن التطوير الآن
 YÜKSELT::طوّر

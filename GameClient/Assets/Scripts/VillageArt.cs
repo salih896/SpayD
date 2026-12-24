@@ -100,7 +100,25 @@ namespace GameClient
             return m;
         }
 
-        public static Material GrassMat(Color c, float tile = 1f) => Mat(c, 0.05f, 0f, grassTex, tile);
+        public static Material GrassMat(Color c, float tile = 1f) => Tinted(Mat(c, 0.05f, 0f, grassTex, tile));
+
+        private static Material Tinted(Material m)
+        {
+            if (!grass.ContainsKey(m)) { grass[m] = m.GetColor("_BaseColor"); m.SetColor("_BaseColor", grass[m] * grassTint); }
+            return m;
+        }
+
+        private static readonly Dictionary<Material, Color> grass = new Dictionary<Material, Color>(); // zemin materyali → gündüz rengi
+        private static Color grassTint = Color.white;
+
+        /// <summary>Bütün çimenin rengini gün/gece ışığına göre çarpar.</summary>
+        public static void TintGrass(Color k)
+        {
+            if (k == grassTint) return;
+            grassTint = k;
+            foreach (var kv in grass) if (kv.Key != null) kv.Key.SetColor("_BaseColor", kv.Value * k);
+        }
+
         public static Material DirtMat(Color c, float tile = 1f) => Mat(c, 0.05f, 0f, dirtTex, tile);
 
         private static Texture2D NoiseTex(int n, float lo, float hi, int seed)
@@ -820,7 +838,7 @@ namespace GameClient
             void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color k) { int i = v.Count; v.Add(a); v.Add(b); v.Add(c); v.Add(d); for (int j = 0; j < 4; j++) cl.Add(k); tri.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 }); }
             Vector3 P(float x, float z) => new Vector3(x, 0.02f, z);
             float x0 = -0.5f, x1 = size - 0.5f, z0 = -rows - 0.5f, z1 = -0.5f; const float e = 0.12f;
-            var fill = new Color(0.95f, 0.05f, 0.05f, 0.46f); var edge = new Color(1f, 0.10f, 0.08f, 1f); var arrow = new Color(1f, 0.90f, 0.82f, 0.65f);
+            var fill = new Color(0.92f, 0.03f, 0.06f, 0.66f); var edge = new Color(1f, 0.10f, 0.08f, 1f); var arrow = new Color(1f, 0.90f, 0.82f, 0.65f);
             Quad(P(x0, z0), P(x0, z1), P(x1, z1), P(x1, z0), fill);
             Quad(P(x0, z0), P(x0, z0 + e), P(x1, z0 + e), P(x1, z0), edge); Quad(P(x0, z1 - e), P(x0, z1), P(x1, z1), P(x1, z1 - e), edge);
             Quad(P(x0, z0), P(x0, z1), P(x0 + e, z1), P(x0 + e, z0), edge); Quad(P(x1 - e, z0), P(x1 - e, z1), P(x1, z1), P(x1, z0), edge);
@@ -890,8 +908,14 @@ namespace GameClient
                             Part(deco, Shape.Cyl, p + new Vector3(0, 0.05f, 0), new Vector3(0.1f, 0.42f, 0.1f), Wood, new Vector3(90, Rand(seed, 12) * 180f, 0));
                         else
                         {
-                            Part(deco, Shape.Cyl, p + new Vector3(0, 0.03f, 0), new Vector3(0.025f, 0.06f, 0.025f), new Color(0.95f, 0.92f, 0.85f));
-                            Part(deco, Shape.Ball, p + new Vector3(0, 0.07f, 0), new Vector3(0.08f, 0.04f, 0.08f), new Color(0.85f, 0.18f, 0.12f));
+                            // parlayan büyülü mantar öbeği (approved #192)
+                            var glow = Mat(k2 < 0.9f ? new Color(0.25f, 0.90f, 1f) : new Color(0.95f, 0.40f, 1f), 0.3f, 1.4f);
+                            for (int i = 0; i < 3; i++)
+                            {
+                                var mp = p + new Vector3((Rand(seed, 60 + i) - 0.5f) * 0.5f, 0f, (Rand(seed, 70 + i) - 0.5f) * 0.5f); float ms = 0.7f + Rand(seed, 80 + i) * 0.8f;
+                                Part(deco, Shape.Cyl, mp + new Vector3(0, 0.07f * ms, 0), new Vector3(0.05f, 0.14f, 0.05f) * ms, new Color(0.95f, 0.92f, 0.85f));
+                                Part(deco, Shape.Ball, mp + new Vector3(0, 0.15f * ms, 0), new Vector3(0.2f, 0.1f, 0.2f) * ms, glow);
+                            }
                         }
                     }
                     else if (r < 0.78f)
@@ -903,7 +927,7 @@ namespace GameClient
                         {
                             var fc = new[] { new Color(0.95f, 0.85f, 0.3f), new Color(0.95f, 0.45f, 0.6f), new Color(0.95f, 0.95f, 0.95f), new Color(0.6f, 0.5f, 0.95f) }[(int)(Rand(seed, 9) * 3.99f)];
                             for (int i = 0; i < 3; i++)
-                                Part(deco, Shape.Ball, p + new Vector3((Rand(seed, 10 + i) - 0.5f) * 0.4f, 0.04f, (Rand(seed, 20 + i) - 0.5f) * 0.4f), new Vector3(0.06f, 0.05f, 0.06f), Mat(fc, 0.3f));
+                                Part(deco, Shape.Ball, p + new Vector3((Rand(seed, 10 + i) - 0.5f) * 0.4f, 0.04f, (Rand(seed, 20 + i) - 0.5f) * 0.4f), new Vector3(0.06f, 0.05f, 0.06f), Mat(fc, 0.3f, 0.5f)); // gece hafifçe parlar
                         }
                     }
                 }
@@ -963,7 +987,7 @@ namespace GameClient
                 var cc = row < 4 ? wheat : crop;
                 for (int k = 0; k < (int)(size - 4); k++)
                 {
-                    var bush = Part(farm, Shape.Box, new Vector3(1.5f + k, 0.05f, z), new Vector3(0.7f, 0.16f + Rand(row * 31 + k, 5) * 0.08f, 0.26f), Color.Lerp(cc, Color.white, Rand(row * 17 + k, 6) * 0.15f));
+                    var bush = Part(farm, Shape.Ball, new Vector3(1.5f + k, 0.05f, z), new Vector3(1.15f, 0.34f + Rand(row * 31 + k, 5) * 0.14f, 0.36f), Color.Lerp(cc, Color.white, Rand(row * 17 + k, 6) * 0.15f));
                     if (row < 4) Animate(bush, ArtMotion.Kind.Sway, 1.2f + Rand(k, row) * 0.4f, 0.04f, k * 0.3f + row); // rüzgârda dalgalanan buğday
                 }
             }
@@ -980,9 +1004,9 @@ namespace GameClient
                 ModelLibrary.Spawn(wm, "Kenney/Town/windmill", Vector3.zero, 135f, 0.7f);
             }
 
-            // saldırı alanı: toprak meydan + iki çadır + sancaklar
+            // saldırı alanı: ezilmiş çimen + iki çadır + sancaklar
             var zone = Group(parent, "attackZone", Vector3.zero);
-            Part(zone, Shape.Box, new Vector3(cx, -0.07f, -(attackRows + 1) * 0.5f), new Vector3(size, 0.06f, attackRows), DirtMat(new Color(0.74f, 0.58f, 0.40f), 3f));
+            Part(zone, Shape.Box, new Vector3(cx, -0.07f, -(attackRows + 1) * 0.5f), new Vector3(size, 0.06f, attackRows), GrassMat(new Color(0.52f, 0.60f, 0.36f), 3f));
             foreach (var x in new[] { -1.4f, size + 0.4f })
             {
                 Tent(zone, new Vector3(x, 0, -attackRows + 0.6f));

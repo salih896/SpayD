@@ -21,8 +21,8 @@ namespace GameClient
         private void DrawTitle(float w, float h)
         {
             uiRects.Add(new Rect(0, 0, w, h));
-            GUI.DrawTexture(new Rect(-500f, -500f, w + 1000f, h + 1000f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.03f, 0.06f, 0.16f, 0.30f), 0f, 0f);
-            GUI.color = new Color(0.02f, 0.05f, 0.16f, 0.85f); // ortada yumuşak karartma: köy görünür, yazı yine okunur
+            GUI.DrawTexture(new Rect(-500f, -500f, w + 1000f, h + 1000f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.14f, 0.08f, 0.30f, 0.30f), 0f, 0f);
+            GUI.color = new Color(0.14f, 0.08f, 0.30f, 0.85f); // ortada yumuşak karartma: köy görünür, yazı yine okunur
             GUI.DrawTexture(new Rect(w * 0.5f - h * 0.95f, -h * 0.35f, h * 1.9f, h * 1.7f), FxKit.Glow, ScaleMode.StretchToFill, true);
             GUI.color = Color.white;
             float s = Mathf.Min(h * 0.72f, w * 0.34f), bob = Mathf.Sin(Time.unscaledTime * 1.6f) * 5f;
@@ -53,7 +53,8 @@ namespace GameClient
         private void DrawLanguagePicker(float w, float h)
         {
             uiRects.Add(new Rect(0, 0, w, h));
-            GUI.DrawTexture(new Rect(-500f, -500f, w + 1000f, h + 1000f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.02f, 0.03f, 0.08f, 0.82f), 0f, 0f);
+            GUI.DrawTexture(new Rect(-500f, -500f, w + 1000f, h + 1000f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.09f, 0.05f, 0.19f, 0.82f), 0f, 0f);
+            UiTheme.UseFont(true); // bütün alfabeler tek ekranda
             GUI.Label(new Rect(0f, 14f, w, 44f), "<size=28>Dil / Language</size>", UiTheme.Title);
             int rows = (Lang.Codes.Length + 1) / 2;
             float bw = Mathf.Min(300f, (w - 60f) * 0.5f), step = Mathf.Min(70f, (h - 150f) / rows), x = w * 0.5f - bw - 8f;
@@ -116,7 +117,7 @@ namespace GameClient
             if (GUILayout.Button("Müzik: " + Sfx.LevelNames[Sfx.MusicLevel], Sfx.MusicOn ? UiTheme.BtnOn : GUI.skin.button, W, H)) Sfx.MusicLevel = (Sfx.MusicLevel + 3) % 4;
             GUILayout.EndHorizontal();
             GUILayout.BeginHorizontal();
-            if (GUILayout.Button("Gün/Gece: " + (DayCycle.RealTime ? "Gerçek saat" : "Hep gündüz"), W, H)) DayCycle.RealTime = !DayCycle.RealTime;
+            if (GUILayout.Button("Gün/Gece: " + new[] { "Büyülü gece", "Gerçek saat", "Hep gündüz" }[DayCycle.Mode], W, H)) DayCycle.Mode = (DayCycle.Mode + 1) % 3;
             if (GUILayout.Button("Kaydet", W, H)) { LastSave(); Toast("Kaydedildi"); }
             if (GUILayout.Button("Başlangıç ekranı", W, H)) { LastSave(); tab = Tab.Village; showTitle = true; }
             GUILayout.EndHorizontal();

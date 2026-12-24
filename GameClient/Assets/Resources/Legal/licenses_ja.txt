@@ -8,6 +8,10 @@
 - LowPoly Animated Animals (Farm): Quaternius (https://quaternius.itch.io/lowpoly-animated-animals)
 - LowPoly Animated Monsters: Quaternius (https://quaternius.itch.io/lowpoly-animated-monsters)
 
+フォント: Outfit
+Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+SIL Open Font License 1.1 (https://openfontlicense.org)
+
 ピクセル効果: pixelfx
 
 MIT License

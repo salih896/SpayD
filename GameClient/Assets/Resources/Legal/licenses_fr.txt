@@ -8,6 +8,10 @@ Modèles 3D (CC0 1.0):
 - LowPoly Animated Animals (Farm): Quaternius (https://quaternius.itch.io/lowpoly-animated-animals)
 - LowPoly Animated Monsters: Quaternius (https://quaternius.itch.io/lowpoly-animated-monsters)
 
+Police: Outfit
+Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+SIL Open Font License 1.1 (https://openfontlicense.org)
+
 Effets pixel: pixelfx
 
 MIT License

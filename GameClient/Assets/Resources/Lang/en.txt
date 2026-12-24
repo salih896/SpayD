@@ -527,6 +527,7 @@ Tuzak::Trap
 Köy düzeni kaydedildi::Village layout saved
 DÜZEN KABUL EDİLMEDİ::LAYOUT NOT ACCEPTED
 KÖY DÜZENİ::LAYOUT
+Köy Düzeni::Layout
 Ödenecek::To pay
 Düzen geçerli — Onayla ile köye aktar::Layout is valid — Confirm to apply
 Tümünü envantere al::Move all to inventory
@@ -564,6 +565,7 @@ Müzik::Music
 Gün/Gece::Day/Night
 Gerçek saat::Real time
 Hep gündüz::Always day
+Büyülü gece::Magical night
 Kaydet::Save
 Kaydedildi::Saved
 Başlangıç ekranı::Title screen
@@ -716,7 +718,6 @@ En üst basamak (Kristal)::Top tier (Crystal)
 Geliştiriliyor::Upgrading
 GELİŞTİR::UPGRADE
 Yol geliştirme başladı::Road upgrade started
-Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::Empty — open LAYOUT to build
 Tuzağı değiştir::Change trap
 Şu an yükseltilemez::Cannot be upgraded now
 YÜKSELT::UPGRADE

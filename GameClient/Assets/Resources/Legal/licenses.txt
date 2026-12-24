@@ -8,6 +8,10 @@ AÇIK KAYNAK VE LİSANSLAR
 - LowPoly Animated Animals (Farm): Quaternius (https://quaternius.itch.io/lowpoly-animated-animals)
 - LowPoly Animated Monsters: Quaternius (https://quaternius.itch.io/lowpoly-animated-monsters)
 
+Yazı tipi: Outfit
+Copyright 2021 The Outfit Project Authors (https://github.com/Outfitio/Outfit-Fonts)
+SIL Open Font License 1.1 (https://openfontlicense.org)
+
 Piksel efektler: pixelfx
 
 MIT License

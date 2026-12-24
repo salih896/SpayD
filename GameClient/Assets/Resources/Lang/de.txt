@@ -527,6 +527,7 @@ Tuzak::Falle
 Köy düzeni kaydedildi::Dorfplan gespeichert
 DÜZEN KABUL EDİLMEDİ::PLAN ABGELEHNT
 KÖY DÜZENİ::DORFPLAN
+Köy Düzeni::Dorfplan
 Ödenecek::Zu zahlen
 Düzen geçerli — Onayla ile köye aktar::Plan gültig — mit OK übernehmen
 Tümünü envantere al::Alles ins Inventar
@@ -564,6 +565,7 @@ Müzik::Musik
 Gün/Gece::Tag/Nacht
 Gerçek saat::Echtzeit
 Hep gündüz::Immer Tag
+Büyülü gece::Zaubernacht
 Kaydet::Speichern
 Kaydedildi::Gespeichert
 Başlangıç ekranı::Startbildschirm
@@ -716,7 +718,6 @@ En üst basamak (Kristal)::Höchste Stufe (Kristall)
 Geliştiriliyor::Im Ausbau
 GELİŞTİR::AUSBAUEN
 Yol geliştirme başladı::Straßenausbau gestartet
-Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::Leer — öffne DORFPLAN zum Bauen
 Tuzağı değiştir::Falle wechseln
 Şu an yükseltilemez::Derzeit nicht aufwertbar
 YÜKSELT::AUFWERTEN

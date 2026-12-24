@@ -15,7 +15,7 @@ namespace GameClient
     public sealed partial class VillageBootstrap
     {
         private static readonly string[] GuildTabs = { "Lonca", "Üyeler", "Bağış", "Lonca Askeri", "Savaş", "Mağaza" };
-        private static readonly Color GuildCard = new Color(0.44f, 0.17f, 0.20f, 0.96f), GuildLine = new Color(0.80f, 0.60f, 0.28f), GuildCloth = new Color(0.64f, 0.12f, 0.16f, 0.98f), GuildDeep = new Color(0.29f, 0.11f, 0.15f, 0.97f);
+        private static readonly Color GuildCard = new Color(0.42f, 0.11f, 0.42f, 0.96f), GuildLine = UiTheme.Ink, GuildCloth = new Color(0.80f, 0.20f, 0.60f, 0.98f), GuildDeep = new Color(0.33f, 0.10f, 0.40f, 0.97f);
         private static readonly ResourceType[] GuildRes = { ResourceType.Wood, ResourceType.Stone, ResourceType.Gold, ResourceType.Iron };
         private string guildNameInput;
         private int guildTab, guildAmt, guildScroll;
@@ -23,16 +23,14 @@ namespace GameClient
         private List<GuildListing> guildList; private int guildListDay = -1;
         private static readonly Dictionary<int, Texture2D> crests = new Dictionary<int, Texture2D>();
 
-        private void GBox(Rect r, bool on = false) { RD(r, on ? new Color(0.42f, 0.24f, 0.07f, 0.96f) : GuildCard, 0f, 12f); RD(r, on ? GoldLine : GuildLine, on ? 2.5f : 1.5f, 12f); }
+        private void GBox(Rect r, bool on = false) { RD(r, on ? new Color(0.42f, 0.24f, 0.07f, 0.96f) : GuildCard, 0f, 12f); RD(r, on ? GoldLine : GuildLine, 2.5f, 12f); }
         private bool GBtn(Rect r, string text, GUIStyle st) { uiRects.Add(r); return GUI.Button(Pressed(r), text, st); }
 
         private void DrawGuild(float w, float h)
         {
             var r = ModalRect(w, h);
             var gu = g.MyGuild;
-            Modal(r, "LONCA");
-            RD(new Rect(r.x + 8f, r.y + 8f, r.width - 16f, r.height - 16f), GuildDeep, 0f, 14f);
-            RD(new Rect(r.x + 8f, r.y + 8f, r.width - 16f, r.height - 16f), GuildLine, 2f, 14f);
+            Modal(r, "LONCA", GuildDeep);
             if (gu == null) { DrawGuildBrowse(r, r.x + 24f, r.y + 34f, r.width - 48f); return; }
 
             // sol: sancak

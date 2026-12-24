@@ -277,7 +277,7 @@ namespace GameClient
 
         private static void Blueprint(Rect r, float radius)
         {
-            RD(r, new Color(0.035f, 0.11f, 0.22f, 0.95f), 0f, radius);
+            RD(r, new Color(0.18f, 0.10f, 0.39f, 0.95f), 0f, radius);
             var old = GUI.color; GUI.color = new Color(0.4f, 0.8f, 1f, 0.16f * old.a);
             float o = Time.unscaledTime * 0.04f; // ızgara yavaşça kayar
             GUI.DrawTextureWithTexCoords(new Rect(r.x + 3f, r.y + 3f, r.width - 6f, r.height - 6f), PlanGrid, new Rect(o, o * 0.5f, r.width / 64f, r.height / 64f), true);
@@ -288,7 +288,7 @@ namespace GameClient
         private static bool PlanTab(Rect r, string label, bool on, int i)
         {
             float lift = on ? 2f + Mathf.Sin(Time.unscaledTime * 3f) : 0f; r.y -= lift;
-            RD(r, on ? new Color(0.16f, 0.55f, 0.8f, 0.98f) : new Color(0.06f, 0.18f, 0.33f, 0.95f), 0f, 9f);
+            RD(r, on ? new Color(0.16f, 0.55f, 0.8f, 0.98f) : new Color(0.25f, 0.14f, 0.55f, 0.95f), 0f, 9f);
             RD(r, on ? Color.white : new Color(0.4f, 0.75f, 0.95f, 0.7f), on ? 2f : 1.2f, 9f);
             GUI.Label(r, "<size=14><b>" + label + "</b></size>", UiTheme.Center);
             return GUI.Button(r, GUIContent.none, GUIStyle.none);
@@ -466,8 +466,8 @@ namespace GameClient
                 GUI.color = new Color(0f, 0f, 0f, 0.35f * ap);
                 GUI.DrawTexture(new Rect(cr.x + 3f, cr.y + 4f, cr.width, cr.height), UiTheme.White, ScaleMode.StretchToFill, true, 0f, GUI.color, 0f, 10f);
                 GUI.color = enabled ? new Color(1f, 1f, 1f, ap) : new Color(1f, 1f, 1f, 0.5f * ap);
-                RD(cr, new Color(0.07f, 0.2f, 0.36f, 0.97f * GUI.color.a), 0f, 10f);
-                RD(cr, enabled ? new Color(0.45f, 0.85f, 1f, (0.65f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.4f + i)) * GUI.color.a) : new Color(0.35f, 0.45f, 0.55f, GUI.color.a), 1.6f, 10f);
+                RD(cr, new Color(0.27f, 0.15f, 0.59f, 0.97f * GUI.color.a), 0f, 10f);
+                RD(cr, enabled ? new Color(0.45f, 0.85f, 1f, (0.65f + 0.25f * Mathf.Sin(Time.unscaledTime * 2.4f + i)) * GUI.color.a) : new Color(0.37f, 0.20f, 0.80f, GUI.color.a), 1.6f, 10f);
                 foreach (var k2 in PlanCorners) RD(new Rect(cr.x + 5f + k2.x * (cw - 18f), cr.y + 11f + k2.y * (ch - 24f), 8f, 8f), new Color(0.55f, 0.9f, 1f, 0.35f * GUI.color.a), 1.2f, 1f); // teknik çizim köşeleri
                 GUI.DrawTexture(new Rect(cr.x + 4f, cr.y + 3f, cr.width - 8f, 5f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(col.r, col.g, col.b, (enabled ? 0.95f : 0.4f) * ap), 0f, 2.5f);
                 GUI.color = new Color(1f, 1f, 1f, ap);

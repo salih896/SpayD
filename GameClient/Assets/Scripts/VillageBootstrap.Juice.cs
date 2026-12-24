@@ -77,6 +77,14 @@ namespace GameClient
                 st.fontSize = Mathf.RoundToInt(f.Size * pop);
                 float a = k < 0.75f ? 1f : 1f - (k - 0.75f) / 0.25f;
                 var r = new Rect(gp.x - 260f, gp.y - 25f, 520f, 50f);
+                if (sim == null && !f.Screen) // köyde binaların üstünde okunsun diye koyu çerçeveli; savaşta sayı çok, tek gölge yeter
+                {
+                    var gc = GUI.color; GUI.color = new Color(gc.r, gc.g, gc.b, gc.a * a);
+                    st.normal.textColor = Color.Lerp(f.Col, Color.white, 0.35f);
+                    UiTheme.Outlined(r, f.Text, st, 1.8f);
+                    GUI.color = gc;
+                    continue;
+                }
                 st.normal.textColor = new Color(0f, 0f, 0f, 0.6f * a);
                 GUI.Label(new Rect(r.x + 2f, r.y + 2f, r.width, r.height), f.Text, st); // gölge
                 st.normal.textColor = new Color(f.Col.r, f.Col.g, f.Col.b, a);
@@ -243,7 +251,7 @@ namespace GameClient
             long perHour = (long)GameCore.Game.GameRules.BasePerHour(res) * ContentCatalog.ScalePct(b.Value.Level) / 100;
             if (g.Shop.ActiveBoost >= 0) perHour = perHour * (100 + GameCore.Game.DiamondShop.BoostPct[g.Shop.ActiveBoost]) / 100;
             int amount = Mathf.Max(1, Mathf.RoundToInt(perHour * 6f / 3600f));
-            PopText(new Vector3(b.Key.X, 1.1f, b.Key.Y), "+" + amount + " " + GameCore.Game.GameState.ResLow(res), ResColor(res), 16f, 1.6f);
+            PopText(new Vector3(b.Key.X, 2.35f, b.Key.Y), "+" + amount + " " + GameCore.Game.GameState.ResLow(res), ResColor(res), 16f, 1.6f);
             Sfx.Play(Sfx.Id.Coin, 0.25f);
             for (int i = 0; i < 3; i++) flyers.Add(new Flyer { World = new Vector3(b.Key.X, 1f, b.Key.Y), Res = (int)res, T0 = Time.unscaledTime + i * 0.09f, Side = i - 1 });
         }

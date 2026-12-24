@@ -324,7 +324,8 @@ namespace GameClient
         {
             float c = (layout.Size - 1) * 0.5f;
             target = new Vector3(c, 0f, c - VillageLayout.AttackZoneRows * 0.5f);
-            zoom = layout.Size * 0.42f + 2.2f; // köy ekranı doldursun
+            zoom = sim != null ? layout.Size * 0.42f + 2.2f : layout.Size * 0.38f + 1.2f; // köy ekranı doldursun; savaşta asker indirme alanı da görünsün
+            if (sim == null) target += new Vector3(-0.2f, 0f, 1f); // alt menü köyün önünü örtmesin
         }
 
         private Vector3 panVel; // sürükleme bitince kamera kayarak durur
@@ -395,7 +396,7 @@ namespace GameClient
                 // Seç: sürüklemeden bırakılan dokunuş = seçim (basma ve bırakma aynı karede olsa da); kışla ve Akademi kendi penceresini açar
                 if (tool == Tool.Select && released && !dragging && !dragBlocked && tab == Tab.Village)
                 {
-                    selCell = TryGetCell(pos, out var tapCell) ? tapCell : new GridPos(-1, -1);
+                    selCell = TryGetCell(pos, out var tapCell) && layout.Get(tapCell) != CellKind.Empty ? tapCell : new GridPos(-1, -1); // boş yere dokunmak kartı kapatır
                     towerTab = 0; // kuleye dokununca önce hız/hasar/menzil görünsün (approved #121)
                     // tuzağa dokununca nasıl çalıştığını göster (yalnızca görsel önizleme)
                     if (g.Traps.TryGetValue(selCell, out var tapTrap))

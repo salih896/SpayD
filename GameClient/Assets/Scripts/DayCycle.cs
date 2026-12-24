@@ -4,13 +4,14 @@ using UnityEngine;
 namespace GameClient
 {
     /// <summary>
-    /// Gerçek saate bağlı gün/gece (yalnızca görsel; kullanıcı isteği 27.11.2026 "görsel ve grafikleri geliştir"):
+    /// Köyün ışığı (yalnızca görsel). Varsayılan "büyülü gece" (approved #192); Ayarlar'dan gerçek saat ya da hep gündüz seçilir.
+    /// Gerçek saat:
     /// şafak (pembe), gündüz, gün batımı (turuncu, uzun gölge), gece (okunaklı mavi ay ışığı). Geçişler yumuşak.
-    /// Ayarlar'dan "Hep gündüz" seçilebilir. Gece binalarda pencere ışıkları yanar (FxKit.NightGlow).
+    /// Gece binalarda pencere ışıkları yanar (FxKit.NightGlow).
     /// </summary>
     public sealed class DayCycle : MonoBehaviour
     {
-        private const string Key = "daynight_real";
+        private const string Key = "daynight_mode";
         private struct Look { public float Hour; public Color Sun; public float Intensity, Pitch; public Color Sky, Eq, Ground, Bg, Fog; }
 
         // saat sırasına göre anahtar kareler (24 saatlik döngü)
@@ -32,10 +33,11 @@ namespace GameClient
         private Camera cam;
         private float next;
 
-        public static bool RealTime
+        /// <summary>0 büyülü gece, 1 gerçek saat, 2 hep gündüz.</summary>
+        public static int Mode
         {
-            get { try { return PlayerPrefs.GetInt(Key, 1) == 1; } catch { return true; } }
-            set { try { PlayerPrefs.SetInt(Key, value ? 1 : 0); PlayerPrefs.Save(); } catch { } if (inst != null) inst.next = 0f; }
+            get { try { return PlayerPrefs.GetInt(Key, 0); } catch { return 0; } }
+            set { try { PlayerPrefs.SetInt(Key, value); PlayerPrefs.Save(); } catch { } if (inst != null) inst.next = 0f; }
         }
 
         /// <summary>0 = gündüz, 1 = tam gece (pencere ışıkları bu değere göre yanar).</summary>
@@ -59,7 +61,7 @@ namespace GameClient
         {
             if (Time.unscaledTime < next || sun == null || cam == null) return;
             next = Time.unscaledTime + 2f;
-            Apply(RealTime ? (float)DateTime.Now.TimeOfDay.TotalHours : 12f);
+            Apply(Mode == 0 ? 22f : Mode == 1 ? (float)DateTime.Now.TimeOfDay.TotalHours : 12f);
         }
 
         private void Apply(float hour)
@@ -78,6 +80,13 @@ namespace GameClient
             float intensity = sun.intensity;
             bool wasNight = Night > 0.5f;
             Night = Mathf.Clamp01((1.35f - intensity) / 0.35f); // 1,0 yoğunluk = tam gece
+            VillageArt.TintGrass(Color.Lerp(Color.white, new Color(0.62f, 0.76f, 0.95f), Night)); // gece çimeni turkuaza çalar
+            GraphicsFx.SetNight(Night);
+            if (!GraphicsFx.High) // düşük grafikte pozlama efekti yok: gece ışıkla açılır
+            {
+                float lift = 1f + 0.35f * Night;
+                sun.intensity *= lift; RenderSettings.ambientSkyColor *= lift; RenderSettings.ambientEquatorColor *= lift; RenderSettings.ambientGroundColor *= lift;
+            }
             if ((Night > 0.5f) != wasNight) NightChanged = true; // pencere ışıkları için köy yeniden çizilir
         }
     }

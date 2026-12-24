@@ -527,6 +527,7 @@ Tuzak::Piège
 Köy düzeni kaydedildi::Plan du village enregistré
 DÜZEN KABUL EDİLMEDİ::PLAN REFUSÉ
 KÖY DÜZENİ::PLAN
+Köy Düzeni::Plan
 Ödenecek::À payer
 Düzen geçerli — Onayla ile köye aktar::Plan valide — Valider pour appliquer
 Tümünü envantere al::Tout dans l'inventaire
@@ -564,6 +565,7 @@ Müzik::Musique
 Gün/Gece::Jour/Nuit
 Gerçek saat::Heure réelle
 Hep gündüz::Toujours jour
+Büyülü gece::Nuit magique
 Kaydet::Enregistrer
 Kaydedildi::Enregistré
 Başlangıç ekranı::Écran titre
@@ -716,7 +718,6 @@ En üst basamak (Kristal)::Palier max (Cristal)
 Geliştiriliyor::En amélioration
 GELİŞTİR::AMÉLIORER
 Yol geliştirme başladı::Amélioration de route lancée
-Boş alan — yapı kurmak için KÖY DÜZENİ'ne gir::Vide — ouvre PLAN pour construire
 Tuzağı değiştir::Changer le piège
 Şu an yükseltilemez::Amélioration impossible
 YÜKSELT::AMÉLIORER
