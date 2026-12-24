@@ -163,7 +163,7 @@ namespace GameClient
             catch (System.Exception ex) { Debug.LogWarning("Önizleme kurulamadı: " + key + " " + ex.Message); }
             if (model == null) { queued.Remove(key); return; }
             foreach (var ps in model.GetComponentsInChildren<ParticleSystem>(true)) Destroy(ps.gameObject); // önizlemede efekt yok
-            foreach (var tr in model.GetComponentsInChildren<Transform>()) if (tr.name == "wing") tr.localScale *= 0.6f; // Peri kanadı yakın çekimde kadrajı beyaza boğuyordu
+            foreach (var tr in model.GetComponentsInChildren<Transform>()) if (tr.name == "wing") tr.localScale *= 0.6f; else if (tr.name == "orbit") tr.gameObject.SetActive(false); // Peri kanadı yakın çekimde kadrajı beyaza boğuyordu; dönen kıvılcım yüzün önünde beyaz top gibi duruyordu
             SetLayer(model, Layer);
             pendingKey = key; waitFrames = 2; // animasyon pozu otursun
             waitUntil = 0f;
@@ -302,6 +302,7 @@ namespace GameClient
             liveModel = VillageArt.BuildSoldier(liveRoot, t, level);
             if (liveModel == null) return;
             foreach (var ps in liveModel.GetComponentsInChildren<ParticleSystem>(true)) Destroy(ps.gameObject);
+            foreach (var tr in liveModel.GetComponentsInChildren<Transform>()) if (tr.name == "orbit") tr.gameObject.SetActive(false);
             SetLayer(liveModel, Layer);
             if (liveRT == null) { liveRT = new RenderTexture(200, 200, 16, RenderTextureFormat.ARGB32) { antiAliasing = 2, name = "preview_live" }; liveRT.Create(); }
             liveType = t; liveStart = Time.unscaledTime; liveUntil = liveStart + 2.4f;
