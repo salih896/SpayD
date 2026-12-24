@@ -1,14 +1,18 @@
 GİZLİLİK POLİTİKASI
-Son güncelleme: 15.12.2026
+Son güncelleme: 25.12.2026
 
-Köy Savunması kişisel verini toplamaz, paylaşmaz ve satmaz.
+Köy Savunması yalnızca oyunun çalışması için gereken veriyi tutar. Verini satmaz, reklam için kullanmaz.
 
-Cihazında saklananlar: oyun ilerlemen, seçtiğin oyuncu adı, rastgele üretilen oyuncu kimliği ve oyun ayarların. Bunlar yalnızca cihazında durur, sunucuya gönderilmez. Cihazının kendi yedekleme özelliği açıksa, işletim sistemi uygulama verisini senin hesabına yedekleyebilir.
+Sunucuda saklananlar: rastgele üretilen oyuncu kimliği, seçtiğin oyuncu adı, köyün ve oyun ilerlemen, savaş kayıtların. İstersen girişte verdiğin e-posta adresi. E-posta yalnızca giriş kodu göndermek ve köyünü başka cihazda açmak için kullanılır; tanıtım postası gönderilmez. Kötüye kullanımı önlemek için IP adresin kısa süre işlenir, kayda yazılmaz.
 
-Toplanmayanlar: gerçek ad, e-posta, telefon, konum, rehber, fotoğraf, reklam kimliği ve cihaz kimliği. Oyunda reklam, üçüncü taraf izleme ya da analiz hizmeti yoktur. Oyun kamera, mikrofon veya konum izni istemez. Bildirimler isteğe bağlıdır: hatırlatmalar cihazında kurulur, hiçbir yere veri gönderilmez.
+Diğer oyuncular oyuncu adını, seviyeni, kupanı ve köyünü görebilir. E-posta adresini göremezler.
 
-Verini silme: Ayarlar > Hesap > "Hesabımı ve verilerimi sil" cihazdaki tüm oyun verisini hemen siler. Uygulamayı kaldırmak da siler.
+Hizmet aldığımız şirketler: sunucu barındırma (DigitalOcean, Frankfurt, Almanya) ve giriş kodu postası (Brevo, Fransa). Veriyi yalnızca bizim adımıza işlerler.
 
-Çocuklar: hiçbir yaştan kullanıcıdan kişisel veri toplanmaz.
+Toplanmayanlar: gerçek ad, telefon, konum, rehber, fotoğraf, reklam kimliği. Oyunda reklam, üçüncü taraf izleme ya da analiz hizmeti yoktur. Kamera, mikrofon veya konum izni istenmez. Bildirimler isteğe bağlıdır ve cihazında kurulur.
 
-Çevrimiçi hesap, satın alma veya sunucu eklenirse bu metin güncellenir ve toplanan veriler burada açıkça yazılır.
+Verini silme: Ayarlar > Hesap > "Hesabımı ve verilerimi sil" sunucudaki ve cihazdaki tüm verini hemen siler. E-posta bağladıysan uygulama olmadan, web'deki hesap silme sayfasından da silebilirsin. Yedeklerden en geç 30 gün içinde silinir.
+
+Haklarının tamamı (verini görme, düzeltme, silme) için uygulamanın mağaza sayfasındaki destek adresine yaz.
+
+Yaş: oyun 13 yaş ve üstü içindir. 13 yaşından küçüklerden bilerek veri toplanmaz.

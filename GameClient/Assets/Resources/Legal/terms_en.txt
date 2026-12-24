@@ -1,10 +1,10 @@
 TERMS OF USE
-Last updated: 3 December 2026
+Last updated: 25 December 2026
 
 1. The game is for personal entertainment. Modifying and distributing it or using cheat software is prohibited.
 2. Diamonds, scrolls and other in-game items have no real-money value, cannot be exchanged for money and cannot be transferred.
 3. The odds of the wheel prizes are shown on screen before you spin. Items won on the wheel can only be used in the game.
-4. Progress is stored on this device. It cannot be recovered if the app is deleted or the device changes.
-5. Rival villages and guild members are controlled by the computer.
+4. Your village is stored on the server and an internet connection is required to play. If you do not link an e-mail, you cannot get your village back after deleting the app or changing devices.
+5. Rival villages belong to real players; if no suitable player is found, a computer-made village is shown. Guild members are controlled by the computer. Offensive, misleading or impersonating names are not allowed; such accounts may be closed.
 6. Game balance, prices and content may change with updates.
 7. The game is provided as is; your statutory consumer rights are reserved.

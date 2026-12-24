@@ -1,14 +1,18 @@
 DATENSCHUTZERKLÄRUNG
-Stand: 15. Dezember 2026
+Stand: 25. Dezember 2026
 
-Dorfverteidigung (Köy Savunması) erhebt, teilt und verkauft keine personenbezogenen Daten.
+Dorfverteidigung (Köy Savunması) speichert nur Daten, die das Spiel zum Funktionieren braucht. Deine Daten werden nicht verkauft und nicht für Werbung genutzt.
 
-Auf deinem Gerät gespeichert: Spielfortschritt, gewählter Spielername, eine zufällig erzeugte Spieler-ID und Spieleinstellungen. Sie bleiben auf deinem Gerät und werden an keinen Server gesendet. Ist die Gerätesicherung aktiv, kann das Betriebssystem App-Daten in deinem Konto sichern.
+Auf dem Server gespeichert: eine zufällig erzeugte Spieler-ID, dein gewählter Spielername, dein Dorf und Spielfortschritt, deine Kampfberichte und, falls du dich damit anmeldest, deine E-Mail-Adresse. Die E-Mail dient nur zum Senden von Anmeldecodes und zum Öffnen deines Dorfes auf einem anderen Gerät; es gibt keine Werbemails. Deine IP-Adresse wird kurz zur Missbrauchsabwehr verarbeitet und nicht gespeichert.
 
-Nicht erhoben: echter Name, E-Mail, Telefon, Standort, Kontakte, Fotos, Werbe-ID oder Geräte-ID. Das Spiel enthält keine Werbung, kein Tracking und keine Analysedienste. Es fragt nicht nach Kamera, Mikrofon oder Standort. Benachrichtigungen sind freiwillig: Erinnerungen werden auf deinem Gerät geplant und senden keine Daten.
+Andere Spieler sehen Spielername, Level, Trophäen und Dorf. Deine E-Mail-Adresse sehen sie nicht.
 
-Daten löschen: Einstellungen > Konto > "Konto und Daten löschen" entfernt sofort alle Spieldaten vom Gerät. Auch die Deinstallation entfernt sie.
+Dienstleister: Server-Hosting (DigitalOcean, Frankfurt, Deutschland) und Anmeldecode-Mails (Brevo, Frankreich). Sie verarbeiten Daten nur in unserem Auftrag.
 
-Kinder: Es werden von Nutzern keines Alters personenbezogene Daten erhoben.
+Nicht erhoben: echter Name, Telefon, Standort, Kontakte, Fotos, Werbe-ID. Das Spiel enthält keine Werbung, kein Tracking und keine Analysedienste. Es fragt nicht nach Kamera, Mikrofon oder Standort. Benachrichtigungen sind freiwillig und werden auf deinem Gerät geplant.
 
-Kommen Online-Konten, Käufe oder ein Server hinzu, wird dieser Text aktualisiert und nennt die erhobenen Daten.
+Daten löschen: Einstellungen > Konto > "Konto und Daten löschen" entfernt sofort alle Daten vom Server und vom Gerät. Mit verknüpfter E-Mail geht das auch ohne App auf der Webseite zur Kontolöschung. Sicherungen werden innerhalb von 30 Tagen gelöscht.
+
+Um deine Daten einzusehen, zu berichtigen oder zu löschen, schreibe an die Support-Adresse auf der Store-Seite.
+
+Alter: Das Spiel ist ab 13 Jahren. Von Kindern unter 13 erheben wir wissentlich keine Daten.

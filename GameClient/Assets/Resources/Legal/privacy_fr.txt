@@ -1,14 +1,18 @@
 POLITIQUE DE CONFIDENTIALITÉ
-Mise à jour : 15 décembre 2026
+Mise à jour : 25 décembre 2026
 
-Défense du village (Köy Savunması) ne collecte, ne partage et ne vend aucune donnée personnelle.
+Défense du village (Köy Savunması) ne conserve que les données nécessaires au jeu. Elles ne sont ni vendues ni utilisées pour la publicité.
 
-Stocké sur ton appareil : progression, nom de joueur choisi, identifiant de joueur aléatoire et réglages. Ces données restent sur l'appareil et ne sont envoyées à aucun serveur. Si la sauvegarde de l'appareil est active, le système peut sauvegarder les données de l'application sur ton compte.
+Stocké sur le serveur : un identifiant de joueur aléatoire, le nom de joueur choisi, ton village et ta progression, tes combats et, si tu choisis de te connecter ainsi, ton adresse e-mail. L'e-mail sert uniquement à envoyer les codes de connexion et à ouvrir ton village sur un autre appareil ; aucun message publicitaire. Ton adresse IP est traitée brièvement pour éviter les abus et n'est pas enregistrée.
 
-Non collecté : vrai nom, e-mail, téléphone, position, contacts, photos, identifiant publicitaire ou d'appareil. Le jeu ne contient ni publicité, ni suivi tiers, ni analyse. Il ne demande pas l'accès à la caméra, au micro ou à la position. Les notifications sont facultatives : les rappels sont programmés sur ton appareil et n'envoient aucune donnée.
+Les autres joueurs voient ton nom de joueur, ton niveau, tes trophées et ton village. Ils ne voient pas ton adresse e-mail.
 
-Suppression : Réglages > Compte > « Supprimer mon compte et mes données » efface aussitôt toutes les données du jeu. Désinstaller l'application les efface aussi.
+Nos prestataires : hébergement (DigitalOcean, Francfort, Allemagne) et envoi des codes (Brevo, France). Ils traitent les données uniquement pour notre compte.
 
-Enfants : aucune donnée personnelle n'est collectée, quel que soit l'âge.
+Non collecté : vrai nom, téléphone, position, contacts, photos, identifiant publicitaire. Le jeu ne contient ni publicité, ni suivi tiers, ni analyse. Il ne demande pas l'accès à la caméra, au micro ou à la position. Les notifications sont facultatives et programmées sur ton appareil.
 
-Si des comptes en ligne, des achats ou un serveur sont ajoutés, ce texte sera mis à jour avec les données collectées.
+Suppression : Réglages > Compte > « Supprimer mon compte et mes données » efface aussitôt toutes tes données du serveur et de l'appareil. Si un e-mail est lié, tu peux aussi le faire sans l'application, sur la page web de suppression de compte. Les sauvegardes sont effacées sous 30 jours.
+
+Pour consulter, corriger ou supprimer tes données, écris à l'adresse d'assistance indiquée sur la page du store.
+
+Âge : le jeu est destiné aux 13 ans et plus. Nous ne collectons pas sciemment de données d'enfants de moins de 13 ans.

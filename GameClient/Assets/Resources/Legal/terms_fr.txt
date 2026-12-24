@@ -1,10 +1,10 @@
 CONDITIONS D'UTILISATION
-Mise à jour : 3 décembre 2026
+Mise à jour : 25 décembre 2026
 
 1. Le jeu est destiné au divertissement personnel. Le modifier et le distribuer, ou utiliser des logiciels de triche, est interdit.
 2. Diamants, parchemins et autres objets du jeu n'ont aucune valeur monétaire, ne sont ni échangeables contre de l'argent ni cessibles.
 3. Les chances de la roue sont affichées avant de tourner. Les lots ne servent que dans le jeu.
-4. La progression est stockée sur cet appareil. Elle est irrécupérable si l'application est supprimée ou l'appareil changé.
-5. Les villages rivaux et les membres de guilde sont gérés par l'ordinateur.
+4. Ton village est stocké sur le serveur et une connexion Internet est nécessaire pour jouer. Sans e-mail lié, tu ne peux pas retrouver ton village après avoir supprimé l'application ou changé d'appareil.
+5. Les villages rivaux appartiennent à de vrais joueurs ; faute de joueur adapté, un village créé par l'ordinateur est proposé. Les membres de guilde sont gérés par l'ordinateur. Les noms injurieux, trompeurs ou usurpant une identité sont interdits ; ces comptes peuvent être fermés.
 6. L'équilibrage, les prix et le contenu peuvent changer avec les mises à jour.
 7. Le jeu est fourni en l'état ; tes droits légaux de consommateur restent réservés.

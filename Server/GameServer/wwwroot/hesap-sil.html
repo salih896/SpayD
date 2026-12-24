@@ -1,0 +1,13 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Köy Savunması: Hesap silme / Delete account</title>
+<style>body{font:17px/1.6 system-ui,sans-serif;max-width:36rem;margin:0 auto;padding:1rem;color:#2b1d12;background:#fbf4e8}h1{font-size:1.5rem}label{display:block;margin:1rem 0 .3rem;font-weight:600}input,button{font:inherit;padding:.7rem;border-radius:.6rem;border:1px solid #8b6a48;width:100%;box-sizing:border-box}button{margin-top:.8rem;background:#6f4321;color:#fff;border:0;font-weight:700;cursor:pointer}button.red{background:#b3261e}button:disabled{opacity:.6}[hidden]{display:none}#msg{margin-top:1rem;font-weight:600}small{color:#6b5644}@media(prefers-color-scheme:dark){body{background:#21160e;color:#f4e8d6}small{color:#cdb89f}input{background:#2f2116;color:#fff}}</style></head>
+<body>
+<h1>Köy Savunması: hesabını sil<br><small>Delete your account</small></h1>
+<p>Köyün, oyuncu adın, savaş kayıtların, e-posta adresin ve girişlerin sunucudan <b>hemen ve kalıcı olarak</b> silinir. Geri alınamaz.<br>
+<small>Your village, player name, battle records, email address and sign-ins are deleted from the server immediately and permanently. This cannot be undone.</small></p>
+<form id="f1"><label for="email">E-posta / Email</label><input id="email" type="email" required autocomplete="email" maxlength="254"><button>Kod gönder / Send code</button></form>
+<form id="f2" hidden><label for="code">E-postana gelen 6 haneli kod / 6-digit code</label><input id="code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" required autocomplete="one-time-code"><button class="red">Hesabımı kalıcı olarak sil / Delete permanently</button></form>
+<p id="msg" role="status" aria-live="polite"></p>
+<p><small>E-posta bağlamadıysan: oyunda Ayarlar &gt; Hesap &gt; "Hesabımı ve verilerimi sil". / If you never linked an email: in the game, Settings &gt; Account &gt; delete my account.</small></p>
+<script src="/hesap-sil.js"></script>
+</body></html>

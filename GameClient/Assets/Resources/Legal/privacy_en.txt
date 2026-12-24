@@ -1,14 +1,18 @@
 PRIVACY POLICY
-Last updated: 15 December 2026
+Last updated: 25 December 2026
 
-Village Defense (Köy Savunması) does not collect, share or sell your personal data.
+Village Defense (Köy Savunması) keeps only the data the game needs to work. It does not sell your data or use it for advertising.
 
-Stored on your device: your game progress, the player name you choose, a randomly generated player ID and your game settings. They stay on your device and are not sent to any server. If your device's own backup is on, the operating system may back up app data to your account.
+Stored on the server: a randomly generated player ID, the player name you choose, your village and game progress, your battle records, and, if you choose to sign in with it, your e-mail address. The e-mail is used only to send sign-in codes and to open your village on another device; no marketing mail is sent. Your IP address is processed briefly to prevent abuse and is not saved.
 
-Not collected: real name, e-mail, phone, location, contacts, photos, advertising ID or device ID. The game has no ads, third-party tracking or analytics. It does not ask for camera, microphone or location access. Notifications are optional: reminders are scheduled on your device and send no data anywhere.
+Other players can see your player name, level, trophies and village. They cannot see your e-mail address.
 
-Deleting your data: Settings > Account > "Delete my account and data" removes all game data from the device at once. Uninstalling the app also removes it.
+Companies that work for us: server hosting (DigitalOcean, Frankfurt, Germany) and sign-in code e-mails (Brevo, France). They process data only on our behalf.
 
-Children: no personal data is collected from users of any age.
+Not collected: real name, phone, location, contacts, photos, advertising ID. The game has no ads, third-party tracking or analytics. It does not ask for camera, microphone or location access. Notifications are optional and are scheduled on your device.
 
-If online accounts, purchases or a server are added, this text will be updated and the data collected will be listed here.
+Deleting your data: Settings > Account > "Delete my account and data" removes all your data from the server and the device at once. If you linked an e-mail, you can also delete the account without the app on the web account deletion page. Backups are cleared within 30 days.
+
+To see, correct or delete your data, write to the support address on the app's store page.
+
+Age: the game is for ages 13 and over. We do not knowingly collect data from children under 13.

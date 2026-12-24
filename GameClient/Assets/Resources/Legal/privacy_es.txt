@@ -1,14 +1,18 @@
 POLÍTICA DE PRIVACIDAD
-Actualizado: 15 de diciembre de 2026
+Actualizado: 25 de diciembre de 2026
 
-Defensa de la aldea (Köy Savunması) no recoge, comparte ni vende tus datos personales.
+Defensa de la aldea (Köy Savunması) guarda solo los datos que el juego necesita. No vende tus datos ni los usa para publicidad.
 
-Guardado en tu dispositivo: progreso, nombre de jugador elegido, un ID de jugador aleatorio y ajustes. Quedan en tu dispositivo y no se envían a ningún servidor. Si la copia de seguridad del dispositivo está activa, el sistema puede guardar los datos de la app en tu cuenta.
+Guardado en el servidor: un ID de jugador aleatorio, el nombre de jugador que elijas, tu aldea y progreso, tus batallas y, si decides usarlo para entrar, tu correo. El correo se usa solo para enviar códigos de acceso y abrir tu aldea en otro dispositivo; no se envía publicidad. Tu dirección IP se procesa brevemente para evitar abusos y no se guarda.
 
-No se recoge: nombre real, correo, teléfono, ubicación, contactos, fotos, ID publicitario ni de dispositivo. No hay anuncios, rastreo ni analítica de terceros. No se pide cámara, micrófono ni ubicación. Las notificaciones son opcionales: los avisos se programan en tu dispositivo y no envían datos.
+Otros jugadores ven tu nombre, nivel, trofeos y aldea. No ven tu correo.
 
-Borrar datos: Ajustes > Cuenta > «Eliminar mi cuenta y datos» borra al instante todos los datos del juego. Desinstalar la app también los borra.
+Empresas que trabajan para nosotros: alojamiento (DigitalOcean, Fráncfort, Alemania) y correos con el código (Brevo, Francia). Solo tratan los datos en nuestro nombre.
 
-Menores: no se recogen datos personales de usuarios de ninguna edad.
+No se recoge: nombre real, teléfono, ubicación, contactos, fotos ni ID publicitario. No hay anuncios, rastreo ni analítica de terceros. No se pide cámara, micrófono ni ubicación. Las notificaciones son opcionales y se programan en tu dispositivo.
 
-Si se añaden cuentas en línea, compras o un servidor, este texto se actualizará con los datos recogidos.
+Borrar datos: Ajustes > Cuenta > «Eliminar mi cuenta y datos» borra al instante todos tus datos del servidor y del dispositivo. Si vinculaste un correo, también puedes hacerlo sin la app en la página web de eliminación de cuenta. Las copias de seguridad se borran en 30 días.
+
+Para ver, corregir o borrar tus datos, escribe a la dirección de soporte de la página de la tienda.
+
+Edad: el juego es para mayores de 13 años. No recogemos a sabiendas datos de menores de 13.

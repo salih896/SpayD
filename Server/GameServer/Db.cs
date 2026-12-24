@@ -47,5 +47,10 @@ ALTER TABLE battles ADD COLUMN IF NOT EXISTS extra_loot int NOT NULL DEFAULT 0;
 ALTER TABLE battles ADD COLUMN IF NOT EXISTS avenged boolean NOT NULL DEFAULT false;
 CREATE INDEX IF NOT EXISTS battles_defender ON battles(defender, finished DESC) WHERE defender IS NOT NULL;
 ALTER TABLE players ADD COLUMN IF NOT EXISTS invite_code text UNIQUE;
-ALTER TABLE players ADD COLUMN IF NOT EXISTS invited_by uuid"; // last_batch: yanıtı kaybolup yeniden gönderilen paket ikinci kez işlenmez
+ALTER TABLE players ADD COLUMN IF NOT EXISTS invited_by uuid;
+ALTER TABLE players ADD COLUMN IF NOT EXISTS email text UNIQUE;
+CREATE TABLE IF NOT EXISTS logins (secret_hash bytea PRIMARY KEY, player_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE, made timestamptz NOT NULL);
+CREATE INDEX IF NOT EXISTS logins_player ON logins(player_id);
+CREATE TABLE IF NOT EXISTS email_codes (email text PRIMARY KEY, code_hash bytea NOT NULL, expires timestamptz NOT NULL, attempts int NOT NULL DEFAULT 0,
+  sent timestamptz NOT NULL, hour timestamptz NOT NULL, sends int NOT NULL)"; // last_batch: yanıtı kaybolup yeniden gönderilen paket ikinci kez işlenmez
 }

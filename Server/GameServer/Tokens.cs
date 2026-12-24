@@ -33,6 +33,9 @@ public sealed class Tokens
 
     private string Sign(string body) => Convert.ToHexString(HMACSHA256.HashData(key, Encoding.UTF8.GetBytes(body)));
 
+    /// <summary>6 haneli kodun özeti anahtarlıdır: veritabanı sızsa bile kod denenerek bulunamaz.</summary>
+    public byte[] CodeHash(string email, string code) => HMACSHA256.HashData(key, Encoding.UTF8.GetBytes("code|" + email + "|" + code));
+
     public static string NewSecret() => Convert.ToHexString(RandomNumberGenerator.GetBytes(32));
     public static byte[] Hash(string secret) => SHA256.HashData(Encoding.UTF8.GetBytes(secret ?? ""));
 }

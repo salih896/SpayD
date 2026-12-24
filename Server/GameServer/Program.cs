@@ -12,6 +12,7 @@ var tokens = new Tokens(builder.Configuration["Auth:Key"]);
 builder.Services.AddSingleton(db);
 builder.Services.AddSingleton(tokens);
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddSingleton<Mailer>();
 builder.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = 1024 * 1024); // kayıt en çok 512 KB
 // hesap açma ve giriş: IP başına dakikada 10 (toplu hesap açma / deneme yanılma)
 builder.Services.AddRateLimiter(o =>
@@ -19,6 +20,9 @@ builder.Services.AddRateLimiter(o =>
     o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
     o.AddPolicy("auth", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "?",
         _ => new FixedWindowRateLimiterOptions { PermitLimit = 10, Window = TimeSpan.FromMinutes(1) }));
+    // kod postası: IP başına saatte 20 (ücretsiz posta hakkı toplu istekle tüketilmesin; adres başına sınır ayrıca EmailAuth'ta)
+    o.AddPolicy("mail", ctx => RateLimitPartition.GetFixedWindowLimiter(ctx.Connection.RemoteIpAddress?.ToString() ?? "?",
+        _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromHours(1) }));
     // oyun uçları: IP başına dakikada 120 (normal oyun birkaç saniyede bir paket gönderir)
     // oyuncu başına sayılır: vekil sunucu arkasında herkes aynı IP'den görünür
     o.AddPolicy("game", ctx => RateLimitPartition.GetFixedWindowLimiter(PlayerKey(ctx),
@@ -41,6 +45,15 @@ if (app.Configuration["Proxy:Network"] is string pn)
     app.UseForwardedHeaders(fo);
 }
 app.UseRateLimiter();
+// mağaza sayfaları (gizlilik, koşullar, hesap silme): wwwroot. Başka siteye gömülemez, yalnız kendi betiği çalışır.
+app.Use((ctx, next) =>
+{
+    var h = ctx.Response.Headers;
+    h["X-Content-Type-Options"] = "nosniff"; h["X-Frame-Options"] = "DENY"; h["Referrer-Policy"] = "no-referrer";
+    h["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'";
+    return next();
+});
+app.UseStaticFiles();
 // istemci işlem zamanını telefon saatiyle değil sunucu saatiyle damgalar (saati ileri/geri telefonda işlemler reddedilmesin)
 app.Use((ctx, next) => { ctx.Response.Headers["X-Server-Time"] = Now(ctx).ToUnixTimeSeconds().ToString(); return next(); });
 await db.Migrate();
@@ -78,12 +91,14 @@ app.MapPost("/v1/auth/guest", async (GuestReq req, HttpContext ctx) =>
 app.MapPost("/v1/auth/login", async (LoginReq req, HttpContext ctx) =>
 {
     if (req == null || !Guid.TryParse(req.PlayerId, out var id)) return Results.Unauthorized();
-    await using var c = db.Source.CreateCommand("SELECT secret_hash FROM players WHERE id = $1");
-    c.Parameters.AddWithValue(id);
-    var hash = await c.ExecuteScalarAsync() as byte[];
-    if (hash == null || !CryptographicOperations.FixedTimeEquals(hash, Tokens.Hash(req.Secret))) return Results.Unauthorized();
-    return Results.Ok(new { token = tokens.Issue(id, Now(ctx)) });
+    // misafir anahtarı ya da e-posta ile girilen cihazın anahtarı
+    await using var c = db.Source.CreateCommand("SELECT COALESCE(email, '') FROM players p WHERE id = $1 AND (secret_hash = $2 OR EXISTS (SELECT 1 FROM logins l WHERE l.player_id = p.id AND l.secret_hash = $2))");
+    c.Parameters.AddWithValue(id); c.Parameters.AddWithValue(Tokens.Hash(req.Secret));
+    if (await c.ExecuteScalarAsync() is not string email) return Results.Unauthorized();
+    return Results.Ok(new { token = tokens.Issue(id, Now(ctx)), email });
 }).RequireRateLimiting("auth");
+
+EmailAuth.Map(app, db, tokens, Me, Now);
 
 // Hesap silme (mağaza şartı): oyuncu, kaydı ve savaşları kalıcı silinir
 app.MapDelete("/v1/account", async (HttpContext ctx) =>
