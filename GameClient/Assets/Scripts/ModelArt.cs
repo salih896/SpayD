@@ -525,7 +525,7 @@ namespace GameClient
                 if (!r.name.StartsWith("Rogue_")) continue; // silahlar değil
                 // KayKit dokusu goblin için fazla koyu: düz renkli malzeme (yeşil baş, kahverengi deri giysi)
                 bool head = r.name.Contains("Head"), arm = r.name.Contains("Arm"), leg = r.name.Contains("Leg");
-                var col = head ? skin : arm ? new Color(0.72f, 0.46f, 0.24f) : leg ? new Color(0.38f, 0.24f, 0.5f) : new Color(0.62f, 0.3f, 0.75f);
+                var col = head ? skin : arm ? new Color(0.72f, 0.46f, 0.24f) : leg ? new Color(0.34f, 0.22f, 0.13f) : new Color(0.55f, 0.33f, 0.16f);
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++) mats[i] = VillageArt.Mat(col);
                 r.sharedMaterials = mats;
@@ -659,10 +659,10 @@ namespace GameClient
                 for (int i = 0; i < mats.Length; i++)
                 {
                     var c = mats[i] != null ? mats[i].color : Color.gray; c.a = 1f;
-                    // yeni renkler (approved #193): mor-altın ejderha, kır at (yele ve toynak koyu kalır)
+                    // doğal renkler (approved #194): kızıl-kahve ejderha, kır at (yele ve toynak koyu kalır)
                     Color.RGBToHSV(c, out float ch, out _, out float cv);
-                    if (dragon) c = ch > 0.08f && ch < 0.3f ? new Color(1f, 0.78f, 0.28f) : cv < 0.15f ? new Color(0.24f, 0.12f, 0.45f) : new Color(0.56f, 0.26f, 0.96f);
-                    else if (cv > 0.25f) c = new Color(0.95f, 0.94f, 1f);
+                    if (dragon) c = ch > 0.08f && ch < 0.3f ? new Color(0.93f, 0.78f, 0.52f) : cv < 0.15f ? new Color(0.24f, 0.13f, 0.08f) : new Color(0.60f, 0.27f, 0.14f);
+                    else if (cv > 0.25f) c = new Color(0.95f, 0.94f, 0.92f);
                     mats[i] = VillageArt.Mat(c);
                 }
                 r.sharedMaterials = mats;
@@ -702,7 +702,7 @@ namespace GameClient
         private static readonly Dictionary<string, Material> outfits = new Dictionary<string, Material>();
 
         /// <summary>Kıyafet: aynı dokuyu kullanan parçaları (gövde + kendi silahı) askerin kendi renkleriyle giydirir. from null ise hepsi.</summary>
-        private static void Dress(Transform body, string outfit, string from)
+        internal static void Dress(Transform body, string outfit, string from)
         {
             if (!outfits.TryGetValue(outfit, out var m) || m == null)
             {
@@ -763,7 +763,7 @@ namespace GameClient
                     A(hat, VillageArt.Shape.Ball, new Vector3(0.105f, 0.09f, -0.09f), new Vector3(0.018f, 0.27f, 0.075f), red, new Vector3(-52f, 0f, -12f)); // yana yatık tüy
                     break;
                 case SoldierType.Crossbowman: // geniş kenarlı çelik miğfer
-                    var steel = C(0.62f, 0.68f, 0.82f, 0f, 0.8f);
+                    var steel = C(0.66f, 0.69f, 0.74f, 0f, 0.8f);
                     A(head, VillageArt.Shape.Cyl, new Vector3(0f, 0.155f, 0f), new Vector3(0.36f, 0.018f, 0.36f), steel);
                     A(head, VillageArt.Shape.Ball, new Vector3(0f, 0.16f, 0f), new Vector3(0.25f, 0.2f, 0.25f), steel);
                     A(head, VillageArt.Shape.Box, new Vector3(0f, 0.2f, 0f), new Vector3(0.03f, 0.13f, 0.262f), gold);
@@ -774,7 +774,7 @@ namespace GameClient
                     for (int i = 0; i < 9; i++) { float a = i * 40f * Mathf.Deg2Rad; A(head, VillageArt.Shape.Ball, new Vector3(Mathf.Sin(a) * 0.135f, 0.2f, Mathf.Cos(a) * 0.135f), Vector3.one * 0.062f, fl[i % 3]); }
                     break;
                 case SoldierType.Assassin: // parlayan gözler, uçuşan kızıl atkı
-                    foreach (var sx in new[] { -1f, 1f }) A(head, VillageArt.Shape.Ball, new Vector3(sx * 0.05f, 0.112f, 0.125f), new Vector3(0.045f, 0.022f, 0.02f), C(1f, 0.35f, 0.75f, 1.8f), new Vector3(0f, 0f, sx * 14f));
+                    foreach (var sx in new[] { -1f, 1f }) A(head, VillageArt.Shape.Ball, new Vector3(sx * 0.05f, 0.112f, 0.125f), new Vector3(0.045f, 0.022f, 0.02f), C(1f, 0.28f, 0.12f, 1.8f), new Vector3(0f, 0f, sx * 14f));
                     var chest = On(body, "chest", "scarf");
                     if (chest != null) foreach (var sx in new[] { -1f, 1f })
                         {
@@ -974,13 +974,13 @@ namespace GameClient
                     crown = y + 0.45f;
                     break;
                 case TowerElement.Magic:
-                    var arcane = M(new Color(0.8f, 0.45f, 1f), 0.9f, 0.95f);
+                    var arcane = M(new Color(0.95f, 0.14f, 0.16f), 0.9f, 0.7f);
                     var gem = VillageArt.Group(g, "gem", new Vector3(0f, y + 0.8f, 0f));
                     VillageArt.Part(gem, VillageArt.Shape.Pyramid, new Vector3(0f, 0.17f, 0f), new Vector3(0.28f, 0.34f, 0.28f), arcane);
                     VillageArt.Part(gem, VillageArt.Shape.Pyramid, new Vector3(0f, -0.17f, 0f), new Vector3(0.28f, 0.34f, 0.28f), arcane, new Vector3(180f, 0f, 0f));
                     VillageArt.Animate(gem.gameObject, ArtMotion.Kind.Spin, 1.6f);
                     var runes = VillageArt.Group(g, "runes", new Vector3(0f, y + 0.8f, 0f));
-                    var runeMat = M(new Color(0.9f, 0.6f, 1f), 1.1f, 0.9f);
+                    var runeMat = M(new Color(1f, 0.38f, 0.30f), 1.1f, 0.7f);
                     for (int i = 0; i < 8; i++)
                     {
                         float a = i * Mathf.PI * 0.25f;

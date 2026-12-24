@@ -3,7 +3,7 @@ using UnityEngine;
 namespace GameClient
 {
     /// <summary>
-    /// Arayüz teması (approved #192, "büyülü gece"): mor paneller, kalın koyu dış çizgi, iki tonlu çizgi film düğmeleri.
+    /// Arayüz teması (approved #192, renkler #194): ahşap paneller, çelik düğmeler, kalın koyu dış çizgi, iki tonlu çizgi film düğmeleri.
     /// Kutular çalışma anında üretilir; simgeler ve ana menü karoları Resources/Ui altındaki PNG'lerdir.
     /// OnGUI başında GUI.skin = UiTheme.Skin atanır; özel stiller (Header, Chip, Tab...) doğrudan kullanılır.
     /// </summary>
@@ -11,8 +11,8 @@ namespace GameClient
     {
         public static readonly Color Cream = new Color(1f, 0.98f, 0.95f);
         public static readonly Color GoldText = new Color(1f, 0.84f, 0.38f);
-        public static readonly Color Muted = new Color(0.90f, 0.87f, 1f);
-        public static readonly Color Ink = new Color(0.165f, 0.078f, 0.345f); // her şeyin koyu dış çizgisi
+        public static readonly Color Muted = new Color(0.95f, 0.90f, 0.81f);
+        public static readonly Color Ink = new Color(0.19f, 0.10f, 0.05f); // her şeyin koyu dış çizgisi
         public static readonly Color Good = new Color(0.55f, 0.92f, 0.45f);
         public static readonly Color Warn = new Color(1f, 0.70f, 0.35f);
 
@@ -39,7 +39,7 @@ namespace GameClient
             if (!Application.isMobilePlatform) font.hideFlags = HideFlags.HideAndDontSave; // Editör yeniden yüklemede "invalid font reference" uyarısı vermesin
             White = Solid(Color.white);
             Circle = MakeCircle(48);
-            BarBg = Rounded(new Color(0.20f, 0.11f, 0.42f, 0.95f), Ink, 6, 1);
+            BarBg = Rounded(new Color(0.30f, 0.19f, 0.11f, 0.95f), Ink, 6, 1);
             BarFill = Rounded(new Color(1f, 0.81f, 0.30f), new Color(1f, 0.92f, 0.6f), 6, 1);
             Ribbon = Bevel(Hex(0xffd95e), Hex(0xffb92e), Ink, 12);
             Divider = MakeDivider();
@@ -48,11 +48,11 @@ namespace GameClient
             Skin.hideFlags = HideFlags.HideAndDontSave;
             UseFont();
             var gold = Hex(0xffcf4d);
-            var panel = Frame(Hex(0x6a45e0), Hex(0x3f23a8), Ink, gold, 16);
-            var btn = Bevel(Hex(0x9a80ff), Hex(0x7a5bf5), Ink, 10);
-            var btnHover = Bevel(Hex(0xaa93ff), Hex(0x8a6eff), Ink, 10);
-            var btnDown = Bevel(Hex(0x7a5bf5), Hex(0x6a4ae4), Ink, 10, true);
-            var btnOff = Bevel(Hex(0x7d7499), Hex(0x655c82), Ink, 10);
+            var panel = Frame(Hex(0x9c6238), Hex(0x6f4321), Ink, gold, 16);
+            var btn = Bevel(Hex(0x869db2), Hex(0x5f778e), Ink, 10);
+            var btnHover = Bevel(Hex(0x97adc1), Hex(0x6d869e), Ink, 10);
+            var btnDown = Bevel(Hex(0x5f778e), Hex(0x51687e), Ink, 10, true);
+            var btnOff = Bevel(Hex(0x8b7f73), Hex(0x70655a), Ink, 10);
             var goldBtn = Bevel(Hex(0xffe574), Hex(0xffc62b), Ink, 10);
             var green = Bevel(Hex(0x4fc03a), Hex(0x2f9a22), Ink, 10);
             var greenHover = Bevel(Hex(0x5cce46), Hex(0x3aa82c), Ink, 10);
@@ -74,7 +74,7 @@ namespace GameClient
             Skin.toggle = new GUIStyle(Skin.button);
             Skin.textField = new GUIStyle(Skin.box) { alignment = TextAnchor.MiddleLeft };
             Skin.scrollView = new GUIStyle();
-            Skin.verticalScrollbar = new GUIStyle { normal = { background = Rounded(new Color(0.16f, 0.08f, 0.35f, 0.6f), new Color(0, 0, 0, 0), 6, 0) }, fixedWidth = 12, border = new RectOffset(6, 6, 6, 6) };
+            Skin.verticalScrollbar = new GUIStyle { normal = { background = Rounded(new Color(0.25f, 0.16f, 0.09f, 0.6f), new Color(0, 0, 0, 0), 6, 0) }, fixedWidth = 12, border = new RectOffset(6, 6, 6, 6) };
             Skin.verticalScrollbarThumb = new GUIStyle { normal = { background = Rounded(gold, new Color(1f, 0.88f, 0.55f), 6, 1) }, fixedWidth = 12, border = new RectOffset(6, 6, 6, 6) };
             Skin.verticalScrollbarUpButton = new GUIStyle(); Skin.verticalScrollbarDownButton = new GUIStyle();
             Skin.horizontalScrollbar = new GUIStyle { fixedHeight = 0 }; Skin.horizontalScrollbarThumb = new GUIStyle();
@@ -87,7 +87,7 @@ namespace GameClient
             Big = new GUIStyle(Skin.label) { fontSize = 17, alignment = TextAnchor.UpperCenter };
             Center = new GUIStyle(Skin.label) { alignment = TextAnchor.MiddleCenter };
             Small = new GUIStyle(Skin.label) { fontSize = 15, normal = { textColor = Muted } };
-            Chip = new GUIStyle(Skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false, normal = { background = Frame(Hex(0x4b3390), Hex(0x36226f), Ink, new Color(0, 0, 0, 0), 12), textColor = Cream }, border = new RectOffset(16, 16, 16, 16), padding = new RectOffset(30, 10, 2, 2) };
+            Chip = new GUIStyle(Skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false, normal = { background = Frame(Hex(0x64432a), Hex(0x48301d), Ink, new Color(0, 0, 0, 0), 12), textColor = Cream }, border = new RectOffset(16, 16, 16, 16), padding = new RectOffset(30, 10, 2, 2) };
             Tab = new GUIStyle(Skin.button) { fontSize = 16 };
             TabOn = new GUIStyle(Skin.button) { fontSize = 16, normal = { background = goldBtn, textColor = Ink }, hover = { background = goldBtn, textColor = Ink } };
             BtnOn = new GUIStyle(TabOn) { fontSize = 15 };
@@ -99,7 +99,7 @@ namespace GameClient
             PillBad = new GUIStyle(Pill) { normal = { background = Rounded(new Color(0.68f, 0.15f, 0.10f, 0.97f), Ink, 12, 2), textColor = new Color(1f, 0.88f, 0.75f) } };
             Parchment = new GUIStyle(Skin.box) { normal = { background = Frame(new Color(0.98f, 0.92f, 0.77f, 0.99f), new Color(0.90f, 0.80f, 0.60f, 0.99f), Ink, new Color(0.93f, 0.70f, 0.25f, 1f), 16), textColor = new Color(0.25f, 0.15f, 0.07f) }, alignment = TextAnchor.UpperCenter, fontSize = 16, padding = new RectOffset(18, 18, 16, 16) };
             // liste kartı: panelden açık, ince kenarlı; tamamlanan kart yeşil kenarlı
-            Card = new GUIStyle(Skin.label) { normal = { background = Rounded(Hex(0x3b2196), Ink, 10, 2), textColor = Cream }, border = new RectOffset(12, 12, 12, 12), padding = new RectOffset(10, 10, 6, 6), margin = new RectOffset(2, 2, 3, 3), alignment = TextAnchor.MiddleLeft };
+            Card = new GUIStyle(Skin.label) { normal = { background = Rounded(Hex(0x5a3a22), Ink, 10, 2), textColor = Cream }, border = new RectOffset(12, 12, 12, 12), padding = new RectOffset(10, 10, 6, 6), margin = new RectOffset(2, 2, 3, 3), alignment = TextAnchor.MiddleLeft };
             CardDone = new GUIStyle(Card) { normal = { background = Rounded(new Color(0.14f, 0.42f, 0.20f), new Color(0.55f, 0.92f, 0.42f), 10, 2), textColor = Cream } };
             Section = new GUIStyle(Header) { fontSize = 16, padding = new RectOffset(4, 4, 6, 2) };
             RibbonText = new GUIStyle(Title) { fontSize = 21, normal = { textColor = Color.white } };
@@ -156,10 +156,10 @@ namespace GameClient
         private static Color Hex(int rgb) => new Color((rgb >> 16 & 255) / 255f, (rgb >> 8 & 255) / 255f, (rgb & 255) / 255f);
 
         private static readonly GUIStyle[] heroCards = new GUIStyle[4];
-        /// <summary>Asker kartı zemini: 0 mavi, 1 turuncu, 2 mor, 3 kilitli (gri).</summary>
+        /// <summary>Asker kartı zemini: 0 mavi, 1 turuncu, 2 turkuaz, 3 kilitli (gri).</summary>
         public static GUIStyle HeroCard(int kind) => heroCards[kind] ??= new GUIStyle
         {
-            normal = { background = Frame(Hex(new[] { 0x8fdcff, 0xffd58a, 0xdcb5ff, 0x8b84a6 }[kind]), Hex(new[] { 0x4db6f5, 0xffab3d, 0xa874f0, 0x605880 }[kind]), Ink, new Color(1f, 1f, 1f, 0.35f), 14, 4) },
+            normal = { background = Frame(Hex(new[] { 0x8fdcff, 0xffd58a, 0xa8ece0, 0x9a948b }[kind]), Hex(new[] { 0x4db6f5, 0xffab3d, 0x41b4a6, 0x6b655d }[kind]), Ink, new Color(1f, 1f, 1f, 0.35f), 14, 4) },
             border = new RectOffset(20, 20, 20, 20)
         };
 
@@ -298,7 +298,7 @@ namespace GameClient
         {
             float rad = Mathf.Min(8f, r.height * 0.5f), ow = r.height >= 14f ? 2f : 1f;
             Round(r, Ink, rad);
-            Round(new Rect(r.x + ow, r.y + ow, r.width - 2f * ow, r.height - 2f * ow), new Color(0.29f, 0.20f, 0.56f), rad - ow);
+            Round(new Rect(r.x + ow, r.y + ow, r.width - 2f * ow, r.height - 2f * ow), new Color(0.40f, 0.28f, 0.18f), rad - ow);
             if (f <= 0f) return;
             var fr = new Rect(r.x + ow, r.y + ow, Mathf.Max(4f, (r.width - 2f * ow) * Mathf.Clamp01(f)), r.height - 2f * ow);
             Round(fr, c, rad - ow);

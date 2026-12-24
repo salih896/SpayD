@@ -311,14 +311,14 @@ namespace GameClient
             if (tier >= 3)
                 foreach (var x in new[] { -0.38f, 0.38f })
                     Part(g, Shape.Pyramid, new Vector3(x, 0.07f, 0.34f), new Vector3(0.07f, 0.1f, 0.07f), Mat(GoldC, 0.8f, 0.2f));
-            if (tier >= 4) Flag(g, new Vector3(0.36f, 0f, 0.32f), 0.75f, new Color(0.55f, 0.15f, 0.65f));
+            if (tier >= 4) Flag(g, new Vector3(0.36f, 0f, 0.32f), 0.75f, new Color(0.78f, 0.15f, 0.14f));
         }
 
         // ---------- Binalar ----------
         /// <summary>Bina önüne küçük bahçe: iki çalı ve çiçek kümesi (tohumlu, her binada farklı).</summary>
         private static void Garden(Transform g, int seed)
         {
-            var flowers = new[] { new Color(0.95f, 0.85f, 0.3f), new Color(0.95f, 0.45f, 0.6f), new Color(0.98f, 0.98f, 0.98f), new Color(0.65f, 0.5f, 0.95f) };
+            var flowers = new[] { new Color(0.95f, 0.85f, 0.3f), new Color(0.95f, 0.45f, 0.6f), new Color(0.98f, 0.98f, 0.98f), new Color(0.92f, 0.36f, 0.22f) };
             foreach (var x in new[] { -0.36f, 0.36f })
             {
                 if (Rand(seed, x < 0 ? 41 : 42) < 0.35f) continue;
@@ -486,7 +486,7 @@ namespace GameClient
             {
                 var crystal = Part(g, Shape.Pyramid, new Vector3(0.24f, h + 0.25f, -0.24f), new Vector3(0.08f, 0.16f, 0.08f), Mat(new Color(0.55f, 0.9f, 1f), 0.95f, 2f));
                 Animate(crystal, ArtMotion.Kind.Spin, 1.5f);
-                Flag(g, new Vector3(-0.24f, h + 0.1f, 0.24f), 0.4f, new Color(0.55f, 0.15f, 0.65f));
+                Flag(g, new Vector3(-0.24f, h + 0.1f, 0.24f), 0.4f, new Color(0.78f, 0.15f, 0.14f));
             }
             if (t != TowerType.Elf && tier >= 2)
                 for (int i = 0; i < 8; i++)
@@ -503,8 +503,8 @@ namespace GameClient
                     Flag(g, new Vector3(0, h + 0.56f, 0), 0.32f, new Color(0.2f, 0.7f, 0.25f));
                     break;
                 case TowerType.Mage:
-                    Part(g, Shape.Cone, new Vector3(0, h + 0.42f, 0), new Vector3(0.5f, 0.52f, 0.5f), new Color(0.42f, 0.2f, 0.65f));
-                    var orb = Part(g, Shape.Ball, new Vector3(0, h + 0.86f, 0), new Vector3(0.16f, 0.16f, 0.16f), Mat(new Color(0.75f, 0.4f, 1f), 0.9f, 1.6f));
+                    Part(g, Shape.Cone, new Vector3(0, h + 0.42f, 0), new Vector3(0.5f, 0.52f, 0.5f), new Color(0.22f, 0.36f, 0.62f));
+                    var orb = Part(g, Shape.Ball, new Vector3(0, h + 0.86f, 0), new Vector3(0.16f, 0.16f, 0.16f), Mat(new Color(0.95f, 0.25f, 0.30f), 0.9f, 1.6f));
                     Animate(orb, ArtMotion.Kind.Bob, 2f, 0.05f, pos.x + pos.z);
                     break;
                 case TowerType.Cannon:
@@ -600,7 +600,7 @@ namespace GameClient
             Part(g, Shape.Box, new Vector3(0, ph * 0.55f, -0.192f), new Vector3(0.05f, 0.12f, 0.01f), Dark);
             if (tier >= 4)
             {
-                Flag(g, new Vector3(0, ph + 0.1f, 0), 0.4f, new Color(0.55f, 0.15f, 0.65f));
+                Flag(g, new Vector3(0, ph + 0.1f, 0), 0.4f, new Color(0.78f, 0.15f, 0.14f));
                 var gem = Part(g, Shape.Pyramid, new Vector3(0, ph * 0.35f, -0.2f), new Vector3(0.08f, 0.12f, 0.02f), Mat(new Color(0.55f, 0.9f, 1f), 0.95f, 2f));
                 Animate(gem, ArtMotion.Kind.Bob, 2f, 0.01f);
             }
@@ -916,7 +916,7 @@ namespace GameClient
                         else
                         {
                             // parlayan büyülü mantar öbeği (approved #192)
-                            var glow = Mat(k2 < 0.9f ? new Color(0.25f, 0.90f, 1f) : new Color(0.95f, 0.40f, 1f), 0.3f, 1.4f);
+                            var glow = Mat(k2 < 0.9f ? new Color(0.25f, 0.90f, 1f) : new Color(1f, 0.72f, 0.30f), 0.3f, 1.4f);
                             for (int i = 0; i < 3; i++)
                             {
                                 var mp = p + new Vector3((Rand(seed, 60 + i) - 0.5f) * 0.5f, 0f, (Rand(seed, 70 + i) - 0.5f) * 0.5f); float ms = 0.7f + Rand(seed, 80 + i) * 0.8f;
@@ -932,7 +932,7 @@ namespace GameClient
                         else if (k < 0.55f) Part(deco, Shape.Ball, p + new Vector3(0, 0.05f, 0), new Vector3(0.24f, 0.14f, 0.2f), Color.Lerp(StoneDark, Stone, Rand(seed, 7)), new Vector3(0, Rand(seed, 8) * 90f, 0));
                         else
                         {
-                            var fc = new[] { new Color(0.95f, 0.85f, 0.3f), new Color(0.95f, 0.45f, 0.6f), new Color(0.95f, 0.95f, 0.95f), new Color(0.6f, 0.5f, 0.95f) }[(int)(Rand(seed, 9) * 3.99f)];
+                            var fc = new[] { new Color(0.95f, 0.85f, 0.3f), new Color(0.95f, 0.45f, 0.6f), new Color(0.95f, 0.95f, 0.95f), new Color(0.92f, 0.36f, 0.22f) }[(int)(Rand(seed, 9) * 3.99f)];
                             for (int i = 0; i < 3; i++)
                                 Part(deco, Shape.Ball, p + new Vector3((Rand(seed, 10 + i) - 0.5f) * 0.4f, 0.04f, (Rand(seed, 20 + i) - 0.5f) * 0.4f), new Vector3(0.06f, 0.05f, 0.06f), Mat(fc, 0.3f, 0.5f)); // gece hafifçe parlar
                         }
@@ -1027,7 +1027,7 @@ namespace GameClient
             {
                 case SoldierType.Swordsman: return new Color(0.25f, 0.42f, 0.80f);
                 case SoldierType.Archer: return new Color(0.25f, 0.60f, 0.28f);
-                case SoldierType.Mage: return new Color(0.50f, 0.25f, 0.75f);
+                case SoldierType.Mage: return new Color(0.20f, 0.42f, 0.85f);
                 case SoldierType.Goblin: return new Color(0.42f, 0.30f, 0.18f);
                 case SoldierType.Cavalry: return new Color(0.75f, 0.22f, 0.18f);
                 case SoldierType.Spearman: return new Color(0.88f, 0.55f, 0.18f);
@@ -1084,7 +1084,7 @@ namespace GameClient
         private static readonly string[] LevelVisuals =
         {
             "", "", "Kemer", "Deri yelek", "Bileklik", "Deri omuzluk", "Demir göğüslük", "Demir omuzluk", "Miğfer siperi", "Sorguç", "Pelerin",
-            "Çelik parıltısı", "Mavi aura", "İşlemeli pelerin", "Silah parıltısı", "Yörünge kıvılcımı", "Altın toka", "Altın omuzluk", "Mor aura",
+            "Çelik parıltısı", "Mavi aura", "İşlemeli pelerin", "Silah parıltısı", "Yörünge kıvılcımı", "Altın toka", "Altın omuzluk", "Kızıl aura",
             "Boynuzlu miğfer", "Hale", "Altın zırh", "İkinci kıvılcım", "Uzun pelerin", "Parlayan gözler", "Taç", "Altın aura", "Üçüncü kıvılcım",
             "Işık kanatları", "Işık sütunu", "Efsane parıltısı"
         };
@@ -1119,7 +1119,7 @@ namespace GameClient
             if (L >= 10)
             {
                 float capeH = L >= 23 ? 0.28f : 0.22f;
-                var capeC = L >= 21 ? new Color(0.45f, 0.08f, 0.40f) : new Color(0.65f, 0.1f, 0.12f);
+                var capeC = L >= 21 ? new Color(0.42f, 0.07f, 0.10f) : new Color(0.65f, 0.1f, 0.12f);
                 Part(a, Shape.Box, new Vector3(0, 0.26f - capeH * 0.5f, -0.075f) * s, new Vector3(0.14f, capeH, 0.01f) * s, Mat(capeC, 0.2f), new Vector3(-8, 0, 0));
                 if (L >= 13) Part(a, Shape.Box, new Vector3(0, 0.26f - capeH + 0.01f, -0.083f) * s, new Vector3(0.145f, 0.02f, 0.012f) * s, Mat(GoldC, 0.9f, 0.3f), new Vector3(-8, 0, 0));
             }
@@ -1147,7 +1147,7 @@ namespace GameClient
         {
             if (L >= 12)
             {
-                var ac = L >= 26 ? GoldC : (L >= 18 ? new Color(0.7f, 0.35f, 1f) : new Color(0.35f, 0.7f, 1f));
+                var ac = L >= 26 ? GoldC : (L >= 18 ? new Color(0.92f, 0.26f, 0.30f) : new Color(0.35f, 0.7f, 1f));
                 var aura = Part(g, Shape.Cyl, new Vector3(0, 0.012f, 0), new Vector3(0.2f * foot, 0.004f, 0.2f * foot), Mat(ac, 0.5f, 0.9f));
                 Animate(aura, ArtMotion.Kind.Bob, 3f, 0.004f);
             }
@@ -1210,7 +1210,7 @@ namespace GameClient
                     Part(g, Shape.Ball, new Vector3(0, 0.3f, 0), new Vector3(0.1f, 0.1f, 0.1f), Skin);
                     Part(g, Shape.Cone, new Vector3(0, 0.41f, 0), new Vector3(0.14f, 0.16f, 0.14f), Color.Lerp(tunic, Dark, 0.2f));
                     Part(g, Shape.Cyl, new Vector3(0.09f, 0.2f, 0.02f), new Vector3(0.015f, 0.36f, 0.015f), WoodDark);
-                    Part(g, Shape.Ball, new Vector3(0.09f, 0.39f, 0.02f), new Vector3(0.05f, 0.05f, 0.05f), Mat(new Color(0.8f, 0.5f, 1f), 0.9f, 2f));
+                    Part(g, Shape.Ball, new Vector3(0.09f, 0.39f, 0.02f), new Vector3(0.05f, 0.05f, 0.05f), Mat(new Color(0.95f, 0.30f, 0.32f), 0.9f, 2f));
                     break;
                 case SoldierType.Goblin:
                     Human(g, tunic, new Color(0.45f, 0.70f, 0.30f), 0.8f, false, false);
@@ -1369,7 +1369,7 @@ namespace GameClient
                 case TowerElement.Fire: return new Color(1f, 0.42f, 0.08f);
                 case TowerElement.Ice: return new Color(0.55f, 0.9f, 1f);
                 case TowerElement.Poison: return new Color(0.45f, 0.95f, 0.25f);
-                case TowerElement.Magic: return new Color(0.75f, 0.35f, 1f);
+                case TowerElement.Magic: return new Color(0.95f, 0.26f, 0.32f);
                 case TowerElement.Lightning: return new Color(1f, 0.97f, 0.55f);
                 case TowerElement.Ballista: return new Color(0.78f, 0.6f, 0.38f);
                 default: return Color.white;

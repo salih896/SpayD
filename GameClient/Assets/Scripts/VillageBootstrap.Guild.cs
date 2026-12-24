@@ -15,7 +15,7 @@ namespace GameClient
     public sealed partial class VillageBootstrap
     {
         private static readonly string[] GuildTabs = { "Lonca", "Üyeler", "Bağış", "Lonca Askeri", "Savaş", "Mağaza" };
-        private static readonly Color GuildCard = new Color(0.42f, 0.11f, 0.42f, 0.96f), GuildLine = UiTheme.Ink, GuildCloth = new Color(0.80f, 0.20f, 0.60f, 0.98f), GuildDeep = new Color(0.33f, 0.10f, 0.40f, 0.97f);
+        private static readonly Color GuildCard = new Color(0.12f, 0.23f, 0.40f, 0.96f), GuildLine = UiTheme.Ink, GuildCloth = new Color(0.20f, 0.42f, 0.72f, 0.98f), GuildDeep = new Color(0.10f, 0.18f, 0.32f, 0.97f);
         private static readonly ResourceType[] GuildRes = { ResourceType.Wood, ResourceType.Stone, ResourceType.Gold, ResourceType.Iron };
         private string guildNameInput;
         private int guildTab, guildAmt, guildScroll;
@@ -377,7 +377,7 @@ namespace GameClient
         // ---------- Arma: lonca tohumundan kalkan, iki renk, bölme ve simge ----------
         private static readonly Color[] CrestColors =
         {
-            new Color(0.72f, 0.12f, 0.14f), new Color(0.14f, 0.30f, 0.62f), new Color(0.12f, 0.45f, 0.24f), new Color(0.40f, 0.16f, 0.55f), new Color(0.80f, 0.45f, 0.10f), new Color(0.16f, 0.18f, 0.24f)
+            new Color(0.72f, 0.12f, 0.14f), new Color(0.14f, 0.30f, 0.62f), new Color(0.12f, 0.45f, 0.24f), new Color(0.44f, 0.28f, 0.16f), new Color(0.80f, 0.45f, 0.10f), new Color(0.16f, 0.18f, 0.24f)
         };
 
         private static Texture2D Crest(int seed)

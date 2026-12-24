@@ -194,7 +194,7 @@ namespace GameClient
         /// <summary>Bağlantı yokken her şeyin yerine çizilir; oyun oynanmaz.</summary>
         private void DrawLock(float w, float h)
         {
-            RD(new Rect(0, 0, w, h), new Color(0.11f, 0.06f, 0.24f, 0.92f), 0f, 0f);
+            RD(new Rect(0, 0, w, h), new Color(0.17f, 0.11f, 0.06f, 0.92f), 0f, 0f);
             float bw = Mathf.Min(560f, w - 40f), x = (w - bw) * 0.5f, y = h * 0.28f;
             GUI.Label(new Rect(x, y, bw, 50f), "<size=30><b>BAĞLANTI YOK</b></size>", UiTheme.Title);
             GUI.Label(new Rect(x, y + 56f, bw, 70f), "<size=16>Oyun yalnızca internete bağlıyken oynanır.\n" + (srvStatus ?? "") + "</size>", UiTheme.Center);

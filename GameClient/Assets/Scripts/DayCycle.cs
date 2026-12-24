@@ -18,14 +18,14 @@ namespace GameClient
         private static readonly Look[] Keys =
         {
             // akşam ve gece ışığı yumuşak: güneş turuncusu yeşili zeytin rengine çevirmesin, köy her saatte okunur kalsın
-            new Look { Hour = 0f, Sun = new Color(0.72f, 0.82f, 1f), Intensity = 1f, Pitch = 52f, Sky = new Color(0.6f, 0.7f, 0.98f), Eq = new Color(0.46f, 0.54f, 0.74f), Ground = new Color(0.28f, 0.3f, 0.4f), Bg = new Color(0.12f, 0.17f, 0.33f), Fog = new Color(0.18f, 0.25f, 0.42f) },
-            new Look { Hour = 5.5f, Sun = new Color(0.72f, 0.82f, 1f), Intensity = 1f, Pitch = 52f, Sky = new Color(0.6f, 0.7f, 0.98f), Eq = new Color(0.46f, 0.54f, 0.74f), Ground = new Color(0.28f, 0.3f, 0.4f), Bg = new Color(0.12f, 0.17f, 0.33f), Fog = new Color(0.18f, 0.25f, 0.42f) },
+            new Look { Hour = 0f, Sun = new Color(0.86f, 0.90f, 1f), Intensity = 1f, Pitch = 52f, Sky = new Color(0.66f, 0.71f, 0.83f), Eq = new Color(0.52f, 0.55f, 0.62f), Ground = new Color(0.31f, 0.31f, 0.34f), Bg = new Color(0.12f, 0.17f, 0.33f), Fog = new Color(0.18f, 0.25f, 0.42f) },
+            new Look { Hour = 5.5f, Sun = new Color(0.86f, 0.90f, 1f), Intensity = 1f, Pitch = 52f, Sky = new Color(0.66f, 0.71f, 0.83f), Eq = new Color(0.52f, 0.55f, 0.62f), Ground = new Color(0.31f, 0.31f, 0.34f), Bg = new Color(0.12f, 0.17f, 0.33f), Fog = new Color(0.18f, 0.25f, 0.42f) },
             new Look { Hour = 7f, Sun = new Color(1f, 0.86f, 0.76f), Intensity = 1.35f, Pitch = 36f, Sky = new Color(0.9f, 0.84f, 0.94f), Eq = new Color(0.76f, 0.69f, 0.7f), Ground = new Color(0.36f, 0.31f, 0.31f), Bg = new Color(0.96f, 0.78f, 0.74f), Fog = new Color(0.93f, 0.8f, 0.79f) },
             new Look { Hour = 9f, Sun = new Color(1f, 0.95f, 0.86f), Intensity = 1.6f, Pitch = 52f, Sky = new Color(0.88f, 0.93f, 1f), Eq = new Color(0.74f, 0.76f, 0.7f), Ground = new Color(0.38f, 0.35f, 0.3f), Bg = new Color(0.52f, 0.78f, 0.95f), Fog = new Color(0.68f, 0.84f, 0.94f) },
             new Look { Hour = 16.5f, Sun = new Color(1f, 0.95f, 0.86f), Intensity = 1.6f, Pitch = 52f, Sky = new Color(0.88f, 0.93f, 1f), Eq = new Color(0.74f, 0.76f, 0.7f), Ground = new Color(0.38f, 0.35f, 0.3f), Bg = new Color(0.52f, 0.78f, 0.95f), Fog = new Color(0.68f, 0.84f, 0.94f) },
             new Look { Hour = 18.5f, Sun = new Color(1f, 0.85f, 0.71f), Intensity = 1.4f, Pitch = 34f, Sky = new Color(0.88f, 0.78f, 0.9f), Eq = new Color(0.72f, 0.70f, 0.74f), Ground = new Color(0.36f, 0.3f, 0.31f), Bg = new Color(0.98f, 0.72f, 0.54f), Fog = new Color(0.95f, 0.75f, 0.62f) },
-            new Look { Hour = 20.5f, Sun = new Color(0.72f, 0.82f, 1f), Intensity = 1f, Pitch = 52f, Sky = new Color(0.6f, 0.7f, 0.98f), Eq = new Color(0.46f, 0.54f, 0.74f), Ground = new Color(0.28f, 0.3f, 0.4f), Bg = new Color(0.12f, 0.17f, 0.33f), Fog = new Color(0.18f, 0.25f, 0.42f) },
-            new Look { Hour = 24f, Sun = new Color(0.72f, 0.82f, 1f), Intensity = 1f, Pitch = 52f, Sky = new Color(0.6f, 0.7f, 0.98f), Eq = new Color(0.46f, 0.54f, 0.74f), Ground = new Color(0.28f, 0.3f, 0.4f), Bg = new Color(0.12f, 0.17f, 0.33f), Fog = new Color(0.18f, 0.25f, 0.42f) }
+            new Look { Hour = 20.5f, Sun = new Color(0.86f, 0.90f, 1f), Intensity = 1f, Pitch = 52f, Sky = new Color(0.66f, 0.71f, 0.83f), Eq = new Color(0.52f, 0.55f, 0.62f), Ground = new Color(0.31f, 0.31f, 0.34f), Bg = new Color(0.12f, 0.17f, 0.33f), Fog = new Color(0.18f, 0.25f, 0.42f) },
+            new Look { Hour = 24f, Sun = new Color(0.86f, 0.90f, 1f), Intensity = 1f, Pitch = 52f, Sky = new Color(0.66f, 0.71f, 0.83f), Eq = new Color(0.52f, 0.55f, 0.62f), Ground = new Color(0.31f, 0.31f, 0.34f), Bg = new Color(0.12f, 0.17f, 0.33f), Fog = new Color(0.18f, 0.25f, 0.42f) }
         };
 
         private static DayCycle inst;

@@ -68,7 +68,7 @@ Shader "GameStudio/Toon"
                 c = max(0.0h, lerp(grey.xxx, c, 1.18h)); // canlı renk
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.ws));
                 half lit = Band(dot(n, sun.direction)) * smoothstep(0.35h, 0.65h, sun.shadowAttenuation) * sun.distanceAttenuation;
-                half3 light = SampleSH(n) * half3(0.95h, 0.92h, 1.08h) + sun.color * lit;
+                half3 light = SampleSH(n) + sun.color * lit;
                 half3 gloss = sun.color * lit;
                 #if defined(_ADDITIONAL_LIGHTS)
                 InputData inputData = (InputData)0;
@@ -126,7 +126,7 @@ Shader "GameStudio/Toon"
                 o.fog = ComputeFogFactor(o.positionCS.z);
                 return o;
             }
-            half4 frag (V i) : SV_Target { return half4(MixFog(half3(0.045h, 0.02h, 0.075h), i.fog), 1.0h); }
+            half4 frag (V i) : SV_Target { return half4(MixFog(half3(0.055h, 0.03h, 0.02h), i.fog), 1.0h); }
             ENDHLSL
         }
 

@@ -21,8 +21,8 @@ namespace GameClient
         private void DrawTitle(float w, float h)
         {
             uiRects.Add(new Rect(0, 0, w, h));
-            GUI.DrawTexture(new Rect(-500f, -500f, w + 1000f, h + 1000f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.14f, 0.08f, 0.30f, 0.30f), 0f, 0f);
-            GUI.color = new Color(0.14f, 0.08f, 0.30f, 0.85f); // ortada yumuşak karartma: köy görünür, yazı yine okunur
+            GUI.DrawTexture(new Rect(-500f, -500f, w + 1000f, h + 1000f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.22f, 0.14f, 0.08f, 0.30f), 0f, 0f);
+            GUI.color = new Color(0.22f, 0.14f, 0.08f, 0.85f); // ortada yumuşak karartma: köy görünür, yazı yine okunur
             GUI.DrawTexture(new Rect(w * 0.5f - h * 0.95f, -h * 0.35f, h * 1.9f, h * 1.7f), FxKit.Glow, ScaleMode.StretchToFill, true);
             GUI.color = Color.white;
             float s = Mathf.Min(h * 0.72f, w * 0.34f), bob = Mathf.Sin(Time.unscaledTime * 1.6f) * 5f;
@@ -53,7 +53,7 @@ namespace GameClient
         private void DrawLanguagePicker(float w, float h)
         {
             uiRects.Add(new Rect(0, 0, w, h));
-            GUI.DrawTexture(new Rect(-500f, -500f, w + 1000f, h + 1000f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.09f, 0.05f, 0.19f, 0.82f), 0f, 0f);
+            GUI.DrawTexture(new Rect(-500f, -500f, w + 1000f, h + 1000f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.14f, 0.09f, 0.05f, 0.82f), 0f, 0f);
             UiTheme.UseFont(true); // bütün alfabeler tek ekranda
             GUI.Label(new Rect(0f, 14f, w, 44f), "<size=28>Dil / Language</size>", UiTheme.Title);
             int rows = (Lang.Codes.Length + 1) / 2;

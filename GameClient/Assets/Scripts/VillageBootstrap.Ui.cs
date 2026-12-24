@@ -177,7 +177,7 @@ namespace GameClient
         {
             uiRects.Add(new Rect(0, 0, 10000, 10000));
             // açılışta ölçek/kayma kenarda boşluk bırakmasın; karartma da yavaşça gelsin
-            GUI.DrawTexture(new Rect(-5000, -5000, 20000, 20000), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.06f, 0.02f, 0.16f, 0.55f * GUI.color.a), 0f, 0f);
+            GUI.DrawTexture(new Rect(-5000, -5000, 20000, 20000), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.12f, 0.07f, 0.03f, 0.55f * GUI.color.a), 0f, 0f);
             DrawMenuFaces(r, false); // yanlarda, kutunun arkasında
             GUI.Box(r, "");
             if (fill.HasValue) RD(new Rect(r.x + 6f, r.y + 6f, r.width - 12f, r.height - 12f), fill.Value, 0f, 11f);
@@ -445,9 +445,9 @@ namespace GameClient
             var bar = new Rect(-300f, h - 66f, w + 600f, 300f); // güvenli alanın dışına da taşar
             uiRects.Add(bar);
             UiTheme.Round(new Rect(bar.x, bar.y - 5f, bar.width, bar.height), UiTheme.Ink, 0f);
-            UiTheme.Round(bar, new Color(0.35f, 0.19f, 0.78f), 0f);
-            UiTheme.Round(new Rect(bar.x, bar.y, bar.width, 30f), new Color(0.45f, 0.27f, 0.92f), 0f);
-            UiTheme.Round(new Rect(bar.x, bar.y, bar.width, 4f), new Color(0.65f, 0.51f, 1f), 0f);
+            UiTheme.Round(bar, new Color(0.56f, 0.35f, 0.20f), 0f);
+            UiTheme.Round(new Rect(bar.x, bar.y, bar.width, 30f), new Color(0.66f, 0.43f, 0.26f), 0f);
+            UiTheme.Round(new Rect(bar.x, bar.y, bar.width, 4f), new Color(0.72f, 0.55f, 0.42f), 0f);
             guide = DrawGuideHalo(w, h);
             var a = BarRect(3, w, h);
             float glow = 34f + 6f * Mathf.Sin(Time.unscaledTime * 2.5f);
@@ -668,7 +668,7 @@ namespace GameClient
             {
                 var c = new Rect(x + (i % 2) * (cw + StatGap), y + (i / 2) * (StatH + StatGap), cw, StatH);
                 bool up = next != null && i < next.Count && next[i].Val != cur[i].Val;
-                RD(c, new Color(0.13f, 0.07f, 0.29f, 0.80f), 0f, 8f);
+                RD(c, new Color(0.21f, 0.13f, 0.07f, 0.80f), 0f, 8f);
                 RD(new Rect(c.x + 3f, c.y + 6f, 3f, c.height - 12f), up ? new Color(0.45f, 0.95f, 0.45f) : new Color(0.95f, 0.75f, 0.30f), 0f, 1.5f);
                 GUI.Label(new Rect(c.x + 11f, c.y + 2f, c.width - 14f, 16f), Fit(cur[i].Name, 11, c.width - 14f, stName), stName);
                 string v = cur[i].Val + (up ? "  <color=#9aa6bb>→</color>  <color=#7dff8a>" + next[i].Val + "</color>" : "");
@@ -686,7 +686,7 @@ namespace GameClient
         private void DrawCardHeader(Rect r, string name, int level, string sub, float rightPad)
         {
             var hr = new Rect(r.x + 9f, r.y + 9f, r.width - 50f, 42f);
-            RD(hr, new Color(0.11f, 0.06f, 0.24f, 0.55f), 0f, 10f);
+            RD(hr, new Color(0.17f, 0.11f, 0.06f, 0.55f), 0f, 10f);
             var br = new Rect(hr.x - 6f, hr.y - 7f, 54f, 54f);
             GUI.DrawTexture(br, UiTheme.Pic("level"), ScaleMode.StretchToFill, true);
             UiTheme.Outlined(new Rect(br.x, br.y - 1f, br.width, br.height), level.ToString(), cardLevel ??= new GUIStyle(UiTheme.Center) { fontSize = 24, fontStyle = FontStyle.Bold, wordWrap = false, normal = { textColor = Color.white } }, 2f);
@@ -1049,7 +1049,7 @@ namespace GameClient
             }
         }
 
-        /// <summary>Kart rengi: büyücü ve efsanevi askerler mor, ağırlar turuncu, ötekiler mavi; kilitli gri.</summary>
+        /// <summary>Kart rengi: büyücü ve efsanevi askerler turkuaz, ağırlar turuncu, ötekiler mavi; kilitli gri.</summary>
         private static int CardKind(SoldierType t)
         {
             switch (t)
@@ -1101,7 +1101,7 @@ namespace GameClient
             {
                 scName = new GUIStyle(UiTheme.Skin.label) { fontSize = 19, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false, normal = { textColor = Color.white } };
                 scSmall = new GUIStyle(UiTheme.Skin.label) { fontSize = 13, alignment = TextAnchor.MiddleCenter, wordWrap = false, clipping = TextClipping.Clip, normal = { textColor = new Color(0.88f, 0.93f, 1f) } };
-                scBubble = new GUIStyle(UiTheme.Skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = true, normal = { textColor = new Color(0.12f, 0.12f, 0.2f) }, padding = new RectOffset(8, 8, 5, 5) };
+                scBubble = new GUIStyle(UiTheme.Skin.label) { fontSize = 13, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter, wordWrap = true, normal = { textColor = new Color(0.14f, 0.12f, 0.10f) }, padding = new RectOffset(8, 8, 5, 5) };
             }
             if (scAbility == null) scAbility = new GUIStyle(UiTheme.Skin.label) { fontSize = 12, wordWrap = true, richText = true };
             var t = (SoldierType)i; var d = ContentCatalog.Soldier(t);
@@ -1212,7 +1212,7 @@ namespace GameClient
                 GUI.color = new Color(1f, 1f, 1f, a);
                 RD(new Rect(bub.center.x - 7f, bub.yMax - 4f, 14f, 12f), new Color(1f, 1f, 0.96f), 0f, 3f); // kuyruk
                 RD(bub, new Color(1f, 1f, 0.96f), 0f, 10f);
-                RD(bub, new Color(0.37f, 0.20f, 0.80f), 1.5f, 10f);
+                RD(bub, new Color(0.58f, 0.36f, 0.21f), 1.5f, 10f);
                 GUI.Label(bub, soldierSay[i], scBubble);
                 GUI.color = oldC;
             }
@@ -1230,7 +1230,7 @@ namespace GameClient
             float fr = Mathf.Clamp01((g.ArmySize - queued) / (float)cap), fq = Mathf.Clamp01(g.ArmySize / (float)cap);
             if (Event.current.type == EventType.Repaint) armyFillShown = Mathf.MoveTowards(armyFillShown, fq, Time.unscaledDeltaTime * 1.2f);
             bool full = g.ArmySize >= cap;
-            RD(ab, new Color(0.12f, 0.06f, 0.26f, 0.9f), 0f, 11f);
+            RD(ab, new Color(0.19f, 0.12f, 0.06f, 0.9f), 0f, 11f);
             var col = full ? new Color(0.80f, 0.36f, 0.06f) : new Color(0.13f, 0.50f, 0.20f); // beyaz yazı okunsun
             if (armyFillShown > 0.001f) RD(new Rect(ab.x + 2f, ab.y + 2f, (ab.width - 4f) * armyFillShown, ab.height - 4f), new Color(col.r, col.g, col.b, 0.38f), 0f, 9f);
             float fs = Mathf.Min(fr, armyFillShown);
@@ -1269,7 +1269,7 @@ namespace GameClient
             // eğitim sırası en üstte (kullanıcı isteği 29.11.2026): sıra no + portre + kalan süre; ilkinde ilerleme çubuğu, X = iptal
             {
                 var qr = new Rect(r.x + 12, top, r.width - 24, 104);
-                RD(qr, new Color(0.15f, 0.08f, 0.32f, 0.88f), 0f, 12f);
+                RD(qr, new Color(0.23f, 0.15f, 0.08f, 0.88f), 0f, 12f);
                 RD(qr, UiTheme.Ink, 2.5f, 12f);
                 int qn = g.Queue.Items.Count;
                 if (qn > queueSeen) queuePopTime = Time.unscaledTime; // yeni eklenen asker kartı zıplayarak gelir
@@ -1307,7 +1307,7 @@ namespace GameClient
                         float pk = EaseOutBack(Mathf.Clamp01((Time.unscaledTime - queuePopTime) / 0.35f)), sc = Mathf.Lerp(0.4f, 1f, pk);
                         cr = new Rect(cr.center.x - cr.width * sc * 0.5f, cr.center.y - cr.height * sc * 0.5f, cr.width * sc, cr.height * sc);
                     }
-                    RD(cr, i == 0 ? new Color(0.20f, 0.30f, 0.20f, 0.95f) : new Color(0.25f, 0.14f, 0.55f, 0.95f), 0f, 10f);
+                    RD(cr, i == 0 ? new Color(0.20f, 0.30f, 0.20f, 0.95f) : new Color(0.40f, 0.25f, 0.15f, 0.95f), 0f, 10f);
                     var pv = PreviewIcons.Soldier(it.Type, g.SoldierLevel(it.Type));
                     if (pv != null) GUI.DrawTexture(new Rect(cr.x + 7, cr.y + 4, cr.width - 14, cr.width - 14), pv, ScaleMode.ScaleToFit);
                     var nb = new Rect(cr.x + 3, cr.y + 3, 22, 22);
@@ -1370,7 +1370,7 @@ namespace GameClient
         private static readonly Color[] TreeColors =
         {
             new Color(1f, 0.80f, 0.30f), new Color(0.45f, 0.65f, 1f), new Color(1f, 0.45f, 0.35f), new Color(0.92f, 0.62f, 0.30f),
-            new Color(0.50f, 0.85f, 0.40f), new Color(0.72f, 0.52f, 1f), new Color(0.40f, 0.90f, 0.90f)
+            new Color(0.50f, 0.85f, 0.40f), new Color(0.95f, 0.92f, 0.82f), new Color(0.40f, 0.90f, 0.90f)
         };
         private int researchScrolledTree = -1;
 
@@ -1440,7 +1440,7 @@ namespace GameClient
             for (int k = 0; k < g.Research.Slots; k++)
             {
                 var sr = new Rect(sx + k * (sw + 8f), hy + 2, sw, 54);
-                RD(sr, new Color(0.15f, 0.08f, 0.32f, 0.75f), 0f, 10f);
+                RD(sr, new Color(0.23f, 0.15f, 0.08f, 0.75f), 0f, 10f);
                 RD(sr, new Color(accent.r, accent.g, accent.b, 0.5f), 1.5f, 10f);
                 if (k < g.Research.Active.Count)
                 {
@@ -1493,7 +1493,7 @@ namespace GameClient
                 bool reached = g.Level >= lv;
                 var br = new Rect(badgeW * 0.5f - 20f, y + rowH * 0.5f - 20f, 40f, 40f);
                 UiTheme.Dot(new Rect(br.x - 3, br.y - 3, br.width + 6, br.height + 6), reached ? accent : new Color(0.35f, 0.32f, 0.28f));
-                UiTheme.Dot(br, new Color(0.19f, 0.10f, 0.40f));
+                UiTheme.Dot(br, new Color(0.29f, 0.18f, 0.10f));
                 GUI.Label(br, "<size=10>Sv</size>\n" + lv, rsBadge);
                 for (int c = 1; c <= cols; c++)
                 {
@@ -1517,7 +1517,7 @@ namespace GameClient
             var old = GUI.color;
             GUI.color = new Color(1f, 1f, 1f, alpha * (reason != null ? 0.85f : 1f));
             if (sel) rc = new Rect(rc.x - 2f, rc.y - 2f, rc.width + 4f, rc.height + 4f); // seçili kart hafif büyük
-            Color fill = done ? new Color(0.20f, 0.36f, 0.16f, 0.95f) : active ? new Color(0.31f, 0.17f, 0.68f, 0.95f) : reason == null ? new Color(0.35f, 0.19f, 0.75f, 0.96f) : new Color(0.19f, 0.10f, 0.42f, 0.94f);
+            Color fill = done ? new Color(0.20f, 0.36f, 0.16f, 0.95f) : active ? new Color(0.49f, 0.31f, 0.18f, 0.95f) : reason == null ? new Color(0.54f, 0.34f, 0.20f, 0.96f) : new Color(0.30f, 0.19f, 0.11f, 0.94f);
             RD(rc, fill, 0f, 10f);
             Color edge = done ? new Color(0.55f, 0.9f, 0.42f) : active ? new Color(0.5f, 0.78f, 1f) : reason == null ? Color.Lerp(accent, Color.white, 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * 4f)) : new Color(0.40f, 0.45f, 0.56f);
             RD(rc, edge, sel ? 3f : (reason == null && !done && !active ? 2f : 1.2f), 10f);
@@ -1548,7 +1548,7 @@ namespace GameClient
         /// <summary>Seçili araştırma: ad, etki, maliyet, süre, durum ve BAŞLAT; başlatınca ışık patlaması + ses.</summary>
         private void DrawResearchDetail(Rect dr, Color accent)
         {
-            RD(dr, new Color(0.15f, 0.08f, 0.32f, 0.88f), 0f, 12f);
+            RD(dr, new Color(0.23f, 0.15f, 0.08f, 0.88f), 0f, 12f);
             RD(dr, new Color(accent.r, accent.g, accent.b, 0.7f), 2f, 12f);
             var sel = selResearch != null ? ResearchCatalog.Get(selResearch) : null;
             if (sel == null)
@@ -1662,7 +1662,7 @@ namespace GameClient
             {
                 var cr = new Rect(area.x + i * (cw + 6f), area.y + 2f, cw, 86f);
                 bool today = ready && i == at, got = i < at;
-                RD(cr, got ? new Color(0.16f, 0.36f, 0.2f, 0.95f) : today ? new Color(0.55f, 0.36f, 0.1f, 0.97f) : new Color(0.23f, 0.13f, 0.51f, 0.95f), 0f, 10f);
+                RD(cr, got ? new Color(0.16f, 0.36f, 0.2f, 0.95f) : today ? new Color(0.55f, 0.36f, 0.1f, 0.97f) : new Color(0.37f, 0.23f, 0.13f, 0.95f), 0f, 10f);
                 float glow = today ? 0.75f + 0.25f * Mathf.Sin(Time.unscaledTime * 5f) : 1f;
                 RD(cr, today ? new Color(1f, 0.85f, 0.35f, glow) : new Color(0.45f, 0.52f, 0.66f), today ? 3f : 1.5f, 10f);
                 GUI.Label(new Rect(cr.x, cr.y + 3f, cw, 20f), "<size=12><b>" + (i + 1) + ". gün</b></size>", UiTheme.Center);
@@ -1806,14 +1806,14 @@ namespace GameClient
                 bool open = g.CampaignUnlocked(i), sel = campSel == i;
                 int stars = g.CampaignStars[i];
                 var cr = new Rect(r.x + 14 + (i % 5) * (cw + 8f), top + (i / 5) * (chh + 8f), cw, chh);
-                RD(cr, open ? (stars > 0 ? new Color(0.16f, 0.34f, 0.22f, 0.96f) : new Color(0.33f, 0.18f, 0.71f, 0.96f)) : new Color(0.17f, 0.09f, 0.37f, 0.94f), 0f, 12f);
-                RD(cr, sel ? new Color(1f, 0.85f, 0.4f) : open ? new Color(0.5f, 0.62f, 0.85f) : new Color(0.33f, 0.18f, 0.72f), sel ? 3f : 1.5f, 12f);
+                RD(cr, open ? (stars > 0 ? new Color(0.16f, 0.34f, 0.22f, 0.96f) : new Color(0.51f, 0.32f, 0.19f, 0.96f)) : new Color(0.27f, 0.17f, 0.10f, 0.94f), 0f, 12f);
+                RD(cr, sel ? new Color(1f, 0.85f, 0.4f) : open ? new Color(0.5f, 0.62f, 0.85f) : new Color(0.52f, 0.33f, 0.19f), sel ? 3f : 1.5f, 12f);
                 var nb = new Rect(cr.x + 8, cr.y + 8, 30, 30);
                 UiTheme.Dot(nb, open ? new Color(0.95f, 0.75f, 0.3f) : new Color(0.4f, 0.42f, 0.48f));
                 GUI.Label(nb, "<b>" + (i + 1) + "</b>", UiTheme.Center);
                 GUI.Label(new Rect(cr.x + 42, cr.y + 8, cr.width - 48, 40), "<size=14><b>" + lv.Name + "</b></size>", campWrap);
                 for (int s = 0; s < 3; s++) // yıldızlar (altın = kazanılmış)
-                    UiTheme.Dot(new Rect(cr.x + 12 + s * 26, cr.yMax - 30, 20, 20), s < stars ? new Color(1f, 0.82f, 0.25f) : new Color(0.30f, 0.16f, 0.65f));
+                    UiTheme.Dot(new Rect(cr.x + 12 + s * 26, cr.yMax - 30, 20, 20), s < stars ? new Color(1f, 0.82f, 0.25f) : new Color(0.47f, 0.29f, 0.17f));
                 if (!open) GUI.Label(new Rect(cr.xMax - 84, cr.yMax - 30, 80, 22), "<size=12><color=#c4d0e4>KİLİTLİ</color></size>");
                 if (GUI.Button(cr, GUIContent.none, GUIStyle.none)) campSel = i;
             }
@@ -1821,7 +1821,7 @@ namespace GameClient
             var lvs = Campaign.Levels[campSel];
             float dy = top + 3 * (chh + 8f) + 2;
             var dr = new Rect(r.x + 14, dy, r.width - 28, r.yMax - dy - 12);
-            RD(dr, new Color(0.15f, 0.08f, 0.32f, 0.88f), 0f, 12f);
+            RD(dr, new Color(0.23f, 0.15f, 0.08f, 0.88f), 0f, 12f);
             RD(dr, UiTheme.Ink, 2.5f, 12f);
             var army = new System.Text.StringBuilder();
             foreach (var kv in lvs.Army) army.Append(army.Length > 0 ? ", " : "").Append(kv.Value).Append(" ").Append(ContentCatalog.Soldier(kv.Key).Name);
@@ -2011,7 +2011,7 @@ namespace GameClient
                 float k = i < starSeen ? Mathf.Clamp01((Time.unscaledTime - starSeenAt) / 0.4f) : 1f, size = 28f * (i == starSeen - 1 ? 1f + 0.9f * (1f - k) : 1f);
                 var c = new Vector2(bar.x + 2f + (bar.width - 4f) * (i == 0 ? 0.75f : i == 1 ? 0.9f : 1f), bar.center.y);
                 var old = GUI.color;
-                GUI.color = new Color(0.13f, 0.07f, 0.27f, old.a); GUI.DrawTexture(new Rect(c.x - size * 0.62f, c.y - size * 0.62f, size * 1.24f, size * 1.24f), FxKit.Star5, ScaleMode.ScaleToFit, true);
+                GUI.color = new Color(0.19f, 0.12f, 0.07f, old.a); GUI.DrawTexture(new Rect(c.x - size * 0.62f, c.y - size * 0.62f, size * 1.24f, size * 1.24f), FxKit.Star5, ScaleMode.ScaleToFit, true);
                 GUI.color = i < stars ? new Color(1f, 0.84f, 0.25f, old.a) : new Color(0.52f, 0.58f, 0.70f, old.a); GUI.DrawTexture(new Rect(c.x - size * 0.5f, c.y - size * 0.5f, size, size), FxKit.Star5, ScaleMode.ScaleToFit, true);
                 GUI.color = old;
             }

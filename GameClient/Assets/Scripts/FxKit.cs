@@ -22,7 +22,7 @@ namespace GameClient
                 case TowerElement.Fire: return new Palette { Core = new Color(1f, 0.95f, 0.6f), Mid = new Color(1f, 0.55f, 0.1f), Outer = new Color(0.85f, 0.18f, 0.03f), Smoke = new Color(0.22f, 0.18f, 0.16f) };
                 case TowerElement.Ice: return new Palette { Core = new Color(0.95f, 1f, 1f), Mid = new Color(0.55f, 0.88f, 1f), Outer = new Color(0.3f, 0.55f, 1f), Smoke = new Color(0.8f, 0.92f, 1f) };
                 case TowerElement.Poison: return new Palette { Core = new Color(0.85f, 1f, 0.5f), Mid = new Color(0.45f, 0.95f, 0.2f), Outer = new Color(0.2f, 0.5f, 0.1f), Smoke = new Color(0.35f, 0.62f, 0.15f) };
-                case TowerElement.Magic: return new Palette { Core = new Color(1f, 0.85f, 1f), Mid = new Color(0.78f, 0.4f, 1f), Outer = new Color(0.45f, 0.15f, 0.9f), Smoke = new Color(0.4f, 0.2f, 0.6f) };
+                case TowerElement.Magic: return new Palette { Core = new Color(1f, 0.90f, 0.88f), Mid = new Color(1f, 0.32f, 0.32f), Outer = new Color(0.70f, 0.07f, 0.12f), Smoke = new Color(0.38f, 0.18f, 0.18f) };
                 case TowerElement.Lightning: return new Palette { Core = Color.white, Mid = new Color(1f, 0.97f, 0.6f), Outer = new Color(0.55f, 0.75f, 1f), Smoke = new Color(0.6f, 0.65f, 0.75f) };
                 case TowerElement.Arrow: return new Palette { Core = new Color(1f, 1f, 0.85f), Mid = new Color(1f, 0.82f, 0.3f), Outer = new Color(0.9f, 0.6f, 0.15f), Smoke = new Color(0.6f, 0.55f, 0.45f) };
                 default: return new Palette { Core = new Color(1f, 0.95f, 0.8f), Mid = new Color(0.85f, 0.75f, 0.55f), Outer = new Color(0.55f, 0.45f, 0.3f), Smoke = new Color(0.55f, 0.5f, 0.42f) };
@@ -96,7 +96,7 @@ namespace GameClient
                 {
                     float x = (i + 0.5f) / n * 2f - 1f, y = (j + 0.5f) / n * 2f - 1f, d = dist(x, y);
                     var fill = Color.white * (shade != null ? shade(x, y) : 1f);
-                    var c = Color.Lerp(new Color(0.09f, 0.04f, 0.13f), fill, Mathf.Clamp01((d - rim) * n * 0.35f + 0.5f));
+                    var c = Color.Lerp(new Color(0.10f, 0.06f, 0.04f), fill, Mathf.Clamp01((d - rim) * n * 0.35f + 0.5f));
                     c.a = Mathf.Clamp01(d * n * 0.35f + 0.5f);
                     px[j * n + i] = c;
                 }
@@ -772,7 +772,7 @@ namespace GameClient
             foreach (var path in new[] { pts, branch }) // mürekkep kenar, renkli gövde, beyaz çekirdek
             {
                 float w = path == pts ? 1f : 0.6f;
-                Line(g.transform, path, new Color(0.09f, 0.04f, 0.13f), 0.17f * w, 1); Line(g.transform, path, c, 0.11f * w, 2); Line(g.transform, path, Color.white, 0.045f * w, 3);
+                Line(g.transform, path, new Color(0.10f, 0.06f, 0.04f), 0.17f * w, 1); Line(g.transform, path, c, 0.11f * w, 2); Line(g.transform, path, Color.white, 0.045f * w, 3);
             }
             Object.Destroy(g, dur);
             return g;

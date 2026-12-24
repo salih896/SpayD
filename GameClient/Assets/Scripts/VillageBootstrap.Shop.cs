@@ -220,7 +220,7 @@ namespace GameClient
             uiRects.Add(r);
             var pr = Pressed(r);
             bool on = count > 0;
-            RD(pr, on ? new Color(0.30f, 0.20f, 0.10f, 0.95f) : new Color(0.18f, 0.10f, 0.39f, 0.9f), 0f, 9f);
+            RD(pr, on ? new Color(0.30f, 0.20f, 0.10f, 0.95f) : new Color(0.28f, 0.18f, 0.10f, 0.9f), 0f, 9f);
             RD(pr, on ? UiTheme.ScrollColors[Mathf.Clamp(kind, 0, 2)] : new Color(0.4f, 0.4f, 0.45f), 2f, 9f);
             float isz = pr.height - 6f;
             var c0 = GUI.color;
@@ -230,7 +230,7 @@ namespace GameClient
             GUI.color = c0;
             GUI.Label(new Rect(pr.x + isz + 2f, pr.y, pr.width - isz - 4f, pr.height), "<size=13><b>" + label + "</b></size>", UiTheme.Center);
             var bd = new Rect(pr.xMax - 18f, pr.y - 8f, 24f, 18f);
-            RD(bd, on ? new Color(0.85f, 0.25f, 0.15f) : new Color(0.30f, 0.16f, 0.65f), 0f, 9f);
+            RD(bd, on ? new Color(0.85f, 0.25f, 0.15f) : new Color(0.47f, 0.29f, 0.17f), 0f, 9f);
             GUI.Label(bd, "<size=11><b>" + count + "</b></size>", UiTheme.Center);
             return GUI.Button(r, GUIContent.none, GUIStyle.none);
         }
@@ -240,7 +240,7 @@ namespace GameClient
         private bool spinShown = true;
         private const float SpinSeconds = 3.5f, SpinHold = 2f;
 
-        public static readonly Color[] TierColors = { new Color(0.56f, 0.60f, 0.68f), new Color(0.20f, 0.52f, 0.98f), new Color(0.64f, 0.32f, 0.92f), new Color(0.98f, 0.70f, 0.14f) };
+        public static readonly Color[] TierColors = { new Color(0.56f, 0.60f, 0.68f), new Color(0.20f, 0.52f, 0.98f), new Color(0.86f, 0.22f, 0.24f), new Color(0.98f, 0.70f, 0.14f) };
 
         /// <summary>Çark (approved #126, #128, #181): dilimler ödül seviyesine göre renkli, her çevirmeden sonra yenilenir. Ödül dokunulduğu anda kaydedilir; dönüş gösteridir.</summary>
         private void DrawWheel(Rect area)
@@ -305,7 +305,7 @@ namespace GameClient
                 int tier = DiamondShop.WheelTiers[i];
                 var row = new Rect(x, y + i * rowH, w, rowH - 3f);
                 bool won = showOld && !spinning && i == spinSlot;
-                RD(row, won ? new Color(0.30f, 0.62f, 0.26f, 0.95f) : new Color(0.21f, 0.11f, 0.45f, 0.85f), 0f, 6f);
+                RD(row, won ? new Color(0.30f, 0.62f, 0.26f, 0.95f) : new Color(0.32f, 0.20f, 0.12f, 0.85f), 0f, 6f);
                 RD(new Rect(row.x + 4f, row.y + 4f, 10f, row.height - 8f), TierColors[tier], 0f, 3f);
                 GUI.Label(new Rect(row.x + 20f, row.y, w - 70f, row.height), "<size=12>" + DiamondShop.PrizeName(board[i]) + "  <color=#c8d4e8>(" + DiamondShop.TierNames[tier] + ")</color></size>");
                 GUI.Label(new Rect(row.xMax - 48f, row.y, 44f, row.height), "<size=12><b>%" + odds[tier] + "</b></size>", UiTheme.Center);
@@ -333,7 +333,7 @@ namespace GameClient
             for (int i = 0; i < DiamondShop.PackDiamonds.Length; i++)
             {
                 var c = new Rect(area.x + (i % 3) * (cw + 12f), area.y + 28f + (i / 3) * (ch + 10f), cw, ch);
-                RD(c, new Color(0.21f, 0.11f, 0.45f, 0.72f), 0f, 12f);
+                RD(c, new Color(0.32f, 0.20f, 0.12f, 0.72f), 0f, 12f);
                 GUI.DrawTexture(new Rect(c.center.x - 22, c.y + 8, 44, 44), UiTheme.GemIcon());
                 GUI.Label(new Rect(c.x + 6, c.y + 54, c.width - 12, 30), "<size=19><b>" + DiamondShop.PackDiamonds[i] + " elmas</b></size>", UiTheme.Center);
                 var b = new Rect(c.x + 10, c.yMax - 50, c.width - 20, 42);
@@ -378,7 +378,7 @@ namespace GameClient
             {
                 var c = new Rect(area.x + (i % 4) * (cw + 12f), area.y + 82f + (i / 4) * (ch + 10f), cw, ch);
                 string name = DiamondShop.TimeName(DiamondShop.SpeedSeconds[i]);
-                RD(c, new Color(0.21f, 0.11f, 0.45f, 0.72f), 0f, 12f);
+                RD(c, new Color(0.32f, 0.20f, 0.12f, 0.72f), 0f, 12f);
                 var scol = UiTheme.ScrollColors[(int)shopSpeedKind];
                 RD(c, new Color(scol.r, scol.g, scol.b, 0.55f), 1.5f, 12f);
                 GUI.DrawTexture(new Rect(c.x + 6f, c.y + 4f + Mathf.Sin(Time.unscaledTime * 2.5f + i) * 1.5f, 38f, 38f), UiTheme.ScrollIcon((int)shopSpeedKind), ScaleMode.ScaleToFit, true);
@@ -398,7 +398,7 @@ namespace GameClient
             {
                 var c = new Rect(area.x + (i % 3) * (cw + 12f), area.y + 28f + (i / 3) * (ch + 10f), cw, ch);
                 int idx = DiamondShop.BoostIndex(i, DiamondShop.TopBoost);
-                RD(c, new Color(0.21f, 0.11f, 0.45f, 0.72f), 0f, 12f);
+                RD(c, new Color(0.32f, 0.20f, 0.12f, 0.72f), 0f, 12f);
                 GUI.Label(new Rect(c.x + 6, c.y + 10, c.width - 12, 30), "<size=19><b>" + DiamondShop.BoostHours[i] + " saat  <color=#8fe07a>+%" + DiamondShop.BoostPct[DiamondShop.TopBoost] + "</color></b></size>", UiTheme.Center);
                 GUI.Label(new Rect(c.x + 6, c.y + 42, c.width - 12, 40), "<size=12>Üretim hızlandırma parşömeni\nÇantada: " + g.Shop.Boost[idx] + "</size>", UiTheme.Center);
                 if (!BuyButton(new Rect(c.x + 10, c.yMax - 50, c.width - 20, 42), DiamondShop.BoostCost(i))) continue;

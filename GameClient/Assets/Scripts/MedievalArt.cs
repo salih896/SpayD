@@ -56,7 +56,7 @@ namespace GameClient
         private static GameObject P(Transform g, VillageArt.Shape sh, Vector3 pos, Vector3 size, Material m, Vector3 e = default) => VillageArt.Part(g, sh, pos, size, m, e);
 
         private static readonly Quaternion BookTilt = Quaternion.Euler(-90f, 45f, 0f); // açık sayfalar kameraya bakar
-        private static readonly string[] HousePals = { "orange", "red", "ice", "green", "pink", "blue" };
+        private static readonly string[] HousePals = { "orange", "red", "ice", "green", "wood", "blue" };
 
         /// <summary>
         /// Binalar: her türün kendi silueti ve kendi çatı rengi var (uzaktan tanınsın); seviye arttıkça gövde büyür, çevresine eşya eklenir.
@@ -68,7 +68,7 @@ namespace GameClient
             int tier = VillageArt.Tier(level);
             float grow = 1f + tier * 0.035f;
             var gold = VillageArt.Mat(VillageArt.GoldC, 0.9f, 0.35f);
-            var iron = VillageArt.Mat(new Color(0.62f, 0.68f, 0.80f), 0.9f, 0.1f);
+            var iron = VillageArt.Mat(new Color(0.65f, 0.68f, 0.73f), 0.9f, 0.1f);
             var g = VillageArt.Group(parent, t.ToString(), pos);
             switch (t)
             {
@@ -92,11 +92,11 @@ namespace GameClient
                 {
                     // akademi: gözlem kulesi + ders evi; kulenin üstünde süzülen açık büyü kitabı
                     var tw = Body(g, new Vector3(-0.2f, 0f, 0.18f), 0.44f * grow);
-                    In(tw, "tower_base", "purple"); In(tw, "tower_B_top", "purple");
-                    M(g, "home_B", new Vector3(0.2f, 0f, 0.05f), 0f, 0.55f * grow, "purple");
+                    In(tw, "tower_base", "blue"); In(tw, "tower_B_top", "blue");
+                    M(g, "home_B", new Vector3(0.2f, 0f, 0.05f), 0f, 0.55f * grow, "blue");
                     var book = VillageArt.Group(g, "book", new Vector3(-0.2f, 1.3f * grow, 0.18f));
                     var bk = ModelLibrary.Spawn(book, "KayKit/Weapons/spellbook_open", Vector3.zero, 0f, 0.55f);
-                    if (bk != null) bk.localRotation = BookTilt;
+                    if (bk != null) { bk.localRotation = BookTilt; ModelArt.Dress(bk, "Mage", null); }
                     VillageArt.Animate(book.gameObject, ArtMotion.Kind.Bob, 1.8f, 0.03f, seed);
                     for (int i = 0; i < 2 + tier; i++) // kitap yığını
                         P(g, VillageArt.Shape.Box, new Vector3(-0.3f, 0.02f + i * 0.035f, -0.34f), new Vector3(0.13f, 0.032f, 0.1f), VillageArt.Mat(new[] { new Color(0.85f, 0.2f, 0.25f), new Color(0.2f, 0.65f, 0.4f), new Color(0.95f, 0.75f, 0.2f) }[i % 3]), new Vector3(0f, VillageArt.Rand(seed, i) * 40f - 20f, 0f));
@@ -186,8 +186,8 @@ namespace GameClient
         /// <summary>Kule gövdesinin model yüksekliği (paket ölçüsü): düz tepe burada başlar.</summary>
         public const float BaseTop = 1.28f;
 
-        /// <summary>Kademe rengi: tahta, kırmızı, mavi, mor, altın.</summary>
-        private static string TierPal(int tier) => tier == 0 ? "wood" : tier == 1 ? "red" : tier == 2 ? "blue" : tier == 3 ? "purple" : "gold";
+        /// <summary>Kademe rengi: tahta, kırmızı, mavi, yeşil, altın.</summary>
+        private static string TierPal(int tier) => tier == 0 ? "wood" : tier == 1 ? "red" : tier == 2 ? "blue" : tier == 3 ? "green" : "gold";
 
         private static float TowerScale(int tier) => 0.56f + tier * 0.03f;
 
@@ -224,7 +224,7 @@ namespace GameClient
         {
             top = 0f;
             if (!Available) return false;
-            string pal = e == TowerElement.Fire ? "red" : e == TowerElement.Ice ? "ice" : e == TowerElement.Poison ? "green" : e == TowerElement.Magic ? "purple" : e == TowerElement.Lightning ? "gold" : e == TowerElement.Arrow ? "orange" : "blue";
+            string pal = e == TowerElement.Fire ? "red" : e == TowerElement.Ice ? "ice" : e == TowerElement.Poison ? "green" : e == TowerElement.Magic ? "wine" : e == TowerElement.Lightning ? "gold" : e == TowerElement.Arrow ? "orange" : "blue";
             Shaft(root, tier, pal);
             if (damaged) Debris(root);
             top = BaseTop * TowerScale(tier);

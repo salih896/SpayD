@@ -42,7 +42,7 @@ namespace GameClient
             specialKind = k; specialArg = arg;
             QueueBattle("special " + (int)k + " " + arg);
             LastSave();
-            if (k == SpecialKind.Boss) Banner("KARA KALE", new Color(0.85f, 0.4f, 1f));
+            if (k == SpecialKind.Boss) Banner("KARA KALE", new Color(0.92f, 0.26f, 0.30f));
         }
 
         // ---------- yeni oyuncuya tanıtım savunması: ekonomi ekranından önce aksiyon (approved #179) ----------
@@ -117,7 +117,7 @@ namespace GameClient
                 "5 basamak. İstediğin an çıkıp ödülü al; yenilirsen kaybolur.\n<color=#ffd560>" + (step > 0 ? "Elindeki ödül: " + PrizeText(SpecialBattles.LadderPrizes[step - 1]) : "Son ödül: " + PrizeText(SpecialBattles.LadderPrizes[4])) + "</color>",
                 "Ortaya kaynak koy: kazanırsan yağma ve kupa 2 kat.\n<color=#ffd560>Bahis: " + Short(SpecialBattles.BetCost(g)) + " " + GameState.ResLow(SpecialBattles.BetResource(g)) + "</color>",
             };
-            var cols = new[] { new Color(0.75f, 0.4f, 1f), new Color(1f, 0.4f, 0.3f), new Color(0.4f, 0.8f, 1f), GoldLine };
+            var cols = new[] { new Color(0.30f, 0.75f, 0.45f), new Color(1f, 0.4f, 0.3f), new Color(0.4f, 0.8f, 1f), GoldLine };
             for (int i = 0; i < 4; i++)
             {
                 var k = (SpecialKind)i;
@@ -154,7 +154,7 @@ namespace GameClient
                 var c = BossSiege.All[i]; int st = BossSiege.Stars(g, i); bool open = i == 0 || BossSiege.Stars(g, i - 1) > 0, sel = siegeSel == i;
                 float a = EaseOutBack(Mathf.Clamp01((Time.unscaledTime - tabOpenTime - i * 0.03f) / 0.35f));
                 var cr = new Rect(r.x + 14f + i % 6 * (cw + 8f), top + i / 6 * (ch + 8f) + (1f - a) * 30f, cw, ch);
-                CardBox(cr, st > 0 ? DoneBg : open ? new Color(0.36f, 0.13f, 0.14f, 0.96f) : new Color(0.15f, 0.08f, 0.32f, 0.95f), sel ? GoldLine : open ? new Color(0.9f, 0.4f, 0.3f) : CardLine, sel ? 3f : 1.5f);
+                CardBox(cr, st > 0 ? DoneBg : open ? new Color(0.36f, 0.13f, 0.14f, 0.96f) : new Color(0.23f, 0.15f, 0.08f, 0.95f), sel ? GoldLine : open ? new Color(0.9f, 0.4f, 0.3f) : CardLine, sel ? 3f : 1.5f);
                 float bob = sel ? Mathf.Sin(Time.unscaledTime * 3f) * 3f : 0f;
                 var ir = new Rect(cr.center.x - 31f, cr.y + 4f + bob, 62f, 62f);
                 var old = GUI.color; if (!open) GUI.color = new Color(0f, 0f, 0f, 0.8f * old.a);
@@ -162,7 +162,7 @@ namespace GameClient
                 if (tex != null) GUI.DrawTexture(ir, tex, ScaleMode.ScaleToFit, true);
                 GUI.color = old;
                 GUI.Label(new Rect(cr.x + 2f, cr.y + 66f, cw - 4f, 20f), Fit(open ? c.Boss : "???", 13, cw - 8f, UiTheme.Center), UiTheme.Center);
-                for (int s = 0; s < 3; s++) { GUI.color = s < st ? new Color(1f, 0.82f, 0.25f, old.a) : new Color(0.30f, 0.16f, 0.65f, old.a); GUI.DrawTexture(new Rect(cr.center.x - 33f + s * 22f, cr.yMax - 27f, 22f, 22f), FxKit.Star5, ScaleMode.ScaleToFit, true); GUI.color = old; }
+                for (int s = 0; s < 3; s++) { GUI.color = s < st ? new Color(1f, 0.82f, 0.25f, old.a) : new Color(0.47f, 0.29f, 0.17f, old.a); GUI.DrawTexture(new Rect(cr.center.x - 33f + s * 22f, cr.yMax - 27f, 22f, 22f), FxKit.Star5, ScaleMode.ScaleToFit, true); GUI.color = old; }
                 if (GUI.Button(cr, GUIContent.none, GUIStyle.none)) siegeSel = i;
             }
             var b = BossSiege.All[siegeSel]; string why = BossSiege.Block(g, siegeSel); bool known = siegeSel == 0 || BossSiege.Stars(g, siegeSel - 1) > 0;
@@ -202,7 +202,7 @@ namespace GameClient
                 var r = new Rect(x0 + i * (pw + 8f), h - 92f, pw, 78f); uiRects.Add(r);
                 bool on = (int)power == i; float pulse = on && n > 0 ? 2f + Mathf.Sin(Time.unscaledTime * 6f) : 1.5f;
                 CardBox(r, new Color(PowerColors[i].r * 0.3f, PowerColors[i].g * 0.3f, PowerColors[i].b * 0.3f, 0.95f), on ? Color.white : PowerColors[i], on ? pulse + 1f : 1.5f);
-                UiTheme.Dot(new Rect(r.center.x - 17f, r.y + 8f, 34f, 34f), n > 0 ? PowerColors[i] : new Color(0.31f, 0.17f, 0.68f));
+                UiTheme.Dot(new Rect(r.center.x - 17f, r.y + 8f, 34f, 34f), n > 0 ? PowerColors[i] : new Color(0.49f, 0.31f, 0.18f));
                 GUI.Label(new Rect(r.x, r.y + 46f, pw, 26f), "<size=14><b>" + PowerNames[i] + "</b></size>", UiTheme.Center);
                 if (GUI.Button(r, GUIContent.none, GUIStyle.none)) { power = (SiegePower)i; Sfx.Play(Sfx.Id.Click, 0.6f); }
             }
@@ -237,7 +237,7 @@ namespace GameClient
             if (revealed.Count < curTarget.Defense.Hidden.Count)
                 foreach (var s in sim.Structures)
                     if ((s.Cooldown > 0 || s.Hp < s.StartHp) && curTarget.Defense.Hidden.Contains(s.Pos) && revealed.Add(s.Pos)) { dirty = true; Banner("GİZLİ KULE!", new Color(1f, 0.6f, 0.25f)); Shake(0.08f, 0.25f); }
-            if (!sawWake) { bool any = false; foreach (var s in sim.Structures) any |= s.Dormant; if (!any) { sawWake = true; Banner("UYUYAN KULELER UYANDI", new Color(0.85f, 0.4f, 1f)); Shake(0.15f, 0.4f); } }
+            if (!sawWake) { bool any = false; foreach (var s in sim.Structures) any |= s.Dormant; if (!any) { sawWake = true; Banner("UYUYAN KULELER UYANDI", new Color(0.92f, 0.26f, 0.30f)); Shake(0.15f, 0.4f); } }
             if (!sawSilent && sim.TowersSilent) { sawSilent = true; Banner("KULELER SUSTU!", new Color(0.5f, 0.9f, 1f)); }
             if (!sawRage && sim.TowersRaging) { sawRage = true; Banner("KULELER HIRSLANDI!", new Color(1f, 0.5f, 0.2f)); }
         }

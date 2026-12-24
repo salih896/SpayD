@@ -27,7 +27,7 @@ namespace GameClient
         private static readonly Color[] VillagerShirts =
         {
             new Color(0.75f, 0.35f, 0.22f), new Color(0.30f, 0.50f, 0.75f), new Color(0.45f, 0.62f, 0.30f),
-            new Color(0.80f, 0.65f, 0.25f), new Color(0.55f, 0.35f, 0.60f), new Color(0.35f, 0.60f, 0.60f)
+            new Color(0.80f, 0.65f, 0.25f), new Color(0.52f, 0.36f, 0.24f), new Color(0.35f, 0.60f, 0.60f)
         };
 
         private void UpdateVillagers()
