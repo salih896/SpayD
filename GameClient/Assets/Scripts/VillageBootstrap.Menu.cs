@@ -21,22 +21,27 @@ namespace GameClient
         private void DrawTitle(float w, float h)
         {
             uiRects.Add(new Rect(0, 0, w, h));
-            GUI.DrawTexture(new Rect(-500f, -500f, w + 1000f, h + 1000f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.02f, 0.03f, 0.08f, 0.62f), 0f, 0f);
-            float s = Mathf.Min(h * 0.72f, w * 0.34f);
+            GUI.DrawTexture(new Rect(-500f, -500f, w + 1000f, h + 1000f), UiTheme.White, ScaleMode.StretchToFill, true, 0f, new Color(0.03f, 0.06f, 0.16f, 0.30f), 0f, 0f);
+            GUI.color = new Color(0.02f, 0.05f, 0.16f, 0.85f); // ortada yumuşak karartma: köy görünür, yazı yine okunur
+            GUI.DrawTexture(new Rect(w * 0.5f - h * 0.95f, -h * 0.35f, h * 1.9f, h * 1.7f), FxKit.Glow, ScaleMode.StretchToFill, true);
+            GUI.color = Color.white;
+            float s = Mathf.Min(h * 0.72f, w * 0.34f), bob = Mathf.Sin(Time.unscaledTime * 1.6f) * 5f;
             for (int k = 0; k < 2; k++)
             {
                 var t = k == 0 ? SoldierType.Swordsman : SoldierType.Archer;
                 var tex = PreviewIcons.BattleFace(t, g.SoldierLevel(t), g.SoldierAtkElement(t));
-                if (tex != null) GUI.DrawTextureWithTexCoords(new Rect(k == 0 ? 0f : w - s, h - s, s, s), tex, k == 0 ? new Rect(0f, 0f, 1f, 1f) : new Rect(1f, 0f, -1f, 1f), true);
+                if (tex != null) GUI.DrawTextureWithTexCoords(new Rect(k == 0 ? 0f : w - s, h - s + 6f + (k == 0 ? bob : -bob), s, s), tex, k == 0 ? new Rect(0f, 0f, 1f, 1f) : new Rect(1f, 0f, -1f, 1f), true);
             }
-            var st = new GUIStyle(UiTheme.Title) { fontSize = 54, alignment = TextAnchor.MiddleCenter, wordWrap = false, normal = { textColor = new Color(0.1f, 0.05f, 0.02f) } };
-            GUI.Label(new Rect(3f, h * 0.14f + 4f, w, 80f), "KÖY SAVUNMASI", st);
-            st.normal.textColor = new Color(1f, 0.84f, 0.35f);
-            GUI.Label(new Rect(0f, h * 0.14f, w, 80f), "KÖY SAVUNMASI", st);
-            GUI.Label(new Rect(0f, h * 0.14f + 80f, w, 30f), "<size=17>" + g.PlayerName + "   Sv " + g.Level + "</size>", UiTheme.Center);
+            var st = new GUIStyle(UiTheme.Title) { fontSize = 66, alignment = TextAnchor.MiddleCenter, wordWrap = false, normal = { textColor = new Color(0.30f, 0.12f, 0.02f) } };
+            float ty = h * 0.13f + bob * 0.5f;
+            for (int i = 0; i < 12; i++) { float a = i * Mathf.PI / 6f; GUI.Label(new Rect(Mathf.Cos(a) * 4f, ty + Mathf.Sin(a) * 4f + 2f, w, 90f), "KÖY SAVUNMASI", st); } // kalın dış çizgi
+            st.normal.textColor = new Color(1f, 0.82f, 0.28f);
+            GUI.Label(new Rect(0f, ty, w, 90f), "KÖY SAVUNMASI", st);
+            GUI.Label(new Rect(0f, h * 0.13f + 92f, w, 30f), "<size=17>" + g.PlayerName + "   Sv " + g.Level + "</size>", UiTheme.Center);
             float bw = 280f, x = (w - bw) * 0.5f, y = h * 0.46f;
             if (PressBtn(new Rect(x, y, bw, 72f), "<size=26><b>OYNA</b></size>", UiTheme.BtnUpgrade)) { showTitle = false; if (IntroDue) StartIntro(); }
-            if (PressBtn(new Rect(x, y + 88f, bw, 50f), "<size=18>Ayarlar</size>", UiTheme.BtnOn)) OpenMenu(0);
+            Shine(new Rect(x, y, bw, 72f));
+            if (PressBtn(new Rect(x, y + 88f, bw, 50f), "<size=18>Ayarlar</size>", GUI.skin.button)) OpenMenu(0);
             if (PressBtn(new Rect(x, y + 148f, bw, 42f), "<size=15>Gizlilik ve koşullar</size>", GUI.skin.button)) OpenMenu(2);
             if (PressBtn(new Rect(w - 196f, 12f, 180f, 40f), "<size=15>" + Lang.Name + "  ></size>", GUI.skin.button)) showLang = true;
             GUI.Label(new Rect(0f, h - 30f, w, 24f), "<size=12><color=#c8d4e8>Sürüm " + Application.version + "</color></size>", UiTheme.Center);

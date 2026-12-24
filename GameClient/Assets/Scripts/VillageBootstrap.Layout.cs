@@ -498,9 +498,10 @@ namespace GameClient
                 }
                 else UiTheme.Dot(new Rect(cr.x + cw * 0.5f - 18f, cr.y + 6f, 36f, 36f), col);
                 GUI.Label(new Rect(cr.x + 4f, cr.y + 42f, cw - 8f, 22f), "<size=" + (Lang.Show(title).Length > 12 ? 11 : 13) + "><b>" + title + "</b></size>", dark);
-                int fs = 11; // uzun çeviri kartın altından taşmasın
-                while (fs > 8 && dark.CalcHeight(new GUIContent("<size=" + fs + ">" + sub + "</size>"), cw - 8f) > ch - 62f) fs--;
-                GUI.Label(new Rect(cr.x + 4f, cr.y + 62f, cw - 8f, ch - 62f), "<size=" + fs + ">" + sub + "</size>", dark);
+                // kilitli kartta kısa neden ("1/1 dolu, Akademi Sv8"); uzun açıklama karta dokununca çıkar. Taşan yazıyı GUI.Fitted küçültür
+                string face = sub; int dash = sub.IndexOf(" — ", System.StringComparison.Ordinal);
+                if (!enabled && dash > 0) { var need = System.Text.RegularExpressions.Regex.Match(sub, "Akademi Sv\\d+"); face = sub.Substring(0, dash) + (need.Success ? "\n" + need.Value : ""); }
+                GUI.Label(new Rect(cr.x + 4f, cr.y + 62f, cw - 8f, ch - 62f), "<size=13>" + face + "</size>", dark);
                 palCards[i] = (kind, type, invItem, enabled, sub.Replace("\n", " "));
                 GUI.color = Color.white;
             }

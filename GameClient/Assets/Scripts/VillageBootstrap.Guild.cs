@@ -15,7 +15,7 @@ namespace GameClient
     public sealed partial class VillageBootstrap
     {
         private static readonly string[] GuildTabs = { "Lonca", "Üyeler", "Bağış", "Lonca Askeri", "Savaş", "Mağaza" };
-        private static readonly Color GuildCard = new Color(0.20f, 0.09f, 0.09f, 0.94f), GuildLine = new Color(0.80f, 0.60f, 0.28f), GuildCloth = new Color(0.50f, 0.07f, 0.10f, 0.98f), GuildDeep = new Color(0.12f, 0.05f, 0.06f, 0.93f);
+        private static readonly Color GuildCard = new Color(0.44f, 0.17f, 0.20f, 0.96f), GuildLine = new Color(0.80f, 0.60f, 0.28f), GuildCloth = new Color(0.64f, 0.12f, 0.16f, 0.98f), GuildDeep = new Color(0.29f, 0.11f, 0.15f, 0.97f);
         private static readonly ResourceType[] GuildRes = { ResourceType.Wood, ResourceType.Stone, ResourceType.Gold, ResourceType.Iron };
         private string guildNameInput;
         private int guildTab, guildAmt, guildScroll;

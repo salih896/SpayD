@@ -15,8 +15,8 @@ namespace GameClient
         public enum Shape { Box, Cyl, Ball, Capsule, Cone, Roof, Pyramid }
 
         // ---------- Palet ----------
-        public static readonly Color Grass = new Color(0.50f, 0.72f, 0.34f), GrassDark = new Color(0.40f, 0.62f, 0.28f);
-        public static readonly Color Meadow = new Color(0.47f, 0.64f, 0.33f);
+        public static readonly Color Grass = new Color(0.42f, 0.71f, 0.36f), GrassDark = new Color(0.34f, 0.62f, 0.31f);
+        public static readonly Color Meadow = new Color(0.40f, 0.62f, 0.36f);
         public static readonly Color Dirt = new Color(0.62f, 0.48f, 0.32f), DirtDark = new Color(0.50f, 0.38f, 0.25f);
         public static readonly Color Wood = new Color(0.55f, 0.36f, 0.20f), WoodDark = new Color(0.38f, 0.24f, 0.13f), WoodLight = new Color(0.72f, 0.52f, 0.31f);
         public static readonly Color Stone = new Color(0.66f, 0.66f, 0.64f), StoneDark = new Color(0.46f, 0.46f, 0.47f), StoneLight = new Color(0.80f, 0.79f, 0.75f);
@@ -798,6 +798,41 @@ namespace GameClient
             r.sharedMaterial = FxKit.Mat(Texture2D.whiteTexture, false);
             r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
             return go;
+        }
+
+        /// <summary>Savaşta asker indirilen alan: kırmızı boya + parlak kenar + köyü gösteren oklar ("kırmızı alan" gerçekten kırmızı görünsün).</summary>
+        public static void DeployZone(Transform parent, int size, int rows)
+        {
+            var go = new GameObject("range"); // BatchStatic bu adı birleştirmez (saydam)
+            go.transform.SetParent(parent, false);
+            if (zoneMesh == null || zoneKey != (size, rows)) { if (zoneMesh != null) Object.Destroy(zoneMesh); zoneMesh = ZoneMesh(size, rows); zoneKey = (size, rows); }
+            go.AddComponent<MeshFilter>().sharedMesh = zoneMesh;
+            var r = go.AddComponent<MeshRenderer>();
+            r.sharedMaterial = FxKit.Mat(Texture2D.whiteTexture, false);
+            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = false;
+        }
+
+        private static Mesh zoneMesh; private static (int, int) zoneKey; // görünüm her yenilendiğinde yeniden üretilmesin
+
+        private static Mesh ZoneMesh(int size, int rows)
+        {
+            var v = new List<Vector3>(); var cl = new List<Color>(); var tri = new List<int>();
+            void Quad(Vector3 a, Vector3 b, Vector3 c, Vector3 d, Color k) { int i = v.Count; v.Add(a); v.Add(b); v.Add(c); v.Add(d); for (int j = 0; j < 4; j++) cl.Add(k); tri.AddRange(new[] { i, i + 1, i + 2, i, i + 2, i + 3 }); }
+            Vector3 P(float x, float z) => new Vector3(x, 0.02f, z);
+            float x0 = -0.5f, x1 = size - 0.5f, z0 = -rows - 0.5f, z1 = -0.5f; const float e = 0.12f;
+            var fill = new Color(1f, 0.12f, 0.08f, 0.26f); var edge = new Color(1f, 0.32f, 0.22f, 0.95f); var arrow = new Color(1f, 0.85f, 0.75f, 0.5f);
+            Quad(P(x0, z0), P(x0, z1), P(x1, z1), P(x1, z0), fill);
+            Quad(P(x0, z0), P(x0, z0 + e), P(x1, z0 + e), P(x1, z0), edge); Quad(P(x0, z1 - e), P(x0, z1), P(x1, z1), P(x1, z1 - e), edge);
+            Quad(P(x0, z0), P(x0, z1), P(x0 + e, z1), P(x0 + e, z0), edge); Quad(P(x1 - e, z0), P(x1 - e, z1), P(x1, z1), P(x1, z0), edge);
+            for (float x = 1.5f; x < size - 1f; x += 3f)
+                for (float z = z0 + 0.8f; z < z1 - 0.9f; z += 1.6f)
+                {
+                    Quad(P(x - 0.7f, z), P(x - 0.7f, z + 0.2f), P(x, z + 0.5f), P(x, z + 0.3f), arrow);
+                    Quad(P(x, z + 0.3f), P(x, z + 0.5f), P(x + 0.7f, z + 0.2f), P(x + 0.7f, z), arrow);
+                }
+            var m = new Mesh { name = "deployZone" };
+            m.SetVertices(v); m.SetColors(cl); m.SetTriangles(tri, 0); m.RecalculateBounds();
+            return m;
         }
 
         public static void BuildSelection(Transform parent, Vector3 c)

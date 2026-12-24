@@ -897,7 +897,7 @@ Geri Çek::Відступити
 Geri::Назад
 Hepsini Gönder::Усі в бій
 Sahada::На полі
-[kırmızı alana dokun/basılı tut]::[натисніть/тримайте червону зону]
+Kırmızı alana dokun ya da basılı tut::Натисніть/тримайте червону зону
 Genel hasar::Загальна шкода
 (sefer: ödül ilk zaferde)::(похід: нагорода за першу перемогу)
 (test: ödül yok)::(тест: без нагороди)

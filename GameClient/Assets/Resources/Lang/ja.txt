@@ -897,7 +897,7 @@ Geri Çek::撤退
 Geri::戻る
 Hepsini Gönder::全員出撃
 Sahada::出撃中
-[kırmızı alana dokun/basılı tut]::[赤いエリアをタップ/長押し]
+Kırmızı alana dokun ya da basılı tut::赤いエリアをタップ/長押し
 Genel hasar::総ダメージ
 (sefer: ödül ilk zaferde)::(キャンペーン:初勝利で報酬)
 (test: ödül yok)::(テスト:報酬なし)

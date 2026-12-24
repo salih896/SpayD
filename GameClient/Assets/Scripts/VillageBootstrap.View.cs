@@ -183,6 +183,7 @@ namespace GameClient
                     VillageArt.Animate(grp.gameObject, ArtMotion.Kind.Bob, 4f, 0.12f);
                 }
             BuildFlag();
+            if (sim != null && !sim.IsReplay && sim.Siege == null) VillageArt.DeployZone(viewRoot, n, VillageLayout.AttackZoneRows);
             BatchStatic(viewRoot.gameObject);
             BuildPlanGrid();
             dirty = false;

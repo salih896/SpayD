@@ -897,7 +897,7 @@ Geri Çek::Retreat
 Geri::Back
 Hepsini Gönder::Send All
 Sahada::On field
-[kırmızı alana dokun/basılı tut]::[tap/hold the red zone]
+Kırmızı alana dokun ya da basılı tut::Tap/hold the red zone
 Genel hasar::Total damage
 (sefer: ödül ilk zaferde)::(campaign: reward on first victory)
 (test: ödül yok)::(test: no reward)

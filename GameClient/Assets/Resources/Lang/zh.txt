@@ -897,7 +897,7 @@ Geri Çek::撤退
 Geri::返回
 Hepsini Gönder::全部派出
 Sahada::场上
-[kırmızı alana dokun/basılı tut]::[点按/长按红色区域]
+Kırmızı alana dokun ya da basılı tut::点按/长按红色区域
 Genel hasar::总伤害
 (sefer: ödül ilk zaferde)::(战役:首胜有奖励)
 (test: ödül yok)::(测试:无奖励)

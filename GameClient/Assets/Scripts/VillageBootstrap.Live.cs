@@ -394,7 +394,7 @@ namespace GameClient
         }
 
         // ---------- Köy girişindeki bayrak ve mevsim zemini ----------
-        private static readonly Color[] SeasonGround = { new Color(0.56f, 0.76f, 0.36f), new Color(0.62f, 0.72f, 0.30f), new Color(0.72f, 0.56f, 0.28f), new Color(0.80f, 0.87f, 0.90f) };
+        private static readonly Color[] SeasonGround = { new Color(0.46f, 0.78f, 0.42f), new Color(0.50f, 0.74f, 0.32f), new Color(0.70f, 0.60f, 0.32f), new Color(0.80f, 0.87f, 0.90f) };
 
         /// <summary>Çim karosunun rengi sezonun mevsimine döner (sezon bitince köy değişir).</summary>
         private Color GroundTint(Color c) => sim != null ? c : Color.Lerp(c, SeasonGround[Calendar.Season(DayIndex) % 4], 0.4f);

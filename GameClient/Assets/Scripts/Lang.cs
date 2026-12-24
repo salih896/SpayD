@@ -70,13 +70,26 @@ namespace GameClient
         /// <summary>Çizilecek metin: çeviri; Arapçada ayrıca harf birleştirme, sağdan sola sıra ve genişliğe göre satır bölme. width 0 = bölme.</summary>
         public static string Show(string s, float width = 0f, GUIStyle st = null)
         {
-            s = T(s);
+            s = Readable(T(s));
             if (string.IsNullOrEmpty(s) || !RtlText.HasArabic(s)) return s;
             bool wrap = width > 1f && st != null && st.wordWrap;
             var key = (s, wrap ? (int)width : 0, wrap ? st : null);
             if (shown.TryGetValue(key, out var v)) return v;
             if (shown.Count > 1500) shown.Clear();
             return shown[key] = NoKern(wrap ? RtlText.Wrap(s, l => st.CalcSize(new UnityEngine.GUIContent(NoKern(l))).x <= width) : RtlText.Visual(s));
+        }
+
+        private static readonly Dictionary<string, string> readable = new Dictionary<string, string>();
+
+        /// <summary>
+        /// Küçük yazılar telefonda okunacak boya çıkar (tuval 640 birim yüksek: 12 birim, telefonda ~1,3 mm). Tek yer burası; sığmayan yazıyı GUI.Fitted yine küçültür.
+        /// </summary>
+        private static string Readable(string s)
+        {
+            if (s == null || s.IndexOf("<size=", System.StringComparison.Ordinal) < 0) return s;
+            if (readable.TryGetValue(s, out var v)) return v;
+            if (readable.Count > 3000) readable.Clear();
+            return readable[s] = Regex.Replace(s, "<size=(\\d+)>", m => { int n = int.Parse(m.Groups[1].Value); return "<size=" + (n <= 11 ? 13 : n <= 13 ? 14 : n == 14 ? 15 : n) + ">"; });
         }
 
         // Unity fontun sağdan sola aralık tablosunu soldan sağa uygular ("ر" kayar): araya sıfır genişlikli U+2060 girince tablo devreye girmez; yalnız د ذ ر ز و sonrasına (kalın yazıda her U+2060 harf arası açar)
@@ -104,7 +117,11 @@ namespace GameClient
         public static void Box(Rect r, string s) => UnityEngine.GUI.Box(r, Lang.Show(s, r.width, skin.box));
         public static void Box(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Box(r, Lang.Show(s, r.width, st), Still(st));
         public static bool Button(Rect r, string s) => Button(r, s, skin.button);
-        public static bool Button(Rect r, string s, GUIStyle st) => UnityEngine.GUI.Button(r, Fitted(s, r, st, 0f), st);
+        public static bool Button(Rect r, string s, GUIStyle st)
+        {
+            if (!enabled && st.normal.background != null) { enabled = true; UnityEngine.GUI.Label(r, Fitted(s, r, st, 0f), UiTheme.Off(st)); enabled = false; return false; } // basılamayan düğme: soluk mavi değil, düz gri
+            return UnityEngine.GUI.Button(r, Fitted(s, r, st, 0f), st);
+        }
 
         private static readonly Dictionary<(string, int, int, int), string> fitted = new Dictionary<(string, int, int, int), string>();
 
@@ -155,7 +172,7 @@ namespace GameClient
         public static void Label(string s, params GUILayoutOption[] o) => Label(s, GUI.skin.label, o);
         public static void Label(string s, GUIStyle st, params GUILayoutOption[] o) => UnityEngine.GUILayout.Label(Lang.Show(s, Take(o), st), GUI.Still(st), o);
         public static bool Button(string s, params GUILayoutOption[] o) => UnityEngine.GUILayout.Button(Lang.Show(s, Take(o), GUI.skin.button), o);
-        public static bool Button(string s, GUIStyle st, params GUILayoutOption[] o) => UnityEngine.GUILayout.Button(Lang.Show(s, Take(o), st), st, o);
+        public static bool Button(string s, GUIStyle st, params GUILayoutOption[] o) => UnityEngine.GUILayout.Button(Lang.Show(s, Take(o), st), GUI.enabled ? st : UiTheme.Off(st), o);
         public static string TextField(string s, int max, params GUILayoutOption[] o) => UnityEngine.GUILayout.TextField(s, max, o);
         // seçenek nesnesinin genişliği okunamıyor: Width ile üretilen nesneler genişlikleriyle hatırlanır (Arapça satır bölme)
         private static readonly Dictionary<GUILayoutOption, float> widths = new Dictionary<GUILayoutOption, float>();

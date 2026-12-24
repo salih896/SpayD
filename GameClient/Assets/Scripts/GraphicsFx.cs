@@ -42,7 +42,7 @@ namespace GameClient
                 var ca = p.Add<ColorAdjustments>(true);
                 ca.postExposure.Override(0.12f); ca.contrast.Override(9f); ca.saturation.Override(14f);
                 var wb = p.Add<WhiteBalance>(true);
-                wb.temperature.Override(6f); // hafif sıcak, masalsı ton
+                wb.temperature.Override(2f); // çok hafif sıcak: yeşil sarıya kaçmasın
                 var vg = p.Add<Vignette>(true);
                 vg.intensity.Override(0.2f); vg.smoothness.Override(0.5f);
                 vol.profile = p;

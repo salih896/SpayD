@@ -897,7 +897,7 @@ Geri Çek::Retraite
 Geri::Retour
 Hepsini Gönder::Tout envoyer
 Sahada::Sur le terrain
-[kırmızı alana dokun/basılı tut]::[touche/maintiens la zone rouge]
+Kırmızı alana dokun ya da basılı tut::Touche/maintiens la zone rouge
 Genel hasar::Dégâts totaux
 (sefer: ödül ilk zaferde)::(campagne : récompense à la 1re victoire)
 (test: ödül yok)::(test : pas de récompense)

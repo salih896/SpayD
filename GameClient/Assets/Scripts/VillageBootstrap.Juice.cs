@@ -27,6 +27,19 @@ namespace GameClient
             return new Vector3(Mathf.PerlinNoise(t, 0.3f) - 0.5f, Mathf.PerlinNoise(0.7f, t) - 0.5f, 0f) * (2f * shakeAmp * k);
         }
 
+        /// <summary>Önemli düğmenin üstünden 3 saniyede bir geçen ışık (göz ilk oraya gitsin).</summary>
+        private static void Shine(Rect r)
+        {
+            if (Event.current.type != EventType.Repaint) return;
+            float k = Time.unscaledTime % 3f / 0.7f;
+            if (k > 1f) return;
+            GUI.BeginGroup(new Rect(r.x + 3f, r.y + 3f, r.width - 6f, r.height - 8f));
+            var old = GUI.color; GUI.color = new Color(1f, 1f, 1f, 0.38f * old.a * Mathf.Sin(k * Mathf.PI));
+            GUI.DrawTexture(new Rect(Mathf.Lerp(-r.height * 1.5f, r.width, k), -r.height * 0.3f, r.height * 1.5f, r.height * 1.6f), FxKit.Glow, ScaleMode.StretchToFill, true);
+            GUI.color = old;
+            GUI.EndGroup();
+        }
+
         // ---------- uçan yazılar ----------
         private sealed class FloatText { public Vector3 World; public string Text; public Color Col; public float T0, Dur, Size; public bool Screen; }
         private readonly List<FloatText> floatTexts = new List<FloatText>();
@@ -99,10 +112,10 @@ namespace GameClient
                     structDmgAcc[i] = 0f; structDmgNext[i] = Time.time + (floatTexts.Count > 12 ? 0.9f : 0.45f); // kalabalıkta yazılar üst üste binmesin
                 }
             }
-            // yıldız eşikleri: %50 (1 yıldız), %75 zafer... (simülasyondaki yüzdeyle aynı)
+            // eşikler: %50 yalnızca haber (yıldız yok), %75 zafer ve ilk yıldız (CombatMath.Stars)
             int pct = LiveDamagePct();
             int[] marks = { 50, 75, 90, 100 };
-            string[] names = { "★ %50", "★ %75  ZAFER!", "★★ %90", "★★★ %100" };
+            string[] names = { "%50", "★ %75  ZAFER!", "★★ %90", "★★★ %100" };
             for (int m = lastStarMark; !Watching && m < marks.Length; m++) // izlemede saldırganın yıldızı duyurulmaz
             {
                 if (pct < marks[m]) break;

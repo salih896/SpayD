@@ -45,7 +45,9 @@ namespace GameClient
             float k = Mathf.Clamp01((Time.unscaledTime % 6f) / 0.35f);
             var r = new Rect(w * 0.5f - 210f, h - 46f + (1f - k) * 14f, 420f, 36f);
             uiRects.Add(r);
-            if (GUI.Button(r, Fit((l[i].Claim ? "<color=#8fe07a>" : "<color=#ffe9b8>") + l[i].Text + "</color>   >", 14, 396f, UiTheme.Pill), UiTheme.Pill)) { l[i].Go(); dirty = true; }
+            var st = l[i].Claim ? UiTheme.BtnGreen : UiTheme.Skin.button; // hazır ödül yeşil düğme, iş önerisi mavi
+            if (GUI.Button(Pressed(r), Fit(l[i].Text + "   >", 15, 396f, st), st)) { l[i].Go(); dirty = true; }
+            if (l[i].Claim) Shine(r);
         }
 
         // ---------- Savaş sonu ----------

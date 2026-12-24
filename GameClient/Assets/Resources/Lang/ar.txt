@@ -897,7 +897,7 @@ Geri Çek::انسحاب
 Geri::رجوع
 Hepsini Gönder::أرسل الكل
 Sahada::في الميدان
-[kırmızı alana dokun/basılı tut]::[المس/اضغط المنطقة الحمراء]
+Kırmızı alana dokun ya da basılı tut::المس/اضغط المنطقة الحمراء
 Genel hasar::الضرر الكلي
 (sefer: ödül ilk zaferde)::(الحملة: المكافأة عند أول نصر)
 (test: ödül yok)::(اختبار: بلا مكافأة)

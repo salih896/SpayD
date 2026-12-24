@@ -41,19 +41,20 @@ namespace GameClient
             Skin.hideFlags = HideFlags.HideAndDontSave;
             Skin.font = font;
             var gold = new Color(0.90f, 0.70f, 0.32f);
-            var panel = Frame(new Color(0.17f, 0.22f, 0.34f, 0.97f), new Color(0.10f, 0.13f, 0.21f, 0.97f), gold, new Color(1f, 0.86f, 0.5f, 0.55f), 14);
-            var btn = Bevel(new Color(0.31f, 0.44f, 0.68f), new Color(0.18f, 0.27f, 0.46f), new Color(0.88f, 0.68f, 0.34f), 10);
-            var btnHover = Bevel(new Color(0.39f, 0.53f, 0.78f), new Color(0.24f, 0.34f, 0.55f), new Color(1f, 0.84f, 0.48f), 10);
-            var btnDown = Bevel(new Color(0.16f, 0.24f, 0.40f), new Color(0.22f, 0.32f, 0.52f), new Color(0.88f, 0.68f, 0.34f), 10, true);
-            var btnOff = Bevel(new Color(0.32f, 0.29f, 0.26f), new Color(0.24f, 0.22f, 0.20f), new Color(0.46f, 0.41f, 0.35f), 10);
-            var goldBtn = Bevel(new Color(1f, 0.84f, 0.40f), new Color(0.86f, 0.58f, 0.16f), new Color(1f, 0.96f, 0.75f), 10);
-            var green = Bevel(new Color(0.42f, 0.74f, 0.30f), new Color(0.22f, 0.50f, 0.16f), new Color(0.78f, 0.97f, 0.58f), 10);
-            var greenHover = Bevel(new Color(0.50f, 0.82f, 0.36f), new Color(0.28f, 0.58f, 0.20f), new Color(0.86f, 1f, 0.66f), 10);
-            var red = Bevel(new Color(0.84f, 0.32f, 0.22f), new Color(0.58f, 0.16f, 0.12f), new Color(1f, 0.64f, 0.48f), 10);
-            var redHover = Bevel(new Color(0.92f, 0.40f, 0.28f), new Color(0.66f, 0.20f, 0.15f), new Color(1f, 0.72f, 0.56f), 10);
+            var panel = Frame(new Color(0.20f, 0.29f, 0.47f, 0.98f), new Color(0.12f, 0.18f, 0.32f, 0.98f), gold, new Color(1f, 0.86f, 0.5f, 0.55f), 14);
+            var navy = new Color(0.05f, 0.10f, 0.24f); // sıradan düğmenin kenarı koyu: altın kenar yalnız seçili ve önemli düğmede kalır
+            var btn = Bevel(new Color(0.29f, 0.54f, 0.88f), new Color(0.15f, 0.36f, 0.70f), navy, 10);
+            var btnHover = Bevel(new Color(0.36f, 0.61f, 0.94f), new Color(0.20f, 0.42f, 0.77f), navy, 10);
+            var btnDown = Bevel(new Color(0.13f, 0.31f, 0.60f), new Color(0.20f, 0.42f, 0.74f), navy, 10, true);
+            var btnOff = Bevel(new Color(0.40f, 0.43f, 0.50f), new Color(0.30f, 0.33f, 0.40f), new Color(0.17f, 0.19f, 0.25f), 10);
+            var goldBtn = Bevel(new Color(1f, 0.84f, 0.40f), new Color(0.95f, 0.66f, 0.18f), new Color(0.48f, 0.28f, 0.06f), 10);
+            var green = Bevel(new Color(0.36f, 0.72f, 0.28f), new Color(0.18f, 0.51f, 0.16f), new Color(0.05f, 0.24f, 0.07f), 10);
+            var greenHover = Bevel(new Color(0.43f, 0.79f, 0.34f), new Color(0.24f, 0.58f, 0.20f), new Color(0.05f, 0.24f, 0.07f), 10);
+            var red = Bevel(new Color(0.93f, 0.35f, 0.26f), new Color(0.73f, 0.18f, 0.14f), new Color(0.34f, 0.06f, 0.05f), 10);
+            var redHover = Bevel(new Color(0.98f, 0.43f, 0.33f), new Color(0.80f, 0.24f, 0.18f), new Color(0.34f, 0.06f, 0.05f), 10);
             // yapı yükseltme düğmesi: turuncu, diğer düğmelerden ayrılsın (kullanıcı isteği 30.11.2026)
-            var orange = Bevel(new Color(1f, 0.62f, 0.16f), new Color(0.86f, 0.34f, 0.05f), new Color(1f, 0.90f, 0.62f), 10);
-            var orangeHover = Bevel(new Color(1f, 0.72f, 0.28f), new Color(0.94f, 0.44f, 0.10f), new Color(1f, 0.96f, 0.74f), 10);
+            var orange = Bevel(new Color(0.98f, 0.56f, 0.14f), new Color(0.82f, 0.33f, 0.04f), new Color(0.42f, 0.15f, 0.02f), 10);
+            var orangeHover = Bevel(new Color(1f, 0.64f, 0.22f), new Color(0.88f, 0.40f, 0.08f), new Color(0.42f, 0.15f, 0.02f), 10);
 
             Skin.box = new GUIStyle { normal = { background = panel, textColor = Cream }, border = new RectOffset(20, 20, 20, 20), padding = new RectOffset(12, 12, 10, 10), alignment = TextAnchor.MiddleCenter, fontSize = 15, font = font, wordWrap = true };
             Skin.button = new GUIStyle
@@ -80,8 +81,8 @@ namespace GameClient
             Title = new GUIStyle(Skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, normal = { textColor = GoldText }, alignment = TextAnchor.MiddleCenter, wordWrap = false };
             Big = new GUIStyle(Skin.label) { fontSize = 17, alignment = TextAnchor.UpperCenter };
             Center = new GUIStyle(Skin.label) { alignment = TextAnchor.MiddleCenter };
-            Small = new GUIStyle(Skin.label) { fontSize = 14, normal = { textColor = Muted } };
-            Chip = new GUIStyle(Skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false, normal = { background = Frame(new Color(0.12f, 0.16f, 0.26f, 0.94f), new Color(0.07f, 0.09f, 0.16f, 0.94f), new Color(0.80f, 0.65f, 0.35f), new Color(0, 0, 0, 0), 12), textColor = Cream }, border = new RectOffset(16, 16, 16, 16), padding = new RectOffset(30, 10, 2, 2) };
+            Small = new GUIStyle(Skin.label) { fontSize = 15, normal = { textColor = Muted } };
+            Chip = new GUIStyle(Skin.label) { fontSize = 15, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleLeft, wordWrap = false, normal = { background = Frame(new Color(0.17f, 0.24f, 0.40f, 0.95f), new Color(0.10f, 0.14f, 0.26f, 0.95f), new Color(0.80f, 0.65f, 0.35f), new Color(0, 0, 0, 0), 12), textColor = Cream }, border = new RectOffset(16, 16, 16, 16), padding = new RectOffset(30, 10, 2, 2) };
             Tab = new GUIStyle(Skin.button) { fontSize = 16 };
             TabOn = new GUIStyle(Skin.button) { fontSize = 16, normal = { background = goldBtn, textColor = new Color(0.25f, 0.14f, 0.05f) }, hover = { background = goldBtn, textColor = new Color(0.2f, 0.1f, 0.04f) } };
             BtnOn = new GUIStyle(TabOn) { fontSize = 15 };
@@ -89,12 +90,12 @@ namespace GameClient
             BtnGreen = new GUIStyle(Skin.button) { normal = { background = green, textColor = Color.white }, hover = { background = greenHover, textColor = Color.white } };
             BtnRed = new GUIStyle(Skin.button) { normal = { background = red, textColor = Color.white }, hover = { background = redHover, textColor = Color.white } };
             BtnUpgrade = new GUIStyle(Skin.button) { fontSize = 17, fontStyle = FontStyle.Bold, normal = { background = orange, textColor = Color.white }, hover = { background = orangeHover, textColor = Color.white }, active = { background = orange, textColor = new Color(1f, 0.95f, 0.8f) } };
-            Pill = new GUIStyle(Skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false, normal = { background = Rounded(new Color(0.12f, 0.30f, 0.14f, 0.92f), new Color(0.52f, 0.86f, 0.42f), 12, 1), textColor = new Color(0.86f, 1f, 0.8f) }, border = new RectOffset(12, 12, 12, 12), padding = new RectOffset(10, 10, 3, 3) };
-            PillBad = new GUIStyle(Pill) { normal = { background = Rounded(new Color(0.40f, 0.17f, 0.08f, 0.92f), new Color(1f, 0.6f, 0.3f), 12, 1), textColor = new Color(1f, 0.88f, 0.75f) } };
+            Pill = new GUIStyle(Skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold, wordWrap = false, normal = { background = Rounded(new Color(0.12f, 0.36f, 0.17f, 0.95f), new Color(0.46f, 0.80f, 0.38f), 12, 1), textColor = new Color(0.86f, 1f, 0.8f) }, border = new RectOffset(12, 12, 12, 12), padding = new RectOffset(10, 10, 3, 3) };
+            PillBad = new GUIStyle(Pill) { normal = { background = Rounded(new Color(0.50f, 0.17f, 0.09f, 0.95f), new Color(1f, 0.6f, 0.3f), 12, 1), textColor = new Color(1f, 0.88f, 0.75f) } };
             Parchment = new GUIStyle(Skin.box) { normal = { background = Frame(new Color(0.98f, 0.92f, 0.77f, 0.99f), new Color(0.90f, 0.80f, 0.60f, 0.99f), new Color(0.50f, 0.32f, 0.14f), new Color(0.75f, 0.55f, 0.28f, 0.7f), 14), textColor = new Color(0.25f, 0.15f, 0.07f) }, alignment = TextAnchor.UpperCenter, fontSize = 16, padding = new RectOffset(18, 18, 16, 16) };
             // liste kartı: panelden açık, ince kenarlı; tamamlanan kart yeşil kenarlı
-            Card = new GUIStyle(Skin.label) { normal = { background = Rounded(new Color(0.20f, 0.27f, 0.40f, 0.95f), new Color(0.45f, 0.57f, 0.80f), 10, 1), textColor = Cream }, border = new RectOffset(12, 12, 12, 12), padding = new RectOffset(10, 10, 6, 6), margin = new RectOffset(2, 2, 3, 3), alignment = TextAnchor.MiddleLeft };
-            CardDone = new GUIStyle(Card) { normal = { background = Rounded(new Color(0.24f, 0.38f, 0.17f, 0.96f), new Color(0.55f, 0.88f, 0.42f), 10, 2), textColor = Cream } };
+            Card = new GUIStyle(Skin.label) { normal = { background = Rounded(new Color(0.23f, 0.33f, 0.53f, 0.97f), new Color(0.38f, 0.52f, 0.78f), 10, 1), textColor = Cream }, border = new RectOffset(12, 12, 12, 12), padding = new RectOffset(10, 10, 6, 6), margin = new RectOffset(2, 2, 3, 3), alignment = TextAnchor.MiddleLeft };
+            CardDone = new GUIStyle(Card) { normal = { background = Rounded(new Color(0.17f, 0.42f, 0.19f, 0.97f), new Color(0.55f, 0.88f, 0.42f), 10, 2), textColor = Cream } };
             Section = new GUIStyle(Header) { fontSize = 16, padding = new RectOffset(4, 4, 6, 2) };
             RibbonText = new GUIStyle(Title) { fontSize = 20, normal = { textColor = new Color(0.27f, 0.15f, 0.05f) } };
             Skin.button.onActive.background = goldBtn;
@@ -102,6 +103,17 @@ namespace GameClient
         }
 
         public static Texture2D DisabledBtn { get; private set; }
+        private static readonly System.Collections.Generic.Dictionary<GUIStyle, GUIStyle> off = new System.Collections.Generic.Dictionary<GUIStyle, GUIStyle>();
+
+        /// <summary>Düğme stilinin basılamaz hâli: aynı ölçü, gri zemin.</summary>
+        public static GUIStyle Off(GUIStyle st)
+        {
+            if (off.TryGetValue(st, out var v)) return v;
+            if (off.Count > 60) off.Clear(); // çizim sırasında üretilen stiller birikmesin
+            var c = new Color(0.80f, 0.83f, 0.90f);
+            v = new GUIStyle(st) { normal = { background = DisabledBtn, textColor = c }, hover = { background = DisabledBtn, textColor = c }, active = { background = DisabledBtn, textColor = c }, focused = { background = DisabledBtn, textColor = c } };
+            return off[st] = v;
+        }
 
         /// <summary>Bölüm başlığı: altın yazı + altında ince süslü çizgi.</summary>
         public static void SectionHeader(Rect r, string text)
@@ -120,11 +132,11 @@ namespace GameClient
 
         // ---------- Ana ekran düğme simgeleri (kodla çizilir) ----------
         private static Texture2D[] icons;
-        public enum Icon { Swords = 0, Hammer = 1, Scroll = 2, Gear = 3, Gem = 4 }
+        public enum Icon { Swords = 0, Hammer = 1, Scroll = 2, Gear = 3, Gem = 4, Shield = 5, Compass = 6 }
 
         public static Texture2D IconTex(Icon i)
         {
-            if (icons == null) icons = new[] { MakeSymbol(0), MakeSymbol(1), MakeSymbol(2), MakeSymbol(3), GemIcon() };
+            if (icons == null) icons = new[] { MakeSymbol(0), MakeSymbol(1), MakeSymbol(2), MakeSymbol(3), GemIcon(), MakeSymbol(5), MakeSymbol(6) };
             return icons[(int)i];
         }
 
@@ -336,6 +348,18 @@ namespace GameClient
                     for (int k = 0; k < 3; k++) d = Mathf.Max(d, -BoxSdf(u, v, 0f, 0.1f - k * 0.1f, 0.16f, 0.018f, 0f)); // yazı satırları
                     return d;
                 }
+                case 5: // kalkan: üstü düz, altı sivrilen gövde + içte ince çizgi
+                {
+                    float hw = v > 0f ? 0.27f : 0.27f * Mathf.Sqrt(Mathf.Max(0f, 1f - v * v / 0.115f));
+                    float d = Mathf.Max(Mathf.Abs(u) - hw, Mathf.Max(v - 0.3f, -0.34f - v));
+                    return Mathf.Max(d, -(Mathf.Abs(d + 0.075f) - 0.016f));
+                }
+                case 6: // pusula: halka + eğik ibre
+                {
+                    float r = new Vector2(u, v).magnitude, x = u * 0.82f + v * -0.57f, y = u * 0.57f + v * 0.82f;
+                    float needle = (Mathf.Abs(x) / 0.075f + Mathf.Abs(y) / 0.21f - 1f) * 0.07f;
+                    return Mathf.Min(Mathf.Abs(r - 0.29f) - 0.04f, Mathf.Max(needle, -(r - 0.028f)));
+                }
                 default: // dişli
                 {
                     float r = new Vector2(u, v).magnitude, a = Mathf.Atan2(v, u);
@@ -480,7 +504,6 @@ namespace GameClient
             return t;
         }
 
-        // Panel/düğme dokuları doğrusal (linear) oluşturulur: projede doğrusal renk uzayında IMGUI koyu tonları iki kez karartıyordu
         /// <summary>Yuvarlak köşeli dikdörtgende dış kenara uzaklık (piksel; negatif = dışarıda).</summary>
         private static float Depth(float fx, float fy, float x0, float y0, float W, float H, float radius)
         {
@@ -496,7 +519,7 @@ namespace GameClient
         private static Texture2D Frame(Color top, Color bottom, Color edge, Color inner, int radius)
         {
             int n = radius * 2 + 20; // 9-dilim kenarı (radius+6) iki yanda da sığsın, ortada düz dolgu kalsın
-            var t = new Texture2D(n, n, TextureFormat.RGBA32, false, true) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {
@@ -517,7 +540,7 @@ namespace GameClient
         {
             int n = radius * 2 + 10;
             const int sh = 3;
-            var t = new Texture2D(n, n, TextureFormat.RGBA32, false, true) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
             float bodyY = pressed ? 0f : sh; // dokuda y=0 alt: gövde gölgenin üstünde
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
@@ -536,7 +559,7 @@ namespace GameClient
                     else
                     {
                         float shadow = pressed ? -1f : Depth(fx, fy, 0f, 0f, n, n - sh, radius);
-                        c = new Color(0f, 0f, 0f, 0.45f * Mathf.Clamp01(shadow + 0.5f));
+                        c = new Color(edge.r * 0.8f, edge.g * 0.8f, edge.b * 0.8f, Mathf.Clamp01(shadow + 0.5f)); // kalın alt kenar
                     }
                     t.SetPixel(x, y, c);
                 }
@@ -548,7 +571,7 @@ namespace GameClient
         private static Texture2D MakeRibbon()
         {
             const int w = 96, h = 44;
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false, true) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
@@ -569,7 +592,7 @@ namespace GameClient
         private static Texture2D MakeDivider()
         {
             const int w = 128, h = 6;
-            var t = new Texture2D(w, h, TextureFormat.RGBA32, false, true) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var t = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
             for (int y = 0; y < h; y++)
                 for (int x = 0; x < w; x++)
                 {
@@ -586,7 +609,7 @@ namespace GameClient
         private static Texture2D Gradient(Color top, Color bottom, Color edge, int radius, int edgeW)
         {
             int n = radius * 2 + 8;
-            var t = new Texture2D(n, n, TextureFormat.RGBA32, false, true) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            var t = new Texture2D(n, n, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
             for (int y = 0; y < n; y++)
                 for (int x = 0; x < n; x++)
                 {

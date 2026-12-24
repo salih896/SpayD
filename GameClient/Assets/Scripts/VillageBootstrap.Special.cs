@@ -181,6 +181,9 @@ namespace GameClient
         private static readonly string[] PowerNames = { "GÖKTAŞI", "AYAZ", "ONARIM" };
         private static readonly Color[] PowerColors = { new Color(1f, 0.45f, 0.15f), new Color(0.5f, 0.85f, 1f), new Color(0.45f, 0.9f, 0.4f) };
 
+        private static GUIStyle siegePill;
+        private static GUIStyle SiegePill => siegePill ??= new GUIStyle(UiTheme.Center) { wordWrap = false, normal = { background = UiTheme.Chip.normal.background, textColor = UiTheme.Cream }, border = UiTheme.Chip.border };
+
         private void DrawSiegeGui(float w, float h)
         {
             var c = BossSiege.All[siegeIndex]; var b = sim.BossUnit;
@@ -190,10 +193,10 @@ namespace GameClient
             GUI.Label(new Rect(bar.x + 8f, bar.y + 2f, bw - 16f, 24f), "<size=15><b>" + c.Boss + "</b></size>" + (sim.BossEnraged ? "  <size=12><color=#ff9a80>ÖFKELİ</color></size>" : ""), UiTheme.Center);
             UiTheme.Bar(new Rect(bar.x + 14f, bar.y + 28f, bw - 28f, 16f), b == null ? 1f : b.Hp / (float)b.MaxHp, new Color(0.9f, 0.2f, 0.18f));
             int left = b == null ? Mathf.Max(0, sim.Siege.SpawnTick - sim.Tick) : BattleSim.TimeLimitTicks - sim.Tick;
-            GUI.Label(new Rect(bar.x, bar.yMax + 2f, bw, 22f), "<size=13>" + (b == null ? "Boss geliyor: " : "Kalan süre: ") + Dur((int)RealSeconds(left)) + "   Köy hasarı %" + LiveDamagePct() + "</size>", UiTheme.Center);
+            GUI.Label(new Rect(w * 0.5f - 190f, bar.yMax - 2f, 380f, 26f), "<size=13>" + (b == null ? "Boss geliyor: " : "Kalan süre: ") + Dur((int)RealSeconds(left)) + "   Köy hasarı %" + LiveDamagePct() + "</size>", SiegePill);
             if (sim.IsReplay || sim.Finished) return;
             int n = sim.Powers; float pw = 128f, x0 = w * 0.5f - pw * 1.5f - 8f;
-            GUI.Label(new Rect(x0 - 20f, h - 118f, pw * 3f + 56f, 22f), "<size=13><b>Güç: " + n + " / " + BattleSim.MaxPowers + "</b>  " + (n > 0 ? "haritaya dokun" : "doluyor...") + "</size>", UiTheme.Center);
+            GUI.Label(new Rect(w * 0.5f - 150f, h - 124f, 300f, 26f), "<size=13><b>Güç: " + n + " / " + BattleSim.MaxPowers + "</b>  " + (n > 0 ? "haritaya dokun" : "doluyor...") + "</size>", SiegePill);
             for (int i = 0; i < 3; i++)
             {
                 var r = new Rect(x0 + i * (pw + 8f), h - 92f, pw, 78f); uiRects.Add(r);

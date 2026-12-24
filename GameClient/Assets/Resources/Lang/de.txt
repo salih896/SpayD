@@ -897,7 +897,7 @@ Geri Çek::Rückzug
 Geri::Zurück
 Hepsini Gönder::Alle senden
 Sahada::Im Feld
-[kırmızı alana dokun/basılı tut]::[rote Zone tippen/halten]
+Kırmızı alana dokun ya da basılı tut::Rote Zone tippen/halten
 Genel hasar::Gesamtschaden
 (sefer: ödül ilk zaferde)::(Feldzug: Belohnung beim ersten Sieg)
 (test: ödül yok)::(Test: keine Belohnung)

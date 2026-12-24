@@ -37,6 +37,9 @@ namespace GameClient
         public static Texture2D Beam => beam ? beam : (beam = MakeTex(32, (x, y) => { float a = Mathf.Clamp01(1f - Mathf.Abs(y)); return a * a; }));
         public static Texture2D Glow => glow ? glow : (glow = MakeTex(64, (x, y) => { float r = Mathf.Sqrt(x * x + y * y); float a = Mathf.Clamp01(1f - r); return a * a; }));
         public static Texture2D Ring => ring ? ring : (ring = MakeTex(64, (x, y) => { float r = Mathf.Sqrt(x * x + y * y); float d = (r - 0.78f) / 0.1f; return Mathf.Exp(-d * d) * (r < 1f ? 1f : 0f); }));
+        /// <summary>Güneş ışınları (sonuç ekranında yıldızların arkasında döner).</summary>
+        public static Texture2D Rays => rays ? rays : (rays = MakeTex(256, (x, y) => { float r = Mathf.Sqrt(x * x + y * y); return Mathf.Clamp01(0.5f + 3f * Mathf.Sin(Mathf.Atan2(y, x) * 12f)) * Mathf.Clamp01(1f - r) * Mathf.Clamp01(r * 6f); }));
+        private static Texture2D rays;
         public static Texture2D Smoke => smoke ? smoke : (smoke = MakeTex(64, (x, y) =>
         {
             float r = Mathf.Sqrt(x * x + y * y);

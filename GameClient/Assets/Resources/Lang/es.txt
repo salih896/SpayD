@@ -897,7 +897,7 @@ Geri Çek::Retirada
 Geri::Atrás
 Hepsini Gönder::Enviar todos
 Sahada::En campo
-[kırmızı alana dokun/basılı tut]::[toca/mantén la zona roja]
+Kırmızı alana dokun ya da basılı tut::Toca/mantén la zona roja
 Genel hasar::Daño total
 (sefer: ödül ilk zaferde)::(campaña: premio en la 1.ª victoria)
 (test: ödül yok)::(prueba: sin premio)
