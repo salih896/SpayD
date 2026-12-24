@@ -2,7 +2,7 @@
 
 Yayınlanmadı. Oyun adı henüz kesin değil (KONTROL-LISTESI madde 1); "Köy Savunması" çalışma adıdır. Sınırlar: kısa açıklama 80, tam açıklama 4000 karakter. Yayından önce her dili anadili olan birine okut.
 
-Ekran görüntüsü sırası: 1) boss kuşatmasında göktaşı, 2) elementli kuleler savaşta, 3) köy planı, 4) sefer ve boss ekranı, 5) keşif haritası.
+Ekran görüntüsü sırası: `ekran/` klasörlerindeki dosya numarası (1-koy, 2-savas, ... 8-savas-2). Türkçe sayfaya `-tr`, diğer dillere `-en` klasörü.
 15 saniyelik video: 0-3 sn göktaşı ve ejderha, 3-8 sn saldırı, 8-12 sn köy planı, 12-15 sn logo.
 
 ## Türkçe
