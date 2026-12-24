@@ -1755,3 +1755,4 @@ Davet kodu Sv 3'te kullanılır::El código se usa desde Nv 3
 Savaş süresi doldu::Se acabó el tiempo de batalla
 Bu ad kullanılamaz, başka bir ad seç::Ese nombre no está permitido, elige otro
 Uygunsuz ad bildir::Denunciar un nombre
+E-postanı bağla: köyün kaybolmasın::Vincula tu correo: conserva tu aldea

@@ -148,6 +148,7 @@ namespace GameCore.Game
             if (name.Length < 3 || name.Length > 20) { error = "Lonca adı 3-20 harf olmalı"; return false; }
             for (int i = 0; i < name.Length; i++)
                 if (!char.IsLetterOrDigit(name[i]) && !(name[i] == ' ' && name[i - 1] != ' ')) { error = "Lonca adında yalnızca harf, rakam ve tek boşluk olabilir"; return false; }
+            if (NameFilter.Bad(name)) { error = "Bu ad kullanılamaz, başka bir ad seç"; return false; }
             MyGuild = Guild.Create(name, (int)(TotalXp % 100000) + 1, Level, Trophies);
             EnterGuild();
             return true;

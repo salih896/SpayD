@@ -64,6 +64,7 @@ namespace GameClient
             Add(ach, "Başarım ödülün hazır", () => OpenLive(PageAch), true);
             Add(g.Live["book"] == 0 && g.Live.BookCount(g) >= Live.BookTotal, "Ansiklopedi tamamlandı", () => OpenLive(PageBook), true);
             Add(g.Shop.FreeSpin(DayIndex), "Ücretsiz çark hazır", () => { OpenShop(); shopTab = 4; }, true);
+            Add(online && SrvEmail.Length == 0 && g.Level >= 3, "E-postanı bağla: köyün kaybolmasın", () => OpenMenu(1));
             Add(UncollectedTotal > 0, "Toplanacak kaynak: " + UncollectedTotal, CollectAll);
             Add(SpecialBattles.Block(g, SpecialKind.Revenge, 0) == null, "Baskıncıdan intikam alabilirsin", () => OpenSpecial());
             Add(g.Live["ladder"] > 0, "Merdiven seni bekliyor", () => OpenSpecial());

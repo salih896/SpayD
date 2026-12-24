@@ -1755,3 +1755,4 @@ Davet kodu Sv 3'te kullanılır::يستخدم رمز الدعوة من المس�
 Savaş süresi doldu::انتهى وقت المعركة
 Bu ad kullanılamaz, başka bir ad seç::هذا الاسم غير مسموح، اختر اسما آخر
 Uygunsuz ad bildir::الإبلاغ عن اسم
+E-postanı bağla: köyün kaybolmasın::اربط بريدك: احفظ قريتك
