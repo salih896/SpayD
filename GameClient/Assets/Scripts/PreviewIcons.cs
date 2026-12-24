@@ -172,7 +172,8 @@ namespace GameClient
                 var mc = Camera.main;
                 var fw = Vector3.ProjectOnPlane((mc != null ? mc.transform.rotation : Quaternion.Euler(30f, 45f, 0f)) * Vector3.forward, Vector3.up).normalized;
                 model.rotation = Quaternion.LookRotation(-fw) * Quaternion.Euler(0f, -28f, 0f);
-                model.GetComponent<ISoldierAnim>()?.TriggerAttack(1.1f);
+                model.GetComponent<ModelRig>()?.FirstAttack();
+                if (!key.StartsWith("f" + (int)SoldierType.Healer + "_")) model.GetComponent<ISoldierAnim>()?.TriggerAttack(1.1f); // Şifacı'nın asası vuruşta yüzünü kapatıyor
                 waitUntil = Time.unscaledTime + 0.3f;
             }
         }
@@ -193,6 +194,7 @@ namespace GameClient
             }
             var main = Camera.main;
             var rot = main != null ? main.transform.rotation : Quaternion.Euler(30f, 45f, 0f);
+            float face = 0f; // portre karesinin yarısı
             if (key.StartsWith("s") && !key.StartsWith("s" + (int)SoldierType.Catapult + "_") && !key.StartsWith("s" + (int)SoldierType.Ram + "_") && (sh != null ? sh.Value : b.size.y) > 0.05f) // yaya askerlerde SoldierHeight yok: ölçülen boy; mancınık tam görünür
             {
                 // asker yakın çekimi (kullanıcı isteği 29.11.2026 "yüzü ve bedeni görünsün"): kamera hafif yukarıdan önden bakar,
@@ -202,6 +204,7 @@ namespace GameClient
                 model.rotation = Quaternion.LookRotation(-fwd) * Quaternion.Euler(0f, 28f, 0f);
                 float hh = sh != null ? sh.Value : b.max.y - model.position.y;
                 b = new Bounds(model.position + Vector3.up * hh * 0.64f, new Vector3(hh * 0.5f, hh * 0.66f, hh * 0.5f));
+                b.center = FitHat(ModelLibrary.FindDeep(model, "head"), rot, b.center, hh * (key.StartsWith("s" + (int)SoldierType.Mage + "_") ? 0.45f : 0.39f), 1.5f, out face);
             }
             if (key.StartsWith("h")) // Lonca Askeri: tüm boy, yüzü kameraya dönük (sancak ucu dahil)
             {
@@ -222,6 +225,7 @@ namespace GameClient
                 float u = head != null ? head.position.y - model.position.y : hh * 0.55f;
                 var c = head != null ? head.position + Vector3.up * u * 0.40f : model.position + Vector3.up * hh * 0.76f;
                 b = new Bounds(c, new Vector3(u * 0.8f, u * 1.05f, u * 0.8f));
+                b.center = FitHat(head, rot, c, u * 0.72f, 1.6f, out face);
             }
             cam.transform.rotation = rot;
             cam.transform.position = b.center - rot * Vector3.forward * 20f;
@@ -233,6 +237,7 @@ namespace GameClient
                 var lp = Quaternion.Inverse(rot) * (corner - b.center);
                 half = Mathf.Max(half, Mathf.Abs(lp.x), Mathf.Abs(lp.y));
             }
+            if (face > 0f) half = face;
             var sz = sizes.TryGetValue(key, out var custom) ? custom : new Vector2Int(Size, Size);
             float aspect = sz.x / (float)sz.y;
             // geniş görüntüde yatay sığdırma: yarı genişlik / en-boy oranı
@@ -252,6 +257,23 @@ namespace GameClient
             cam.targetTexture = null;
             cache[key] = rt;
             Clear();
+        }
+
+        /// <summary>Başlık (sorguç, şapka, boynuz, kulak) kareye sığsın: alt kenar sabit kalır, kare yukarı ve yana en çok cap kat açılır. s: başlıksız karenin yarısı.</summary>
+        private static Vector3 FitHat(Transform head, Quaternion rot, Vector3 c, float s, float cap, out float half)
+        {
+            var inv = Quaternion.Inverse(rot);
+            float x0 = -s, x1 = s, y1 = s;
+            if (head != null)
+                foreach (var r in head.GetComponentsInChildren<MeshRenderer>())
+                    for (int i = 0; i < 8; i++)
+                    {
+                        var e = r.localBounds.extents;
+                        var q = inv * (r.transform.TransformPoint(r.localBounds.center + new Vector3((i & 1) == 0 ? -e.x : e.x, (i & 2) == 0 ? -e.y : e.y, (i & 4) == 0 ? -e.z : e.z)) - c);
+                        x0 = Mathf.Min(x0, q.x); x1 = Mathf.Max(x1, q.x); y1 = Mathf.Max(y1, q.y);
+                    }
+            half = Mathf.Min(Mathf.Max(x1 - x0, y1 + s) * 0.5f, s * cap);
+            return c + rot * new Vector3((x0 + x1) * 0.5f, half - s, 0f);
         }
 
         // ---------- Canlı portre (kullanıcı isteği 29.11.2026: dokununca mimik + "savaşa hazırım" animasyonu) ----------

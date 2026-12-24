@@ -140,14 +140,16 @@ namespace GameClient
             var p = new Vector3(st.Pos.X, 0f, st.Pos.Y);
             bool tower = st.Kind == StructKind.Tower;
             FxKit.Collapse(DynRoot(), p, tower ? 1.2f : 1f, Mathf.Max(1f, speed));
-            // kule devrilir: modelin kopyası yana yatıp yere gömülür, yerinde moloz kalır
-            if (tower && towerViews.TryGetValue(st.Pos, out var tv) && tv != null)
+            // yapı titrer, şişer ve toz bulutunun içinde ezilerek çöker; yerinde moloz kalır (bina birleştirilmiş çizildiği için yeniden kurulur)
+            Transform ghost = null;
+            if (!tower) ghost = VillageArt.BuildBuilding(DynRoot(), st.BuildingType, st.Level, st.Pos.X * 31 + st.Pos.Y * 17, p);
+            else if (towerViews.TryGetValue(st.Pos, out var tv) && tv != null)
             {
-                var ghost = Instantiate(tv.gameObject, DynRoot());
-                ghost.transform.SetPositionAndRotation(tv.position, tv.rotation);
+                ghost = Instantiate(tv.gameObject, DynRoot()).transform;
+                ghost.SetPositionAndRotation(tv.position, tv.rotation);
                 foreach (var k in ghost.GetComponentsInChildren<KickAnim>()) Destroy(k);
-                ghost.AddComponent<Topple>().Speed = Mathf.Max(1f, speed);
             }
+            if (ghost != null) ghost.gameObject.AddComponent<Crush>().Speed = Mathf.Max(1f, speed);
             Shake(tower ? 0.22f : 0.16f, 0.35f);
             PopText(p + Vector3.up * 1.1f, "YIKILDI", new Color(1f, 0.45f, 0.3f), 20f, 1.2f);
         }
@@ -166,31 +168,35 @@ namespace GameClient
             structFx[i] = (stage, stage == 0 ? null : stage == 3 ? FxKit.Scorch(DynRoot(), p, Mathf.Max(1f, speed)) : FxKit.DamageSmoke(DynRoot(), p, stage == 2, st.Kind == StructKind.Tower ? 1.2f : 0.75f));
         }
 
-        // ---------- asker ölümü: devrilir, batar, kaybolur ----------
+        // ---------- asker ölümü: geriye savrulur, takla atar, seker, kaybolur ----------
         private readonly List<float> soldierDeathT = new List<float>();
         private readonly List<Quaternion> soldierDeathRot = new List<Quaternion>();
         private readonly List<Vector3> soldierDeathScale = new List<Vector3>();
+        private readonly List<Vector3> soldierDeathPos = new List<Vector3>();
 
         /// <summary>Ölen askerin görünümü; true dönerse asker hâlâ çiziliyor (animasyon sürüyor).</summary>
         private bool SoldierDying(int i, Transform t, SimSoldier s)
         {
-            while (soldierDeathT.Count <= i) { soldierDeathT.Add(-1f); soldierDeathRot.Add(Quaternion.identity); soldierDeathScale.Add(Vector3.one); }
+            while (soldierDeathT.Count <= i) { soldierDeathT.Add(-1f); soldierDeathRot.Add(Quaternion.identity); soldierDeathScale.Add(Vector3.one); soldierDeathPos.Add(Vector3.zero); }
             if (!t.gameObject.activeSelf) return false;
             if (soldierDeathT[i] < 0f)
             {
-                soldierDeathT[i] = Time.time; soldierDeathRot[i] = t.rotation; soldierDeathScale[i] = t.localScale;
-                FxKit.SoldierDeath(DynRoot(), t.position, s.Flying);
+                soldierDeathT[i] = Time.time; soldierDeathRot[i] = t.rotation; soldierDeathScale[i] = t.localScale; soldierDeathPos[i] = t.position;
                 if (s.Type == SoldierType.Bomber) { t.gameObject.SetActive(false); return false; } // patlayarak gitti
+                var land = t.position - t.forward * 0.7f; land.y = 0.1f;
+                FxKit.SoldierDeath(DynRoot(), t.position, land, 0.45f);
             }
-            float k = (Time.time - soldierDeathT[i]) / 0.75f;
+            const float dur = 0.95f;
+            float k = (Time.time - soldierDeathT[i]) / dur;
             if (k >= 1f) { t.gameObject.SetActive(false); return false; }
-            // yana devrilme (ilk %40), sonra yere gömülüp küçülme
-            float tip = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(k / 0.4f));
-            t.rotation = soldierDeathRot[i] * Quaternion.Euler(0f, 0f, 80f * tip);
-            if (s.Flying) t.position += Vector3.down * (Time.deltaTime * 2.2f); // uçan düşer
-            if (k > 0.55f) t.position += Vector3.down * (Time.deltaTime * 0.35f);
-            float sc = k > 0.6f ? 1f - (k - 0.6f) / 0.4f : 1f;
+            float air = Mathf.Clamp01(k / 0.5f), bounce = Mathf.Clamp01((k - 0.5f) / 0.22f), half = soldierBarH[i] * 0.4f; // yay çizerek uçar, bir kez seker
+            var mid = soldierDeathPos[i] + Vector3.up * half;
+            mid.y = Mathf.Lerp(mid.y, 0.14f, air * air) + 4f * air * (1f - air) * 0.55f + 4f * bounce * (1f - bounce) * 0.13f;
+            var rot = soldierDeathRot[i] * Quaternion.Euler(-450f * (1f - (1f - air) * (1f - air)), 0f, 0f); // geriye takla, sırtüstü biter
+            mid -= soldierDeathRot[i] * Vector3.forward * (0.6f * air + 0.1f * bounce);
+            float sc = Mathf.Clamp01((1f - k) / 0.16f); // sonunda büzülür
             t.localScale = soldierDeathScale[i] * Mathf.Max(0.01f, sc);
+            t.SetPositionAndRotation(mid - rot * Vector3.up * (half * sc), rot);
             return true;
         }
 
@@ -286,7 +292,7 @@ namespace GameClient
         {
             if (t == null || sim != null || !p.Equals(popCell) || Time.unscaledTime - popAt > 0.6f) return; // savaşta rakip köyün aynı hücresi esnemesin
             popAt = -9f;
-            t.gameObject.AddComponent<KickAnim>().Kick(0.35f); // KickAnim taşıyan parça birleştirilmez, serbestçe esner
+            t.gameObject.AddComponent<KickAnim>().Kick(0.38f, 1.1f); // yukarıdan düşer; KickAnim taşıyan parça birleştirilmez, serbestçe esner
         }
 
         private void DropPuff(Vector3 p)
@@ -357,21 +363,23 @@ namespace GameClient
     /// Balista kulesinin hedef alma ve atış animasyonu (yalnızca görsel): hedefe doğru döner (hedef yoksa yavaşça tarar);
     /// Fire ile kollar ileri fırlar, ok kaybolur, gövde geri teper; sonra kollar yeniden gerilir ve yeni ok yuvasına kayar.
     /// </summary>
-    /// <summary>Yıkılan kule: 1 sn'de yana devrilir ve yere gömülür, sonra kaybolur.</summary>
-    public sealed class Topple : MonoBehaviour
+    /// <summary>Yıkılan yapı: titreyip şişer, sonra yana yayılarak yere ezilir ve kaybolur.</summary>
+    public sealed class Crush : MonoBehaviour
     {
         public float Speed = 1f;
         private float t;
-        private Vector3 axis, start;
-        private Quaternion rot0;
-        private void Start() { start = transform.position; rot0 = transform.rotation; axis = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f) * Vector3.right; }
+        private Vector3 pos, scale;
+        private Quaternion rot;
+        private void Start() { pos = transform.position; rot = transform.rotation; scale = transform.localScale; }
         private void Update()
         {
             t += Time.deltaTime * Speed;
-            float f = Mathf.Clamp01(t / 1.1f), fall = f * f; // yavaş başlar, hızlanarak düşer
-            transform.rotation = Quaternion.AngleAxis(fall * 80f, axis) * rot0;
-            transform.position = start + Vector3.down * Mathf.Max(0f, f - 0.5f) * 1.6f;
-            if (f >= 1f) Destroy(gameObject);
+            const float shake = 0.16f, fall = 0.34f;
+            float swell = Mathf.Clamp01(t / shake), k = Mathf.Clamp01((t - shake) / fall), down = k * k;
+            transform.position = pos + new Vector3(Mathf.Sin(t * 90f), 0f, Mathf.Cos(t * 77f)) * 0.035f * (1f - k);
+            transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Sin(t * 60f) * 4f * (1f - k)) * rot;
+            transform.localScale = Vector3.Scale(scale, new Vector3(1f + 0.1f * swell + 0.35f * down, Mathf.Max(0.02f, (1f + 0.12f * swell) * (1f - down)), 1f + 0.1f * swell + 0.35f * down));
+            if (k >= 1f) Destroy(gameObject);
         }
     }
 
@@ -428,24 +436,28 @@ namespace GameClient
         }
     }
 
-    /// <summary>Kısa "geri tepme": modeli bir an basık ve büyük gösterip yerine yumuşakça döndürür.</summary>
+    /// <summary>Yay gibi esneme: basılır, sonra sönerek yaylanır (atış tepmesi). fall verilirse önce yukarıdan düşer (yeni yapı).</summary>
     public sealed class KickAnim : MonoBehaviour
     {
-        private Vector3 baseScale;
-        private float t = 1f, amount;
+        private const float FallTime = 0.17f;
+        private Vector3 baseScale, basePos;
+        private float t = 9f, amount, drop;
         private bool init;
 
-        public void Kick(float a)
+        public void Kick(float a, float fall = 0f)
         {
-            if (!init) { baseScale = transform.localScale; init = true; }
-            amount = a; t = 0f;
+            if (!init) { baseScale = transform.localScale; basePos = transform.localPosition; init = true; }
+            amount = a; drop = fall; t = fall > 0f ? -FallTime : 0f;
+            if (fall > 0f) transform.localPosition = basePos + Vector3.up * fall; // ilk karede yerinde görünmesin
         }
 
         private void Update()
         {
-            if (!init || t >= 1f) return;
-            t = Mathf.Min(1f, t + Time.deltaTime / 0.22f);
-            float s = Mathf.Sin(t * Mathf.PI) * amount * (1f - t * 0.5f);
+            if (!init || t > 0.8f) return;
+            t += Time.deltaTime;
+            float s = t > 0.8f ? 0f : t < 0f ? -0.12f : amount * Mathf.Min(1f, t / 0.04f) * Mathf.Exp(-6f * t) * Mathf.Cos(t * 22f);
+            float k = 1f + Mathf.Min(0f, t) / FallTime; // 0 yukarıda, 1 yerde
+            transform.localPosition = basePos + Vector3.up * (drop * (1f - k * k));
             transform.localScale = new Vector3(baseScale.x * (1f + s * 0.6f), baseScale.y * (1f - s), baseScale.z * (1f + s * 0.6f));
         }
     }

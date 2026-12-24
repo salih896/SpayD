@@ -15,7 +15,7 @@ namespace GameClient
     }
 
     /// <summary>
-    /// Hazır CC0 modelleri yükler (Assets/Resources/ThirdParty): Kenney Castle Kit + Fantasy Town Kit (yapılar),
+    /// Hazır CC0 modelleri yükler (Assets/Resources/ThirdParty): KayKit Medieval Hexagon (yapılar, MedievalArt), Kenney Castle Kit (mancınık, koçbaşı),
     /// KayKit Adventurers + Character Animations (karakterler). Lisanslar: Resources/ThirdParty/LICENSES.md.
     /// </summary>
     public static class ModelLibrary
@@ -29,7 +29,7 @@ namespace GameClient
         {
             get
             {
-                if (available < 0) available = Resources.Load<GameObject>(Root + "Kenney/Castle/tower-square-base") != null ? 1 : 0;
+                if (available < 0) available = Resources.Load<GameObject>(Root + "KayKit/Medieval/tower_base") != null ? 1 : 0;
                 return available == 1;
             }
         }
@@ -51,7 +51,25 @@ namespace GameClient
             t.localPosition = pos;
             t.localRotation = Quaternion.Euler(0f, yaw, 0f) * t.localRotation;
             t.localScale = t.localScale * scale;
+            foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+            {
+                var ms = r.sharedMaterials;
+                for (int i = 0; i < ms.Length; i++) ms[i] = Toon(ms[i]);
+                r.sharedMaterials = ms;
+            }
             return t;
+        }
+
+        private static readonly Dictionary<Material, Material> toon = new Dictionary<Material, Material>();
+
+        /// <summary>İçe aktarılan malzemenin çizgi film karşılığı (dokusu ve rengi korunur).</summary>
+        private static Material Toon(Material src)
+        {
+            if (src == null) return null;
+            if (toon.TryGetValue(src, out var m) && m != null) return m;
+            m = new Material(Resources.Load<Shader>("Fx/Toon")) { name = src.name, color = src.color, mainTexture = src.mainTexture };
+            toon[src] = m;
+            return m;
         }
 
         public static AnimationClip[] Clips(string file)
@@ -94,12 +112,21 @@ namespace GameClient
         private bool moving;
         private float attackEnd = -1f;
 
+        // Klibin üstüne kodla eklenen çizgi film hareketi (approved #193): zıplayarak yürüme, vuruşta gerilip esneme, dururken nefes alma.
+        /// <summary>Hareketin uygulandığı parça (verilmezse modelin kendisi; binekte at + binici + eyer birlikte).</summary>
+        public Transform Body;
+        private Vector3 restPos, restScale;
+        private Quaternion restRot;
+        public float Height;
+        private float hop, hitT = -9f, hitAt = 0.1f;
+
         /// <param name="attackClips">virgülle ayrılmış saldırı klipleri (sırayla oynar)</param>
         /// <param name="stride">bir yürüme döngüsünde alınan yol (kare); 0 = hız uyarlaması yok</param>
         /// <param name="impact">darbe anı, klip süresinin oranı</param>
         public void Setup(Animation a, string idleClip, string walkClip, string attackClips, float stride, float impact = 0.45f, string reloadClip = null)
         {
             anim = a; idle = idleClip; walk = walkClip; strideCells = stride; impactFrac = impact;
+            Body = a.transform; Height = ModelLibrary.WorldHeight(Body);
             reload = reloadClip != null && anim[reloadClip] != null ? reloadClip : null; // atıştan sonra doldurma (Arbaletli)
             if (reload != null) anim[reload].wrapMode = WrapMode.Once;
             var list = new List<string>();
@@ -114,6 +141,9 @@ namespace GameClient
             if (walk != null && anim[walk] != null) anim[walk].wrapMode = WrapMode.Loop;
             if (idle != null && anim[idle] != null) { anim[idle].wrapMode = WrapMode.Loop; anim.Play(idle); current = idle; }
         }
+
+        /// <summary>Portre için: rastgele yerine ilk vuruş (dönerek vuruş askerin sırtını gösteriyor).</summary>
+        public void FirstAttack() => atkIdx = 0;
 
         public void SetMoving(bool m) => moving = m;
 
@@ -145,7 +175,8 @@ namespace GameClient
                 attackEnd += rl / rs.speed;
             }
             current = clip;
-            return dur * impactFrac;
+            hitT = Time.time; hitAt = dur * impactFrac;
+            return hitAt;
         }
 
         private void Update()
@@ -153,6 +184,27 @@ namespace GameClient
             if (anim == null || Time.time < attackEnd) return;
             string want = moving ? walk : idle;
             if (want != null && want != current && anim[want] != null) { anim.CrossFade(want, 0.18f); current = want; }
+        }
+
+        private void LateUpdate()
+        {
+            if (Body == null) return;
+            if (restScale == Vector3.zero) { restPos = Body.localPosition; restScale = Body.localScale; restRot = Body.localRotation; }
+            hop = Mathf.MoveTowards(hop, moving && strideCells > 0.001f ? 1f : 0f, Time.deltaTime * 5f); // uçanlar zıplamaz
+            float ph = hop > 0f ? anim[walk].normalizedTime * Mathf.PI * 2f : 0f, up = Mathf.Abs(Mathf.Sin(ph));
+            float y = 1f + hop * (up - 0.55f) * 0.12f + (1f - hop) * Mathf.Sin(Time.time * 2.6f + atkIdx) * 0.018f, lean = 0f, dz = 0f;
+            float t = Time.time - hitT;
+            if (t < hitAt) { float k = Mathf.SmoothStep(0f, 1f, t / hitAt); y -= 0.12f * k; lean = -9f * k; dz = -0.05f * k; }              // geri çekilip çöker
+            else if (t < hitAt + 0.7f)
+            {
+                float u = t - hitAt, fade = Mathf.Exp(-7f * u);
+                y += 0.2f * fade * Mathf.Cos(u * 24f);                                                                                       // darbede uzar, yaylanarak durulur
+                bool shoots = impactFrac < 0.4f; lean = (shoots ? -10f : 16f) * fade; dz = (shoots ? -0.07f : 0.14f) * fade;                 // yakıncı öne atılır, atıcı geri teper
+            }
+            float w = 1f / Mathf.Sqrt(y); // hacim korunur
+            Body.localPosition = restPos + new Vector3(0f, up * hop * 0.13f * Height, dz * Height);
+            Body.localRotation = Quaternion.Euler(lean, 0f, Mathf.Sin(ph) * hop * 5f) * restRot;
+            Body.localScale = Vector3.Scale(restScale, new Vector3(w, y, w));
         }
     }
 
@@ -268,42 +320,41 @@ namespace GameClient
         private struct Look
         {
             public string Model, Right, Left, Attack, Idle, Walk, Reload;
-            public float Height;
-            public Color Tint;
+            public float Height, Grip; // Grip: silah büyütme (0 = 1)
+            public string Outfit;      // KayKit/Outfits dokusu (approved #193); null = paketin kendi rengi
         }
 
         private static string W(string n) => n == null ? null : "KayKit/Weapons/" + n;
 
         private static Look LookOf(SoldierType t, int L)
         {
-            var w = Color.white;
             switch (t)
             {
                 case SoldierType.Swordsman:
                     // Uzun Kılıç (kullanıcı isteği 27.11.2026): kalkansız, iki elle tutulan uzun kılıç ve iki el saldırıları
-                    return new Look { Model = "Knight", Right = L >= 15 ? "sword_2handed_color" : "sword_2handed", Attack = "Melee_2H_Attack_Chop,Melee_2H_Attack_Slice,Melee_2H_Attack_Spin", Idle = "Melee_2H_Idle", Walk = "Walking_A", Height = 0.62f, Tint = w };
+                    return new Look { Model = "Knight", Right = L >= 15 ? "sword_2handed_color" : "sword_2handed", Attack = "Melee_2H_Attack_Chop,Melee_2H_Attack_Slice,Melee_2H_Attack_Spin", Idle = "Melee_2H_Idle", Walk = "Walking_A", Height = 0.62f, Outfit = "Swordsman", Grip = 1.2f };
                 case SoldierType.Archer:
-                    return new Look { Model = "Ranger", Left = "bow_withString", Right = null, Attack = "Ranged_Bow_Release", Idle = "Ranged_Bow_Idle", Walk = "Walking_B", Height = 0.6f, Tint = w };
+                    return new Look { Model = "Ranger", Left = "bow_withString", Right = null, Attack = "Ranged_Bow_Release", Idle = "Ranged_Bow_Idle", Walk = "Walking_B", Height = 0.6f, Outfit = "Archer", Grip = 1.25f };
                 case SoldierType.Mage:
-                    return new Look { Model = "Mage", Right = "staff", Attack = "Ranged_Magic_Shoot", Idle = "Idle_B", Walk = "Walking_A", Height = 0.6f, Tint = w };
+                    return new Look { Model = "Mage", Right = "staff", Attack = "Ranged_Magic_Shoot", Idle = "Idle_B", Walk = "Walking_A", Height = 0.6f, Outfit = "Mage", Grip = 1.2f };
                 case SoldierType.Goblin:
-                    return new Look { Model = "Rogue", Right = "dagger", Left = "dagger", Attack = "Melee_Dualwield_Attack_Stab,Melee_Dualwield_Attack_Slice,Melee_Dualwield_Attack_Chop", Idle = "Idle_A", Walk = "Walking_C", Height = 0.42f, Tint = w };
+                    return new Look { Model = "Rogue", Right = "dagger", Left = "dagger", Attack = "Melee_Dualwield_Attack_Stab,Melee_Dualwield_Attack_Slice,Melee_Dualwield_Attack_Chop", Idle = "Idle_A", Walk = "Walking_C", Height = 0.42f, Grip = 1.3f };
                 case SoldierType.Spearman:
-                    return new Look { Model = "Rogue_Hooded", Right = "staff", Left = L >= 10 ? "shield_spikes_color" : "shield_spikes", Attack = "Melee_2H_Attack_Stab,Melee_2H_Attack_Slice", Idle = "Idle_A", Walk = "Walking_A", Height = 0.62f, Tint = new Color(1f, 0.92f, 0.8f) };
+                    return new Look { Model = "Rogue_Hooded", Left = L >= 10 ? "shield_spikes_color" : "shield_spikes", Attack = "Melee_2H_Attack_Stab,Melee_2H_Attack_Slice", Idle = "Idle_A", Walk = "Walking_A", Height = 0.62f, Outfit = "Spearman" };
                 case SoldierType.Giant:
-                    return new Look { Model = "Barbarian", Right = "axe_2handed", Attack = "Melee_2H_Attack_Chop,Melee_2H_Attack_Slice,Melee_2H_Attack_Chop,Melee_2H_Attack_Spin", Idle = "Melee_2H_Idle", Walk = "Walking_A", Height = 0.92f, Tint = new Color(1f, 0.9f, 0.85f) };
+                    return new Look { Model = "Barbarian", Right = "axe_2handed", Attack = "Melee_2H_Attack_Chop,Melee_2H_Attack_Slice,Melee_2H_Attack_Chop,Melee_2H_Attack_Spin", Idle = "Melee_2H_Idle", Walk = "Walking_A", Height = 0.92f, Outfit = "Giant", Grip = 1.25f };
                 case SoldierType.Fairy:
-                    return new Look { Model = "Mage", Right = "wand", Attack = "Ranged_Magic_Shoot", Idle = "Idle_B", Walk = "Idle_B", Height = 0.36f, Tint = new Color(1f, 0.8f, 0.95f) };
+                    return new Look { Model = "Mage", Right = "wand", Attack = "Ranged_Magic_Shoot", Idle = "Idle_B", Walk = "Idle_B", Height = 0.36f, Outfit = "Fairy", Grip = 1.3f };
                 case SoldierType.Shieldbearer:
-                    return new Look { Model = "Knight", Right = "axe_1handed", Left = "shield_square_color", Attack = "Melee_Block_Attack,Melee_1H_Attack_Chop", Idle = "Melee_Blocking", Walk = "Walking_A", Height = 0.66f, Tint = new Color(0.82f, 0.9f, 1f) };
+                    return new Look { Model = "Knight", Right = "axe_1handed", Left = "shield_square_color", Attack = "Melee_Block_Attack,Melee_1H_Attack_Chop", Idle = "Melee_Blocking", Walk = "Walking_A", Height = 0.66f, Outfit = "Shieldbearer", Grip = 1.3f };
                 case SoldierType.Assassin:
-                    return new Look { Model = "Rogue_Hooded", Right = "dagger", Left = "dagger", Attack = "Melee_Dualwield_Attack_Stab,Melee_Dualwield_Attack_Slice", Idle = "Idle_A", Walk = "Walking_C", Height = 0.58f, Tint = new Color(0.45f, 0.4f, 0.55f) };
+                    return new Look { Model = "Rogue_Hooded", Right = "dagger", Left = "dagger", Attack = "Melee_Dualwield_Attack_Stab,Melee_Dualwield_Attack_Slice", Idle = "Idle_A", Walk = "Walking_C", Height = 0.58f, Outfit = "Assassin", Grip = 1.35f };
                 case SoldierType.Healer:
-                    return new Look { Model = "Mage", Right = "staff", Attack = "Ranged_Magic_Spellcasting", Idle = "Idle_B", Walk = "Walking_A", Height = 0.6f, Tint = w }; // Şaman: kalkana benzeyen kitap kalktı
+                    return new Look { Model = "Mage", Right = "staff", Attack = "Ranged_Magic_Spellcasting", Idle = "Idle_B", Walk = "Walking_A", Height = 0.6f, Outfit = "Healer", Grip = 1.15f }; // Şaman: kalkana benzeyen kitap kalktı
                 case SoldierType.Crossbowman:
-                    return new Look { Model = "Ranger", Right = "crossbow_2handed", Attack = "Ranged_2H_Shoot", Reload = "Ranged_2H_Reload", Idle = "Ranged_2H_Aiming", Walk = "Walking_B", Height = 0.6f, Tint = new Color(0.95f, 0.85f, 0.7f) };
+                    return new Look { Model = "Ranger", Right = "crossbow_2handed", Attack = "Ranged_2H_Shoot", Reload = "Ranged_2H_Reload", Idle = "Ranged_2H_Aiming", Walk = "Walking_B", Height = 0.6f, Outfit = "Crossbowman", Grip = 1.25f };
                 case SoldierType.Bomber:
-                    return new Look { Model = "Barbarian", Right = "smokebomb", Attack = "Throw", Idle = "Idle_A", Walk = "Walking_C", Height = 0.6f, Tint = new Color(0.9f, 0.62f, 0.5f) };
+                    return new Look { Model = "Barbarian", Attack = "Throw", Idle = "Idle_A", Walk = "Walking_C", Height = 0.6f, Outfit = "Bomber" };
                 default:
                     return new Look { Model = null };
             }
@@ -325,12 +376,15 @@ namespace GameClient
             foreach (var tr in root.GetComponentsInChildren<Transform>(true))
             {
                 if (tr.name != "handslot.r" && tr.name != "handslot.l" && tr.name != "wing") continue;
+                bool fx = false; // elde birden çok parça olsa da tek efekt
                 foreach (var r in tr.GetComponentsInChildren<Renderer>(true))
                 {
                     if (r is ParticleSystemRenderer) continue;
                     var mats = r.sharedMaterials;
                     for (int i = 0; i < mats.Length; i++) mats[i] = gear;
                     r.sharedMaterials = mats;
+                    if (fx) continue;
+                    fx = true;
                     FxKit.GearFx(r.transform, r.bounds.center, e, Mathf.Clamp(r.bounds.size.magnitude * 0.35f, 0.06f, 0.18f));
                     any = true;
                 }
@@ -376,6 +430,7 @@ namespace GameClient
                 var croot = VillageArt.Group(parent, t.ToString(), Vector3.zero);
                 var c = ModelLibrary.Spawn(croot, "Kenney/Castle/siege-catapult", new Vector3(0.15f, 0.06f, 0f), 90f, 0.42f); // kullanıcı isteği: biraz büyük
                 if (c == null) { Object.Destroy(croot.gameObject); return null; }
+                Dress(c, "Siege", null);
                 croot.gameObject.AddComponent<CatapultAnim>().Init(c);
                 VillageArt.LevelEffectsPublic(croot, L, 1.7f, 0.58f);
                 return croot;
@@ -385,6 +440,7 @@ namespace GameClient
                 var rroot = VillageArt.Group(parent, t.ToString(), Vector3.zero);
                 var r = ModelLibrary.Spawn(rroot, "Kenney/Castle/siege-ram", Vector3.zero, 90f, 0.4f);
                 if (r == null) { Object.Destroy(rroot.gameObject); return null; }
+                Dress(r, "Siege", null);
                 rroot.gameObject.AddComponent<RamAnim>().Init(r);
                 VillageArt.LevelEffectsPublic(rroot, L, 1.7f, 0.5f);
                 return rroot;
@@ -397,10 +453,11 @@ namespace GameClient
             if (body == null) { Object.Destroy(root.gameObject); return null; }
             if (t == SoldierType.Goblin) Goblinize(root, body, look.Height);
             if (t == SoldierType.Healer) Shamanize(body, look.Height);
-            if (t == SoldierType.Swordsman) // uzun kılıç: bıçak %35 daha uzun
+            Accessorize(body, t, look.Height);
+            if (t == SoldierType.Swordsman) // uzun kılıç: bıçak daha uzun
             {
                 var hand = ModelLibrary.FindDeep(body, "handslot.r");
-                if (hand != null && hand.childCount > 0) hand.GetChild(hand.childCount - 1).localScale = new Vector3(1.1f, 1.35f, 1.1f);
+                if (hand != null && hand.childCount > 0) hand.GetChild(hand.childCount - 1).localScale = new Vector3(1.25f, 1.5f, 1.25f);
             }
             if (t == SoldierType.Fairy) VillageArt.FairyWings(root, look.Height);
             VillageArt.LevelEffectsPublic(root, L, t == SoldierType.Giant ? 1.8f : 1f, look.Height * 1.05f);
@@ -416,7 +473,7 @@ namespace GameClient
             var look = LookOf(cls, 30);
             if (cls == SoldierType.Shieldbearer) { look.Right = "sword_1handed"; look.Left = "shield_badge_color"; }
             else if (cls == SoldierType.Mage) { look.Right = "staff"; look.Left = "spellbook_open"; }
-            look.Model = "Knight"; look.Height = 0.84f; look.Tint = Color.white;
+            look.Model = "Knight"; look.Height = 0.84f; look.Outfit = null;
             var root = VillageArt.Group(parent, "hero", Vector3.zero);
             var body = ModelLibrary.Available ? Character(root, look, level, look.Height * 1.25f, cls == SoldierType.Archer || cls == SoldierType.Mage ? 0.3f : 0.45f) : null;
             if (body == null) { Object.Destroy(root.gameObject); return VillageArt.BuildSoldier(parent, cls, level); }
@@ -431,16 +488,8 @@ namespace GameClient
                 for (int i = 0; i < mats.Length; i++) mats[i] = m;
                 r.sharedMaterials = mats;
             }
-            Transform On(string bone, string name)
-            {
-                var b = ModelLibrary.FindDeep(body, bone);
-                if (b == null) return null;
-                var g = new GameObject(name).transform; g.SetParent(b, false);
-                var ls = b.lossyScale; g.localScale = new Vector3(1f / Mathf.Max(ls.x, 1e-5f), 1f / Mathf.Max(ls.y, 1e-5f), 1f / Mathf.Max(ls.z, 1e-5f));
-                return g;
-            }
             float k = look.Height / 0.48f;
-            var crown = On("head", "crown");
+            var crown = On(body, "head", "crown");
             if (crown != null)
             {
                 VillageArt.Part(crown, VillageArt.Shape.Cyl, new Vector3(0f, 0.19f, 0f) * k, new Vector3(0.17f, 0.022f, 0.17f) * k, gold);
@@ -450,7 +499,7 @@ namespace GameClient
                     VillageArt.Part(crown, VillageArt.Shape.Cone, new Vector3(Mathf.Sin(a) * 0.078f, i % 2 == 0 ? 0.225f : 0.213f, Mathf.Cos(a) * 0.078f) * k, new Vector3(0.035f, i % 2 == 0 ? 0.07f : 0.045f, 0.035f) * k, i % 2 == 0 ? gold : red);
                 }
             }
-            var flag = On("chest", "guildFlag");
+            var flag = On(body, "chest", "guildFlag");
             if (flag != null) // sırtta sancak: direk, kumaş, altın uç
             {
                 VillageArt.Part(flag, VillageArt.Shape.Cyl, new Vector3(0.06f, 0.2f, -0.11f) * k, new Vector3(0.014f, 0.54f, 0.014f) * k, VillageArt.Mat(new Color(0.42f, 0.27f, 0.13f)));
@@ -476,19 +525,14 @@ namespace GameClient
                 if (!r.name.StartsWith("Rogue_")) continue; // silahlar değil
                 // KayKit dokusu goblin için fazla koyu: düz renkli malzeme (yeşil baş, kahverengi deri giysi)
                 bool head = r.name.Contains("Head"), arm = r.name.Contains("Arm"), leg = r.name.Contains("Leg");
-                var col = head ? skin : arm ? new Color(0.6f, 0.42f, 0.25f) : leg ? new Color(0.42f, 0.3f, 0.2f) : new Color(0.68f, 0.5f, 0.3f);
+                var col = head ? skin : arm ? new Color(0.72f, 0.46f, 0.24f) : leg ? new Color(0.38f, 0.24f, 0.5f) : new Color(0.62f, 0.3f, 0.75f);
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++) mats[i] = VillageArt.Mat(col);
                 r.sharedMaterials = mats;
             }
-            var headBone = ModelLibrary.FindDeep(body, "head");
-            if (headBone != null)
+            var g = On(body, "head", "goblinHead");
+            if (g != null)
             {
-                // başa bağlı parçalar: dünya ölçüsünde verilir, kemiğin ölçeğine bölünür
-                var g = new GameObject("goblinHead").transform;
-                g.SetParent(headBone, false);
-                var ls = headBone.lossyScale;
-                g.localScale = new Vector3(1f / Mathf.Max(ls.x, 1e-5f), 1f / Mathf.Max(ls.y, 1e-5f), 1f / Mathf.Max(ls.z, 1e-5f));
                 float k = h / 0.48f;
                 var ear = VillageArt.Mat(skin);
                 foreach (var sgn in new[] { -1f, 1f })
@@ -516,24 +560,20 @@ namespace GameClient
                 if (!r.name.StartsWith("Mage_")) continue; // asa değil
                 if (r.name.Contains("Hat") || r.name.Contains("Cape")) { r.enabled = false; continue; }
                 if (r.name.Contains("Head")) continue; // yüz dokusu kalsın
-                var col = r.name.Contains("Arm") ? new Color(0.62f, 0.42f, 0.26f) : r.name.Contains("Leg") ? new Color(0.36f, 0.26f, 0.17f) : new Color(0.5f, 0.56f, 0.3f);
+                var col = r.name.Contains("Arm") ? new Color(0.98f, 0.93f, 0.8f) : r.name.Contains("Leg") ? new Color(0.5f, 0.3f, 0.18f) : new Color(0.98f, 0.62f, 0.2f);
                 var mats = r.sharedMaterials;
                 for (int i = 0; i < mats.Length; i++) mats[i] = VillageArt.Mat(col);
                 r.sharedMaterials = mats;
             }
-            var headBone = ModelLibrary.FindDeep(body, "head");
-            if (headBone == null) return;
-            var g = new GameObject("shamanHead").transform;
-            g.SetParent(headBone, false);
-            var ls = headBone.lossyScale;
-            g.localScale = new Vector3(1f / Mathf.Max(ls.x, 1e-5f), 1f / Mathf.Max(ls.y, 1e-5f), 1f / Mathf.Max(ls.z, 1e-5f));
+            var g = On(body, "head", "shamanHead");
+            if (g == null) return;
             float k = h / 0.48f;
             VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(0f, 0.1f * k, -0.01f * k), new Vector3(0.2f, 0.03f, 0.19f) * k, VillageArt.Mat(new Color(0.7f, 0.2f, 0.15f))); // başlık bandı
             var fc = new[] { new Color(0.95f, 0.95f, 0.9f), new Color(0.2f, 0.55f, 0.75f), new Color(0.95f, 0.75f, 0.2f), new Color(0.2f, 0.55f, 0.75f), new Color(0.95f, 0.95f, 0.9f) };
             for (int i = 0; i < 5; i++) // arkaya yelpaze tüyler
             {
                 float a = (i - 2) * 22f;
-                VillageArt.Part(g, VillageArt.Shape.Capsule, new Vector3(Mathf.Sin(a * Mathf.Deg2Rad) * 0.06f * k, 0.17f * k, -0.07f * k), new Vector3(0.03f, 0.13f, 0.012f) * k, VillageArt.Mat(fc[i]), new Vector3(-15f, 0f, -a));
+                VillageArt.Part(g, VillageArt.Shape.Capsule, new Vector3(Mathf.Sin(a * Mathf.Deg2Rad) * 0.06f * k, 0.2f * k, -0.07f * k), new Vector3(0.042f, 0.2f, 0.014f) * k, VillageArt.Mat(fc[i]), new Vector3(-15f, 0f, -a));
             }
             // diş kolye (boyun çevresi)
             for (int i = 0; i < 7; i++)
@@ -550,11 +590,9 @@ namespace GameClient
             if (body == null) return null;
             float h = ModelLibrary.WorldHeight(body);
             if (h > 0.001f) body.localScale *= look.Height * (1f + Mathf.Min(0.12f, (L - 1) * 0.004f)) / h;
-            Attach(body, "handslot.r", W(look.Right));
-            Attach(body, "handslot.l", W(look.Left));
-            if (look.Tint != Color.white)
-                foreach (var r in body.GetComponentsInChildren<Renderer>())
-                    foreach (var m in r.materials) m.color *= look.Tint;
+            Attach(body, "handslot.r", W(look.Right), look.Grip);
+            Attach(body, "handslot.l", W(look.Left), look.Grip);
+            if (look.Outfit != null) Dress(body, look.Outfit, look.Model.Split('_')[0].ToLowerInvariant() + "_texture");
 
             // Legacy içe aktarım modele zaten bir Animation bileşeni koyar; ikincisi eklenemez (AddComponent null döner).
             var anim = body.GetComponent<Animation>();
@@ -610,7 +648,8 @@ namespace GameClient
         {
             bool dragon = t == SoldierType.DragonRider;
             var root = VillageArt.Group(parent, t.ToString(), Vector3.zero);
-            var mountHolder = VillageArt.Group(root, "mount", Vector3.zero);
+            var all = VillageArt.Group(root, "all", Vector3.zero); // binek + binici + eyer birlikte zıplar
+            var mountHolder = VillageArt.Group(all, "mount", Vector3.zero);
             var mount = ModelLibrary.Spawn(mountHolder, dragon ? "Quaternius/Dragon" : "Quaternius/Horse", Vector3.zero, dragon ? DragonYaw : HorseYaw);
             if (mount == null) { Object.Destroy(root.gameObject); return null; }
             // Quaternius malzemelerini oyunun ortak (opak, aynı ışıklı) malzemesiyle değiştir; renk korunur.
@@ -620,7 +659,10 @@ namespace GameClient
                 for (int i = 0; i < mats.Length; i++)
                 {
                     var c = mats[i] != null ? mats[i].color : Color.gray; c.a = 1f;
-                    if (dragon) c = new Color(Mathf.Min(1f, c.r * 2.8f), Mathf.Min(1f, c.g * 1.8f), Mathf.Min(1f, c.b * 1.8f)); // çok koyu geliyor: kızıl ejderha
+                    // yeni renkler (approved #193): mor-altın ejderha, kır at (yele ve toynak koyu kalır)
+                    Color.RGBToHSV(c, out float ch, out _, out float cv);
+                    if (dragon) c = ch > 0.08f && ch < 0.3f ? new Color(1f, 0.78f, 0.28f) : cv < 0.15f ? new Color(0.24f, 0.12f, 0.45f) : new Color(0.56f, 0.26f, 0.96f);
+                    else if (cv > 0.25f) c = new Color(0.95f, 0.94f, 1f);
                     mats[i] = VillageArt.Mat(c);
                 }
                 r.sharedMaterials = mats;
@@ -637,14 +679,16 @@ namespace GameClient
                 string idle = ClipEnding(ma, dragon ? "_Flying" : "|Idle");
                 string move = ClipEnding(ma, dragon ? "_Flying" : "|Run");
                 string atk = dragon ? ClipEnding(ma, "_Attack") : null;
-                if (idle != null && move != null) mountHolder.gameObject.AddComponent<ModelRig>().Setup(ma, idle, move, atk, dragon ? 0f : targetH * 2.4f);
+                if (idle != null && move != null) { var mr = mountHolder.gameObject.AddComponent<ModelRig>(); mr.Setup(ma, idle, move, atk, dragon ? 0f : targetH * 2.4f); mr.Body = all; mr.Height = targetH; }
             }
 
             var riderLook = dragon
-                ? new Look { Model = "Barbarian", Right = "axe_1handed", Attack = "Melee_1H_Attack_Chop,Melee_1H_Attack_Slice_Horizontal", Idle = "Jump_Idle", Walk = "Jump_Idle", Height = 0.52f, Tint = new Color(1f, 0.85f, 0.75f) }
-                : new Look { Model = "Knight", Right = "sword_1handed", Left = L >= 12 ? "shield_badge_color" : "shield_badge", Attack = "Melee_1H_Attack_Slice_Horizontal,Melee_1H_Attack_Chop", Idle = "Jump_Idle", Walk = "Jump_Idle", Height = 0.52f, Tint = Color.white };
-            var rider = VillageArt.Group(root, "rider", new Vector3(0f, (dragon ? DragonSeat : HorseSeat) * targetH, dragon ? DragonSeatZ : HorseSeatZ));
-            Character(rider, riderLook, L, 0f);
+                ? new Look { Model = "Barbarian", Right = "axe_1handed", Attack = "Melee_1H_Attack_Chop,Melee_1H_Attack_Slice_Horizontal", Idle = "Jump_Idle", Walk = "Jump_Idle", Height = 0.52f, Outfit = "DragonRider", Grip = 1.3f }
+                : new Look { Model = "Knight", Right = "sword_1handed", Left = L >= 12 ? "shield_badge_color" : "shield_badge", Attack = "Melee_1H_Attack_Slice_Horizontal,Melee_1H_Attack_Chop", Idle = "Jump_Idle", Walk = "Jump_Idle", Height = 0.52f, Outfit = "Cavalry", Grip = 1.3f };
+            var rider = VillageArt.Group(all, "rider", new Vector3(0f, (dragon ? DragonSeat : HorseSeat) * targetH, dragon ? DragonSeatZ : HorseSeatZ));
+            var rb = Character(rider, riderLook, L, 0f);
+            if (rb != null) Accessorize(rb, t, riderLook.Height);
+            VillageArt.Part(all, VillageArt.Shape.Ball, new Vector3(0f, (dragon ? DragonSeat : HorseSeat) * targetH - 0.02f, dragon ? DragonSeatZ : HorseSeatZ), dragon ? new Vector3(0.2f, 0.08f, 0.24f) : new Vector3(0.26f, 0.12f, 0.34f), new Color(0.9f, 0.15f, 0.22f)); // eyer örtüsü
             root.gameObject.AddComponent<MultiRig>();
             root.gameObject.AddComponent<SoldierHeight>().Value = (dragon ? DragonSeat : HorseSeat) * targetH + 0.62f; // can çubuğu: binicinin başının üstü
             VillageArt.LevelEffectsPublic(root, L, 1.6f, targetH + 0.35f);
@@ -653,544 +697,202 @@ namespace GameClient
 
         // Binek yönü ve eyer konumu (bineğin boyuna oranla); oyunda bakılarak ayarlandı.
         private const float HorseYaw = 0f, DragonYaw = 0f;
-        private const float HorseSeat = 0.45f, HorseSeatZ = -0.02f, DragonSeat = 0.4f, DragonSeatZ = 0f;
+        private const float HorseSeat = 0.45f, HorseSeatZ = -0.02f, DragonSeat = 0.48f, DragonSeatZ = 0f;
 
-        private static void Attach(Transform body, string bone, string path)
+        private static readonly Dictionary<string, Material> outfits = new Dictionary<string, Material>();
+
+        /// <summary>Kıyafet: aynı dokuyu kullanan parçaları (gövde + kendi silahı) askerin kendi renkleriyle giydirir. from null ise hepsi.</summary>
+        private static void Dress(Transform body, string outfit, string from)
+        {
+            if (!outfits.TryGetValue(outfit, out var m) || m == null)
+            {
+                var tex = Resources.Load<Texture2D>("ThirdParty/KayKit/Outfits/" + outfit);
+                if (tex == null) return;
+                outfits[outfit] = m = new Material(VillageArt.Mat(Color.white, 0.25f)) { name = "outfit_" + outfit, mainTexture = tex };
+            }
+            foreach (var r in body.GetComponentsInChildren<Renderer>(true))
+                if (from == null || r.sharedMaterial != null && r.sharedMaterial.mainTexture != null && r.sharedMaterial.mainTexture.name == from) r.sharedMaterial = m;
+        }
+
+        /// <summary>Kemiğe bağlı süs grubu: içindeki parçalar dünya ölçüsünde verilir (kemiğin ölçeğine bölünür).</summary>
+        private static Transform On(Transform body, string bone, string name)
+        {
+            var b = ModelLibrary.FindDeep(body, bone);
+            if (b == null) return null;
+            var g = new GameObject(name).transform; g.SetParent(b, false);
+            var ls = b.lossyScale; g.localScale = new Vector3(1f / Mathf.Max(ls.x, 1e-5f), 1f / Mathf.Max(ls.y, 1e-5f), 1f / Mathf.Max(ls.z, 1e-5f));
+            return g;
+        }
+
+        /// <summary>
+        /// Her askere uzaktan tanınan bir siluet: tepelik, boynuz, tüylü şapka, miğfer, çiçek taç, gözlük, atkı, gerçek mızrak, fitilli bomba (approved #193).
+        /// </summary>
+        private static void Accessorize(Transform body, SoldierType t, float h)
+        {
+            float k = h / 0.48f;
+            Material C(float r, float g, float b, float emit = 0f, float smooth = 0.3f) => VillageArt.Mat(new Color(r, g, b), smooth, emit);
+            GameObject A(Transform g, VillageArt.Shape sh, Vector3 p, Vector3 size, Material m, Vector3 e = default) => VillageArt.Part(g, sh, p * k, size * k, m, e);
+            void Hide(params string[] parts) { foreach (var r in body.GetComponentsInChildren<Renderer>(true)) foreach (var n in parts) if (r.name.EndsWith(n)) r.enabled = false; }
+            Transform head = On(body, "head", "gear");
+            if (head == null) return;
+            var red = C(0.95f, 0.18f, 0.22f); var gold = C(1f, 0.78f, 0.25f, 0.15f, 0.85f); var ivory = C(1f, 0.95f, 0.82f);
+            switch (t)
+            {
+                case SoldierType.Swordsman: // kırmızı tepelik
+                case SoldierType.Cavalry:   // uzun beyaz sorguç
+                    bool horse = t == SoldierType.Cavalry;
+                    for (int i = 0; i < 6; i++)
+                    {
+                        float a = (-35f + i * 26f) * Mathf.Deg2Rad;
+                        A(head, VillageArt.Shape.Ball, new Vector3(0f, 0.1f + Mathf.Cos(a) * 0.165f, -Mathf.Sin(a) * 0.165f), new Vector3(0.045f, 0.09f, 0.075f) * (horse ? 1.15f : 1f), horse ? ivory : red, new Vector3(-a * Mathf.Rad2Deg, 0f, 0f));
+                    }
+                    break;
+                case SoldierType.Shieldbearer: // fildişi boynuzlar
+                    foreach (var sx in new[] { -1f, 1f })
+                    {
+                        A(head, VillageArt.Shape.Ball, new Vector3(sx * 0.13f, 0.16f, 0f), Vector3.one * 0.065f, gold);
+                        A(head, VillageArt.Shape.Cone, new Vector3(sx * 0.185f, 0.225f, 0f), new Vector3(0.06f, 0.17f, 0.06f), ivory, new Vector3(0f, 0f, -sx * 38f));
+                    }
+                    break;
+                case SoldierType.Archer: // tüylü avcı şapkası
+                    var hat = VillageArt.Group(head, "hat", new Vector3(0f, 0.185f, 0f) * k); hat.localRotation = Quaternion.Euler(-10f, 0f, 6f);
+                    var cloth = C(0.16f, 0.62f, 0.28f);
+                    A(hat, VillageArt.Shape.Ball, Vector3.zero, new Vector3(0.29f, 0.045f, 0.36f), cloth);
+                    A(hat, VillageArt.Shape.Ball, new Vector3(0f, 0.04f, -0.01f), new Vector3(0.21f, 0.15f, 0.23f), cloth);
+                    A(hat, VillageArt.Shape.Cyl, new Vector3(0f, 0.025f, -0.01f), new Vector3(0.225f, 0.022f, 0.235f), C(0.45f, 0.26f, 0.14f));
+                    A(hat, VillageArt.Shape.Ball, new Vector3(0.105f, 0.09f, -0.09f), new Vector3(0.018f, 0.27f, 0.075f), red, new Vector3(-52f, 0f, -12f)); // yana yatık tüy
+                    break;
+                case SoldierType.Crossbowman: // geniş kenarlı çelik miğfer
+                    var steel = C(0.62f, 0.68f, 0.82f, 0f, 0.8f);
+                    A(head, VillageArt.Shape.Cyl, new Vector3(0f, 0.155f, 0f), new Vector3(0.36f, 0.018f, 0.36f), steel);
+                    A(head, VillageArt.Shape.Ball, new Vector3(0f, 0.16f, 0f), new Vector3(0.25f, 0.2f, 0.25f), steel);
+                    A(head, VillageArt.Shape.Box, new Vector3(0f, 0.2f, 0f), new Vector3(0.03f, 0.13f, 0.262f), gold);
+                    break;
+                case SoldierType.Fairy: // şapkasız, çiçek taç
+                    Hide("Hat", "Cape");
+                    var fl = new[] { C(1f, 0.95f, 0.4f, 0.4f), C(1f, 0.45f, 0.7f, 0.3f), C(1f, 1f, 1f, 0.3f) };
+                    for (int i = 0; i < 9; i++) { float a = i * 40f * Mathf.Deg2Rad; A(head, VillageArt.Shape.Ball, new Vector3(Mathf.Sin(a) * 0.135f, 0.2f, Mathf.Cos(a) * 0.135f), Vector3.one * 0.062f, fl[i % 3]); }
+                    break;
+                case SoldierType.Assassin: // parlayan gözler, uçuşan kızıl atkı
+                    foreach (var sx in new[] { -1f, 1f }) A(head, VillageArt.Shape.Ball, new Vector3(sx * 0.05f, 0.112f, 0.125f), new Vector3(0.045f, 0.022f, 0.02f), C(1f, 0.35f, 0.75f, 1.8f), new Vector3(0f, 0f, sx * 14f));
+                    var chest = On(body, "chest", "scarf");
+                    if (chest != null) foreach (var sx in new[] { -1f, 1f })
+                        {
+                            var tail = VillageArt.Group(chest, "tail", new Vector3(sx * 0.035f, 0.1f, -0.1f) * k); tail.localRotation = Quaternion.Euler(35f, 0f, sx * 10f);
+                            A(tail, VillageArt.Shape.Box, new Vector3(0f, -0.13f, 0f), new Vector3(0.055f, 0.27f, 0.012f), red);
+                            VillageArt.Animate(tail.gameObject, ArtMotion.Kind.Sway, 5f, 13f, sx);
+                        }
+                    break;
+                case SoldierType.Spearman: // gerçek mızrak: uzun sap, çelik uç, kırmızı püskül
+                    var spear = On(body, "handslot.r", "spear");
+                    if (spear == null) break;
+                    A(spear, VillageArt.Shape.Pyramid, new Vector3(0f, 0.53f, 0f), new Vector3(0.07f, 0.17f, 0.035f), C(0.85f, 0.92f, 1f, 0.1f, 0.9f));
+                    A(spear, VillageArt.Shape.Cyl, new Vector3(0f, 0.1f, 0f), new Vector3(0.028f, 0.74f, 0.028f), C(0.62f, 0.38f, 0.2f));
+                    A(spear, VillageArt.Shape.Cyl, new Vector3(0f, 0.44f, 0f), new Vector3(0.045f, 0.03f, 0.045f), gold);
+                    A(spear, VillageArt.Shape.Cone, new Vector3(0f, 0.38f, 0f), new Vector3(0.085f, 0.1f, 0.085f), red);
+                    break;
+                case SoldierType.Bomber: // koruyucu gözlük, sırtta fıçı, elde fitili yanan bomba
+                    Hide("BearHat");
+                    A(head, VillageArt.Shape.Cyl, new Vector3(0f, 0.135f, 0f), new Vector3(0.262f, 0.028f, 0.262f), C(0.3f, 0.17f, 0.1f));
+                    foreach (var sx in new[] { -1f, 1f })
+                    {
+                        A(head, VillageArt.Shape.Cyl, new Vector3(sx * 0.055f, 0.135f, 0.128f), new Vector3(0.09f, 0.03f, 0.09f), gold, new Vector3(90f, 0f, 0f));
+                        A(head, VillageArt.Shape.Cyl, new Vector3(sx * 0.055f, 0.135f, 0.138f), new Vector3(0.066f, 0.03f, 0.066f), C(0.35f, 0.9f, 1f, 0.5f, 0.95f), new Vector3(90f, 0f, 0f));
+                    }
+                    var back = On(body, "chest", "keg");
+                    if (back != null) MedievalArt.M(back, "barrel", new Vector3(0f, -0.09f, -0.17f) * k, 0f, 0.95f * k, "red");
+                    var bomb = On(body, "handslot.r", "bomb");
+                    if (bomb == null) break;
+                    A(bomb, VillageArt.Shape.Ball, new Vector3(0f, 0.05f, 0f), Vector3.one * 0.2f, C(0.13f, 0.12f, 0.2f, 0f, 0.9f));
+                    A(bomb, VillageArt.Shape.Cyl, new Vector3(0f, 0.15f, 0f), new Vector3(0.06f, 0.035f, 0.06f), gold);
+                    A(bomb, VillageArt.Shape.Cyl, new Vector3(0.012f, 0.19f, 0f), new Vector3(0.016f, 0.06f, 0.016f), ivory, new Vector3(0f, 0f, -20f));
+                    VillageArt.Animate(A(bomb, VillageArt.Shape.Ball, new Vector3(0.025f, 0.225f, 0f), Vector3.one * 0.055f, C(1f, 0.7f, 0.2f, 3f)), ArtMotion.Kind.Bob, 22f, 0.008f);
+                    break;
+            }
+        }
+
+        private static void Attach(Transform body, string bone, string path, float scale = 1f)
         {
             if (path == null) return;
             var b = ModelLibrary.FindDeep(body, bone);
             if (b == null) return;
             var w = ModelLibrary.Spawn(b, path, Vector3.zero);
-            if (w != null) { w.localRotation = Quaternion.identity; w.localScale = Vector3.one; }
+            if (w != null) { w.localRotation = Quaternion.identity; w.localScale = Vector3.one * (scale > 0f ? scale : 1f); }
         }
 
         // ---------- Binalar ----------
-        private static Transform T(Transform p, string piece, Vector3 pos, float yaw = 0f, float s = 1f) => ModelLibrary.Spawn(p, "Kenney/Town/" + piece, pos, yaw, s);
-        private static Transform C(Transform p, string piece, Vector3 pos, float yaw = 0f, float s = 1f) => ModelLibrary.Spawn(p, "Kenney/Castle/" + piece, pos, yaw, s);
-
-        /// <summary>
-        /// Tek hücrelik ev gövdesi: kat başına dört duvar (zemin kapılı), çatı üstte. woodUpper: üst katlar ahşap;
-        /// roofTint: çatıyı renklendirir; window: pencere parçası (ör. "-window-round"). Gövde grubunu döndürür.
-        /// </summary>
-        private static Transform House(Transform g, float s, bool stone, int floors, string roof, bool chimney, string banner,
-            bool woodUpper = false, Color? roofTint = null, string window = "-window-shutters", Vector3 offset = default)
-        {
-            var h = VillageArt.Group(g, "house", offset, 0f, s);
-            for (int f = 0; f < floors; f++)
-            {
-                string w = stone && !(woodUpper && f > 0) ? "wall" : "wall-wood";
-                for (int k = 0; k < 4; k++)
-                {
-                    string piece = f == 0 && k == 1 ? w + "-door" : (k % 2 == 0 ? w + window : w);
-                    T(h, piece, new Vector3(0f, f, 0f), k * 90f);
-                }
-            }
-            var r = T(h, roof, new Vector3(0f, floors, 0f));
-            if (r != null && roofTint.HasValue) Paint(r, roofTint.Value); // doku rengini ezen düz boya (yeşil doku çarpımla kırmızı olmaz)
-            if (chimney) T(h, "chimney", new Vector3(0f, floors, 0f), 180f);
-            if (banner != null) { T(h, banner, Vector3.zero, 90f); T(h, banner, Vector3.zero, 180f); }
-            return h;
-        }
-
-        /// <summary>Kenney parçasını düz renge boyar: dokuyu beyazla değiştirip temel rengi verir (çatı rengi için).</summary>
-        private static void Paint(Transform t, Color c)
-        {
-            var mpb = new MaterialPropertyBlock();
-            foreach (var r in t.GetComponentsInChildren<Renderer>())
-            {
-                r.GetPropertyBlock(mpb);
-                mpb.SetTexture("_BaseMap", Texture2D.whiteTexture);
-                mpb.SetTexture("_MainTex", Texture2D.whiteTexture);
-                mpb.SetColor("_BaseColor", c);
-                mpb.SetColor("_Color", c);
-                r.SetPropertyBlock(mpb);
-            }
-        }
-
-        // kısa yardımcılar (basit şekiller)
         private static GameObject P(Transform g, VillageArt.Shape sh, Vector3 pos, Vector3 size, Color c, Vector3 e = default) => VillageArt.Part(g, sh, pos, size, c, e);
         private static GameObject PM(Transform g, VillageArt.Shape sh, Vector3 pos, Vector3 size, Material m, Vector3 e = default) => VillageArt.Part(g, sh, pos, size, m, e);
 
-        /// <summary>Üst üste dizilmiş kütükler (3-2-1 piramit), uçları açık renk halkalı.</summary>
-        private static void LogPile(Transform g, Vector3 at, int rows, float len)
-        {
-            for (int r = 0; r < rows; r++)
-                for (int k = 0; k < rows - r; k++)
-                {
-                    var pos = at + new Vector3(0f, 0.045f + r * 0.075f, (k - (rows - r - 1) * 0.5f) * 0.085f);
-                    P(g, VillageArt.Shape.Cyl, pos, new Vector3(0.08f, len * 0.5f, 0.08f), VillageArt.Wood, new Vector3(0f, 0f, 90f));
-                    foreach (var sx in new[] { -1f, 1f })
-                        P(g, VillageArt.Shape.Cyl, pos + new Vector3(sx * len * 0.5f, 0f, 0f), new Vector3(0.065f, 0.006f, 0.065f), VillageArt.WoodLight, new Vector3(0f, 0f, 90f));
-                }
-        }
-
-        /// <summary>Fener direği: tahta direk + sıcak ışıklı fener.</summary>
-        private static void LampPost(Transform g, Vector3 at, int seed)
-        {
-            P(g, VillageArt.Shape.Cyl, at + new Vector3(0f, 0.16f, 0f), new Vector3(0.025f, 0.32f, 0.025f), VillageArt.WoodDark);
-            P(g, VillageArt.Shape.Box, at + new Vector3(0.04f, 0.31f, 0f), new Vector3(0.08f, 0.015f, 0.015f), VillageArt.WoodDark);
-            var lamp = PM(g, VillageArt.Shape.Box, at + new Vector3(0.075f, 0.27f, 0f), new Vector3(0.045f, 0.06f, 0.045f), VillageArt.Mat(new Color(1f, 0.82f, 0.45f), 0.4f, 2.2f));
-            VillageArt.Animate(lamp, ArtMotion.Kind.Bob, 2.5f, 0.004f, seed);
-        }
-
-        /// <summary>Çit: önde alçak tahta çit (ortada giriş aralığı).</summary>
-        private static void YardFence(Transform g, float z, float half)
-        {
-            for (float x = -half; x <= half + 0.001f; x += 0.15f)
-            {
-                if (Mathf.Abs(x) < 0.12f) continue; // giriş aralığı
-                P(g, VillageArt.Shape.Box, new Vector3(x, 0.06f, z), new Vector3(0.025f, 0.12f, 0.025f), VillageArt.WoodLight);
-            }
-            foreach (var sx in new[] { -1f, 1f })
-                P(g, VillageArt.Shape.Box, new Vector3(sx * (half + 0.12f) * 0.5f, 0.08f, z), new Vector3(half - 0.12f, 0.018f, 0.015f), VillageArt.WoodLight);
-        }
-
-        /// <summary>
-        /// Binalar (kullanıcı isteği 27.11.2026: "tüm yapıların görünüş ve yapısını değiştir, daha güzel yapılar"):
-        /// her bina kendine özgü bir yapı; seviye (tier) arttıkça kat, süs ve ayrıntı eklenir. Ön yüz -z (kamera tarafı).
-        /// </summary>
+        /// <summary>Yeni pakette karşılığı olmayan tek bina (Demir Deposu) burada parçalardan kurulur; diğerleri MedievalArt.</summary>
         public static Transform TryBuildBuilding(Transform parent, BuildingType t, int level, int seed, Vector3 pos)
         {
-            if (!ModelLibrary.Available) return null;
+            var med = MedievalArt.TryBuilding(parent, t, level, seed, pos);
+            if (med != null || t != BuildingType.IronDepot) return med;
             int tier = VillageArt.Tier(level);
             var g = VillageArt.Group(parent, t.ToString(), pos);
-            switch (t)
+            // Demir deposu (kullanıcı isteği 27.11.2026 "eve benzemesin, demirlerin olduğu bir depo"): oluklu sac çatılı
+            // açık çelik hangar; içinde demir çubuk dolu raflar, askıda sallanan külçe demeti; önde I-kirişler,
+            // külçe piramidi ve demir bantlı sandıklar
+            var steelDark = VillageArt.Mat(new Color(0.22f, 0.23f, 0.27f), 0.7f);
+            var sheet = VillageArt.Mat(new Color(0.5f, 0.55f, 0.62f), 0.75f);
+            var bar = VillageArt.Mat(new Color(0.62f, 0.66f, 0.74f), 0.9f, 0.1f);
+            float roofY = 0.5f + tier * 0.02f;
+            foreach (var x in new[] { -0.4f, 0.4f })
+                foreach (var z in new[] { -0.06f, 0.38f })
+                {
+                    float hh = roofY + (z > 0 ? 0.03f : -0.03f);
+                    PM(g, VillageArt.Shape.Box, new Vector3(x, hh * 0.5f, z), new Vector3(0.04f, hh, 0.04f), steelDark);
+                }
+            PM(g, VillageArt.Shape.Box, new Vector3(0f, roofY, 0.16f), new Vector3(0.9f, 0.025f, 0.54f), sheet, new Vector3(-8f, 0f, 0f)); // sac çatı
+            for (int i = 0; i < 8; i++) // oluklar
+                PM(g, VillageArt.Shape.Box, new Vector3(-0.39f + i * 0.111f, roofY + 0.016f, 0.16f), new Vector3(0.018f, 0.012f, 0.54f), steelDark, new Vector3(-8f, 0f, 0f));
+            PM(g, VillageArt.Shape.Box, new Vector3(0f, roofY * 0.5f, 0.4f), new Vector3(0.8f, roofY, 0.025f), sheet); // arka sac duvar
+            foreach (var x in new[] { -0.41f, 0.41f }) PM(g, VillageArt.Shape.Box, new Vector3(x, 0.11f, 0.17f), new Vector3(0.025f, 0.22f, 0.44f), sheet); // yan alçak duvarlar
+            // raflar: dikmeler + 3 raf; dolu raf sayısı seviyeyle artar
+            foreach (var x in new[] { -0.34f, 0f, 0.34f }) PM(g, VillageArt.Shape.Box, new Vector3(x, 0.21f, 0.27f), new Vector3(0.03f, 0.42f, 0.14f), steelDark);
+            int filled = 1 + Mathf.Min(2, tier);
+            for (int l = 0; l < 3; l++)
             {
-                case BuildingType.VillagerHouse:
-                {
-                    // köylü evi (kullanıcı isteği 27.11.2026 "basitleştir ve küçült"): tek katlı küçük kulübe, kırmızı çatı,
-                    // kapı önünde tek çiçek saksısı; yüksek seviyede yalnızca taş duvar ve mavi çatı
-                    var roofC = tier >= 3 ? new Color(0.36f, 0.48f, 0.78f) : new Color(0.82f, 0.36f, 0.24f);
-                    House(g, 0.42f, tier >= 2, 1, "roof-point", false, null, false, roofC, offset: new Vector3(0f, 0f, 0.04f));
-                    P(g, VillageArt.Shape.Box, new Vector3(0.13f, 0.03f, -0.2f), new Vector3(0.07f, 0.05f, 0.05f), VillageArt.WoodDark);
-                    P(g, VillageArt.Shape.Ball, new Vector3(0.13f, 0.07f, -0.2f), new Vector3(0.07f, 0.05f, 0.05f), new Color(0.95f, 0.45f, 0.6f));
-                    break;
-                }
-                case BuildingType.Barracks:
-                {
-                    // kışla (kullanıcı isteği 27.11.2026 "daha askeri bir yapı"): mazgallı taş kale; önde demir parmaklıklı kapı
-                    // kulesi, çapraz kılıçlı kalkan arması, iki yuvarlak köşe burcu ve dalgalanan kırmızı sancaklar;
-                    // avluda okçuluk hedefi ve mızrak rafı; yüksek seviyede burçlara kırmızı külah ve kalkan yığını
-                    var stone = VillageArt.Stone;
-                    var dark = new Color(0.06f, 0.05f, 0.05f);
-                    var iron = VillageArt.Mat(VillageArt.Iron, 0.85f);
-                    var red = new Color(0.72f, 0.14f, 0.12f);
-                    var gold = VillageArt.Mat(VillageArt.GoldC, 0.88f, 0.3f);
-                    float kh = tier >= 2 ? 0.56f : 0.44f;
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, 0.02f, 0.06f), new Vector3(0.88f, 0.04f, 0.8f), VillageArt.StoneDark); // taban
-                    // ana kale gövdesi + mazgallar
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, kh * 0.5f, 0.14f), new Vector3(0.6f, kh, 0.44f), stone);
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, kh * 0.3f, 0.14f), new Vector3(0.61f, 0.02f, 0.45f), VillageArt.StoneDark); // taş bant
-                    for (int i = 0; i < 5; i++)
-                        foreach (var z in new[] { -0.07f, 0.35f })
-                            P(g, VillageArt.Shape.Box, new Vector3(-0.26f + i * 0.13f, kh + 0.035f, z), new Vector3(0.08f, 0.07f, 0.04f), VillageArt.StoneLight);
-                    for (int i = 0; i < 3; i++)
-                        foreach (var x in new[] { -0.28f, 0.28f })
-                            P(g, VillageArt.Shape.Box, new Vector3(x, kh + 0.035f, 0.04f + i * 0.13f), new Vector3(0.04f, 0.07f, 0.08f), VillageArt.StoneLight);
-                    foreach (var x in new[] { -0.2f, 0.2f }) // ok mazgalları (dar pencereler)
-                        P(g, VillageArt.Shape.Box, new Vector3(x, kh * 0.62f, -0.083f), new Vector3(0.025f, 0.1f, 0.006f), dark);
-                    // kapı kulesi
-                    float gh = kh + 0.1f;
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, gh * 0.5f, -0.12f), new Vector3(0.26f, gh, 0.16f), VillageArt.StoneLight);
-                    for (int i = 0; i < 3; i++) P(g, VillageArt.Shape.Box, new Vector3(-0.09f + i * 0.09f, gh + 0.035f, -0.18f), new Vector3(0.06f, 0.07f, 0.04f), VillageArt.StoneLight);
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, 0.09f, -0.201f), new Vector3(0.13f, 0.18f, 0.006f), dark); // kapı boşluğu
-                    P(g, VillageArt.Shape.Cyl, new Vector3(0f, 0.18f, -0.201f), new Vector3(0.13f, 0.006f, 0.13f), dark, new Vector3(90f, 0f, 0f)); // kemer
-                    for (int i = 0; i < 4; i++) PM(g, VillageArt.Shape.Box, new Vector3(-0.045f + i * 0.03f, 0.1f, -0.206f), new Vector3(0.008f, 0.2f, 0.006f), iron); // parmaklık
-                    foreach (var y in new[] { 0.06f, 0.14f }) PM(g, VillageArt.Shape.Box, new Vector3(0f, y, -0.207f), new Vector3(0.12f, 0.008f, 0.006f), iron);
-                    // kalkan arması + çapraz kılıçlar
-                    float cy = gh - 0.12f;
-                    foreach (var a in new[] { 35f, -35f }) PM(g, VillageArt.Shape.Box, new Vector3(0f, cy, -0.204f), new Vector3(0.012f, 0.17f, 0.005f), iron, new Vector3(0f, 0f, a));
-                    P(g, VillageArt.Shape.Cyl, new Vector3(0f, cy, -0.209f), new Vector3(0.1f, 0.006f, 0.1f), red, new Vector3(90f, 0f, 0f));
-                    PM(g, VillageArt.Shape.Ball, new Vector3(0f, cy, -0.213f), new Vector3(0.035f, 0.035f, 0.02f), gold);
-                    // yuvarlak köşe burçları + sancaklar
-                    float th = kh + (tier >= 3 ? 0.2f : 0.14f);
-                    foreach (var sx in new[] { -1f, 1f })
-                    {
-                        var tp = new Vector3(sx * 0.33f, 0f, -0.08f);
-                        P(g, VillageArt.Shape.Cyl, tp + new Vector3(0f, th * 0.5f, 0f), new Vector3(0.17f, th, 0.17f), stone);
-                        P(g, VillageArt.Shape.Cyl, tp + new Vector3(0f, th + 0.02f, 0f), new Vector3(0.2f, 0.04f, 0.2f), VillageArt.StoneLight);
-                        P(g, VillageArt.Shape.Box, tp + new Vector3(0f, th * 0.6f, -0.085f), new Vector3(0.02f, 0.08f, 0.006f), dark);
-                        if (tier >= 3) P(g, VillageArt.Shape.Cone, tp + new Vector3(0f, th + 0.13f, 0f), new Vector3(0.22f, 0.18f, 0.22f), red);
-                        else for (int k = 0; k < 4; k++) P(g, VillageArt.Shape.Box, tp + new Vector3(Mathf.Cos(k * 1.571f) * 0.08f, th + 0.06f, Mathf.Sin(k * 1.571f) * 0.08f), new Vector3(0.045f, 0.05f, 0.045f), VillageArt.StoneLight);
-                        float poleY = th + (tier >= 3 ? 0.22f : 0.04f);
-                        P(g, VillageArt.Shape.Cyl, tp + new Vector3(0f, poleY + 0.12f, 0f), new Vector3(0.012f, 0.24f, 0.012f), VillageArt.WoodDark);
-                        if (tier >= 3) PM(g, VillageArt.Shape.Ball, tp + new Vector3(0f, poleY + 0.25f, 0f), Vector3.one * 0.025f, gold);
-                        var flag = VillageArt.Group(g, "flag", tp + new Vector3(sx * 0.055f, poleY + 0.19f, 0f));
-                        P(flag, VillageArt.Shape.Box, Vector3.zero, new Vector3(0.1f, 0.07f, 0.005f), red);
-                        VillageArt.Animate(flag.gameObject, ArtMotion.Kind.Flutter, 2.2f, 0.1f, seed + (int)sx);
-                        // ön duvarda asılı sancak
-                        P(g, VillageArt.Shape.Box, new Vector3(sx * 0.19f, kh - 0.13f, -0.084f), new Vector3(0.07f, 0.2f, 0.005f), red);
-                        PM(g, VillageArt.Shape.Box, new Vector3(sx * 0.19f, kh - 0.13f, -0.088f), new Vector3(0.012f, 0.18f, 0.003f), gold);
-                    }
-                    // okçuluk hedefi
-                    var tg = new Vector3(-0.3f, 0f, -0.34f);
-                    foreach (var dx in new[] { -0.04f, 0.04f }) P(g, VillageArt.Shape.Box, tg + new Vector3(dx, 0.08f, 0.02f), new Vector3(0.015f, 0.16f, 0.015f), VillageArt.WoodDark, new Vector3(-12f, 0f, 0f));
-                    P(g, VillageArt.Shape.Cyl, tg + new Vector3(0f, 0.14f, 0f), new Vector3(0.15f, 0.02f, 0.15f), new Color(0.88f, 0.78f, 0.5f), new Vector3(78f, 0f, 0f));
-                    P(g, VillageArt.Shape.Cyl, tg + new Vector3(0f, 0.141f, -0.012f), new Vector3(0.1f, 0.003f, 0.1f), red, new Vector3(78f, 0f, 0f));
-                    P(g, VillageArt.Shape.Cyl, tg + new Vector3(0f, 0.142f, -0.015f), new Vector3(0.045f, 0.003f, 0.045f), Color.white, new Vector3(78f, 0f, 0f));
-                    // mızrak rafı
-                    var rack = new Vector3(0.3f, 0f, -0.34f);
-                    P(g, VillageArt.Shape.Box, rack + new Vector3(0f, 0.14f, 0f), new Vector3(0.18f, 0.02f, 0.03f), VillageArt.WoodDark);
-                    foreach (var dx in new[] { -0.08f, 0.08f }) P(g, VillageArt.Shape.Box, rack + new Vector3(dx, 0.09f, 0f), new Vector3(0.02f, 0.18f, 0.02f), VillageArt.WoodDark);
-                    for (int i = 0; i < 3; i++)
-                    {
-                        P(g, VillageArt.Shape.Cyl, rack + new Vector3(-0.05f + i * 0.05f, 0.16f, 0.01f), new Vector3(0.012f, 0.32f, 0.012f), VillageArt.WoodLight);
-                        PM(g, VillageArt.Shape.Cone, rack + new Vector3(-0.05f + i * 0.05f, 0.34f, 0.01f), new Vector3(0.03f, 0.05f, 0.03f), iron);
-                    }
-                    if (tier >= 2) // kalkan yığını
-                        for (int i = 0; i < 2; i++)
-                            P(g, VillageArt.Shape.Cyl, new Vector3(0.14f + i * 0.04f, 0.06f, -0.3f + i * 0.02f), new Vector3(0.1f, 0.01f, 0.1f), i == 0 ? red : new Color(0.25f, 0.35f, 0.6f), new Vector3(70f, 20f, 0f));
-                    break;
-                }
-                case BuildingType.University:
-                {
-                    // Akademi = okul (kullanıcı isteği 27.11.2026 "akademi okul gibi görünsün"): geniş kırmızı tuğla okul binası,
-                    // beyaz silmeler, sıra pencereler; ortada saatli giriş ve altın çanlı çan kulesi; bayrak direği, kara tahta
-                    var brick = new Color(0.72f, 0.33f, 0.24f);
-                    var white = new Color(0.95f, 0.93f, 0.88f);
-                    var roofC = new Color(0.34f, 0.37f, 0.45f);
-                    var gold = VillageArt.Mat(VillageArt.GoldC, 0.9f, 0.35f);
-                    float bh = tier >= 2 ? 0.44f : 0.32f; // 2. kat
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, 0.02f, 0.1f), new Vector3(0.86f, 0.04f, 0.5f), VillageArt.StoneLight); // taban
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, bh * 0.5f, 0.1f), new Vector3(0.8f, bh, 0.44f), brick);
-                    foreach (var x in new[] { -0.4f, 0.4f }) P(g, VillageArt.Shape.Box, new Vector3(x, bh * 0.5f, -0.12f), new Vector3(0.03f, bh, 0.03f), white); // köşe silmeleri
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, bh, 0.1f), new Vector3(0.84f, 0.025f, 0.48f), white); // saçak
-                    P(g, VillageArt.Shape.Roof, new Vector3(0f, bh + 0.11f, 0.1f), new Vector3(0.54f, 0.22f, 0.9f), roofC, new Vector3(0f, 90f, 0f));
-                    var glass = VillageArt.Mat(new Color(0.55f, 0.75f, 0.9f), 0.8f, tier >= 3 ? 0.4f : 0f);
-                    int rowsW = tier >= 2 ? 2 : 1;
-                    for (int f = 0; f < rowsW; f++)
-                        foreach (var x in new[] { -0.31f, -0.18f, 0.18f, 0.31f })
-                        {
-                            float y = 0.16f + f * 0.17f;
-                            P(g, VillageArt.Shape.Box, new Vector3(x, y, -0.123f), new Vector3(0.09f, 0.11f, 0.008f), white);
-                            PM(g, VillageArt.Shape.Box, new Vector3(x, y, -0.128f), new Vector3(0.065f, 0.085f, 0.006f), glass);
-                        }
-                    // giriş + çan kulesi
-                    float th = bh + 0.16f;
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, th * 0.5f, -0.14f), new Vector3(0.2f, th, 0.17f), brick);
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, th, -0.14f), new Vector3(0.23f, 0.025f, 0.2f), white);
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, 0.1f, -0.227f), new Vector3(0.1f, 0.17f, 0.01f), VillageArt.WoodDark); // kapı
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, 0.19f, -0.229f), new Vector3(0.12f, 0.02f, 0.01f), white);
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, 0.015f, -0.28f), new Vector3(0.2f, 0.03f, 0.09f), VillageArt.StoneLight); // basamak
-                    P(g, VillageArt.Shape.Cyl, new Vector3(0f, th - 0.07f, -0.228f), new Vector3(0.1f, 0.006f, 0.1f), white, new Vector3(90f, 0f, 0f)); // saat
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, th - 0.055f, -0.233f), new Vector3(0.008f, 0.035f, 0.004f), VillageArt.Dark);
-                    P(g, VillageArt.Shape.Box, new Vector3(0.012f, th - 0.07f, -0.233f), new Vector3(0.025f, 0.007f, 0.004f), VillageArt.Dark);
-                    foreach (var x in new[] { -0.08f, 0.08f }) // çan kulesi direkleri
-                        foreach (var z in new[] { -0.21f, -0.07f })
-                            P(g, VillageArt.Shape.Box, new Vector3(x, th + 0.08f, z), new Vector3(0.022f, 0.15f, 0.022f), white);
-                    P(g, VillageArt.Shape.Pyramid, new Vector3(0f, th + 0.23f, -0.14f), new Vector3(0.24f, 0.16f, 0.22f), roofC);
-                    var bell = VillageArt.Group(g, "bell", new Vector3(0f, th + 0.14f, -0.14f));
-                    PM(bell, VillageArt.Shape.Cone, new Vector3(0f, -0.04f, 0f), new Vector3(0.07f, 0.07f, 0.07f), gold);
-                    VillageArt.Animate(bell.gameObject, ArtMotion.Kind.Sway, 1.4f, 0.12f, seed);
-                    PM(g, VillageArt.Shape.Ball, new Vector3(0f, th + 0.33f, -0.14f), Vector3.one * 0.035f, gold); // tepe topu
-                    // bayrak direği
-                    var fp = new Vector3(-0.38f, 0f, -0.32f);
-                    P(g, VillageArt.Shape.Cyl, fp + new Vector3(0f, 0.3f, 0f), new Vector3(0.016f, 0.6f, 0.016f), white);
-                    var flag = VillageArt.Group(g, "flag", fp + new Vector3(0.065f, 0.54f, 0f));
-                    P(flag, VillageArt.Shape.Box, Vector3.zero, new Vector3(0.12f, 0.075f, 0.005f), new Color(0.85f, 0.18f, 0.16f));
-                    VillageArt.Animate(flag.gameObject, ArtMotion.Kind.Flutter, 2f, 0.1f, seed);
-                    // kara tahta (sehpa üstünde)
-                    var bb = new Vector3(0.3f, 0f, -0.33f);
-                    foreach (var dx in new[] { -0.07f, 0.07f }) P(g, VillageArt.Shape.Box, bb + new Vector3(dx, 0.1f, 0.02f), new Vector3(0.015f, 0.2f, 0.015f), VillageArt.WoodDark, new Vector3(-10f, 0f, 0f));
-                    P(g, VillageArt.Shape.Box, bb + new Vector3(0f, 0.15f, 0f), new Vector3(0.2f, 0.13f, 0.012f), VillageArt.Wood, new Vector3(-10f, 0f, 0f));
-                    P(g, VillageArt.Shape.Box, bb + new Vector3(0f, 0.15f, -0.007f), new Vector3(0.17f, 0.1f, 0.006f), new Color(0.16f, 0.3f, 0.22f), new Vector3(-10f, 0f, 0f));
-                    for (int i = 0; i < 3; i++) P(g, VillageArt.Shape.Box, bb + new Vector3(-0.03f + i * 0.015f, 0.17f - i * 0.025f, -0.012f), new Vector3(0.09f - i * 0.02f, 0.006f, 0.003f), white, new Vector3(-10f, 0f, 0f)); // tebeşir yazısı
-                    var bc = new[] { new Color(0.7f, 0.2f, 0.2f), new Color(0.2f, 0.4f, 0.7f), new Color(0.25f, 0.55f, 0.3f) };
-                    for (int i = 0; i < 3; i++) P(g, VillageArt.Shape.Box, new Vector3(0.14f, 0.015f + i * 0.026f, -0.36f), new Vector3(0.1f - i * 0.01f, 0.024f, 0.075f), bc[i], new Vector3(0f, i * 14f, 0f)); // kitap yığını
-                    if (tier >= 2) LampPost(g, new Vector3(-0.4f, 0f, -0.08f), seed);
-                    break;
-                }
-                case BuildingType.Bank:
-                {
-                    // Banka (kullanıcı isteği 27.11.2026 "daha gold renkli, daha ihtişamlı"): üç basamaklı mermer kaide,
-                    // altın başlıklı altı sütunlu revak, altın frizli alınlık ve sikke arması, altın kapı, altın kubbe;
-                    // önde altın küreli kaideler ve sikke kuleleri; yüksek seviyede köşe kubbecikleri
-                    var marble = new Color(0.95f, 0.92f, 0.86f);
-                    var gold = VillageArt.Mat(VillageArt.GoldC, 0.92f, 0.45f);
-                    float bh = tier >= 2 ? 0.46f : 0.36f;
-                    for (int i = 0; i < 3; i++) // basamaklı kaide
-                        P(g, VillageArt.Shape.Box, new Vector3(0f, 0.015f + i * 0.03f, 0.05f + i * 0.03f), new Vector3(0.9f - i * 0.06f, 0.03f, 0.84f - i * 0.06f), i == 2 ? marble : VillageArt.StoneLight);
-                    float y0 = 0.09f, top = y0 + bh;
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, y0 + bh * 0.5f, 0.16f), new Vector3(0.66f, bh, 0.5f), marble); // gövde
-                    PM(g, VillageArt.Shape.Box, new Vector3(0f, y0 + bh * 0.42f, -0.092f), new Vector3(0.14f, bh * 0.7f, 0.012f), gold); // altın kapı
-                    PM(g, VillageArt.Shape.Box, new Vector3(0f, top - 0.02f, 0.16f), new Vector3(0.7f, 0.04f, 0.54f), gold); // altın friz
-                    for (int i = 0; i < 6; i++) // revak sütunları
-                    {
-                        float x = -0.3f + i * 0.12f;
-                        P(g, VillageArt.Shape.Cyl, new Vector3(x, y0 + bh * 0.5f, -0.2f), new Vector3(0.055f, bh - 0.04f, 0.055f), marble);
-                        PM(g, VillageArt.Shape.Box, new Vector3(x, top - 0.02f, -0.2f), new Vector3(0.075f, 0.03f, 0.075f), gold);  // başlık
-                        PM(g, VillageArt.Shape.Box, new Vector3(x, y0 + 0.012f, -0.2f), new Vector3(0.07f, 0.024f, 0.07f), gold);  // ayak
-                    }
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, top + 0.025f, -0.17f), new Vector3(0.76f, 0.05f, 0.16f), marble); // arşitrav
-                    PM(g, VillageArt.Shape.Box, new Vector3(0f, top + 0.025f, -0.252f), new Vector3(0.76f, 0.018f, 0.006f), gold);
-                    P(g, VillageArt.Shape.Roof, new Vector3(0f, top + 0.12f, -0.17f), new Vector3(0.78f, 0.15f, 0.16f), marble); // alınlık
-                    PM(g, VillageArt.Shape.Cyl, new Vector3(0f, top + 0.1f, -0.252f), new Vector3(0.085f, 0.006f, 0.085f), gold, new Vector3(90f, 0f, 0f)); // sikke arması
-                    P(g, VillageArt.Shape.Cyl, new Vector3(0f, top + 0.1f, -0.256f), new Vector3(0.05f, 0.004f, 0.05f), new Color(0.85f, 0.62f, 0.12f), new Vector3(90f, 0f, 0f));
-                    PM(g, VillageArt.Shape.Ball, new Vector3(0f, top + 0.21f, -0.17f), Vector3.one * 0.04f, gold); // alınlık tepe süsü
-                    // altın kubbe (her seviyede; yüksek seviyede büyür) + tepe süsü
-                    float dr = tier >= 3 ? 0.36f : 0.3f;
-                    P(g, VillageArt.Shape.Cyl, new Vector3(0f, top + 0.04f, 0.2f), new Vector3(dr * 0.85f, 0.08f, dr * 0.85f), marble);
-                    PM(g, VillageArt.Shape.Ball, new Vector3(0f, top + 0.09f, 0.2f), new Vector3(dr, dr * 0.85f, dr), gold);
-                    PM(g, VillageArt.Shape.Cone, new Vector3(0f, top + 0.09f + dr * 0.48f, 0.2f), new Vector3(0.04f, 0.09f, 0.04f), gold);
-                    if (tier >= 3)
-                        foreach (var cx in new[] { -0.29f, 0.29f })
-                            foreach (var cz in new[] { -0.05f, 0.37f })
-                                PM(g, VillageArt.Shape.Ball, new Vector3(cx, top + 0.03f, cz), new Vector3(0.09f, 0.08f, 0.09f), gold); // köşe kubbecikleri
-                    foreach (var sx in new[] { -1f, 1f })
-                    {
-                        // altın küreli mermer kaide
-                        var ped = new Vector3(sx * 0.4f, 0f, -0.33f);
-                        P(g, VillageArt.Shape.Box, ped + new Vector3(0f, 0.07f, 0f), new Vector3(0.08f, 0.14f, 0.08f), marble);
-                        PM(g, VillageArt.Shape.Box, ped + new Vector3(0f, 0.145f, 0f), new Vector3(0.09f, 0.015f, 0.09f), gold);
-                        PM(g, VillageArt.Shape.Ball, ped + new Vector3(0f, 0.19f, 0f), Vector3.one * 0.07f, gold);
-                        // sikke kuleleri
-                        for (int i = 0; i < 3 + tier; i++)
-                            PM(g, VillageArt.Shape.Cyl, new Vector3(sx * 0.4f + (i % 2) * 0.008f, 0.012f + i * 0.022f, -0.18f), new Vector3(0.07f, 0.01f, 0.07f), gold);
-                    }
-                    break;
-                }
-                case BuildingType.Forest:
-                {
-                    var trees = new[] { "tree", "tree-high", "tree-crooked", "tree-high-round" };
-                    for (int i = 0; i < 4; i++)
-                        T(g, trees[(seed + i) % 4], new Vector3((VillageArt.Rand(seed, i) - 0.5f) * 0.55f, 0f, VillageArt.Rand(seed, i + 9) * 0.6f - 0.1f), VillageArt.Rand(seed, i + 3) * 360f, 0.26f + VillageArt.Rand(seed, i + 20) * 0.08f);
-                    var stump = new Vector3(-0.28f, 0f, -0.3f); // oduncu köşesi: balta saplanmış kütük + kesilmiş odun
-                    P(g, VillageArt.Shape.Cyl, stump + new Vector3(0f, 0.05f, 0f), new Vector3(0.14f, 0.05f, 0.14f), VillageArt.Wood);
-                    P(g, VillageArt.Shape.Cyl, stump + new Vector3(0f, 0.101f, 0f), new Vector3(0.12f, 0.003f, 0.12f), VillageArt.WoodLight);
-                    P(g, VillageArt.Shape.Cyl, stump + new Vector3(0.02f, 0.17f, 0f), new Vector3(0.012f, 0.08f, 0.012f), VillageArt.WoodDark, new Vector3(0f, 0f, -20f));
-                    PM(g, VillageArt.Shape.Box, stump + new Vector3(-0.005f, 0.11f, 0f), new Vector3(0.05f, 0.035f, 0.008f), VillageArt.Mat(VillageArt.Iron, 0.9f), new Vector3(0f, 0f, -20f));
-                    LogPile(g, new Vector3(0.22f, 0f, -0.32f), 2 + Mathf.Min(1, tier / 2), 0.22f);
-                    break;
-                }
-                case BuildingType.LumberDepot:
-                {
-                    // kereste deposu: dört direkli eğik çatılı sundurma, altında kütük ve kalas yığınları, döner testereli tezgâh
-                    float roofY = 0.46f + tier * 0.02f;
-                    foreach (var x in new[] { -0.36f, 0.36f })
-                        foreach (var z in new[] { -0.3f, 0.32f })
-                        {
-                            float hh = roofY - (z > 0 ? 0f : 0.08f);
-                            P(g, VillageArt.Shape.Box, new Vector3(x, hh * 0.5f, z), new Vector3(0.04f, hh, 0.04f), VillageArt.WoodDark);
-                        }
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, roofY - 0.04f, 0.01f), new Vector3(0.86f, 0.03f, 0.74f), new Color(0.48f, 0.3f, 0.17f), new Vector3(-6.5f, 0f, 0f));
-                    for (int i = 0; i < 6; i++) // çatı tahtası çizgileri
-                        P(g, VillageArt.Shape.Box, new Vector3(-0.36f + i * 0.144f, roofY - 0.02f, 0.01f), new Vector3(0.01f, 0.012f, 0.74f), VillageArt.WoodDark, new Vector3(-6.5f, 0f, 0f));
-                    LogPile(g, new Vector3(-0.14f, 0f, 0.12f), 3 + Mathf.Min(1, tier / 2), 0.36f);
-                    for (int i = 0; i < 4 + tier; i++) // kalaslar
-                        P(g, VillageArt.Shape.Box, new Vector3(0.24f, 0.015f + i * 0.025f, 0.12f), new Vector3(0.16f, 0.02f, 0.4f), Color.Lerp(VillageArt.WoodLight, VillageArt.Wood, (i % 3) * 0.3f));
-                    var bench = new Vector3(0.05f, 0f, -0.3f);
-                    P(g, VillageArt.Shape.Box, bench + new Vector3(0f, 0.1f, 0f), new Vector3(0.28f, 0.03f, 0.12f), VillageArt.Wood);
-                    foreach (var dx in new[] { -0.11f, 0.11f }) P(g, VillageArt.Shape.Box, bench + new Vector3(dx, 0.05f, 0f), new Vector3(0.025f, 0.1f, 0.1f), VillageArt.WoodDark);
-                    var saw = PM(g, VillageArt.Shape.Cyl, bench + new Vector3(0f, 0.15f, 0f), new Vector3(0.11f, 0.004f, 0.11f), VillageArt.Mat(new Color(0.8f, 0.82f, 0.86f), 0.9f), new Vector3(90f, 0f, 0f));
-                    VillageArt.Animate(saw, ArtMotion.Kind.Wheel, 4f, 0f);
-                    T(g, "cart", new Vector3(-0.36f, 0f, -0.36f), 30f, 0.35f);
-                    break;
-                }
-                case BuildingType.StoneQuarry:
-                {
-                    // taş ocağı: kaya yüzü, kesilmiş bloklar, iskele, kazma, el arabası
-                    C(g, "rocks-large", new Vector3(0.05f, 0f, 0.16f), seed % 360, 0.55f);
-                    C(g, "rocks-small", new Vector3(-0.3f, 0f, 0.05f), 40f, 0.45f);
-                    for (int i = 0; i < 3 + Mathf.Min(2, tier); i++)
-                        P(g, VillageArt.Shape.Box, new Vector3(-0.25f + (i % 3) * 0.13f, 0.045f + (i / 3) * 0.09f, -0.26f), new Vector3(0.11f, 0.09f, 0.11f), Color.Lerp(VillageArt.StoneLight, VillageArt.Stone, (i % 2) * 0.5f));
-                    foreach (var x in new[] { 0.18f, 0.38f }) P(g, VillageArt.Shape.Box, new Vector3(x, 0.22f, -0.05f), new Vector3(0.025f, 0.44f, 0.025f), VillageArt.WoodLight);
-                    P(g, VillageArt.Shape.Box, new Vector3(0.28f, 0.3f, -0.05f), new Vector3(0.24f, 0.02f, 0.1f), VillageArt.Wood);
-                    P(g, VillageArt.Shape.Cyl, new Vector3(0.12f, 0.08f, -0.33f), new Vector3(0.012f, 0.09f, 0.012f), VillageArt.WoodDark, new Vector3(0f, 0f, 60f));
-                    PM(g, VillageArt.Shape.Box, new Vector3(0.05f, 0.12f, -0.33f), new Vector3(0.012f, 0.1f, 0.015f), VillageArt.Mat(VillageArt.Iron, 0.85f), new Vector3(0f, 0f, -25f));
-                    T(g, "cart", new Vector3(0.33f, 0f, -0.32f), -30f, 0.35f);
-                    break;
-                }
-                case BuildingType.StoneDepot:
-                {
-                    // taş deposu: alçak taş duvarlı avlu, düzgün taş blok yığınları, tahta vinç ve sallanan asılı blok
-                    var wallC = VillageArt.Stone;
-                    P(g, VillageArt.Shape.Box, new Vector3(0f, 0.07f, 0.4f), new Vector3(0.84f, 0.14f, 0.07f), wallC);
-                    foreach (var x in new[] { -0.41f, 0.41f }) P(g, VillageArt.Shape.Box, new Vector3(x, 0.07f, 0.06f), new Vector3(0.07f, 0.14f, 0.7f), wallC);
-                    int layers = 2 + Mathf.Min(2, tier);
-                    for (int l = 0; l < layers; l++)
-                        for (int k = 0; k < 6 - l; k++)
-                            P(g, VillageArt.Shape.Box, new Vector3(-0.28f + (k % 3) * 0.13f + l * 0.03f, 0.04f + l * 0.08f, 0.2f - (k / 3) * 0.14f), new Vector3(0.12f, 0.075f, 0.12f), Color.Lerp(VillageArt.StoneLight, VillageArt.Stone, ((k + l) % 3) * 0.35f));
-                    var crane = new Vector3(0.24f, 0f, -0.1f);
-                    P(g, VillageArt.Shape.Box, crane + new Vector3(0f, 0.32f, 0f), new Vector3(0.04f, 0.64f, 0.04f), VillageArt.WoodDark);
-                    P(g, VillageArt.Shape.Box, crane + new Vector3(-0.12f, 0.62f, 0f), new Vector3(0.3f, 0.035f, 0.035f), VillageArt.WoodDark);
-                    P(g, VillageArt.Shape.Box, crane + new Vector3(0.05f, 0.5f, 0f), new Vector3(0.03f, 0.2f, 0.03f), VillageArt.WoodDark, new Vector3(0f, 0f, 45f));
-                    var hook = VillageArt.Group(g, "hook", crane + new Vector3(-0.25f, 0.6f, 0f));
-                    P(hook, VillageArt.Shape.Cyl, new Vector3(0f, -0.1f, 0f), new Vector3(0.006f, 0.1f, 0.006f), new Color(0.85f, 0.78f, 0.6f));
-                    P(hook, VillageArt.Shape.Box, new Vector3(0f, -0.24f, 0f), new Vector3(0.1f, 0.07f, 0.1f), VillageArt.StoneLight);
-                    VillageArt.Animate(hook.gameObject, ArtMotion.Kind.Sway, 1.2f, 0.06f, seed);
-                    T(g, "cart", new Vector3(-0.3f, 0f, -0.34f), 20f, 0.35f);
-                    break;
-                }
-                case BuildingType.GoldMine:
-                case BuildingType.IronMine:
-                {
-                    // maden: kaya tepe, tahta destekli maden ağzı, raylar ve vagon, cevher yığını, fener
-                    bool goldMine = t == BuildingType.GoldMine;
-                    C(g, "rocks-large", new Vector3(0f, 0f, 0.18f), seed % 360, 0.62f);
-                    var mouth = new Vector3(0f, 0f, -0.06f);
-                    P(g, VillageArt.Shape.Box, mouth + new Vector3(0f, 0.13f, 0.02f), new Vector3(0.22f, 0.26f, 0.06f), new Color(0.06f, 0.05f, 0.05f)); // karanlık ağız
-                    foreach (var x in new[] { -0.13f, 0.13f }) P(g, VillageArt.Shape.Box, mouth + new Vector3(x, 0.14f, 0f), new Vector3(0.04f, 0.28f, 0.05f), VillageArt.Wood);
-                    P(g, VillageArt.Shape.Box, mouth + new Vector3(0f, 0.29f, 0f), new Vector3(0.34f, 0.045f, 0.06f), VillageArt.Wood);
-                    foreach (var x in new[] { -0.05f, 0.05f }) PM(g, VillageArt.Shape.Box, new Vector3(x, 0.012f, -0.24f), new Vector3(0.012f, 0.012f, 0.4f), VillageArt.Mat(VillageArt.Iron, 0.8f));
-                    for (int i = 0; i < 5; i++) P(g, VillageArt.Shape.Box, new Vector3(0f, 0.006f, -0.06f - i * 0.085f), new Vector3(0.16f, 0.012f, 0.03f), VillageArt.WoodDark);
-                    T(g, "cart-high", new Vector3(0f, 0f, -0.3f), 0f, 0.36f);
-                    var ore = goldMine ? VillageArt.Mat(VillageArt.GoldC, 0.9f, 0.5f) : VillageArt.Mat(new Color(0.55f, 0.6f, 0.68f), 0.85f);
-                    for (int i = 0; i < 5 + tier; i++) // cevher yığını
-                        PM(g, VillageArt.Shape.Ball, new Vector3(0.3f + (i % 3 - 1) * 0.05f, 0.03f + (i / 3) * 0.04f, -0.3f + (i % 2) * 0.04f), Vector3.one * 0.06f, ore);
-                    LampPost(g, new Vector3(-0.32f, 0f, -0.3f), seed);
-                    break;
-                }
-                case BuildingType.IronDepot:
-                {
-                    // Demir deposu (kullanıcı isteği 27.11.2026 "eve benzemesin, demirlerin olduğu bir depo"): oluklu sac çatılı
-                    // açık çelik hangar; içinde demir çubuk dolu raflar, askıda sallanan külçe demeti; önde I-kirişler,
-                    // külçe piramidi ve demir bantlı sandıklar
-                    var steelDark = VillageArt.Mat(new Color(0.22f, 0.23f, 0.27f), 0.7f);
-                    var sheet = VillageArt.Mat(new Color(0.5f, 0.55f, 0.62f), 0.75f);
-                    var bar = VillageArt.Mat(new Color(0.62f, 0.66f, 0.74f), 0.9f, 0.1f);
-                    float roofY = 0.5f + tier * 0.02f;
-                    foreach (var x in new[] { -0.4f, 0.4f })
-                        foreach (var z in new[] { -0.06f, 0.38f })
-                        {
-                            float hh = roofY + (z > 0 ? 0.03f : -0.03f);
-                            PM(g, VillageArt.Shape.Box, new Vector3(x, hh * 0.5f, z), new Vector3(0.04f, hh, 0.04f), steelDark);
-                        }
-                    PM(g, VillageArt.Shape.Box, new Vector3(0f, roofY, 0.16f), new Vector3(0.9f, 0.025f, 0.54f), sheet, new Vector3(-8f, 0f, 0f)); // sac çatı
-                    for (int i = 0; i < 8; i++) // oluklar
-                        PM(g, VillageArt.Shape.Box, new Vector3(-0.39f + i * 0.111f, roofY + 0.016f, 0.16f), new Vector3(0.018f, 0.012f, 0.54f), steelDark, new Vector3(-8f, 0f, 0f));
-                    PM(g, VillageArt.Shape.Box, new Vector3(0f, roofY * 0.5f, 0.4f), new Vector3(0.8f, roofY, 0.025f), sheet); // arka sac duvar
-                    foreach (var x in new[] { -0.41f, 0.41f }) PM(g, VillageArt.Shape.Box, new Vector3(x, 0.11f, 0.17f), new Vector3(0.025f, 0.22f, 0.44f), sheet); // yan alçak duvarlar
-                    // raflar: dikmeler + 3 raf; dolu raf sayısı seviyeyle artar
-                    foreach (var x in new[] { -0.34f, 0f, 0.34f }) PM(g, VillageArt.Shape.Box, new Vector3(x, 0.21f, 0.27f), new Vector3(0.03f, 0.42f, 0.14f), steelDark);
-                    int filled = 1 + Mathf.Min(2, tier);
-                    for (int l = 0; l < 3; l++)
-                    {
-                        float sy = 0.1f + l * 0.12f;
-                        P(g, VillageArt.Shape.Box, new Vector3(0f, sy, 0.27f), new Vector3(0.7f, 0.015f, 0.15f), VillageArt.WoodDark);
-                        if (l >= filled) continue;
-                        foreach (var cx in new[] { -0.17f, 0.17f })
-                            for (int k = 0; k < 5; k++) // yatık demir çubuklar
-                                PM(g, VillageArt.Shape.Cyl, new Vector3(cx, sy + 0.02f + (k / 3) * 0.024f, 0.22f + (k % 3) * 0.045f + (k / 3) * 0.02f), new Vector3(0.024f, 0.15f, 0.024f), bar, new Vector3(0f, 0f, 90f));
-                    }
-                    // çatıdan sarkan zincir + külçe demeti
-                    var hoist = VillageArt.Group(g, "hoist", new Vector3(-0.05f, roofY - 0.04f, 0.02f));
-                    PM(hoist, VillageArt.Shape.Cyl, new Vector3(0f, -0.1f, 0f), new Vector3(0.008f, 0.2f, 0.008f), steelDark);
-                    for (int k = 0; k < 3; k++) PM(hoist, VillageArt.Shape.Box, new Vector3(0f, -0.22f - k * 0.03f, 0f), new Vector3(0.12f, 0.025f, 0.06f), bar);
-                    VillageArt.Animate(hoist.gameObject, ArtMotion.Kind.Sway, 1.1f, 0.05f, seed);
-                    // önde I-kirişler
-                    for (int k = 0; k < 2 + Mathf.Min(1, tier / 2); k++)
-                    {
-                        var c = new Vector3(-0.02f, 0.02f + k * 0.045f, -0.2f + (k % 2) * 0.02f);
-                        PM(g, VillageArt.Shape.Box, c, new Vector3(0.42f, 0.008f, 0.06f), steelDark);
-                        PM(g, VillageArt.Shape.Box, c + new Vector3(0f, 0.02f, 0f), new Vector3(0.42f, 0.035f, 0.012f), steelDark);
-                        PM(g, VillageArt.Shape.Box, c + new Vector3(0f, 0.04f, 0f), new Vector3(0.42f, 0.008f, 0.06f), steelDark);
-                    }
-                    // külçe piramidi
-                    int rows = 2 + Mathf.Min(2, tier);
-                    for (int r = 0; r < rows; r++)
-                        for (int k = 0; k < rows - r; k++)
-                            PM(g, VillageArt.Shape.Box, new Vector3(0.3f, 0.02f + r * 0.035f, -0.34f + (k - (rows - r - 1) * 0.5f) * 0.07f), new Vector3(0.12f, 0.03f, 0.06f), bar);
-                    // demir bantlı sandıklar, üstlerinde külçe
-                    int crates = tier >= 2 ? 2 : 1;
-                    for (int i = 0; i < crates; i++)
-                    {
-                        var cp = new Vector3(-0.32f, 0f, -0.32f + i * 0.15f);
-                        P(g, VillageArt.Shape.Box, cp + new Vector3(0f, 0.06f, 0f), new Vector3(0.13f, 0.12f, 0.13f), VillageArt.Wood);
-                        foreach (var hy in new[] { 0.025f, 0.095f }) PM(g, VillageArt.Shape.Box, cp + new Vector3(0f, hy, 0f), new Vector3(0.135f, 0.012f, 0.135f), steelDark);
-                        PM(g, VillageArt.Shape.Box, cp + new Vector3(0f, 0.135f, 0f), new Vector3(0.1f, 0.025f, 0.05f), bar);
-                    }
-                    break;
-                }
-                default:
-                    Object.Destroy(g.gameObject);
-                    return null;
+                float sy = 0.1f + l * 0.12f;
+                P(g, VillageArt.Shape.Box, new Vector3(0f, sy, 0.27f), new Vector3(0.7f, 0.015f, 0.15f), VillageArt.WoodDark);
+                if (l >= filled) continue;
+                foreach (var cx in new[] { -0.17f, 0.17f })
+                    for (int k = 0; k < 5; k++) // yatık demir çubuklar
+                        PM(g, VillageArt.Shape.Cyl, new Vector3(cx, sy + 0.02f + (k / 3) * 0.024f, 0.22f + (k % 3) * 0.045f + (k / 3) * 0.02f), new Vector3(0.024f, 0.15f, 0.024f), bar, new Vector3(0f, 0f, 90f));
+            }
+            // çatıdan sarkan zincir + külçe demeti
+            var hoist = VillageArt.Group(g, "hoist", new Vector3(-0.05f, roofY - 0.04f, 0.02f));
+            PM(hoist, VillageArt.Shape.Cyl, new Vector3(0f, -0.1f, 0f), new Vector3(0.008f, 0.2f, 0.008f), steelDark);
+            for (int k = 0; k < 3; k++) PM(hoist, VillageArt.Shape.Box, new Vector3(0f, -0.22f - k * 0.03f, 0f), new Vector3(0.12f, 0.025f, 0.06f), bar);
+            VillageArt.Animate(hoist.gameObject, ArtMotion.Kind.Sway, 1.1f, 0.05f, seed);
+            // önde I-kirişler
+            for (int k = 0; k < 2 + Mathf.Min(1, tier / 2); k++)
+            {
+                var c = new Vector3(-0.02f, 0.02f + k * 0.045f, -0.2f + (k % 2) * 0.02f);
+                PM(g, VillageArt.Shape.Box, c, new Vector3(0.42f, 0.008f, 0.06f), steelDark);
+                PM(g, VillageArt.Shape.Box, c + new Vector3(0f, 0.02f, 0f), new Vector3(0.42f, 0.035f, 0.012f), steelDark);
+                PM(g, VillageArt.Shape.Box, c + new Vector3(0f, 0.04f, 0f), new Vector3(0.42f, 0.008f, 0.06f), steelDark);
+            }
+            // külçe piramidi
+            int rows = 2 + Mathf.Min(2, tier);
+            for (int r = 0; r < rows; r++)
+                for (int k = 0; k < rows - r; k++)
+                    PM(g, VillageArt.Shape.Box, new Vector3(0.3f, 0.02f + r * 0.035f, -0.34f + (k - (rows - r - 1) * 0.5f) * 0.07f), new Vector3(0.12f, 0.03f, 0.06f), bar);
+            // demir bantlı sandıklar, üstlerinde külçe
+            int crates = tier >= 2 ? 2 : 1;
+            for (int i = 0; i < crates; i++)
+            {
+                var cp = new Vector3(-0.32f, 0f, -0.32f + i * 0.15f);
+                P(g, VillageArt.Shape.Box, cp + new Vector3(0f, 0.06f, 0f), new Vector3(0.13f, 0.12f, 0.13f), VillageArt.Wood);
+                foreach (var hy in new[] { 0.025f, 0.095f }) PM(g, VillageArt.Shape.Box, cp + new Vector3(0f, hy, 0f), new Vector3(0.135f, 0.012f, 0.135f), steelDark);
+                PM(g, VillageArt.Shape.Box, cp + new Vector3(0f, 0.135f, 0f), new Vector3(0.1f, 0.025f, 0.05f), bar);
             }
             VillageArt.EmbellishPublic(g, tier, seed);
             return g;
         }
 
         // ---------- Kuleler ----------
-        public static Transform TryBuildTower(Transform parent, TowerType t, int level, bool damaged, Vector3 pos)
-        {
-            if (!ModelLibrary.Available) return null;
-            int tier = VillageArt.Tier(level);
-            var root = VillageArt.Group(parent, t.ToString(), pos);
-            var g = VillageArt.Group(root, "model", Vector3.zero, 0f, 0.5f);
-            float y = 0f;
-            // ilk seviyeler (Sv1-4) tahta görünür (kullanıcı isteği 08.12.2026); Sv5'ten sonra taş
-            void Stack(string piece, float height) { var p = C(g, piece, new Vector3(0f, y, 0f)); if (tier == 0 && p != null) Tint(p, new Color(0.6f, 0.4f, 0.22f), 0.85f); y += height; }
-            switch (t)
-            {
-                case TowerType.Wall:
-                    g.localScale = Vector3.one * 0.9f;
-                    C(g, tier >= 1 ? "wall" : "wall-narrow-wood", Vector3.zero);
-                    if (tier >= 3) { C(g, "flag-pennant", new Vector3(0f, 1.31f, 0f)); }
-                    return root;
-                case TowerType.Archer:
-                    Stack("tower-square-base", 1.01f);
-                    for (int i = 0; i < (tier >= 3 ? 2 : 1); i++) Stack("tower-square-mid-windows", 1.01f);
-                    Stack(tier >= 4 ? "tower-square-top-roof-high-windows" : "tower-square-top-roof", 1.0f);
-                    break;
-                case TowerType.Mage:
-                    Stack("tower-hexagon-base", 1.31f);
-                    for (int i = 0; i < 1 + tier / 2; i++) Stack("tower-hexagon-mid", 0.46f);
-                    Stack("tower-hexagon-roof", 0.83f);
-                    break;
-                case TowerType.Elf:
-                    Stack("tower-hexagon-base", 1.31f);
-                    for (int i = 0; i < tier / 2; i++) Stack("tower-hexagon-mid", 0.46f);
-                    Stack("tower-hexagon-top-wood", 0.46f);
-                    Stack("tower-hexagon-roof-secondary", 0.6f);
-                    break;
-                case TowerType.Cannon:
-                    Stack("tower-base", 1.31f);
-                    for (int i = 0; i < tier / 2; i++) Stack("tower-square-mid", 1.01f);
-                    C(g, "siege-ballista", new Vector3(0f, y, 0f), -90f, 0.75f);
-                    y += 0.7f;
-                    break;
-                case TowerType.Ice:
-                    Stack("tower-square-base-color", 1.01f);
-                    for (int i = 0; i < tier / 2; i++) Stack("tower-square-mid-color", 1.01f);
-                    Stack("tower-square-top-color", 0.5f);
-                    for (int i = 0; i < 3 + tier; i++)
-                    {
-                        float a = i * 2.4f;
-                        VillageArt.Part(g, VillageArt.Shape.Cone, new Vector3(Mathf.Cos(a) * 0.22f, y + 0.25f, Mathf.Sin(a) * 0.22f), new Vector3(0.14f, 0.5f, 0.14f), VillageArt.Mat(new Color(0.65f, 0.9f, 1f), 0.95f, 0.4f), new Vector3(Mathf.Sin(a) * 12f, 0f, Mathf.Cos(a) * 12f));
-                    }
-                    y += 0.5f;
-                    break;
-                default: // Şimşek
-                    Stack("tower-hexagon-base", 1.31f);
-                    for (int i = 0; i < 1 + tier / 2; i++) Stack("tower-hexagon-mid", 0.46f);
-                    VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(0f, y + 0.3f, 0f), new Vector3(0.05f, 0.6f, 0.05f), VillageArt.Mat(new Color(0.75f, 0.6f, 0.3f), 0.8f));
-                    var orb = VillageArt.Part(g, VillageArt.Shape.Ball, new Vector3(0f, y + 0.7f, 0f), new Vector3(0.28f, 0.28f, 0.28f), VillageArt.Mat(new Color(0.6f, 0.8f, 1f), 0.9f, 2.5f));
-                    VillageArt.Animate(orb, ArtMotion.Kind.Bob, 3f, 0.04f);
-                    y += 0.9f;
-                    break;
-            }
-            if (tier >= 2) C(g, "flag", new Vector3(0.3f, y - 0.05f, 0.3f));
-            if (damaged) VillageArt.Part(root, VillageArt.Shape.Ball, new Vector3(0.15f, 0.25f, -0.2f), new Vector3(0.18f, 0.1f, 0.15f), VillageArt.StoneDark); // yıkıntı taşı
-            return root;
-        }
-
-        /// <summary>Kenney modelini renklendirir (MaterialPropertyBlock; ortak materyal değişmez) ve modelin ölçülen tepe yüksekliğini (model uzayı) döndürür.</summary>
-        private static float Tint(Transform t, Color c, float strength = 0.55f)
-        {
-            var mpb = new MaterialPropertyBlock();
-            var soft = Color.Lerp(Color.white, c, strength); // doku renkleri tamamen kaybolmasın
-            float top = float.MinValue;
-            foreach (var r in t.GetComponentsInChildren<Renderer>())
-            {
-                r.GetPropertyBlock(mpb);
-                mpb.SetColor("_BaseColor", soft);
-                mpb.SetColor("_Color", soft);
-                r.SetPropertyBlock(mpb);
-                top = Mathf.Max(top, r.bounds.max.y);
-            }
-            // parça yükseklikleri tahmin değil ölçü: tepe süsleri modelin gerçek tepesine oturur
-            return top > float.MinValue ? (top - t.position.y) / Mathf.Max(0.0001f, t.lossyScale.y) : 0f;
-        }
-
         /// <summary>
         /// Elementli Okçu Kulesi (kullanıcı isteği 26.11.2026): her element kendine özgü taş rengi ve tepe:
         /// Ok = balista + altın sancak, Ateş = demir mangal + kor çatlakları, Buz = buz taç + süzülen kristal + sarkıtlar,
@@ -1204,8 +906,8 @@ namespace GameClient
             int tier = VillageArt.Tier(level);
             var root = VillageArt.Group(parent, "Tower_" + e, pos);
             var g = VillageArt.Group(root, "model", Vector3.zero, 0f, 0.5f);
-            float y = 0f;
-            void Stack(string piece, float height) { C(g, piece, new Vector3(0f, y, 0f)); y += height; }
+            if (!MedievalArt.ElementShaft(root, e, tier, damaged, out float shaftTop)) { Object.Destroy(root.gameObject); return null; }
+            float y = shaftTop * 2f; // g yarım ölçekli
             Material M(Color c, float emit = 0f, float smooth = 0.6f) => VillageArt.Mat(c, smooth, emit);
             var iron = M(new Color(0.2f, 0.2f, 0.23f), 0f, 0.5f);
             var copper = M(new Color(0.78f, 0.45f, 0.25f), 0.15f, 0.85f);
@@ -1214,20 +916,14 @@ namespace GameClient
             switch (e)
             {
                 case TowerElement.Arrow:
-                    Stack("tower-hexagon-base", 1.31f);
-                    for (int i = 0; i < 1 + tier / 2; i++) Stack("tower-hexagon-mid", 0.46f);
-                    Stack("tower-hexagon-top-wood", 0.46f);
-                    y = Tint(g, new Color(1f, 0.93f, 0.78f), 0.75f);
-                    C(g, "siege-ballista", new Vector3(0f, y, 0f), 180f, 0.55f);
-                    for (int i = 0; i < 2; i++) // ince altın bantlar
-                        VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(0f, 0.7f + i * 0.75f, 0f), new Vector3(0.9f, 0.025f, 0.9f), gold);
-                    crown = y + 0.5f; y += 0.6f;
+                    var bow = VillageArt.Group(g, "bigBow", new Vector3(0f, y + 0.72f, 0f), 45f); // dev yay ve ok: işareti uzaktan okunur
+                    ModelLibrary.Spawn(bow, "KayKit/Weapons/bow_withString", Vector3.zero, 0f, 1.15f);
+                    ModelLibrary.Spawn(bow, "KayKit/Weapons/arrow_bow", Vector3.zero, 0f, 1.15f);
+                    VillageArt.Animate(bow.gameObject, ArtMotion.Kind.Bob, 2f, 0.04f);
+                    foreach (var qx in new[] { -0.32f, 0.32f }) MedievalArt.M(g, "bucket_arrows", new Vector3(qx, y, 0f), 0f, 1.7f);
+                    crown = y + 0.5f;
                     break;
                 case TowerElement.Fire:
-                    Stack("tower-square-base", 1.01f);
-                    for (int i = 0; i < 1 + tier / 2; i++) Stack("tower-square-mid", 1.01f);
-                    Stack("tower-square-top", 0.5f);
-                    y = Tint(g, new Color(0.72f, 0.42f, 0.36f), 0.75f);
                     // kor çatlakları (dört yüzde parlayan dikey yarıklar)
                     var lava = M(new Color(1f, 0.45f, 0.08f), 2.2f, 0.9f);
                     for (int i = 0; i < 4; i++)
@@ -1243,13 +939,9 @@ namespace GameClient
                     }
                     VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(0f, y + 0.3f, 0f), new Vector3(0.55f, 0.1f, 0.55f), iron);
                     VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(0f, y + 0.36f, 0f), new Vector3(0.45f, 0.03f, 0.45f), M(new Color(1f, 0.55f, 0.12f), 3f, 0.9f));
-                    crown = y + 0.4f; y += 0.5f;
+                    crown = y + 0.4f;
                     break;
                 case TowerElement.Ice:
-                    Stack("tower-square-base", 1.01f);
-                    for (int i = 0; i < 1 + tier / 2; i++) Stack("tower-square-mid-windows", 1.01f);
-                    Stack("tower-square-top", 0.5f);
-                    y = Tint(g, new Color(0.62f, 0.82f, 1f), 0.9f);
                     var ice = M(new Color(0.65f, 0.9f, 1f), 0.6f, 0.95f);
                     for (int i = 0; i < 5 + tier; i++) // buz taç
                     {
@@ -1266,13 +958,9 @@ namespace GameClient
                     VillageArt.Part(crystal, VillageArt.Shape.Pyramid, new Vector3(0f, 0.14f, 0f), new Vector3(0.22f, 0.28f, 0.22f), crystalMat);
                     VillageArt.Part(crystal, VillageArt.Shape.Pyramid, new Vector3(0f, -0.14f, 0f), new Vector3(0.22f, 0.28f, 0.22f), crystalMat, new Vector3(180f, 0f, 0f));
                     VillageArt.Animate(crystal.gameObject, ArtMotion.Kind.Spin, 1.2f);
-                    crown = y + 0.75f; y += 1.1f;
+                    crown = y + 0.75f;
                     break;
                 case TowerElement.Poison:
-                    Stack("tower-hexagon-base", 1.31f);
-                    for (int i = 0; i < 1 + tier / 2; i++) Stack("tower-hexagon-mid", 0.46f);
-                    Stack("tower-hexagon-top", 0.46f);
-                    y = Tint(g, new Color(0.62f, 0.8f, 0.5f), 0.92f);
                     var slime = M(new Color(0.45f, 0.95f, 0.2f), 1.6f, 0.95f);
                     // kazan: gövde, ağız halkası, yeşil sıvı
                     VillageArt.Part(g, VillageArt.Shape.Ball, new Vector3(0f, y + 0.22f, 0f), new Vector3(0.58f, 0.44f, 0.58f), iron);
@@ -1283,13 +971,9 @@ namespace GameClient
                         float a = i * 1.047f + 0.3f;
                         VillageArt.Part(g, VillageArt.Shape.Box, new Vector3(Mathf.Cos(a) * 0.49f, y - 0.25f - (i % 3) * 0.15f, Mathf.Sin(a) * 0.49f), new Vector3(0.05f, 0.3f + (i % 2) * 0.2f, 0.05f), slime, new Vector3(0f, -a * Mathf.Rad2Deg, 0f));
                     }
-                    crown = y + 0.45f; y += 0.55f;
+                    crown = y + 0.45f;
                     break;
                 case TowerElement.Magic:
-                    Stack("tower-hexagon-base", 1.31f);
-                    for (int i = 0; i < 1 + tier / 2; i++) Stack("tower-hexagon-mid", 0.46f);
-                    Stack("tower-hexagon-top", 0.46f);
-                    y = Tint(g, new Color(0.74f, 0.64f, 0.92f), 0.92f);
                     var arcane = M(new Color(0.8f, 0.45f, 1f), 0.9f, 0.95f);
                     var gem = VillageArt.Group(g, "gem", new Vector3(0f, y + 0.8f, 0f));
                     VillageArt.Part(gem, VillageArt.Shape.Pyramid, new Vector3(0f, 0.17f, 0f), new Vector3(0.28f, 0.34f, 0.28f), arcane);
@@ -1308,16 +992,12 @@ namespace GameClient
                         float a = i * 1.047f;
                         VillageArt.Part(g, VillageArt.Shape.Cone, new Vector3(Mathf.Cos(a) * 0.42f, y + 0.12f, Mathf.Sin(a) * 0.42f), new Vector3(0.08f, 0.25f, 0.08f), gold);
                     }
-                    crown = y + 0.8f; y += 1.15f;
+                    crown = y + 0.8f;
                     break;
                 case TowerElement.Ballista:
                 {
                     // Balista Kulesi (kullanıcı isteği 27.11.2026): kare taş kule, demir döner tabla üstünde hedefe dönen dev balista;
                     // atışta kollar ileri fırlar, gövde geri teper, sonra kollar gerilir ve yeni ok yerleşir (BallistaAim)
-                    Stack("tower-square-base", 1.01f);
-                    for (int i = 0; i < 1 + tier / 2; i++) Stack("tower-square-mid", 1.01f);
-                    Stack("tower-square-top", 0.5f);
-                    y = Tint(g, new Color(0.66f, 0.6f, 0.52f), 0.8f);
                     var wood = M(VillageArt.Wood, 0f, 0.3f);
                     var woodD = M(VillageArt.WoodDark, 0f, 0.3f);
                     VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(0f, y + 0.04f, 0f), new Vector3(0.75f, 0.08f, 0.75f), iron); // döner tabla
@@ -1344,31 +1024,18 @@ namespace GameClient
                     foreach (var a in new[] { 0f, 90f }) VillageArt.Part(bolt, VillageArt.Shape.Box, new Vector3(0f, 0f, -0.31f), new Vector3(0.1f, 0.004f, 0.1f), VillageArt.RoofRed, new Vector3(0f, 0f, a)); // tüyler
                     var ba = aim.gameObject.AddComponent<BallistaAim>();
                     ba.Body = body; ba.ArmL = arms[0]; ba.ArmR = arms[1]; ba.StringT = str.transform; ba.Bolt = bolt;
-                    crown = y + 0.55f; y += 0.6f;
+                    crown = y + 0.55f;
                     break;
                 }
                 default: // Şimşek
-                    Stack("tower-hexagon-base", 1.31f);
-                    for (int i = 0; i < 1 + tier / 2; i++) Stack("tower-hexagon-mid", 0.46f);
-                    Stack("tower-hexagon-top", 0.46f);
-                    y = Tint(g, new Color(0.66f, 0.73f, 0.86f), 0.92f);
                     VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(0f, y + 0.45f, 0f), new Vector3(0.09f, 0.9f, 0.09f), copper);
                     for (int i = 0; i < 4; i++) // bobin halkaları (yukarı doğru küçülür)
                         VillageArt.Part(g, VillageArt.Shape.Cyl, new Vector3(0f, y + 0.18f + i * 0.2f, 0f), new Vector3(0.5f - i * 0.09f, 0.05f, 0.5f - i * 0.09f), copper);
                     var orb = VillageArt.Part(g, VillageArt.Shape.Ball, new Vector3(0f, y + 1.02f, 0f), new Vector3(0.3f, 0.3f, 0.3f), M(new Color(0.7f, 0.85f, 1f), 1.4f, 0.95f));
                     VillageArt.Animate(orb, ArtMotion.Kind.Bob, 4f, 0.03f);
-                    crown = y + 1.02f; y += 1.25f;
+                    crown = y + 1.02f;
                     break;
             }
-            // element renginde iki sancak (kule gövdesinin iki yanında): elementi uzaktan tanıtır
-            var bc = VillageArt.ElementColor(e);
-            foreach (var side in new[] { 1f, -1f })
-            {
-                var ban = C(g, "flag-banner-short", new Vector3(0.5f * side, crown * 0.42f, 0f), 90f * side);
-                if (ban != null) Tint(ban, bc, 1f);
-            }
-            if (tier >= 2 && e != TowerElement.Arrow) C(g, "flag", new Vector3(0.3f, y - 0.4f, 0.3f));
-            if (damaged) VillageArt.Part(root, VillageArt.Shape.Ball, new Vector3(0.15f, 0.25f, -0.2f), new Vector3(0.18f, 0.1f, 0.15f), VillageArt.StoneDark);
             top = pos + new Vector3(0f, crown * 0.5f, 0f);
             return root;
         }

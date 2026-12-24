@@ -31,7 +31,27 @@ namespace GameClient.EditorTools
             mi.importCameras = false;
             mi.importLights = false;
             mi.isReadable = false;
+            if (assetPath.Contains("/KayKit/Medieval/")) mi.materialImportMode = ModelImporterMaterialImportMode.None; // malzemeyi MedievalArt verir (pal_*.png)
+            mi.importTangents = ModelImporterTangents.None; // tanjantı dış çizgi kullanıyor (OnPostprocessModel)
         }
+
+        private void OnPreprocessTexture() // çatı renk paletleri: küçük, sıkıştırmasız, mipmap'siz
+        {
+            if (!assetPath.Contains("/KayKit/Medieval/pal_")) return;
+            var ti = (TextureImporter)assetImporter;
+            ti.mipmapEnabled = false;
+            ti.wrapMode = UnityEngine.TextureWrapMode.Clamp;
+            ti.textureCompression = TextureImporterCompression.Uncompressed;
+        }
+
+        private void OnPostprocessModel(UnityEngine.GameObject g)
+        {
+            if (!assetPath.Contains("/ThirdParty/") || assetPath.Contains("/KayKit/Animations/")) return;
+            foreach (var f in g.GetComponentsInChildren<UnityEngine.MeshFilter>(true)) if (f.sharedMesh != null) ToonMesh.Smooth(f.sharedMesh);
+            foreach (var r in g.GetComponentsInChildren<UnityEngine.SkinnedMeshRenderer>(true)) if (r.sharedMesh != null) ToonMesh.Smooth(r.sharedMesh);
+        }
+
+        public override uint GetVersion() => 2; // ayar değişince modeller yeniden içe aktarılsın
     }
 }
 #endif

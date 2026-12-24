@@ -290,15 +290,18 @@ namespace GameClient
         {
             if (dynRoot != null) Destroy(dynRoot.gameObject);
             dynRoot = null;
-            soldierViews.Clear(); soldierBars.Clear(); soldierBarFills.Clear(); soldierBarColor.Clear(); soldierOff.Clear(); simPrevPos.Clear(); soldierRigs.Clear(); soldierBarH.Clear(); soldierVel.Clear(); fxs.Clear(); soldierStatus.Clear(); soldierNextFx.Clear(); soldierPrevAttacks.Clear(); soldierDir.Clear(); soldierSep.Clear(); soldierDisp.Clear(); barViews.Clear(); barFills.Clear(); soldierPrev.Clear(); shots.Clear();
+            soldierViews.Clear(); soldierBars.Clear(); soldierBarFills.Clear(); soldierBarColor.Clear(); soldierOff.Clear(); simPrevPos.Clear(); soldierRigs.Clear(); soldierBarH.Clear(); soldierVel.Clear(); soldierStatus.Clear(); soldierNextFx.Clear(); soldierPrevAttacks.Clear(); soldierDir.Clear(); soldierSep.Clear(); soldierDisp.Clear(); barViews.Clear(); barFills.Clear(); soldierPrev.Clear(); shots.Clear();
             towerPrevCd = null; structPrevAlive = null;
             soldierDeathT.Clear(); soldierDeathRot.Clear(); soldierDeathScale.Clear();
+            soldierDeathPos.Clear(); later.Clear();
             structFx.Clear();
             deployZone = null; // DynRoot ile birlikte silindi
         }
 
-        private sealed class Shot { public Transform T; public Vector3 A, B; public float T0, Dur, Arc = 0.35f, HitSize, TrailSize, NextTrail; public Color HitColor, Trail; public bool Spin; public System.Action<Vector3> OnHit; public PixelFxPlayer Px; public ParticleSystem TrailPs; }
-        private sealed class Fx { public Transform T; public float T0, Dur, Size; public Vector3 Vel; public bool Fixed; }
+        private sealed class Shot { public Transform T; public Vector3 A, B; public float T0, Dur, Arc = 0.35f; public bool Spin; public System.Action<Vector3> OnHit; public ParticleSystem TrailPs; }
+        // gecikmeli efektler (vuruş, silahın hedefe değdiği anda görünür)
+        private readonly List<(float At, System.Action Do)> later = new List<(float, System.Action)>();
+        private void After(float delay, System.Action act) { if (delay <= 0f) act(); else later.Add((Time.time + delay, act)); }
 
         // asker durum görselleri: can çubuğunun üstünde simgeler (yanma, donma, zehir, zayıflama) + ayakta buz halkası
         private readonly List<Transform[]> soldierStatus = new List<Transform[]>();
@@ -306,7 +309,7 @@ namespace GameClient
 
         private Transform[] MakeStatusIcons(Transform bar, Transform root)
         {
-            var icons = new Transform[9]; // 0-4 ilkel simgeler, 5-8 piksel katmanlar (gerektiğinde oluşur)
+            var icons = new Transform[5];
             var holder = VillageArt.Group(bar, "status", new Vector3(0f, 0.13f, 0f), 0f, 1.6f); // okunabilir boy
             icons[0] = VillageArt.Group(holder, "burn", new Vector3(-0.15f, 0f, 0f));
             VillageArt.Part(icons[0], VillageArt.Shape.Cone, Vector3.zero, new Vector3(0.06f, 0.09f, 0.06f), VillageArt.Mat(new Color(1f, 0.45f, 0.08f), 0.9f, 2.5f));
@@ -330,116 +333,21 @@ namespace GameClient
             int tick = sim.Tick;
             bool burn = tick < s.BurnUntil, poison = tick < s.PoisonUntil, weak = tick < s.WeakUntil, slow = tick < s.SlowUntil;
             int stacks = tick < s.FreezeUntil ? s.FreezeStacks : 0;
-            bool px = PixelFxSheet.Get("burning") != null; // piksel efektler varsa ilkel simge/kıvılcım yerine onlar
-            Show(ic[0], burn && !px); Show(ic[1], (slow || stacks > 0) && !px); Show(ic[2], poison && !px); Show(ic[3], weak && !px);
+            Show(ic[0], burn); Show(ic[1], slow || stacks > 0); Show(ic[2], poison); Show(ic[3], weak);
             if (stacks > 0) ic[1].localScale = Vector3.one * (0.8f + 0.15f * stacks); // donma yığını büyüdükçe simge büyür
             Show(ic[4], slow);
             if (slow) ic[4].position = new Vector3(pos.x, (s.Flying ? pos.y - 0.05f : 0.03f), pos.z);
-            if (px)
+            if ((burn || poison || slow) && Time.time >= soldierNextFx[i])
             {
-                float h = soldierBarH[i];
-                StatusPx(ic, 5, "burning", burn, pos + new Vector3(0f, h * 0.35f, 0f), 110f);
-                StatusPx(ic, 6, stacks > 0 ? "frozen" : "slowed", stacks > 0 || slow, pos + new Vector3(0f, h * 0.3f, 0f), stacks > 0 ? 125f - 6f * stacks : 135f);
-                StatusPx(ic, 7, "poisoned", poison, pos + new Vector3(0f, h * 0.3f, 0f), 120f);
-                StatusPx(ic, 8, "cursed", weak, pos + new Vector3(0.12f, h + 0.05f, 0f), 180f);
-                return;
-            }
-            if ((burn || poison) && Time.time >= soldierNextFx[i])
-            {
-                soldierNextFx[i] = Time.time + (burn ? 0.12f : 0.22f);
-                var jitter = new Vector3(Random.Range(-0.08f, 0.08f), 0.15f + Random.Range(0f, 0.25f), Random.Range(-0.08f, 0.08f));
-                var c = burn ? (Random.value < 0.5f ? new Color(1f, 0.55f, 0.1f) : new Color(1f, 0.85f, 0.3f)) : new Color(0.45f, 0.95f, 0.25f);
-                SpawnSpark(pos + jitter, c, burn ? 0.1f : 0.08f, 0f, new Vector3(0f, burn ? 0.9f : 0.5f, 0f), burn ? 0.35f : 0.5f);
+                soldierNextFx[i] = Time.time + (burn ? 0.16f : 0.3f);
+                var e = burn ? TowerElement.Fire : poison ? TowerElement.Poison : TowerElement.Ice;
+                var c = FxKit.Colors(e);
+                var at = pos + new Vector3(Random.Range(-0.12f, 0.12f), Random.Range(0.1f, 0.4f), Random.Range(-0.12f, 0.12f));
+                FxKit.Spark(DynRoot(), FxKit.Bit(e), at, burn ? c.Mid : c.Core, burn ? 0.24f : 0.15f, 0.5f, new Vector3(0f, burn ? 0.7f : 0.35f, 0f));
             }
         }
 
         private static void Show(Transform t, bool on) { if (t != null && t.gameObject.activeSelf != on) t.gameObject.SetActive(on); }
-
-        /// <summary>Asker üstündeki döngülü piksel durum efekti; sayfa ya da boy değişirse yeniden kurulur.</summary>
-        private void StatusPx(Transform[] ic, int k, string sheet, bool on, Vector3 p, float ppu)
-        {
-            if (!on) { Show(ic[k], false); return; }
-            string key = "fx_" + sheet + "_" + (int)ppu;
-            if (ic[k] == null || ic[k].name != key)
-            {
-                if (ic[k] != null) Destroy(ic[k].gameObject);
-                var pl = PixelFxPlayer.Create(sheet, DynRoot(), p, ppu);
-                if (pl == null) return;
-                pl.name = key;
-                ic[k] = pl.transform;
-            }
-            Show(ic[k], true);
-            ic[k].position = p;
-        }
-
-        // ---------- PixelFx (patch-gg/pixelfx, MIT): piksel mermiler ve isabetler; sayfa yoksa eski ilkel efekt ----------
-        private Transform PxShot(string sheet, float ppu, System.Func<Transform> fallback, Color? tint = null)
-        {
-            var pl = PixelFxPlayer.Create(sheet, DynRoot(), Vector3.zero, ppu, false, tint);
-            return pl != null ? pl.transform : fallback();
-        }
-
-        /// <summary>Tek seferlik piksel isabet efekti (delay sn sonra başlar; rate oynatma hızı).</summary>
-        private void PxHit(string sheet, Vector3 p, float ppu, float delay = 0f, float rate = 1f)
-        {
-            var pl = PixelFxPlayer.Create(sheet, DynRoot(), p, ppu, true);
-            if (pl == null) return;
-            var sh = PixelFxSheet.Get(sheet);
-            float r = rate * Mathf.Max(1f, speed);
-            pl.SetSpeed(r);
-            fxs.Add(new Fx { T = pl.transform, T0 = Time.time + delay, Dur = sh.Frames / (float)sh.Fps / r + 0.05f, Size = 1f, Fixed = true });
-            if (delay > 0f) pl.gameObject.SetActive(false);
-        }
-
-        /// <summary>Element isabeti: Ateş yanma, Buz donma, Zehir zehir efekti.</summary>
-        private void ElementHit(TowerElement e, Vector3 p, float ppu, float delay = 0f)
-        {
-            string sheet = e == TowerElement.Fire ? "burning" : e == TowerElement.Ice ? "frozen" : e == TowerElement.Poison ? "poisoned" : null;
-            if (sheet != null) PxHit(sheet, p, ppu, delay, 1.6f);
-            if (delay <= 0f && e != TowerElement.None) FxKit.Impact(DynRoot(), e, p, Mathf.Clamp(60f / ppu, 0.4f, 1.2f), Mathf.Max(1f, speed));
-        }
-
-        /// <summary>Mermi yönünün ekrandaki açısı (piksel sprite kameraya bakar; burnu uçuş yönüne döner).</summary>
-        private float ScreenAngle(Vector3 p, Vector3 v)
-        {
-            var a = cam.WorldToScreenPoint(p); var b = cam.WorldToScreenPoint(p + v.normalized * 0.3f);
-            return Mathf.Atan2(b.y - a.y, b.x - a.x) * Mathf.Rad2Deg;
-        }
-
-        /// <summary>Yıldırım: iki nokta arasında zikzak parlak çizgi (kısa süre).</summary>
-        private void Bolt(Vector3 a, Vector3 b, Color c)
-        {
-            var g = VillageArt.Group(DynRoot(), "bolt", Vector3.zero);
-            const int segs = 5;
-            var prev = a;
-            for (int k = 1; k <= segs; k++)
-            {
-                var next = Vector3.Lerp(a, b, k / (float)segs);
-                if (k < segs) next += new Vector3(Random.Range(-0.08f, 0.08f), Random.Range(-0.08f, 0.08f), Random.Range(-0.08f, 0.08f));
-                var mid = (prev + next) * 0.5f;
-                float len = Vector3.Distance(prev, next);
-                if (len > 0.001f)
-                {
-                    var seg = VillageArt.Part(g, VillageArt.Shape.Box, mid, new Vector3(0.045f, 0.045f, len), VillageArt.Mat(c, 0.9f, 2.5f));
-                    seg.transform.rotation = Quaternion.LookRotation((next - prev).normalized, Vector3.up);
-                }
-                prev = next;
-            }
-            fxs.Add(new Fx { T = g, T0 = Time.time, Dur = 0.22f, Size = 1f, Fixed = true });
-        }
-
-        /// <summary>Alan patlaması: ortada büyük parlama + çevreye saçılan küçük parçalar.</summary>
-        private void Burst(Vector3 p, Color c, float size, int bits, float radius)
-        {
-            SpawnSpark(p, c, size);
-            for (int k = 0; k < bits; k++)
-            {
-                float a = k * Mathf.PI * 2f / bits + Random.value * 0.5f;
-                var dir = new Vector3(Mathf.Cos(a), 0.35f, Mathf.Sin(a));
-                SpawnSpark(p + dir * 0.05f, Color.Lerp(c, Color.white, 0.2f), size * 0.3f, 0f, dir * (radius / 0.35f), 0.35f);
-            }
-        }
-        private readonly List<Fx> fxs = new List<Fx>();
 
         /// <summary>
         /// Asker vuruşunun görseli (yalnızca görsel; hasar simülasyonda anında işlenmiştir).
@@ -448,10 +356,14 @@ namespace GameClient
         /// </summary>
         private void OnSoldierAttack(SimSoldier s, Vector3 from, float impact)
         {
-            if (s.Type == SoldierType.Healer) // iyileştirme: şifacının çevresinde yükselen yeşil ışıklar
+            if (s.Type == SoldierType.Healer) // iyileştirme: şifacının çevresinde yükselen yeşil artılar
             {
                 for (int k = 0; k < 5; k++)
-                    SpawnSpark(from + new Vector3(Random.Range(-0.5f, 0.5f), 0.2f, Random.Range(-0.5f, 0.5f)), new Color(0.55f, 1f, 0.5f), 0.12f, impact + k * 0.05f, new Vector3(0f, 0.6f, 0f), 0.6f);
+                {
+                    var at = from + new Vector3(Random.Range(-0.5f, 0.5f), 0.2f, Random.Range(-0.5f, 0.5f));
+                    After(impact + k * 0.06f, () => FxKit.Spark(DynRoot(), FxKit.Plus, at, new Color(0.45f, 1f, 0.45f), 0.26f, 0.8f, new Vector3(0f, 0.6f, 0f)));
+                }
+                FxKit.GroundRing(DynRoot(), new Vector3(from.x, 0.05f, from.z), new Color(0.7f, 1f, 0.6f), new Color(0.35f, 0.9f, 0.4f), 1.4f);
                 return;
             }
             if (s.Type == SoldierType.Bomber) return; // patlama ölüm anında çizilir
@@ -466,61 +378,49 @@ namespace GameClient
             float delay = impact; // animasyonun darbe anı (gerçek sn; hız çarpanı animasyona zaten yansıdı)
             if (IsRangedView(s.Type))
             {
-                Transform t; float cellsPerSec, arc; Color hit; float hitSize; bool spin = false; Color trail = Color.clear;
+                Transform t; float cellsPerSec, arc, size = 0.5f; bool spin = false, bow = false;
                 float h = s.Flying ? 0.95f : 0.42f;
                 var ae = s.AtkElement;
-                Color? atint = ae == TowerElement.None ? (Color?)null : Color.Lerp(Color.white, VillageArt.ElementColor(ae), 0.6f);
-                string mageSheet = ae == TowerElement.Ice ? "ice-lance" : ae == TowerElement.Poison ? "poison-shot" : "fireball";
+                var he = s.Type == SoldierType.Mage || s.Type == SoldierType.DragonRider ? (ae == TowerElement.None ? TowerElement.Fire : ae) : ae; // Büyücü/Ejderha elementsizken de alev atar
                 switch (s.Type)
                 {
-                    case SoldierType.Archer: t = PxShot("arrow", 95f, () => VillageArt.Arrow(DynRoot()), atint); cellsPerSec = 4.5f; arc = 0.35f; hit = new Color(1f, 0.85f, 0.5f); hitSize = 0.12f; h = 0.45f; break;
-                    case SoldierType.Crossbowman: t = PxShot("arrow", 85f, () => VillageArt.Arrow(DynRoot()), atint); cellsPerSec = 8f; arc = 0.08f; hit = new Color(1f, 0.8f, 0.4f); hitSize = 0.2f; h = 0.45f; break; // arbalet oku: düz, hızlı
-                    case SoldierType.Mage when ae == TowerElement.Poison: t = ModelArt.PoisonFlask(DynRoot()); cellsPerSec = 2.6f; arc = 0.55f; hit = new Color(0.45f, 0.95f, 0.25f); hitSize = 0.42f; h = 0.55f; spin = true; break; // zehir şişesi fırlatır (approved #158)
-                    case SoldierType.Mage: t = PxShot(mageSheet, 120f, () => VillageArt.Fireball(DynRoot(), 0.2f)); cellsPerSec = 3f; arc = 0.12f; hit = new Color(1f, 0.55f, 0.12f); hitSize = 0.42f; h = 0.55f; trail = new Color(1f, 0.5f, 0.1f); break; // normal boy alev topu
-                    case SoldierType.Fairy: t = PxShot("arcane-orb", 190f, () => VillageArt.MagicOrb(DynRoot(), new Color(1f, 0.5f, 0.85f), 0.14f), new Color(1f, 0.65f, 0.95f)); cellsPerSec = 3.2f; arc = 0.05f; hit = new Color(1f, 0.6f, 0.9f); hitSize = 0.25f; break;
-                    case SoldierType.DragonRider: t = PxShot(ae == TowerElement.None ? "fireball" : mageSheet, 62f, () => VillageArt.Fireball(DynRoot(), 0.42f)); cellsPerSec = 2.6f; arc = 0.05f; hit = new Color(1f, 0.45f, 0.1f); hitSize = 0.85f; h = 0.75f; trail = new Color(1f, 0.4f, 0.05f); break; // büyük ateş topu
-                    default: t = VillageArt.Projectile(DynRoot(), TowerType.Cannon); cellsPerSec = 3.5f; arc = 0.9f; hit = new Color(0.65f, 0.55f, 0.45f); hitSize = 0.45f; spin = true; h = 0.4f; break; // mancınık taşı
+                    case SoldierType.Archer: t = VillageArt.Arrow(DynRoot()); cellsPerSec = 4.5f; arc = 0.35f; h = 0.45f; bow = true; break;
+                    case SoldierType.Crossbowman: t = VillageArt.Arrow(DynRoot()); cellsPerSec = 8f; arc = 0.08f; h = 0.45f; bow = true; break; // arbalet oku: düz, hızlı
+                    case SoldierType.Mage when ae == TowerElement.Poison: t = ModelArt.PoisonFlask(DynRoot()); cellsPerSec = 2.6f; arc = 0.55f; size = 0.7f; h = 0.55f; spin = true; break; // zehir şişesi fırlatır (approved #158)
+                    case SoldierType.Mage: t = VillageArt.Projectile(DynRoot(), he, 0.2f); cellsPerSec = 3f; arc = 0.12f; size = 0.7f; h = 0.55f; break;
+                    case SoldierType.Fairy: t = VillageArt.MagicOrb(DynRoot(), new Color(1f, 0.5f, 0.85f), 0.14f); cellsPerSec = 3.2f; arc = 0.05f; if (he == TowerElement.None) he = TowerElement.Magic; size = 0.45f; break;
+                    case SoldierType.DragonRider: t = VillageArt.Projectile(DynRoot(), he, 0.38f); cellsPerSec = 2.6f; arc = 0.05f; size = 1.1f; h = 0.75f; break; // büyük ateş topu
+                    default: t = VillageArt.Projectile(DynRoot(), TowerElement.None, 0.17f); cellsPerSec = 3.5f; arc = 0.9f; size = 0.8f; spin = true; h = 0.4f; break; // mancınık taşı
                 }
+                if (bow && ae != TowerElement.None) VillageArt.TintElement(t, ae);
+                bool stone = s.Type == SoldierType.Catapult;
                 var a = from + new Vector3(0f, h, 0f);
                 float dist = Vector3.Distance(new Vector3(a.x, 0f, a.z), new Vector3(center.x, 0f, center.z));
-                // isabet: Büyücü/Ejderha alev patlaması, elementli askerde element efekti
-                System.Action<Vector3> onHit = null;
-                var he = s.Type == SoldierType.Mage || s.Type == SoldierType.DragonRider ? (ae == TowerElement.None ? TowerElement.Fire : ae) : ae;
-                if (he != TowerElement.None)
-                {
-                    float ppu = s.Type == SoldierType.DragonRider ? 50f : s.Type == SoldierType.Mage ? 80f : 115f;
-                    var hc = hit; float hs = hitSize;
-                    onHit = q => { SpawnSpark(q, hc, hs); ElementHit(he, q, ppu); };
-                }
-                if (ae != TowerElement.None) hit = VillageArt.ElementColor(ae);
-                shots.Add(new Shot { T = t, A = a, B = center, T0 = Time.time + delay, Dur = Mathf.Max(0.32f, dist / cellsPerSec) / spd, Arc = arc, HitColor = hit, HitSize = hitSize, Spin = spin, Trail = trail, TrailSize = hitSize * 0.35f, OnHit = onHit, Px = t.GetComponent<PixelFxPlayer>(),
-                    TrailPs = ae != TowerElement.None && s.Type != SoldierType.Catapult ? FxKit.Trail(t, ae, 0.6f) : null }); // ateşli ok alev izi, buz oku kıvılcım, zehir damlası
                 t.position = a;
+                shots.Add(new Shot { T = t, A = a, B = center, T0 = Time.time + delay, Dur = Mathf.Max(0.32f, dist / cellsPerSec) / spd, Arc = arc, Spin = spin, TrailPs = stone ? null : FxKit.Trail(t, he, size * 1.2f), // ateşli ok alev izi, buz oku kristal, zehir damlası
+                    OnHit = q => { FxKit.Impact(DynRoot(), he, q, size, spd); if (stone) { FxKit.DeployPuff(DynRoot(), q); Shake(0.03f, 0.12f); } } });
                 t.gameObject.SetActive(false);
             }
             else
             {
                 // vurulan nokta: yapının askere bakan yüzü
+                bool giant = s.Type == SoldierType.Giant, ram = s.Type == SoldierType.Ram;
                 var dir = new Vector3(from.x - center.x, 0f, from.z - center.z);
                 var p = center + (dir.sqrMagnitude > 0.0001f ? dir.normalized * (tower ? 0.28f : 0.36f) : Vector3.zero);
-                p.y = s.Type == SoldierType.Giant ? 0.5f : 0.32f;
-                var col = s.Type == SoldierType.Giant ? new Color(1f, 0.75f, 0.35f) : new Color(1f, 0.95f, 0.65f);
-                SpawnSpark(p, col, s.Type == SoldierType.Giant ? 0.38f : 0.2f, delay);
-                if (s.AtkElement != TowerElement.None) ElementHit(s.AtkElement, p, 120f, delay); // elementli silah
+                p.y = giant ? 0.5f : 0.32f;
+                var e = s.AtkElement;
+                After(delay, () =>
+                {
+                    FxKit.Spark(DynRoot(), FxKit.Blast, p, giant || ram ? new Color(1f, 0.75f, 0.25f) : new Color(1f, 0.96f, 0.7f), giant || ram ? 0.8f : 0.4f, 0.22f);
+                    if (giant) Shake(0.03f, 0.1f);
+                    if (e != TowerElement.None) FxKit.Impact(DynRoot(), e, p, 0.45f, spd); // elementli silah
+                });
             }
         }
 
         private static bool IsRangedView(SoldierType t) =>
             t == SoldierType.Archer || t == SoldierType.Mage || t == SoldierType.Fairy || t == SoldierType.Catapult || t == SoldierType.DragonRider || t == SoldierType.Crossbowman;
 
-        private void SpawnSpark(Vector3 pos, Color c, float size, float delay = 0f, Vector3 vel = default, float dur = 0.28f)
-        {
-            var g = VillageArt.Group(DynRoot(), "spark", pos);
-            VillageArt.Part(g, VillageArt.Shape.Ball, Vector3.zero, Vector3.one, VillageArt.Mat(c, 0.9f, 2.2f));
-            g.localScale = Vector3.one * size * 0.4f;
-            g.gameObject.SetActive(delay <= 0f);
-            fxs.Add(new Fx { T = g, T0 = Time.time + delay, Dur = dur, Size = size, Vel = vel });
-        }
         private readonly List<Shot> shots = new List<Shot>();
         private readonly List<Vector3> soldierPrev = new List<Vector3>();
         private readonly List<Transform> barFills = new List<Transform>();
@@ -568,10 +468,13 @@ namespace GameClient
                 var s = sim.Soldiers[i];
                 var t = soldierViews[i];
                 if (t.gameObject.activeSelf && !s.Alive && s.Type == SoldierType.Bomber && s.AttackCount > 0)
-                    Burst(t.position + new Vector3(0f, 0.25f, 0f), new Color(1f, 0.5f, 0.1f), 1.1f, 10, 0.9f); // bombacı patladı
+                {
+                    FxKit.Impact(DynRoot(), TowerElement.Fire, t.position + new Vector3(0f, 0.25f, 0f), 1.1f, Mathf.Max(1f, speed)); // bombacı patladı
+                    Shake(0.06f, 0.2f);
+                }
                 if (s.Alive && !t.gameObject.activeSelf) t.gameObject.SetActive(true);
                 if (soldierBars[i].gameObject.activeSelf != s.Alive) soldierBars[i].gameObject.SetActive(s.Alive);
-                if (!s.Alive) { for (int k = 4; k < 9; k++) Show(soldierStatus[i][k], false); SoldierDying(i, t, s); continue; } // devrilir, kaybolur
+                if (!s.Alive) { Show(soldierStatus[i][4], false); SoldierDying(i, t, s); continue; } // savrulur, kaybolur
                 // ara konum: önceki adım → şimdiki adım, kalan süre oranında
                 float alpha = sim.Finished ? 1f : Mathf.Clamp01(tickAcc / SimTickSeconds);
                 var prevSim = i < simPrevPos.Count ? simPrevPos[i] : new Vector2(s.X, s.Y);
@@ -683,8 +586,7 @@ namespace GameClient
                 if (!sh.T.gameObject.activeSelf) sh.T.gameObject.SetActive(true);
                 if (a >= 1f)
                 {
-                    if (sh.OnHit != null) sh.OnHit(sh.B);
-                    else if (sh.HitColor.a > 0f) SpawnSpark(sh.B, sh.HitColor, sh.HitSize);
+                    sh.OnHit(sh.B);
                     FxKit.TrailStop(sh.TrailPs); // iz mermiden ayrılır, sönerek kaybolur
                     Destroy(sh.T.gameObject); shots.RemoveAt(i); continue;
                 }
@@ -694,29 +596,12 @@ namespace GameClient
                 var vel = (sh.B - sh.A) + new Vector3(0f, Mathf.Cos(a * Mathf.PI) * Mathf.PI * arc, 0f);
                 sh.T.position = pos;
                 if (vel.sqrMagnitude > 0.0001f) sh.T.rotation = Quaternion.LookRotation(vel.normalized, Vector3.up);
-                if (sh.Px != null) sh.Px.SetScreenAngle(ScreenAngle(pos, vel));
-                else if (sh.Spin) sh.T.Rotate(0f, 0f, Time.time * 720f % 360f, Space.Self);
-                if (sh.Trail.a > 0f)
-                {
-                    sh.T.localScale = Vector3.one * (1f + Mathf.Sin(Time.time * 40f + i) * 0.08f); // alev titremesi
-                    if (Time.time >= sh.NextTrail) { sh.NextTrail = Time.time + 0.035f; SpawnSpark(pos - vel.normalized * sh.TrailSize, sh.Trail, sh.TrailSize); }
-                }
+                if (sh.Spin) sh.T.Rotate(Time.time * 720f % 360f, 0f, 0f, Space.Self);
+                else sh.T.Rotate(0f, 0f, Time.time * 400f % 360f, Space.Self); // uçarken burgu gibi döner
             }
 
-            // vuruş kıvılcımları (gecikmeli başlar, büyüyüp söner)
-            for (int i = fxs.Count - 1; i >= 0; i--)
-            {
-                var f = fxs[i];
-                if (f.T == null) { fxs.RemoveAt(i); continue; }
-                float a = (Time.time - f.T0) / f.Dur;
-                if (a < 0f) { if (f.T.gameObject.activeSelf) f.T.gameObject.SetActive(false); continue; }
-                if (a >= 1f) { Destroy(f.T.gameObject); fxs.RemoveAt(i); continue; }
-                if (!f.T.gameObject.activeSelf) f.T.gameObject.SetActive(true);
-                if (f.Fixed) continue; // yıldırım: ölçeklenmez, süre bitince silinir
-                if (f.Vel != Vector3.zero) f.T.position += f.Vel * Time.deltaTime;
-                float k = Mathf.Sin(Mathf.Min(1f, a * 1.6f) * Mathf.PI * 0.5f) * (1f - a * a);
-                f.T.localScale = Vector3.one * (f.Size * (0.4f + k));
-            }
+            for (int i = later.Count - 1; i >= 0; i--)
+                if (Time.time >= later[i].At) { var act = later[i].Do; later.RemoveAt(i); act(); }
         }
 
         /// <summary>
@@ -775,7 +660,7 @@ namespace GameClient
             {
                 Sfx.Play(Sfx.Id.Zap, 0.55f);
                 FxKit.Muzzle(DynRoot(), e, a, b - a, spd, 0.8f);
-                FxKit.Lightning(DynRoot(), a, b, col); FxKit.Impact(DynRoot(), e, b, 0.8f, spd);
+                FxKit.Lightning(DynRoot(), a, b); FxKit.Impact(DynRoot(), e, b, 0.8f, spd);
                 // zincir: hedefin 2 hücre yakınındaki en yakın 2 asker (simülasyondaki sıçramanın görsel karşılığı)
                 var hit = new HashSet<int> { best.Id };
                 var cur = best; var curPos = b;
@@ -790,25 +675,25 @@ namespace GameClient
                     }
                     if (next == null) break;
                     var np = new Vector3(next.X / 1000f, next.Flying ? 1.0f : 0.25f, next.Y / 1000f);
-                    FxKit.Lightning(DynRoot(), curPos, np, col, 0.18f); FxKit.Impact(DynRoot(), e, np, 0.5f, spd);
+                    FxKit.Lightning(DynRoot(), curPos, np, 0.18f); FxKit.Impact(DynRoot(), e, np, 0.5f, spd);
                     hit.Add(next.Id); cur = next; curPos = np;
                 }
                 return;
             }
-            Transform t; float cellsPerSec = 7f, arc = 0.2f; Color trail = Color.clear; System.Action<Vector3> onHit;
+            Transform t; float cellsPerSec, arc; System.Action<Vector3> onHit;
             switch (e)
             {
                 case TowerElement.Fire:
                     Sfx.Play(Sfx.Id.Fire, 0.6f);
-                    t = PxShot("fireball", 105f, () => VillageArt.Fireball(DynRoot(), 0.22f)); cellsPerSec = 3.5f; arc = 0.35f;
-                    onHit = p => { FxKit.Impact(DynRoot(), e, p, 1.1f, spd); PxHit("burning", p, 70f, 0.05f, 1.4f); Shake(0.05f, 0.18f); }; break; // alan 1,2 hücre
+                    t = VillageArt.Projectile(DynRoot(), e, 0.24f); cellsPerSec = 3.5f; arc = 0.35f;
+                    onHit = p => { FxKit.Impact(DynRoot(), e, p, 1.1f, spd); Shake(0.05f, 0.18f); }; break; // alan 1,2 hücre
                 case TowerElement.Ice:
                     Sfx.Play(Sfx.Id.Ice, 0.5f);
-                    t = PxShot("ice-lance", 140f, () => VillageArt.Projectile(DynRoot(), TowerType.Ice)); cellsPerSec = 8f; arc = 0.1f;
+                    t = VillageArt.Projectile(DynRoot(), e, 0.2f); cellsPerSec = 8f; arc = 0.1f;
                     onHit = p => FxKit.Impact(DynRoot(), e, p, 0.8f, spd); break;
                 case TowerElement.Poison:
                     Sfx.Play(Sfx.Id.Poison, 0.5f);
-                    t = PxShot("poison-shot", 125f, () => VillageArt.MagicOrb(DynRoot(), col, 0.12f)); cellsPerSec = 5f; arc = 0.25f;
+                    t = VillageArt.Projectile(DynRoot(), e, 0.17f); cellsPerSec = 5f; arc = 0.25f;
                     onHit = p => FxKit.Impact(DynRoot(), e, p, 0.85f, spd); break;
                 case TowerElement.Ballista:
                 {
@@ -816,18 +701,18 @@ namespace GameClient
                     if (towerViews.TryGetValue(tower.Pos, out var bv) && bv != null)
                         bv.GetComponentInChildren<BallistaAim>()?.Fire(ContentCatalog.TowerFor(tower.TowerType, tower.Element, tower.Science).IntervalTicks * SimTickSeconds / spd);
                     Sfx.Play(Sfx.Id.Bolt, 0.75f);
-                    t = VillageArt.Arrow(DynRoot()); t.localScale = Vector3.one * 3.2f; cellsPerSec = 10f; arc = 0.04f; trail = new Color(1f, 0.93f, 0.75f, 0.9f); // iri ok + açık iz: uzaktan seçilsin
+                    t = VillageArt.Arrow(DynRoot()); t.localScale = Vector3.one * 3.2f; cellsPerSec = 10f; arc = 0.04f; // iri ok + açık iz: uzaktan seçilsin
                     onHit = p => { FxKit.Impact(DynRoot(), e, p, 1.0f, spd); Shake(0.04f, 0.12f); };
                     break;
                 }
                 case TowerElement.Magic:
                     Sfx.Play(Sfx.Id.Magic, 0.5f);
-                    t = PxShot("arcane-orb", 160f, () => VillageArt.MagicOrb(DynRoot(), col, 0.15f)); cellsPerSec = 5.5f; arc = 0.15f;
+                    t = VillageArt.Projectile(DynRoot(), e, 0.18f); cellsPerSec = 5.5f; arc = 0.15f;
                     onHit = p => FxKit.Impact(DynRoot(), e, p, 0.8f, spd); break;
                 default: // elementsiz ve Ok
                 {
                     Sfx.Play(Sfx.Id.Arrow, 0.45f);
-                    t = PxShot("arrow", 95f, () => VillageArt.Arrow(DynRoot()), e == TowerElement.Arrow ? new Color(1f, 0.95f, 0.7f) : (Color?)null); cellsPerSec = 9f; arc = 0.25f;
+                    t = VillageArt.Arrow(DynRoot()); cellsPerSec = 9f; arc = 0.25f;
                     // kritik: simülasyondaki deterministik formülün aynısı (atış bir önceki adımda oldu)
                     var def = ContentCatalog.TowerFor(tower.TowerType, tower.Element, tower.Science);
                     bool crit = def.CritPct > 0 && ((sim.Tick - 1) * 31 + tower.Id * 17 + best.Id * 7) % 100 < def.CritPct;
@@ -838,8 +723,8 @@ namespace GameClient
             }
             t.position = a;
             FxKit.Muzzle(DynRoot(), e, a, b - a, spd, e == TowerElement.Fire ? 1.1f : 0.75f); // atış parlaması
-            shots.Add(new Shot { T = t, A = a, B = b, T0 = Time.time, Dur = Mathf.Max(0.12f, dist / cellsPerSec) / spd, Arc = arc, Trail = trail, TrailSize = 0.08f, OnHit = onHit, Px = t.GetComponent<PixelFxPlayer>(),
-                TrailPs = FxKit.Trail(t, e, e == TowerElement.Fire ? 1.3f : 1f) });
+            shots.Add(new Shot { T = t, A = a, B = b, T0 = Time.time, Dur = Mathf.Max(0.12f, dist / cellsPerSec) / spd, Arc = arc, OnHit = onHit,
+                TrailPs = FxKit.Trail(t, e, e == TowerElement.Ballista ? 2.6f : e == TowerElement.Fire ? 1.3f : 1f) });
         }
 
         private void HandleBattleInput(Vector2 pos, bool down, bool held, bool pinching)

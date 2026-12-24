@@ -15,6 +15,7 @@ namespace GameClient
         private static Volume vol;
         private static Camera cam;
         private static Light sun;
+        private static RenderObjectsPass ink; // dış çizgiler tek geçişte: nesne başına durum değişimi olmaz (Toon.shader "Ink")
 
         public static bool High
         {
@@ -26,6 +27,14 @@ namespace GameClient
         {
             cam = c; sun = s;
             DayCycle.Setup(c, s); // gerçek saate göre şafak / gündüz / gün batımı / gece
+            if (ink == null)
+            {
+                ink = new RenderObjectsPass("Ink", RenderPassEvent.AfterRenderingOpaques, new[] { "Ink" }, RenderQueueType.Opaque, -1, new RenderObjects.CustomCameraSettings());
+                RenderPipelineManager.beginCameraRendering += (_, k) =>
+                {
+                    if (High || k.targetTexture != null) k.GetUniversalAdditionalCameraData().scriptableRenderer.EnqueuePass(ink); // düşük grafikte yalnız kart resimlerinde çizgi
+                };
+            }
             if (vol == null)
             {
                 var go = new GameObject("PostFx");

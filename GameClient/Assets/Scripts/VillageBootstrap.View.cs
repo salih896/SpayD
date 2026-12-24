@@ -120,7 +120,7 @@ namespace GameClient
                                 PopPlaced(p, bT);
                                 if (bT != null) FxKit.BuildingIdle(bT, bt, c, ModelLibrary.WorldHeight(bT), bl); // baca dumanı, pırıltı, kıvılcım...
                                 if (bT != null && DayCycle.Night > 0.5f) FxKit.NightGlow(bT, c + new Vector3(0f, ModelLibrary.WorldHeight(bT) * 0.45f, -0.3f)); // gece pencere ışığı
-                                if (sim == null && g.IsUpgrading(JobKind.Building, p, SoldierType.Swordsman)) FxKit.Construction(viewRoot, c); // inşaat sürüyor
+                                if (sim == null && g.IsUpgrading(JobKind.Building, p, SoldierType.Swordsman)) { MedievalArt.Scaffold(viewRoot, c); FxKit.Construction(viewRoot, c); } // inşaat sürüyor
                             }
                             break;
                         case CellKind.Tower:
@@ -162,7 +162,7 @@ namespace GameClient
                                 if (sim != null && towerT != null && view.Hidden.Contains(p) && !revealed.Contains(p)) { towerT.gameObject.SetActive(false); break; } // ilk atışına kadar görünmez (approved #172)
                                 if (sim != null && towerT != null) towerT.gameObject.AddComponent<KickAnim>(); // savaşta geri teper (birleştirilmez)
                                 if (ts != null && ts.DefElement != TowerElement.None) FxKit.DefenseAura(towerT, ts.DefElement, c, ts.Type == TowerType.Wall ? 0.5f : 0.42f);
-                                if (sim == null && (g.IsUpgrading(JobKind.Tower, p, SoldierType.Swordsman) || g.IsUpgrading(JobKind.TowerElement, p, SoldierType.Swordsman))) FxKit.Construction(viewRoot, c);
+                                if (sim == null && (g.IsUpgrading(JobKind.Tower, p, SoldierType.Swordsman) || g.IsUpgrading(JobKind.TowerElement, p, SoldierType.Swordsman))) { MedievalArt.Scaffold(viewRoot, c); FxKit.Construction(viewRoot, c); }
                             }
                             break;
                     }

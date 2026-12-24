@@ -38,6 +38,7 @@ namespace GameClient
             ball = MakeLowSphere(10, 7); // 768 yerine ~120 üçgen (low-poly stile de uygun; mobil performans)
             capsule = PrimMesh(PrimitiveType.Capsule);
             cone = MakeCone(12); roof = MakeRoof(); pyramid = MakePyramid();
+            foreach (var m in new[] { cube, cyl, ball, capsule, cone, roof, pyramid }) ToonMesh.Smooth(m); // çizgi film dış çizgisi
             grassTex = NoiseTex(64, 0.82f, 1.08f, 11);
             dirtTex = NoiseTex(64, 0.75f, 1.12f, 23);
         }
@@ -72,7 +73,7 @@ namespace GameClient
         private static Mesh PrimMesh(PrimitiveType t)
         {
             var go = GameObject.CreatePrimitive(t);
-            var m = go.GetComponent<MeshFilter>().sharedMesh;
+            var m = Object.Instantiate(go.GetComponent<MeshFilter>().sharedMesh); // yerleşik mesh değişmesin (tanjant yazılıyor)
             Object.Destroy(go);
             return m;
         }
@@ -89,7 +90,7 @@ namespace GameClient
             m.SetColor("_BaseColor", c);
             m.color = c;
             if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth);
-            if (tex != null) { m.SetTexture("_BaseMap", tex); m.mainTextureScale = new Vector2(tile, tile); m.SetTextureScale("_BaseMap", new Vector2(tile, tile)); }
+            if (tex != null) { m.SetTexture("_BaseMap", tex); m.mainTextureScale = new Vector2(tile, tile); m.SetTextureScale("_BaseMap", new Vector2(tile, tile)); m.SetShaderPassEnabled("Ink", false); } // dokulu = zemin: dış çizgi yok
             if (emit > 0f)
             {
                 m.EnableKeyword("_EMISSION");
@@ -250,6 +251,7 @@ namespace GameClient
         private static void Tree(Transform p, Vector3 pos, float s, int seed)
         {
             bool pine = Rand(seed, 3) < 0.55f;
+            if (MedievalArt.Available) { MedievalArt.M(p, pine ? "tree_single_A" : "tree_single_B", pos, Rand(seed, 6) * 360f, s, Rand(seed, 5) < 0.6f ? "blue" : "pink"); return; }
             Part(p, Shape.Cyl, pos + new Vector3(0, 0.12f * s, 0), new Vector3(0.08f, 0.24f, 0.08f) * s, WoodDark);
             if (pine)
             {
@@ -302,8 +304,8 @@ namespace GameClient
             if (tier >= 1) Part(g, Shape.Box, new Vector3(0, 0.015f, 0), new Vector3(0.82f, 0.03f, 0.72f), StoneLight);
             if (tier >= 2)
             {
-                Part(g, Shape.Cyl, new Vector3(-0.36f, 0.12f, -0.32f), new Vector3(0.03f, 0.24f, 0.03f), WoodDark);
-                var lamp = Part(g, Shape.Ball, new Vector3(-0.36f, 0.26f, -0.32f), new Vector3(0.06f, 0.06f, 0.06f), Mat(new Color(1f, 0.8f, 0.4f), 0.4f, 1.8f));
+                Part(g, Shape.Cyl, new Vector3(0.42f, 0.12f, -0.4f), new Vector3(0.03f, 0.24f, 0.03f), WoodDark); // sağ köşe: ön yüzü kapatmaz
+                var lamp = Part(g, Shape.Ball, new Vector3(0.42f, 0.26f, -0.4f), new Vector3(0.06f, 0.06f, 0.06f), Mat(new Color(1f, 0.8f, 0.4f), 0.4f, 1.8f));
                 Animate(lamp, ArtMotion.Kind.Bob, 3f, 0.004f, seed);
             }
             if (tier >= 3)
@@ -339,7 +341,8 @@ namespace GameClient
             foreach (var sgn in new[] { -1f, 1f })
             {
                 var wing = Group(root, "wing", new Vector3(0.03f * sgn * k, height * 0.6f, -0.05f * k));
-                Part(wing, Shape.Ball, new Vector3(0.12f * sgn * k, 0.02f * k, 0), new Vector3(0.22f * k, 0.16f * k, 0.02f), Mat(new Color(0.62f, 0.84f, 1f), 0.9f, 0.25f));
+                Part(wing, Shape.Ball, new Vector3(0.17f * sgn * k, 0.07f * k, 0), new Vector3(0.32f * k, 0.19f * k, 0.02f), Mat(new Color(0.55f, 0.95f, 1f), 0.9f, 0.45f), new Vector3(0f, 0f, sgn * 24f));
+                Part(wing, Shape.Ball, new Vector3(0.12f * sgn * k, -0.07f * k, 0), new Vector3(0.22f * k, 0.13f * k, 0.02f), Mat(new Color(1f, 0.7f, 0.95f), 0.9f, 0.45f), new Vector3(0f, 0f, -sgn * 24f));
                 Animate(wing.gameObject, ArtMotion.Kind.Flap, 18f, 35f * sgn);
             }
         }
@@ -462,7 +465,7 @@ namespace GameClient
         public static Transform BuildTower(Transform parent, TowerType t, int level, bool damaged, Vector3 pos)
         {
             if (t == TowerType.Wall) return BuildWallSegment(parent, pos, level, damaged, null, true); // köyde komşulara bağlanır (View)
-            var model = ModelArt.TryBuildTower(parent, t, level, damaged, pos);
+            var model = MedievalArt.TryTower(parent, t, level, damaged, pos);
             if (model != null) return model;
             int tier = Tier(level);
             float lv = 1f + tier * 0.08f + Mathf.Min(0.1f, (level - 1) * 0.005f);
@@ -546,6 +549,8 @@ namespace GameClient
         public static Transform BuildWallSegment(Transform parent, Vector3 pos, int level, bool damaged, bool[] link, bool alongX)
         {
             int tier = Tier(level);
+            var med = MedievalArt.TryWall(parent, pos, level, damaged, link, alongX);
+            if (med != null) return med;
             var g = Group(parent, "Wall", pos, 0f, 1f);
             bool any = link != null && (link[0] || link[1] || link[2] || link[3]);
             var arms = any ? link : (alongX ? new[] { false, true, false, true } : new[] { true, false, true, false });
@@ -660,9 +665,10 @@ namespace GameClient
         public static void BuildGate(Transform parent, Vector3 c)
         {
             var g = Group(parent, "gate", c + new Vector3(0, 0, -0.42f));
-            foreach (var x in new[] { -0.4f, 0.4f })
+            MedievalArt.GateTowers(g);
+            foreach (var x in new[] { -0.3f, 0.3f })
             {
-                Part(g, Shape.Box, new Vector3(x, 0.32f, 0), new Vector3(0.1f, 0.64f, 0.1f), WoodDark);
+                Part(g, Shape.Box, new Vector3(x, 0.32f, 0), new Vector3(0.07f, 0.64f, 0.07f), WoodDark);
                 var flame = Part(g, Shape.Cone, new Vector3(x, 0.72f, 0), new Vector3(0.07f, 0.12f, 0.07f), Mat(new Color(1f, 0.6f, 0.15f), 0.2f, 2.2f));
                 Animate(flame, ArtMotion.Kind.Bob, 9f, 0.012f, x * 10f);
             }
@@ -778,6 +784,7 @@ namespace GameClient
         public static void BuildRubble(Transform parent, Vector3 c, int seed)
         {
             Part(parent, Shape.Cyl, c + new Vector3(0, 0.015f, 0), new Vector3(0.7f, 0.01f, 0.7f), Mat(new Color(0.18f, 0.15f, 0.13f)));
+            if (MedievalArt.Ruin(parent, c, seed)) return;
             for (int i = 0; i < 6; i++)
                 Part(parent, Shape.Box, c + new Vector3((Rand(seed, i) - 0.5f) * 0.5f, 0.05f, (Rand(seed, i + 6) - 0.5f) * 0.5f),
                     new Vector3(0.12f, 0.08f, 0.1f), Color.Lerp(StoneDark, WoodDark, Rand(seed, i + 2)), new Vector3(Rand(seed, i + 3) * 40f, Rand(seed, i + 4) * 90f, 0));
@@ -969,26 +976,20 @@ namespace GameClient
                 if ((z & 3) == 0) Part(river, Shape.Ball, mid + new Vector3(Rand(z, 401) > 0.5f ? 1.05f : -1.05f, 0.0f, 0f), new Vector3(0.3f, 0.14f, 0.25f), Color.Lerp(StoneDark, Stone, Rand(z, 402)));
                 if ((z % 5) == 2) for (int k = 0; k < 3; k++) Part(river, Shape.Cyl, mid + new Vector3(-1.1f + k * 0.07f, 0.12f, 0.1f * k), new Vector3(0.02f, 0.26f, 0.02f), new Color(0.35f, 0.55f, 0.22f)); // saz
             }
-            var mill = Group(parent, "watermill", new Vector3(RiverX(size * 0.5f, size) - 1.9f, 0f, size * 0.5f));
-            if (ModelLibrary.Available)
-            {
-                ModelLibrary.Spawn(mill, "Kenney/Town/watermill", Vector3.zero, 90f, 0.55f);
-                var wheel = ModelLibrary.Spawn(mill, "Kenney/Town/wheel", new Vector3(0.62f, 0.32f, 0f), 90f, 0.55f);
-                if (wheel != null) Animate(wheel.gameObject, ArtMotion.Kind.Wheel, -0.9f, 0f);
-            }
+            MedievalArt.Watermill(parent, new Vector3(RiverX(size * 0.5f, size) - 1.5f, 0f, size * 0.5f), 90f, 1.5f, "orange");
 
             // ---------- köyün arkasında tarlalar + yel değirmeni ----------
             var farm = Group(parent, "farm", Vector3.zero);
-            var wheat = new Color(0.92f, 0.78f, 0.35f); var crop = new Color(0.45f, 0.68f, 0.3f);
+            var wheat = new Color(1f, 0.76f, 0.24f); var crop = new Color(0.36f, 0.72f, 0.32f);
             for (int row = 0; row < 8; row++)
             {
                 float z = size + 2.3f + row * 0.5f;
                 Part(farm, Shape.Box, new Vector3(cx - 0.5f, -0.06f, z), new Vector3(size - 3.5f, 0.04f, 0.42f), DirtMat(new Color(0.5f, 0.38f, 0.25f), 3f));
-                var cc = row < 4 ? wheat : crop;
-                for (int k = 0; k < (int)(size - 4); k++)
+                for (float x = 1.1f; x < size - 2.4f; x += row < 4 ? 0.3f : 0.46f) // önde başak demetleri, arkada lahanalar
                 {
-                    var bush = Part(farm, Shape.Ball, new Vector3(1.5f + k, 0.05f, z), new Vector3(1.15f, 0.34f + Rand(row * 31 + k, 5) * 0.14f, 0.36f), Color.Lerp(cc, Color.white, Rand(row * 17 + k, 6) * 0.15f));
-                    if (row < 4) Animate(bush, ArtMotion.Kind.Sway, 1.2f + Rand(k, row) * 0.4f, 0.04f, k * 0.3f + row); // rüzgârda dalgalanan buğday
+                    int q = row * 31 + (int)(x * 10f); float r = Rand(q, 5);
+                    if (row < 4) Part(farm, Shape.Cone, new Vector3(x, 0.12f, z + (r - 0.5f) * 0.08f), new Vector3(0.2f, 0.36f + r * 0.14f, 0.2f), Color.Lerp(wheat, Color.white, Rand(q, 6) * 0.2f));
+                    else Part(farm, Shape.Ball, new Vector3(x, 0.05f, z), new Vector3(0.32f, 0.26f + r * 0.08f, 0.32f), Color.Lerp(crop, Color.white, Rand(q, 6) * 0.2f));
                 }
             }
             // korkuluk
@@ -998,11 +999,7 @@ namespace GameClient
             Part(scare, Shape.Box, new Vector3(0f, 0.42f, 0f), new Vector3(0.18f, 0.2f, 0.1f), new Color(0.65f, 0.3f, 0.2f));
             Part(scare, Shape.Ball, new Vector3(0f, 0.62f, 0f), Vector3.one * 0.13f, new Color(0.9f, 0.75f, 0.45f));
             Part(scare, Shape.Cone, new Vector3(0f, 0.72f, 0f), new Vector3(0.22f, 0.1f, 0.22f), new Color(0.75f, 0.6f, 0.3f));
-            if (ModelLibrary.Available)
-            {
-                var wm = Group(parent, "windmill", new Vector3(-3.4f, 0f, size + 5.2f));
-                ModelLibrary.Spawn(wm, "Kenney/Town/windmill", Vector3.zero, 135f, 0.7f);
-            }
+            MedievalArt.Windmill(parent, new Vector3(-3.4f, 0f, size + 5.2f), -20f, 1.5f, "red");
 
             // saldırı alanı: ezilmiş çimen + iki çadır + sancaklar
             var zone = Group(parent, "attackZone", Vector3.zero);
@@ -1308,18 +1305,27 @@ namespace GameClient
         }
 
         // ---------- Savaş efektleri ----------
-        public static Transform Projectile(Transform parent, TowerType t)
+
+        /// <summary>Element mermisi: alev topu, buz kristali, zehir damlası, büyü küresi; elementsizde taş gülle.</summary>
+        public static Transform Projectile(Transform parent, TowerElement e, float size)
         {
+            if (e == TowerElement.Fire) return Fireball(parent, size);
+            if (e == TowerElement.Magic) return MagicOrb(parent, ElementColor(e), size);
             var g = Group(parent, "shot", Vector3.zero);
-            switch (t)
+            if (e == TowerElement.Ice) // iki ucu sivri kristal
             {
-                case TowerType.Archer: Part(g, Shape.Box, Vector3.zero, new Vector3(0.02f, 0.02f, 0.22f), WoodDark); break;
-                case TowerType.Cannon: Part(g, Shape.Ball, Vector3.zero, new Vector3(0.13f, 0.13f, 0.13f), Mat(new Color(0.12f, 0.12f, 0.13f), 0.5f)); break;
-                case TowerType.Ice: Part(g, Shape.Pyramid, Vector3.zero, new Vector3(0.06f, 0.06f, 0.24f), Mat(new Color(0.6f, 0.95f, 1f), 0.95f, 2.5f), new Vector3(90, 0, 0)); break;
-                case TowerType.Lightning: Part(g, Shape.Box, Vector3.zero, new Vector3(0.03f, 0.03f, 0.5f), Mat(new Color(1f, 0.95f, 0.5f), 0.9f, 3.5f)); break;
-                case TowerType.Mage: Part(g, Shape.Ball, Vector3.zero, new Vector3(0.14f, 0.14f, 0.14f), Mat(new Color(0.8f, 0.45f, 1f), 0.9f, 2.5f)); break;
-                default: Part(g, Shape.Ball, Vector3.zero, new Vector3(0.08f, 0.08f, 0.08f), Mat(new Color(0.4f, 1f, 0.75f), 0.9f, 2.5f)); break;
+                var m = Mat(new Color(0.6f, 0.95f, 1f), 0.95f, 0.8f);
+                Part(g, Shape.Pyramid, new Vector3(0f, 0f, size * 0.7f), new Vector3(size * 0.6f, size * 1.4f, size * 0.6f), m, new Vector3(90f, 0f, 0f));
+                Part(g, Shape.Pyramid, new Vector3(0f, 0f, -size * 0.35f), new Vector3(size * 0.6f, size * 0.7f, size * 0.6f), m, new Vector3(-90f, 0f, 0f));
             }
+            else if (e == TowerElement.Poison) // iri damla + kabarcıklar
+            {
+                var m = Mat(new Color(0.45f, 0.95f, 0.25f), 0.9f, 0.6f);
+                Part(g, Shape.Ball, Vector3.zero, Vector3.one * size, m);
+                Part(g, Shape.Ball, new Vector3(size * 0.45f, size * 0.3f, -size * 0.35f), Vector3.one * size * 0.5f, m);
+                Part(g, Shape.Ball, new Vector3(-size * 0.35f, -size * 0.35f, -size * 0.6f), Vector3.one * size * 0.36f, m);
+            }
+            else Part(g, Shape.Ball, Vector3.zero, Vector3.one * size, Mat(new Color(0.5f, 0.48f, 0.52f), 0.2f));
             return g;
         }
 
