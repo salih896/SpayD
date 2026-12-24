@@ -1757,3 +1757,4 @@ Bu ad kullanılamaz, başka bir ad seç::This name is not allowed, choose anothe
 Uygunsuz ad bildir::Report a bad name
 E-postanı bağla: köyün kaybolmasın::Link your e-mail: keep your village safe
 Oynayarak kullanım koşullarını kabul edersin.::By playing you accept the terms of use.
+Yeniden bağlanılıyor, sonra tekrar Onayla'ya bas::Reconnecting, then tap Confirm again

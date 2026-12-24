@@ -1757,3 +1757,4 @@ Bu ad kullanılamaz, başka bir ad seç::该名字不可用,请换一个
 Uygunsuz ad bildir::举报不当名字
 E-postanı bağla: köyün kaybolmasın::绑定邮箱,保住你的村庄
 Oynayarak kullanım koşullarını kabul edersin.::开始游戏即表示你同意使用条款。
+Yeniden bağlanılıyor, sonra tekrar Onayla'ya bas::正在重新连接，然后再次点击确认

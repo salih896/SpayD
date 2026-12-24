@@ -1757,3 +1757,4 @@ Bu ad kullanılamaz, başka bir ad seç::この名前は使えません。別の
 Uygunsuz ad bildir::不適切な名前を通報
 E-postanı bağla: köyün kaybolmasın::メールを登録して村を守ろう
 Oynayarak kullanım koşullarını kabul edersin.::プレイすると利用規約に同意したことになります。
+Yeniden bağlanılıyor, sonra tekrar Onayla'ya bas::再接続中です。その後もう一度「確認」を押してください

@@ -1757,3 +1757,4 @@ Bu ad kullanılamaz, başka bir ad seç::Dieser Name ist nicht erlaubt, wähle e
 Uygunsuz ad bildir::Namen melden
 E-postanı bağla: köyün kaybolmasın::E-Mail verknüpfen: Dorf sichern
 Oynayarak kullanım koşullarını kabul edersin.::Mit dem Spielen akzeptierst du die Nutzungsbedingungen.
+Yeniden bağlanılıyor, sonra tekrar Onayla'ya bas::Verbindung wird erneuert, dann erneut auf Bestätigen tippen

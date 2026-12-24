@@ -1757,3 +1757,4 @@ Bu ad kullanılamaz, başka bir ad seç::هذا الاسم غير مسموح، �
 Uygunsuz ad bildir::الإبلاغ عن اسم
 E-postanı bağla: köyün kaybolmasın::اربط بريدك: احفظ قريتك
 Oynayarak kullanım koşullarını kabul edersin.::باللعب فإنك توافق على شروط الاستخدام.
+Yeniden bağlanılıyor, sonra tekrar Onayla'ya bas::جار إعادة الاتصال، ثم اضغط تأكيد مرة أخرى

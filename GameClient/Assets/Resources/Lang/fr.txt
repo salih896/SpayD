@@ -1757,3 +1757,4 @@ Bu ad kullanılamaz, başka bir ad seç::Ce nom n'est pas autorisé, choisis-en 
 Uygunsuz ad bildir::Signaler un nom
 E-postanı bağla: köyün kaybolmasın::Associe ton e-mail : garde ton village
 Oynayarak kullanım koşullarını kabul edersin.::En jouant, tu acceptes les conditions d'utilisation.
+Yeniden bağlanılıyor, sonra tekrar Onayla'ya bas::Reconnexion, puis appuie à nouveau sur Confirmer

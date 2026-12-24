@@ -1757,3 +1757,4 @@ Bu ad kullanılamaz, başka bir ad seç::Это имя недоступно, в�
 Uygunsuz ad bildir::Пожаловаться на имя
 E-postanı bağla: köyün kaybolmasın::Привяжи почту: сохрани деревню
 Oynayarak kullanım koşullarını kabul edersin.::Играя, ты принимаешь условия использования.
+Yeniden bağlanılıyor, sonra tekrar Onayla'ya bas::Переподключение, затем снова нажми «Подтвердить»
