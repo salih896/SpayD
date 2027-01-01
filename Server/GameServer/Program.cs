@@ -55,7 +55,7 @@ app.Use((ctx, next) =>
     h["Content-Security-Policy"] = "default-src 'self'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'";
     return next();
 });
-app.UseStaticFiles();
+app.UseStaticFiles(new StaticFileOptions { ContentTypeProvider = new Microsoft.AspNetCore.StaticFiles.FileExtensionContentTypeProvider { Mappings = { [".apk"] = "application/vnd.android.package-archive" } } }); // .apk: ev sunucusundan telefona indirme (Server/pc)
 // istemci işlem zamanını telefon saatiyle değil sunucu saatiyle damgalar (saati ileri/geri telefonda işlemler reddedilmesin)
 app.Use((ctx, next) => { ctx.Response.Headers["X-Server-Time"] = Now(ctx).ToUnixTimeSeconds().ToString(); return next(); });
 await db.Migrate();
