@@ -25,7 +25,7 @@ namespace GameClient
 #else
         // Resources/sunucu.txt (depoya girmez): evdeki bilgisayar sunucusu için derlenen test APK'sı adresi yazmadan bağlanır
         private static string HomeServer { get { var t = Resources.Load<TextAsset>("sunucu"); return t != null ? t.text.Trim() : ""; } }
-        private static string ServerUrl => PlayerPrefs.GetString("srv_url", HomeServer.Length > 0 ? HomeServer : DefaultServerUrl).TrimEnd('/');
+        private static string ServerUrl => PlayerPrefs.GetString("srv_url", DefaultServerUrl).TrimEnd('/');
 #endif
         private string srvUrlEdit; // test araçlarında sunucu adresi (telefon → bilgisayardaki deneme sunucusu)
 
@@ -76,7 +76,15 @@ namespace GameClient
 #if STORE_BUILD
         private static void ReadOnlineFlag() { online = StoreServerUrl.Length > 0; } // adres yoksa çevrim dışı sürüm: oyun "BAĞLANTI YOK" ekranında kilitlenmesin
 #else
-        private static void ReadOnlineFlag() { online = PlayerPrefs.GetInt("online", HomeServer.Length > 0 ? 1 : 0) == 1; }
+        private static void ReadOnlineFlag()
+        {
+            // yeni ev sunucusu adresi bir kez uygulanır: telefonda kalmış eski deneme adresi onu ezmesin, sonradan elle değiştirilebilsin
+            if (HomeServer.Length > 0 && PlayerPrefs.GetString("srv_home", "") != HomeServer)
+            {
+                PlayerPrefs.SetString("srv_home", HomeServer); PlayerPrefs.SetString("srv_url", HomeServer); PlayerPrefs.SetInt("online", 1); PlayerPrefs.Save();
+            }
+            online = PlayerPrefs.GetInt("online", 0) == 1;
+        }
 #endif
 
         /// <summary>Başarılı yerel işlemin satırını sunucu kuyruğuna ekler (çevrimdışı modda hiçbir şey yapmaz).</summary>

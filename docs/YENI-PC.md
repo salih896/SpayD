@@ -30,6 +30,8 @@ Kod GitHub'da buluşur. Bir bilgisayarda işi bitirince Claude'a **"gönder"** d
 - Kurallar: `CLAUDE.md` ve `docs/approved-mechanics.md`. Cevaplar Türkçe ve sade; kullanıcı çoğu zaman telefondan takip eder.
 - **Unity testleri:** `powershell -ExecutionPolicy Bypass -File Tools\ayna-test.ps1` (Editör açıkken de çalışır, `%TEMP%\ksm` aynasını kullanır). Editör kapalıysa `Tools\run-tests.ps1` da olur.
 - **APK:** `powershell -ExecutionPolicy Bypass -File Tools\ayna-apk.ps1` → `GameClient\Builds\Android\`.
+- **"No valid Unity Editor license" / çıkış kodu 198:** çevrim dışı lisans süresi dolmuştur. Unity Hub'ı aç (gerekirse giriş yap), açık kalsın, komutu yeniden çalıştır.
+- **Bilgisayarı oyun sunucusu yapma (100 bot):** `powershell -ExecutionPolicy Bypass -File Server\pc\baslat.ps1`; ayrıntı `Server/README.md`.
 - **APK teslimi:** APK'yı geçmişten bağımsız, tek dosyalık bir commit ile yalnızca `apk-builds` dalına it (Git Bash):
   ```
   blob=$(git hash-object -w GameClient/Builds/Android/KoySavunmasi-0.1.0-1.apk)
