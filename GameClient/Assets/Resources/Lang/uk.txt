@@ -1226,7 +1226,7 @@ Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır::Справж
 Ayarlar > Test araçları > Çevrim içi mod::Налаштування > Інструменти перевірки > Онлайн-режим
 SIRALAMA::РЕЙТИНГ
 Senin sıran::Ваше місце
-GERÇEK RAKİBE SALDIR::АТАКУВАТИ ЖИВОГО СУПЕРНИКА
+RAKİBE SALDIR::АТАКУВАТИ СУПЕРНИКА
 KÖYÜNE SALDIRANLAR::ХТО НА ВАС НАПАДАВ
 Köyün düştü::Село впало
 Savundun::Захищено
@@ -1620,6 +1620,7 @@ Toplandı::Зібрано
 Köy Savunması davet kodum::Мій код запрошення до «Захисту села»
 Bu iş yok::Такої роботи немає
 GERÇEK OYUNCU::СПРАВЖНІЙ ГРАВЕЦЬ
+BOT OYUNCU::ГРАВЕЦЬ-БОТ
 ALIŞTIRMA KÖYÜ::ТРЕНУВАЛЬНЕ СЕЛО
 Gerçek oyuncu bulunamadı::Справжнього гравця не знайдено
 Köy aranıyor...::Шукаємо село...

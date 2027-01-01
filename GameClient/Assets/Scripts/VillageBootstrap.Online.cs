@@ -23,7 +23,9 @@ namespace GameClient
 #if STORE_BUILD
         private static string ServerUrl => StoreServerUrl;
 #else
-        private static string ServerUrl => PlayerPrefs.GetString("srv_url", DefaultServerUrl).TrimEnd('/');
+        // Resources/sunucu.txt (depoya girmez): evdeki bilgisayar sunucusu için derlenen test APK'sı adresi yazmadan bağlanır
+        private static string HomeServer { get { var t = Resources.Load<TextAsset>("sunucu"); return t != null ? t.text.Trim() : ""; } }
+        private static string ServerUrl => PlayerPrefs.GetString("srv_url", HomeServer.Length > 0 ? HomeServer : DefaultServerUrl).TrimEnd('/');
 #endif
         private string srvUrlEdit; // test araçlarında sunucu adresi (telefon → bilgisayardaki deneme sunucusu)
 
@@ -34,12 +36,12 @@ namespace GameClient
         {
             public string error, playerId, secret, token, data, battleId, save;
             public int version, failedAt, targetLevel, difficulty, targetSeed, seed, stars, damagePct;
-            public bool victory, already;
+            public bool victory, already, bot;
             public string target, name, code, email; public int extraLoot, count, rank, level; public bool linked;
             public SrvTop[] top; public SrvRaid[] raids;
         }
-        [Serializable] private class SrvTop { public string name; public int level, trophies; public bool me; }
-        [Serializable] private class SrvRaid { public string id, name, result; public int level; public long at; public bool revenge; }
+        [Serializable] private class SrvTop { public string name; public int level, trophies; public bool me, bot; }
+        [Serializable] private class SrvRaid { public string id, name, result; public int level; public long at; public bool revenge, bot; }
 
         private string srvToken;
         private int srvVersion;
@@ -74,7 +76,7 @@ namespace GameClient
 #if STORE_BUILD
         private static void ReadOnlineFlag() { online = StoreServerUrl.Length > 0; } // adres yoksa çevrim dışı sürüm: oyun "BAĞLANTI YOK" ekranında kilitlenmesin
 #else
-        private static void ReadOnlineFlag() { online = PlayerPrefs.GetInt("online", 0) == 1; }
+        private static void ReadOnlineFlag() { online = PlayerPrefs.GetInt("online", HomeServer.Length > 0 ? 1 : 0) == 1; }
 #endif
 
         /// <summary>Başarılı yerel işlemin satırını sunucu kuyruğuna ekler (çevrimdışı modda hiçbir şey yapmaz).</summary>
@@ -305,7 +307,7 @@ namespace GameClient
             var t = real ? BattleCode.ReadTarget(r.target, r.name) : TargetGenerator.Listed(r.targetLevel, r.difficulty, r.targetSeed);
             if (t == null) { scoutError = "Rakip köy okunamadı"; scoutRetryAt = Time.unscaledTime + 5f; yield break; }
             if (!real) t.PlayerName = OpponentNames[(r.targetSeed & 0x7fffffff) % OpponentNames.Length];
-            scoutT = t; scoutReal = real; scoutError = null;
+            scoutT = t; scoutReal = real; scoutBot = r.bot; scoutError = null;
         }
 
         /// <summary>Savaş bitti: komutlar sunucuya gider, sunucu savaşı baştan oynatıp sonucu yazar; köy sunucudakiyle eşitlenir.</summary>

@@ -11,6 +11,10 @@ Plan: `docs/asama7-sunucu-plani.md`. Oyun kuralları `Core/` klasöründen derle
 - `dotnet run --project Server/GameServer` (Development ortamı)
 - `dotnet test Server` (PostgreSQL açık olmalı)
 
+## Bu bilgisayarı sunucu yapmak (approved #196)
+`powershell -ExecutionPolicy Bypass -File Server/pc/baslat.ps1`: veritabanı, sunucu ve 100 bot oyuncu; aynı Wi-Fi'deki telefon ekranda yazan adresle bağlanır.
+Bot sayısı: `Server/pc/.env` içine `BOTS=100`. Test APK'sı adresi kendiliğinden bilsin: `Tools/ayna-apk.ps1 -Sunucu http://<adres>:5008`.
+
 ## Uçlar
 | Uç | İş |
 |---|---|

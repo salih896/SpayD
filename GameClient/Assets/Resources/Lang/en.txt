@@ -1226,7 +1226,7 @@ Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır::Real players
 Ayarlar > Test araçları > Çevrim içi mod::Settings > Test tools > Online mode
 SIRALAMA::RANKING
 Senin sıran::Your rank
-GERÇEK RAKİBE SALDIR::ATTACK A REAL RIVAL
+RAKİBE SALDIR::ATTACK A RIVAL
 KÖYÜNE SALDIRANLAR::WHO ATTACKED YOU
 Köyün düştü::Village fell
 Savundun::Defended
@@ -1620,6 +1620,7 @@ Toplandı::Collected
 Köy Savunması davet kodum::My Village Defense invite code
 Bu iş yok::No such job
 GERÇEK OYUNCU::REAL PLAYER
+BOT OYUNCU::BOT PLAYER
 ALIŞTIRMA KÖYÜ::PRACTICE VILLAGE
 Gerçek oyuncu bulunamadı::No real player found
 Köy aranıyor...::Searching for a village...

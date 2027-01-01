@@ -1723,7 +1723,7 @@ namespace GameClient
         }
 
         // ---------- Saldırı hedefleri ----------
-        private TargetInfo scoutT, scoutShownFor; private float scoutShownAt; private bool scoutReal, scoutBusy; private string scoutError; private float scoutRetryAt;
+        private TargetInfo scoutT, scoutShownFor; private float scoutShownAt; private bool scoutReal, scoutBot, scoutBusy; private string scoutError; private float scoutRetryAt;
         /// <summary>Gösterilen tek köy. Çevrim içinde köyü ve ücreti sunucu seçer; çevrim dışında gerçek oyuncu yoktur, alıştırma köyü gösterilir.</summary>
         private void EnsureScout()
         {
@@ -1861,7 +1861,7 @@ namespace GameClient
                 float sk = EaseOutBack(Mathf.Clamp01((Time.unscaledTime - scoutShownAt) / 0.4f)), slide = (1f - sk) * 90f;
                 var dark = new GUIStyle(UiTheme.Skin.label) { normal = { textColor = new Color(0.25f, 0.15f, 0.07f) }, fontSize = 13 };
                 var head = new GUIStyle(UiTheme.Title) { fontSize = 19, normal = { textColor = scoutReal ? new Color(0.7f, 0.15f, 0.1f) : new Color(0.2f, 0.5f, 0.15f) } };
-                GUI.Label(new Rect(cr.x + 10, cr.y + 6, cr.width - 20, 26), (scoutReal ? "GERÇEK OYUNCU" : "ALIŞTIRMA KÖYÜ") + "  <size=13>Sv " + t.Level + "</size>", head);
+                GUI.Label(new Rect(cr.x + 10, cr.y + 6, cr.width - 20, 26), (scoutBot ? "BOT OYUNCU" : scoutReal ? "GERÇEK OYUNCU" : "ALIŞTIRMA KÖYÜ") + "  <size=13>Sv " + t.Level + "</size>", head);
                 // köyün 3B önizlemesi (keşif: tuzaklar görünmez)
                 var pr = new Rect(cr.x + 8f + slide, cr.y + 36f, cr.width * 0.56f, ch - 44f);
                 GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01(sk * 1.6f));

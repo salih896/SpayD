@@ -1226,7 +1226,7 @@ Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır::Vrais joueur
 Ayarlar > Test araçları > Çevrim içi mod::Réglages > Outils de test > Mode en ligne
 SIRALAMA::CLASSEMENT
 Senin sıran::Ton rang
-GERÇEK RAKİBE SALDIR::ATTAQUER UN VRAI RIVAL
+RAKİBE SALDIR::ATTAQUER UN RIVAL
 KÖYÜNE SALDIRANLAR::QUI T'A ATTAQUÉ
 Köyün düştü::Village tombé
 Savundun::Défendu
@@ -1620,6 +1620,7 @@ Toplandı::Récolté
 Köy Savunması davet kodum::Mon code d'invitation Défense du village
 Bu iş yok::Tâche introuvable
 GERÇEK OYUNCU::VRAI JOUEUR
+BOT OYUNCU::JOUEUR BOT
 ALIŞTIRMA KÖYÜ::VILLAGE D'ENTRAÎNEMENT
 Gerçek oyuncu bulunamadı::Aucun vrai joueur trouvé
 Köy aranıyor...::Recherche d'un village...

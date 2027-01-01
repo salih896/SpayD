@@ -1226,7 +1226,7 @@ Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır::Echte Spiele
 Ayarlar > Test araçları > Çevrim içi mod::Einstellungen > Testwerkzeuge > Online-Modus
 SIRALAMA::RANGLISTE
 Senin sıran::Dein Rang
-GERÇEK RAKİBE SALDIR::ECHTEN RIVALEN ANGREIFEN
+RAKİBE SALDIR::RIVALEN ANGREIFEN
 KÖYÜNE SALDIRANLAR::WER DICH ANGRIFF
 Köyün düştü::Dorf gefallen
 Savundun::Verteidigt
@@ -1620,6 +1620,7 @@ Toplandı::Gesammelt
 Köy Savunması davet kodum::Mein Einladungscode für Dorfverteidigung
 Bu iş yok::Diesen Auftrag gibt es nicht
 GERÇEK OYUNCU::ECHTER SPIELER
+BOT OYUNCU::BOT-SPIELER
 ALIŞTIRMA KÖYÜ::ÜBUNGSDORF
 Gerçek oyuncu bulunamadı::Kein echter Spieler gefunden
 Köy aranıyor...::Suche Dorf...

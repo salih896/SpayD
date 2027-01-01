@@ -49,8 +49,9 @@ CREATE INDEX IF NOT EXISTS battles_defender ON battles(defender, finished DESC) 
 ALTER TABLE players ADD COLUMN IF NOT EXISTS invite_code text UNIQUE;
 ALTER TABLE players ADD COLUMN IF NOT EXISTS invited_by uuid;
 ALTER TABLE players ADD COLUMN IF NOT EXISTS email text UNIQUE;
+ALTER TABLE players ADD COLUMN IF NOT EXISTS bot_next timestamptz;
 CREATE TABLE IF NOT EXISTS logins (secret_hash bytea PRIMARY KEY, player_id uuid NOT NULL REFERENCES players(id) ON DELETE CASCADE, made timestamptz NOT NULL);
 CREATE INDEX IF NOT EXISTS logins_player ON logins(player_id);
 CREATE TABLE IF NOT EXISTS email_codes (email text PRIMARY KEY, code_hash bytea NOT NULL, expires timestamptz NOT NULL, attempts int NOT NULL DEFAULT 0,
-  sent timestamptz NOT NULL, hour timestamptz NOT NULL, sends int NOT NULL)"; // last_batch: yanıtı kaybolup yeniden gönderilen paket ikinci kez işlenmez
+  sent timestamptz NOT NULL, hour timestamptz NOT NULL, sends int NOT NULL)"; // last_batch: yanıtı kaybolup yeniden gönderilen paket ikinci kez işlenmez; bot_next: dolu ise bot (approved #196), sonraki giriş zamanı
 }

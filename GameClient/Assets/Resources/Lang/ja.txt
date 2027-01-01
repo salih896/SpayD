@@ -1226,7 +1226,7 @@ Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır::実在のプ
 Ayarlar > Test araçları > Çevrim içi mod::設定 > テストツール > オンラインモード
 SIRALAMA::ランキング
 Senin sıran::あなたの順位
-GERÇEK RAKİBE SALDIR::本物のライバルを攻撃
+RAKİBE SALDIR::ライバルを攻撃
 KÖYÜNE SALDIRANLAR::あなたを攻撃した相手
 Köyün düştü::村が落ちた
 Savundun::防衛成功
@@ -1620,6 +1620,7 @@ Toplandı::回収
 Köy Savunması davet kodum::「村の防衛」の招待コード
 Bu iş yok::その作業はありません
 GERÇEK OYUNCU::本物のプレイヤー
+BOT OYUNCU::ボットプレイヤー
 ALIŞTIRMA KÖYÜ::練習用の村
 Gerçek oyuncu bulunamadı::本物のプレイヤーが見つかりません
 Köy aranıyor...::村を探しています...

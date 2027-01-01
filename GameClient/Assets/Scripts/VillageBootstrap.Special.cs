@@ -269,6 +269,8 @@ namespace GameClient
             Notice("Davet ödülü\n1 saatlik yapı ve eğitim parşömeni çantanda.");
         }
 
+        private const string BotTag = "  <size=11><color=#9fc8ff>BOT</color></size>"; // bot gerçek oyuncu sanılmasın (karar #196)
+
         private void DrawPlayers(Rect a)
         {
             if (!online) { GUI.Label(a, "<size=15>Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır.\nAyarlar > Test araçları > Çevrim içi mod</size>", UiTheme.Center); return; }
@@ -282,20 +284,20 @@ namespace GameClient
             {
                 var p = topData.top[i]; var row = new Rect(0f, i * 34f, cw - 24f, 31f);
                 CardBox(row, p.me ? new Color(0.45f, 0.33f, 0.1f, 0.95f) : CardBg, i < 3 ? GoldLine : CardLine);
-                GUI.Label(new Rect(10f, row.y + 4f, 44f, 24f), "<b>" + (i + 1) + "</b>"); RawLabel(new Rect(56f, row.y + 4f, 190f, 24f), p.name);
+                GUI.Label(new Rect(10f, row.y + 4f, 44f, 24f), "<b>" + (i + 1) + "</b>"); RawLabel(new Rect(56f, row.y + 4f, 190f, 24f), p.name + (p.bot ? BotTag : ""));
                 GUI.Label(new Rect(250f, row.y + 4f, cw - 280f, 24f), "<size=13>Sv " + p.level + "   Kupa " + p.trophies + "</size>");
             }
             GUI.EndScrollView();
             if (SupportEmail.Length > 0 && GUI.Button(new Rect(a.x + cw - 172f, a.y - 2f, 150f, 27f), "<size=12>Uygunsuz ad bildir</size>")) // Apple 1.2: bildirme yolu
                 Application.OpenURL("mailto:" + SupportEmail + "?subject=" + Uri.EscapeDataString(Lang.T("Uygunsuz ad bildir")) + "&body=" + Uri.EscapeDataString("Oyuncu adı / Player name: \nID: " + MyId));
             float x = a.x + cw + 12f;
-            if (PressBtn(new Rect(x, a.y, cw, 52f), "<size=17>GERÇEK RAKİBE SALDIR</size>", UiTheme.BtnRed)) { tab = Tab.Attack; attackMode = 0; return; } // köyü ve geçme ücretini saldırı ekranı yönetir (karar #188)
+            if (PressBtn(new Rect(x, a.y, cw, 52f), "<size=17>RAKİBE SALDIR</size>", UiTheme.BtnRed)) { tab = Tab.Attack; attackMode = 0; return; } // köyü ve geçme ücretini saldırı ekranı yönetir (karar #188)
             GUI.Label(new Rect(x, a.y + 60f, cw, 24f), "<size=15><b><color=#ffd560>KÖYÜNE SALDIRANLAR</color></b></size>");
             int m = raidData?.raids?.Length ?? 0;
             for (int i = 0; i < Mathf.Min(m, 5); i++)
             {
                 var q = raidData.raids[i]; var row = new Rect(x, a.y + 86f + i * 42f, cw, 38f);
-                CardBox(row, CardBg, CardLine); RawLabel(new Rect(row.x + 10f, row.y + 8f, 170f, 24f), q.name);
+                CardBox(row, CardBg, CardLine); RawLabel(new Rect(row.x + 10f, row.y + 8f, 170f, 24f), q.name + (q.bot ? BotTag : ""));
                 GUI.Label(new Rect(row.x + 180f, row.y + 8f, 160f, 24f), "<size=12>Sv " + q.level + "   " + (q.result != null && q.result.StartsWith("win") ? "<color=#ff9a80>Köyün düştü</color>" : "<color=#8fe07a>Savundun</color>") + "</size>");
                 if (q.revenge && GUI.Button(new Rect(row.xMax - 96f, row.y + 4f, 90f, 30f), "<size=13>İNTİKAM</size>", UiTheme.BtnRed)) { StartCoroutine(OnlineAttack(1, "revenge", q.id)); return; }
             }

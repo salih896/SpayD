@@ -1226,7 +1226,7 @@ Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır::Jugadores re
 Ayarlar > Test araçları > Çevrim içi mod::Ajustes > Herramientas de prueba > Modo en línea
 SIRALAMA::CLASIFICACIÓN
 Senin sıran::Tu puesto
-GERÇEK RAKİBE SALDIR::ATACAR A UN RIVAL REAL
+RAKİBE SALDIR::ATACAR A UN RIVAL
 KÖYÜNE SALDIRANLAR::QUIÉN TE ATACÓ
 Köyün düştü::La aldea cayó
 Savundun::Defendida
@@ -1620,6 +1620,7 @@ Toplandı::Recogido
 Köy Savunması davet kodum::Mi código de invitación de Defensa de la aldea
 Bu iş yok::Esa tarea no existe
 GERÇEK OYUNCU::JUGADOR REAL
+BOT OYUNCU::JUGADOR BOT
 ALIŞTIRMA KÖYÜ::ALDEA DE PRÁCTICA
 Gerçek oyuncu bulunamadı::No se encontró ningún jugador real
 Köy aranıyor...::Buscando aldea...

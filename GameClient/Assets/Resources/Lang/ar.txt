@@ -1226,7 +1226,7 @@ Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır::اللاعب
 Ayarlar > Test araçları > Çevrim içi mod::الإعدادات > أدوات الاختبار > وضع الاتصال
 SIRALAMA::الترتيب
 Senin sıran::ترتيبك
-GERÇEK RAKİBE SALDIR::هاجم خصما حقيقيا
+RAKİBE SALDIR::هاجم خصما
 KÖYÜNE SALDIRANLAR::من هاجمك
 Köyün düştü::سقطت القرية
 Savundun::تم الدفاع
@@ -1620,6 +1620,7 @@ Toplandı::تم الجمع
 Köy Savunması davet kodum::رمز دعوتي في لعبة دفاع القرية
 Bu iş yok::لا توجد مهمة كهذه
 GERÇEK OYUNCU::لاعب حقيقي
+BOT OYUNCU::لاعب آلي
 ALIŞTIRMA KÖYÜ::قرية تدريب
 Gerçek oyuncu bulunamadı::لم يُعثر على لاعب حقيقي
 Köy aranıyor...::جارٍ البحث عن قرية...

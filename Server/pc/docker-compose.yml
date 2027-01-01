@@ -1,0 +1,26 @@
+# Bu bilgisayar sunucu (approved #196): oyun + veritabanı + bot oyuncular. Aynı ağdaki telefonlar http://<bilgisayar adresi>:5008 ile bağlanır.
+# Başlatma: powershell -File Server/pc/baslat.ps1. Yalnız ev ağı ve deneme içindir: HTTPS yok, internete açılmaz. Canlı sunucu Server/deploy'da.
+# Veritabanı test veritabanından ayrıdır; bilgisayar açılınca Docker ile birlikte kendiliğinden başlar.
+name: koy-pc
+services:
+  db:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: game
+      POSTGRES_PASSWORD: "${DB_PASSWORD:?Server/pc/.env yok, baslat.ps1 calistir}"
+      POSTGRES_DB: game
+    volumes: ["db:/var/lib/postgresql/data"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U game -d game"], interval: 3s, retries: 20 }
+  game:
+    build: { context: ../.., dockerfile: Server/Dockerfile }
+    restart: unless-stopped
+    depends_on: { db: { condition: service_healthy } }
+    environment:
+      ConnectionStrings__Game: "Host=db;Database=game;Username=game;Password=${DB_PASSWORD}"
+      Auth__Key: "${AUTH_KEY:?Server/pc/.env yok, baslat.ps1 calistir}"
+      Bots__Count: "${BOTS:-100}"
+    ports: ["5008:8080"]
+    volumes: ["./apk:/app/wwwroot/apk:ro"] # telefon oyunu buradan indirir
+volumes:
+  db:

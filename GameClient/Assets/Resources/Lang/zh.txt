@@ -1226,7 +1226,7 @@ Gerçek oyuncular, sıralama ve davet çevrim içi modda açılır::真实玩家
 Ayarlar > Test araçları > Çevrim içi mod::设置 > 测试工具 > 在线模式
 SIRALAMA::排行榜
 Senin sıran::你的名次
-GERÇEK RAKİBE SALDIR::进攻真实对手
+RAKİBE SALDIR::进攻对手
 KÖYÜNE SALDIRANLAR::谁攻击了你
 Köyün düştü::村庄沦陷
 Savundun::防守成功
@@ -1620,6 +1620,7 @@ Toplandı::已收集
 Köy Savunması davet kodum::我的《村庄防御》邀请码
 Bu iş yok::没有这项工作
 GERÇEK OYUNCU::真实玩家
+BOT OYUNCU::机器人玩家
 ALIŞTIRMA KÖYÜ::练习村庄
 Gerçek oyuncu bulunamadı::未找到真实玩家
 Köy aranıyor...::正在寻找村庄...
